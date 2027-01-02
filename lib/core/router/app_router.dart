@@ -49,9 +49,6 @@ import '../../features/admin_configuration_regles/regles_page.dart'
     deferred as d_regles_page;
 import '../../features/admin_courriels/courriels_page.dart'
     deferred as d_courriels_page;
-import '../../features/admin_demandes_creneaux/demandes_creneaux_page.dart'
-    deferred as d_demandes_creneaux_page;
-import '../../features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
 import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
@@ -152,7 +149,6 @@ import '../../features/candidature/lettre/lettre_candidats_page.dart'
 import '../../features/carte_membre/carte_membre_page.dart'
     deferred as d_carte_membre_page;
 import '../../features/classe_tuteur/classe_tuteur_page.dart';
-import '../../features/classe_tuteur/planning_classe_page.dart';
 import '../../features/classe_tuteur/progression_classe_page.dart';
 import '../../features/classe_tuteur/ressources_classe_page.dart';
 import '../../features/classe_tuteur/travail_classe_page.dart'
@@ -292,6 +288,10 @@ import '../../features/parcours_offres/parcours_offres_page.dart'
 import '../../features/partage_offre/partage_offre_page.dart'
     deferred as d_partage_offre_page;
 import '../../features/pause_famille/pause_page.dart';
+import '../../features/placer/eleves_a_placer_page.dart'
+    deferred as d_eleves_a_placer_page;
+import '../../features/placer/placer_eleve_page.dart'
+    deferred as d_placer_eleve_page;
 import '../../features/point_seance/point_seance_page.dart'
     deferred as d_point_seance_page;
 import '../../features/presentation_tuteur/demandes_presentation_page.dart';
@@ -313,6 +313,7 @@ import '../../features/revue_groupe/revue_groupe_page.dart'
     deferred as d_revue_groupe_page;
 import '../../features/salle/salle_page.dart' deferred as d_salle_page;
 import '../../features/salle_seance/portee_outils_salle.dart';
+import '../../features/semaine/semaine_page.dart' deferred as d_semaine_page;
 import '../../features/studio/a_faire_page.dart' deferred as d_studio_a_faire;
 import '../../features/studio/ressources_page.dart'
     deferred as d_studio_ressources;
@@ -359,8 +360,6 @@ import '../gestion_eleves/capacites_effectives.dart';
 import '../gestion_eleves/garde_capacite.dart';
 import '../gestion_eleves/port_arrivees.dart' show VueArrivees;
 import '../gestion_eleves/port_compteurs.dart';
-import '../gestion_eleves/port_demandes_creneaux.dart'
-    show nombreDemandesCreneauxATraiterProvider;
 import '../gestion_eleves/porte_bureau.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
@@ -415,7 +414,6 @@ List<MorceauDiffere> get morceauxDifferesApplication => <MorceauDiffere>[
   ...morceauxDifferesCandidatsFlux,
   ...morceauxDifferesApprendre,
   ...morceauxDifferesAccueilAdulte,
-  ...morceauxDifferesDemandesCreneaux,
 ];
 
 /// Ce que chaque role peut ouvrir, hors direction : le reste ne se telecharge
@@ -431,6 +429,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_ajouter_enfant_page',
     'd_appairage_page',
     'd_travail_classe_page',
+    'd_semaine_page',
     'routes_tc_c.d_mushaf_page',
   },
   AppRole.student: <String>{
@@ -443,6 +442,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'routes_accueil_adulte.d_parcours_offres_page',
     'routes_accueil_adulte.d_historique_seances_adulte_page',
     'routes_accueil_adulte.d_travail_classe_page',
+    'routes_accueil_adulte.d_semaine_page',
     'routes_tc_c.d_mushaf_page',
   },
   AppRole.teacher: <String>{
@@ -458,6 +458,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_publier_annonce_classe_page',
     'd_communaute_page',
     'd_creneaux_page',
+    'd_semaine_page',
     'd_recevoir_paiements_page',
     'd_carte_membre_page',
     'd_contrat_page',
@@ -550,6 +551,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
   ('d_fiche_partage_page', d_fiche_partage_page.loadLibrary),
   ('d_eleves_page', d_eleves_page.loadLibrary),
+  ('d_eleves_a_placer_page', d_eleves_a_placer_page.loadLibrary),
+  ('d_placer_eleve_page', d_placer_eleve_page.loadLibrary),
   ('d_familles_page', d_familles_page.loadLibrary),
   ('d_famille_page', d_famille_page.loadLibrary),
   ('d_catalogue_page', d_catalogue_page.loadLibrary),
@@ -559,7 +562,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_conservation_donnees_page', d_conservation_donnees_page.loadLibrary),
   ('d_contractuels_page', d_contractuels_page.loadLibrary),
   ('d_courriels_page', d_courriels_page.loadLibrary),
-  ('d_demandes_creneaux_page', d_demandes_creneaux_page.loadLibrary),
   ('d_detail_encaissement_page', d_detail_encaissement_page.loadLibrary),
   ('d_detail_paiement_page', d_detail_paiement_page.loadLibrary),
   ('d_diagnostics_page', d_diagnostics_page.loadLibrary),
@@ -631,6 +633,7 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_ajouter_enfant_page', d_ajouter_enfant_page.loadLibrary),
   ('d_recevoir_paiements_page', d_recevoir_paiements_page.loadLibrary),
   ('d_creneaux_page', d_creneaux_page.loadLibrary),
+  ('d_semaine_page', d_semaine_page.loadLibrary),
   ('d_avis_public_page', d_avis_public_page.loadLibrary),
   ('d_remplacements_page', d_remplacements_page.loadLibrary),
 ];
@@ -1272,10 +1275,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               // son adresse le ramene a l'accueil.
               GoRouteSure(
                 path: Routes.eleveNotifications,
-                redirect: (BuildContext _, GoRouterState _) =>
-                    ref.read(sessionProvider).eleveAutonome
-                    ? null
-                    : Routes.eleve,
+                redirect: (BuildContext _, GoRouterState _) {
+                  final SessionState session = ref.read(sessionProvider);
+                  return session.eleveAutonome || session.eleveAdulteInconnu
+                      ? null
+                      : Routes.eleve;
+                },
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
                       // La page d'ou l'on a ouvert la cloche.
@@ -1456,6 +1461,19 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const NotificationsPage(),
                     ),
                   ),
+                  // « La semaine » : tous les enfants du foyer.
+                  GoRouteSure(
+                    path: 'semaine',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => PageDifferee(
+                        cle: 'd_semaine_page',
+                        charger: d_semaine_page.loadLibrary,
+                        construire: () => d_semaine_page.SemainePage(
+                          pour: d_semaine_page.PourQui.famille,
+                        ),
+                      ),
+                    ),
+                  ),
                   // Le suivi de l'attente de la classe d'un enfant.
                   GoRouteSure(
                     path: 'attente/:demandeId',
@@ -1516,14 +1534,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ),
                     routes: <RouteBase>[
+                      // Le planning par classe est devenu « La semaine » de
+                      // tous les enfants (02/01/2027) : les notifications deja
+                      // envoyees gardent cette adresse.
                       GoRouteSure(
-                        path: 'planning',
-                        pageBuilder: glissee(
-                          (GoRouterState etat) => PlanningClassePage(
-                            classeId: _parametre(etat, 'classeId'),
-                            eleveId: _eleve(etat),
-                          ),
-                        ),
+                        path: Routes.segmentPlanning,
+                        redirect: (BuildContext _, GoRouterState _) =>
+                            Routes.tuteurSemaine,
                       ),
                       GoRouteSure(
                         path: 'travail',
@@ -2007,6 +2024,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     builder: (BuildContext _, GoRouterState _) =>
                         const ListeATerminerPage(),
                   ),
+                  // « Ma semaine » : ses cours et ses heures libres.
+                  GoRouteSure(
+                    path: 'semaine',
+                    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                      cle: 'd_semaine_page',
+                      charger: d_semaine_page.loadLibrary,
+                      construire: () => d_semaine_page.SemainePage(
+                        pour: d_semaine_page.PourQui.enseignant,
+                      ),
+                    ),
+                  ),
                   // L'ecran commun des remplacements, ou mene « Voir tout » des
                   // remplacements de la Journee.
                   GoRouteSure(
@@ -2483,7 +2511,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsRegroupementsAncienne,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       GoRouteSure(
         path: Routes.adminOperationsOffresNouvelleAncienne,
@@ -2538,27 +2566,25 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CY-E1 : « Demandes de creneaux » remplace « Demandes et regles » ;
-      // l'ancienne adresse y mene (une page par chose).
+      // « Demandes de creneaux » est fondue dans « Eleves a placer » : ses
+      // adresses, que des notifications et des courriels portent, y menent ;
+      // celle d'une demande ouvre son eleve (le serveur le retrouve).
       GoRouteSure(
         path: Routes.adminOperationsDemandesCreneaux,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.classes,
-          child: PageDifferee(
-            cle: 'd_demandes_creneaux_page',
-            charger: d_demandes_creneaux_page.loadLibrary,
-            construire: () => d_demandes_creneaux_page.DemandesCreneauxPage(),
-          ),
-        ),
+        redirect: (BuildContext _, GoRouterState _) =>
+            RoutesGestionEleves.aPlacer,
+      ),
+      GoRouteSure(
+        path: '${Routes.adminOperationsDemandesCreneaux}/:demandeId',
+        redirect: (BuildContext _, GoRouterState etat) =>
+            RoutesGestionEleves.placerPour(
+              etat.pathParameters['demandeId'] ?? '',
+            ),
       ),
       GoRouteSure(
         path: Routes.adminOperationsDemandes,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
-      ),
-      // CY-E2 : une demande en entier (G8, une ligne).
-      ...routesDemandesCreneaux(
-        (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.classes, child: p),
+            RoutesGestionEleves.aPlacer,
       ),
       // L'Administration des communications, sous Operations (QUESTIONS Q4),
       // jamais un neuvieme domaine. Trois onglets pairs
@@ -2692,12 +2718,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CY-E1 : « A ouvrir » est fondue dans « Demandes de creneaux » (vue
-      // Par creneau) ; son adresse y mene.
+      // CY-E1 : « A ouvrir », puis « Demandes de creneaux », sont fondues
+      // dans « Eleves a placer » ; leur adresse y mene.
       GoRouteSure(
         path: Routes.adminOperationsRegroupements,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       // Les offres vitrine (creer, publier, retirer), atteintes depuis
       // l'Accueil comme les Classes a ouvrir.
@@ -3018,6 +3044,38 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.adminPersonnesEleve,
         redirect: (BuildContext _, GoRouterState etat) =>
             RoutesGestionEleves.elevePour(etat.pathParameters['eleveId'] ?? ''),
+      ),
+      // Placer un eleve : ceux qui attendent, puis l'eleve et ses enseignants
+      // possibles. Avant `:eleveId`, dont la premiere a la forme.
+      GoRouteSure(
+        path: RoutesGestionEleves.aPlacer,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.classesPlacer,
+            child: PageDifferee(
+              cle: 'd_eleves_a_placer_page',
+              charger: d_eleves_a_placer_page.loadLibrary,
+              construire: () => d_eleves_a_placer_page.ElevesAPlacerPage(),
+            ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.placerEleve,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.classesPlacer,
+            child: PageDifferee(
+              cle: 'd_placer_eleve_page',
+              charger: d_placer_eleve_page.loadLibrary,
+              construire: () => d_placer_eleve_page.PlacerElevePage(
+                eleveId: etat.pathParameters['eleveId'] ?? '',
+              ),
+            ),
+          ),
+        ),
       ),
       // Le dossier d'un eleve, lu par la direction : la page existante.
       GoRouteSure(
@@ -3703,12 +3761,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // liens menent a la creation des classes.
         path: '/admin/attribution',
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       GoRouteSure(
         path: '/admin/demandes',
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       GoRouteSure(
         path: '/admin/journal',
@@ -5137,15 +5195,7 @@ class _CoquilleAdmin extends ConsumerWidget {
     final CompteursGestion? compteurs = ref
         .watch(compteursGestionProvider)
         .value;
-    // CY-E1 : « Demandes de creneaux » a son compteur, lu au serveur
-    // (`compteurs.a_traiter`), seulement pour qui voit les classes.
-    final int? creneauxATraiter =
-        (capacites?.a(CapaciteDirection.classesVoir) ?? false)
-        ? ref.watch(nombreDemandesCreneauxATraiterProvider).value
-        : null;
-    int? compteSousLien(String cle) => cle == 'creneaux.aTraiter'
-        ? creneauxATraiter
-        : compteurs?.pourSousLien(cle);
+    int? compteSousLien(String cle) => compteurs?.pourSousLien(cle);
     final bool associe = ref.watch(
       sessionProvider.select((SessionState s) => s.role == AppRole.associe),
     );

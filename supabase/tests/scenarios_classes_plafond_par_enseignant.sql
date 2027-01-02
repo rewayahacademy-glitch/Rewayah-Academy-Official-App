@@ -599,8 +599,11 @@ SELECT pg_temp.vrai(
   -- 24/12/2026 : private.ind_creer (cours individuel), relue : app_private.verifier_affectation_enseignant avant l'ecriture ;
   -- le maximum de classes ne s'y applique pas, ses heures si (decision du pilote du 24/12/2026).
         'private.ind_creer(uuid,text,text,text,jsonb,text,bigint,smallint,text,text)',
+  -- 02/01/2027 : private.pla_donner_enseignant (placer un eleve), relue : app_private.verifier_affectation_enseignant avant
+  -- l'ecriture.
+        'private.pla_donner_enseignant(uuid,uuid)',
         'reaffecter_enseignant_classe(uuid,uuid,text)'],
-  '(j) six fonctions seulement ecrivent groupes.teacher_id (affecter_enseignant_classe, sa version c11bis, creer_groupe a 8 arguments, creer_classe_creneaux_admin, private.ind_creer, reaffecter_enseignant_classe)');
+  '(j) sept fonctions seulement ecrivent groupes.teacher_id (affecter_enseignant_classe, sa version c11bis, creer_groupe a 8 arguments, creer_classe_creneaux_admin, private.ind_creer, private.pla_donner_enseignant, reaffecter_enseignant_classe)');
 SELECT pg_temp.vrai(
   -- reaffecter_enseignant_classe y passe par private.verifier_reaffectation,
   -- qui appelle app_private.verifier_affectation_enseignant (relu le 01/11).
@@ -629,8 +632,11 @@ SELECT pg_temp.vrai(
         'creer_classe_depuis_demandes(uuid[],uuid,text,text,uuid)',
         'creer_classe_depuis_regroupement(uuid,uuid,text)',
         'creer_groupe(uuid,text,text,smallint,smallint,smallint)',
-        'creer_groupe(uuid,text,text,smallint,smallint,smallint,text,smallint)'],
-  '(j) cinq fonctions seulement inserent dans groupes');
+        'creer_groupe(uuid,text,text,smallint,smallint,smallint,text,smallint)',
+  -- 02/01/2027 : private.pla_creer (placer un eleve) insere une classe SANS enseignant, puis private.pla_donner_enseignant
+  -- passe le predicat avant de l'affecter.
+        'private.pla_creer(uuid,uuid,jsonb,uuid,text)'],
+  '(j) six fonctions seulement inserent dans groupes');
 SELECT pg_temp.vrai(
   NOT EXISTS (SELECT 1 FROM unnest(ARRAY['anon', 'authenticated', 'service_role', 'agent_ro']) r
                WHERE has_function_privilege(r, 'public.creer_groupe(uuid,text,text,smallint,smallint,smallint)'::regprocedure, 'EXECUTE')),

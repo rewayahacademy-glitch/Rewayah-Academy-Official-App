@@ -12,11 +12,8 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
-    show nombreDemandesCreneauxATraiterProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -71,48 +68,32 @@ DossierAValider _dossier({
   role: role,
 );
 
-Demande _demande({
-  String id = 'req1',
-  String prenom = 'Aissatou',
-  SorteDemande sorte = SorteDemande.reaffectation,
-  DateTime? creee,
-}) => Demande(
-  id: id,
-  sorte: sorte,
-  sujetId: 'e1',
-  sujetPrenom: prenom,
-  sujetIdentifiant: 'STUDENT-AD-000001',
-  motif: 'Les horaires ne conviennent plus.',
-  roleDemandeur: AppRole.guardian,
-  creeeLe: creee ?? DateTime(2026, 9, 7, 9),
-);
-
 /// Les situations des eleves de la page Eleves (H10 : la case « Élèves à
 /// placer » en porte le nombre).
-SituationsEleves _situations({int aPlacer = 0}) => SituationsEleves(
-  aPlacer: aPlacer,
-  demandes: 0,
-  bloques: 0,
-  enClasse: 5,
-  enPause: 0,
-  partis: 0,
-  tous: 5 + aPlacer,
-);
+SituationsEleves _situations({int aPlacer = 0, int demandes = 0}) =>
+    SituationsEleves(
+      aPlacer: aPlacer,
+      demandes: demandes,
+      bloques: 0,
+      enClasse: 5,
+      enPause: 0,
+      partis: 0,
+      tous: 5 + aPlacer + demandes,
+    );
 
 /// La lecture des compteurs de la page Eleves, servie.
-Override _compteurs({int aPlacer = 0}) => compteursGestionProvider.overrideWith(
-  (Ref _) async => CompteursGestion(situations: _situations(aPlacer: aPlacer)),
-);
+Override _compteurs({int aPlacer = 0, int demandes = 0}) =>
+    compteursGestionProvider.overrideWith(
+      (Ref _) async => CompteursGestion(
+        situations: _situations(aPlacer: aPlacer, demandes: demandes),
+      ),
+    );
 
-/// H10 et H10-BIS : « Demandes à trancher » porte le nombre « a traiter » de
-/// la page Demandes de creneaux, pour qui voit les classes ; sans cette
+/// « Demandes à trancher » se montre a qui voit les classes ; sans cette
 /// capacite, la case ne s'affiche pas.
-List<Override> _demandes(int aTraiter) => <Override>[
-  capacitesDirectionProvider.overrideWith(
-    (_) async => const CapacitesDirection(codes: <String>{'classes.voir'}),
-  ),
-  nombreDemandesCreneauxATraiterProvider.overrideWith((_) async => aTraiter),
-];
+Override _voitClasses() => capacitesDirectionProvider.overrideWith(
+  (_) async => const CapacitesDirection(codes: <String>{'classes.voir'}),
+);
 
 Future<void> _monter(
   WidgetTester tester, {
@@ -129,8 +110,8 @@ Future<void> _monter(
         serviceValidationProvider.overrideWithValue(
           validation ?? FauxServiceValidation(),
         ),
-        _compteurs(aPlacer: aPlacer),
-        if (demandes != null) ..._demandes(demandes),
+        _compteurs(aPlacer: aPlacer, demandes: demandes ?? 0),
+        if (demandes != null) _voitClasses(),
       ],
     ),
   );
@@ -399,9 +380,7 @@ void main() {
       // par son chiffre.
       await _monter(
         tester,
-        admin: FauxServiceAdmin()
-          ..file = <Demande>[_demande()]
-          ..indicateursRendus = _indicateurs(),
+        admin: FauxServiceAdmin()..indicateursRendus = _indicateurs(),
         demandes: 1,
       );
 
@@ -486,7 +465,7 @@ void main() {
                   Scaffold(body: Text('ADM-02 ${etat.extra}')),
             ),
             for (final (String route, String code) in <(String, String)>[
-              (Routes.adminOperationsDemandesCreneaux, 'CY-E1'),
+              (RoutesGestionEleves.aPlacer, 'A-PLACER'),
               (Routes.adminPedagogieQualite, 'ADM-14'),
               (Routes.adminOperationsGroupes, 'GROUPES'),
               (Routes.adminSecuriteAuditAccesAgents, 'ADM-07'),
@@ -526,8 +505,8 @@ void main() {
             serviceValidationProvider.overrideWithValue(
               validation ?? FauxServiceValidation(),
             ),
-            _compteurs(aPlacer: 3),
-            ..._demandes(2),
+            _compteurs(aPlacer: 3, demandes: 2),
+            _voitClasses(),
           ],
         ),
       );
@@ -573,10 +552,8 @@ void main() {
 
     for (final (String Function() libelle, String code) cas
         in <(String Function(), String)>[
-          (() => t.admin.tableau.demandes, 'CY-E1'),
-          // La vue « À placer » de la page Eleves, dont la case porte le nombre
-          // (avant : la page des demandes, comme la case voisine).
-          (() => t.admin.tableau.foyers, 'ELEVES a_placer'),
+          (() => t.admin.tableau.demandes, 'A-PLACER'),
+          (() => t.admin.tableau.foyers, 'A-PLACER'),
           (() => t.admin.tableau.rapports, 'ADM-14'),
           // La page Classes a une seule entree ; sa vue « Par horaire » s'y
           // choisit (l'outil « Pilotage des horaires » ouvrait la meme page),
@@ -588,7 +565,9 @@ void main() {
           // La moitie « Acces echus » de la tuile double.
           (() => t.admin.tableau.comptes, 'ADM-08 echus'),
         ]) {
-      testWidgets('un tap ouvre ${cas.$2}', (WidgetTester tester) async {
+      testWidgets('un tap sur ${cas.$1()} ouvre ${cas.$2}', (
+        WidgetTester tester,
+      ) async {
         // VIVANT : la liste de raccourcis ne reste qu'au telephone.
         tester.view.physicalSize = const Size(390, 900);
         tester.view.devicePixelRatio = 1;
@@ -803,7 +782,8 @@ void main() {
                       comptes: 5,
                     ),
                 ),
-                ..._demandes(4),
+                _compteurs(demandes: 4),
+                _voitClasses(),
                 serviceValidationProvider.overrideWithValue(
                   FauxServiceValidation()
                     ..file = <DossierAValider>[
@@ -965,7 +945,8 @@ void main() {
                       rapports: 4,
                     ),
                 ),
-                ..._demandes(1),
+                _compteurs(demandes: 1),
+                _voitClasses(),
                 serviceValidationProvider.overrideWithValue(
                   FauxServiceValidation()
                     ..file = <DossierAValider>[

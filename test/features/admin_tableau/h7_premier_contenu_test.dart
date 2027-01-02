@@ -13,7 +13,6 @@ import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/fluidite/premier_contenu.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/features/admin_tableau/bento_vivant.dart';
 import 'package:rewayah_academy/features/admin_tableau/tableau_de_bord_page.dart';
 import 'package:rewayah_academy/features/com_messages/non_lus_messages.dart';
@@ -30,7 +29,11 @@ class _CompteursComptes implements PortCompteurs {
   @override
   Future<CompteursGestion> lire() {
     appels.add('compteurs');
-    return Future<CompteursGestion>.value(const CompteursGestion());
+    return Future<CompteursGestion>.value(
+      const CompteursGestion(
+        situations: SituationsEleves(aPlacer: 0, demandes: 2),
+      ),
+    );
   }
 }
 
@@ -225,7 +228,7 @@ void main() {
   // « Demandes à trancher » porte le nombre de la page qu'elle ouvre. Cette
   // lecture, deja faite par la barre, ne passe pas avant les chiffres : la page
   // ne la demande qu'apres leur image, une fois.
-  testWidgets('H10 : le nombre « a traiter » part apres les chiffres, une '
+  testWidgets('H10 : le nombre des demandes part apres les chiffres, une '
       'fois', (WidgetTester tester) async {
     final Completer<IndicateursAdmin> chiffres = Completer<IndicateursAdmin>();
     final List<String> appels = <String>[];
@@ -253,10 +256,6 @@ void main() {
           ),
           nonLusFilsProvider.overrideWith((Ref _) async => const <NonLusFil>[]),
           portCompteursProvider.overrideWithValue(_CompteursComptes(appels)),
-          nombreDemandesCreneauxATraiterProvider.overrideWith((Ref _) async {
-            appels.add('a_traiter');
-            return 2;
-          }),
         ],
       ),
     );
@@ -276,7 +275,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(appels.first, 'indicateurs');
-    expect(appels.where((String a) => a == 'a_traiter').length, 1);
+    expect(appels.where((String a) => a == 'compteurs').length, 1);
     expect(
       find.descendant(
         of: find.byKey(BentoVivant.cleDemandes),

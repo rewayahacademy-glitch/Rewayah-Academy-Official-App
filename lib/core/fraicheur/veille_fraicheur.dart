@@ -14,8 +14,6 @@ import '../../features/accueil_adulte/accueil_adulte_page.dart'
     show accueilAdulteProvider;
 import '../../features/accueil_famille/accueil_famille_page.dart'
     show classeDeLEleveProvider;
-import '../../features/admin_demandes_creneaux/demande_entiere.dart'
-    show demandeEntiereProvider;
 import '../../features/admin_eleves/requete_eleves.dart'
     show elevesPremierePageProvider;
 import '../../features/admin_familles/familles_donnees.dart'
@@ -25,11 +23,9 @@ import '../../features/admin_familles/requete_familles.dart'
 import '../../features/admin_inscriptions/etat_inscriptions.dart'
     show dossierInscriptionProvider, pageArriveesProvider;
 import '../../features/admin_personnes/dossier/fournisseurs_dossier.dart'
-    show conseilsEleveProvider, dossierEleveProvider, familleDossierProvider;
+    show dossierEleveProvider, familleDossierProvider;
 import '../../features/classe_tuteur/contexte_classe.dart'
     show contexteClasseProvider;
-import '../../features/classe_tuteur/planning_classe_page.dart'
-    show planningClasseProvider;
 import '../../features/com_annonces/port_annonces.dart'
     show annoncesDeClasseProvider;
 import '../../features/com_annonces/port_annonces_direction.dart'
@@ -46,6 +42,7 @@ import '../../features/ma_classe_adulte/ma_classe_adulte_page.dart'
     show maClasseAdulteProvider;
 import '../../features/notifications/notifications_page.dart'
     show notificationsTuteurProvider;
+import '../../features/semaine/semaine_donnees.dart' show coursParEleveProvider;
 import '../accessibilite/port_reponse_presentation.dart'
     show demandesPresentationProvider;
 import '../admin/fiche_eleve_direction.dart' show ficheEleveDirectionProvider;
@@ -88,13 +85,6 @@ import '../gestion_eleves/lecture_classes.dart'
     show horairesClassesProvider, listeClassesProvider;
 import '../gestion_eleves/port_compteurs.dart'
     show compteursGestionProvider, nombreNomsAVerifierProvider;
-import '../gestion_eleves/port_demandes_creneaux.dart'
-    show
-        demandesCreneauxProvider,
-        groupesCreneauxProvider,
-        nombreDemandesCreneauxATraiterProvider;
-import '../gestion_eleves/port_vitrine_direction.dart'
-    show fileChoixClasseProvider;
 import '../gestion_eleves/reponse_geste.dart' show gestesAboutis;
 import '../observabilite/journal_dev.dart';
 import '../observabilite/supervision.dart';
@@ -169,7 +159,7 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.invalidate(historiqueSeancesProvider),
     (Ref ref) => ref.invalidate(leconDuJourProvider),
     (Ref ref) => ref.invalidate(maProgressionProvider),
-    (Ref ref) => ref.invalidate(planningClasseProvider),
+    (Ref ref) => ref.invalidate(coursParEleveProvider),
     (Ref ref) => ref.invalidate(seancesProvider),
     (Ref ref) => ref.invalidate(seancesEnseignantProvider),
     (Ref ref) => ref.invalidate(rosterSeanceProvider),
@@ -592,12 +582,10 @@ final List<ProviderOrFamily> lecturesApresGeste = <ProviderOrFamily>[
   // La barre laterale : ses pastilles.
   compteursGestionProvider,
   nombreNomsAVerifierProvider,
-  nombreDemandesCreneauxATraiterProvider,
   // Eleves, Familles, Arrivees : les listes et leurs dossiers.
   elevesPremierePageProvider,
   dossierEleveProvider,
   ficheEleveDirectionProvider,
-  conseilsEleveProvider,
   // Ce qui manque et la derniere relance.
   relanceFamilleProvider,
   famillesPremierePageProvider,
@@ -620,11 +608,6 @@ final List<ProviderOrFamily> lecturesApresGeste = <ProviderOrFamily>[
   remplacementsSemaineProvider,
   seancesReporteesProvider,
   placementsAFaireProvider,
-  // Demandes de creneaux et choix de classe de la vitrine.
-  demandesCreneauxProvider,
-  groupesCreneauxProvider,
-  demandeEntiereProvider,
-  fileChoixClasseProvider,
   // Pauses.
   filePausesProvider,
   lecturePausesProvider,

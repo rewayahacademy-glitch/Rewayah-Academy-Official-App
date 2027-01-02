@@ -30,6 +30,7 @@ import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/router/routes.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
@@ -60,8 +61,7 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
-import '../admin_groupes/groupes_page.dart'
-    show entreesGestesClasse, ouvrirCreationClasse;
+import '../admin_groupes/groupes_page.dart' show entreesGestesClasse;
 import '../creneaux/plages.dart' show jourCapitalise;
 import '../exporter/exporter.dart';
 import '../listes_imprimees/sources_liste.dart';
@@ -644,11 +644,14 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   /// Au telephone seulement : la page garde sa colonne et son bouton flottant.
   bool get _telephone => AppGabarit.de(context) == Gabarit.mobile;
 
+  /// Une classe nait quand un eleve recoit son enseignant.
+  void _placer() => unawaited(context.push<void>(RoutesGestionEleves.aPlacer));
+
   Widget _boutonCreer() => ActionPrincipale(
     key: ClassesPage.cleCreer,
-    libelle: t.ge.classes.creer,
+    libelle: t.placer.titre,
     pleineLargeur: false,
-    onPress: () => ouvrirCreationClasse(context, ref),
+    onPress: _placer,
   );
 
   /// Ce qui defile avec la liste : les vues, le panneau des filtres, les
@@ -779,8 +782,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
               icone: AppIcons.ajouter,
               forme: FormeBoutonIcone.appel,
               tonAppel: TonAppel.ouvert,
-              libelle: t.ge.classes.creer,
-              onPress: () => ouvrirCreationClasse(context, ref),
+              libelle: t.placer.titre,
+              onPress: _placer,
             ),
           ),
         ),
@@ -966,9 +969,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
                 message: t.ge.classes.vide,
                 invitation: t.ge.classes.videDetail,
                 libelleAction: t.ge.classes.voirAOuvrir,
-                onAction: () => unawaited(
-                  context.push<void>(Routes.adminOperationsDemandesCreneaux),
-                ),
+                onAction: () =>
+                    unawaited(context.push<void>(RoutesGestionEleves.aPlacer)),
                 registre: RegistreVide.actionnable,
                 icone: AppIcons.classes,
               ),

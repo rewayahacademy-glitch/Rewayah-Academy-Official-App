@@ -38,8 +38,6 @@ import '../admin_personnes/dossier/ecrire_email_dossier.dart'
     show LienEcrireEmail;
 import '../admin_personnes/dossier/menu_corrections_dossier.dart'
     show peutCorriger;
-import '../admin_personnes/dossier/section_placement_dossier.dart'
-    show ouvrirPlacementEleve;
 import '../foyer/photo_eleve.dart';
 import '../suivi_foyer/filtres_historique.dart' show heureMinute;
 import 'libelles_eleves.dart';
@@ -302,13 +300,13 @@ class VoletEleve extends ConsumerWidget {
           'classe',
           k.manqueClasse,
           caps.a(CapaciteDirection.classesPlacer) && !horsLigne
-              ? geste(
-                  'classe',
-                  k.gestePlacer,
-                  () => unawaited(
-                    ouvrirPlacementEleve(context, eleveId: eleve.id),
-                  ),
-                )
+              ? geste('classe', k.gestePlacer, () {
+                  final GoRouter routeur = GoRouter.of(context);
+                  Navigator.of(context).pop(true);
+                  unawaited(
+                    routeur.push(RoutesGestionEleves.placerPour(eleve.id)),
+                  );
+                })
               : sansGeste(
                   'classe',
                   aLeDroit: caps.a(CapaciteDirection.classesPlacer),

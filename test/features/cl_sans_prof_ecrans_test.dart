@@ -25,7 +25,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
@@ -122,7 +121,6 @@ List<Override> _surcharges({
     FauxEnseignantsClasse(_enseignants),
   ),
   portPlacementProvider.overrideWithValue(placement),
-  portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
   capacitesDirectionProvider.overrideWith(
     (Ref _) =>
         (capacites == null
@@ -869,25 +867,6 @@ void main() {
     ];
 
     for (final (String nom, Size taille) in tailles) {
-      testWidgets('creation sans enseignant $nom', (WidgetTester tester) async {
-        await _monterListe(
-          tester,
-          placement: FauxPlacement(),
-          taille: taille.width < 600 ? const Size(390, 2000) : taille,
-        );
-        await _presser(tester, find.byKey(ClassesPage.cleCreer));
-        await _presser(
-          tester,
-          find.byKey(const ValueKey<String>('classe-genre-femmes')),
-        );
-        await _presser(
-          tester,
-          find.byKey(const ValueKey<String>('classe-enseignant-sans')),
-        );
-        await capturerVue(tester, 'creation_sans_enseignant_fr_$nom');
-        await tester.pumpWidget(const SizedBox());
-      });
-
       testWidgets('liste et fiche $nom', (WidgetTester tester) async {
         await _monterListe(
           tester,

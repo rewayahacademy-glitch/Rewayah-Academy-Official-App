@@ -376,41 +376,6 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('ajouter : la puce part telle quelle vers la meme RPC', (
-      WidgetTester tester,
-    ) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
-      await monter(
-        tester,
-        surchargesFormL2(
-          comptes: FauxComptesFormL2(comptesFormL2),
-          groupes: groupes,
-        ),
-      );
-      await _presser(tester, find.byType(MenuActions).first);
-      await _presser(tester, find.text(t.admin.groupes.actionAjouter).last);
-      await _presser(
-        tester,
-        find.byKey(const ValueKey<String>('personne-e-ines')),
-      );
-
-      final Finder envoyer = find.widgetWithText(
-        ActionPrincipale,
-        t.admin.groupes.ajouterEnvoyer,
-      );
-      expect(tester.widget<ActionPrincipale>(envoyer).onPress, isNotNull);
-      // Sans motif : la raison, rien ne part.
-      await _presser(tester, envoyer);
-      expect(find.text(t.formulaire.motif.manque), findsOneWidget);
-      expect(groupes.ajouts, isEmpty);
-
-      await _presser(tester, find.text(t.motifs.ajoutEleve.attente));
-      await _presser(tester, envoyer);
-      expect(groupes.ajouts, <(String, String)>[
-        ('e-ines', t.motifs.ajoutEleve.attente),
-      ]);
-    });
-
     testWidgets('clore : « Autre » vide n aboutit pas, son texte part', (
       WidgetTester tester,
     ) async {

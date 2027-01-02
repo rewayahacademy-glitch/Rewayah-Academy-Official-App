@@ -15,9 +15,7 @@ import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/lecture_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/notes_eleve.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
-import 'package:rewayah_academy/features/admin_demandes_creneaux/demande_entiere.dart';
 import 'package:rewayah_academy/features/admin_eleves/requete_eleves.dart';
 import 'package:rewayah_academy/features/admin_familles/requete_familles.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/fournisseurs_dossier.dart';
@@ -43,19 +41,9 @@ class _Dossiers extends Fake implements PortDossierClasse {
   }
 }
 
-class _Demandes implements PortDemandeEntiere {
-  int lectures = 0;
-
-  @override
-  Future<DemandeEntiere?> lire(String demande) async {
-    lectures++;
-    return null;
-  }
-}
-
 void main() {
   test('la liste unique couvre compteurs, Eleves, Familles, Classes, '
-      'dossiers, demandes et pauses', () {
+      'dossiers et pauses', () {
     expect(
       lecturesApresGeste,
       containsAll(<Object>[
@@ -68,8 +56,6 @@ void main() {
         listeClassesProvider,
         dossierClasseProvider,
         membresGroupeProvider,
-        demandesCreneauxProvider,
-        groupesCreneauxProvider,
         filePausesProvider,
       ]),
     );
@@ -79,34 +65,27 @@ void main() {
       'sans aucun ecran qui invalide', () async {
     final _Compteurs compteurs = _Compteurs();
     final _Dossiers dossiers = _Dossiers();
-    final _Demandes demandes = _Demandes();
     final ProviderContainer c = ProviderContainer(
       overrides: [
         portCompteursProvider.overrideWithValue(compteurs),
         portDossierClasseProvider.overrideWithValue(dossiers),
-        portDemandeEntiereProvider.overrideWithValue(demandes),
       ],
     );
     addTearDown(c.dispose);
     c
       ..listen(relaisGestesProvider, (_, _) {})
       ..listen(compteursGestionProvider, (_, _) {})
-      ..listen(dossierClasseProvider('classe-a'), (_, _) {})
-      ..listen(demandeEntiereProvider('demande-a'), (_, _) {});
+      ..listen(dossierClasseProvider('classe-a'), (_, _) {});
     await c.read(compteursGestionProvider.future);
     await c.read(dossierClasseProvider('classe-a').future);
-    await c.read(demandeEntiereProvider('demande-a').future);
     expect(c.read(compteursGestionProvider).value?.sansClasse, 4);
 
     signalerGeste();
     await c.read(compteursGestionProvider.future);
     await c.read(dossierClasseProvider('classe-a').future);
 
-    await c.read(demandeEntiereProvider('demande-a').future);
     expect(compteurs.lectures, 2);
     expect(dossiers.lectures, 2);
-    // La page d'une demande, derriere la feuille « Creer la classe ».
-    expect(demandes.lectures, 2);
     expect(c.read(compteursGestionProvider).value?.sansClasse, 3);
   });
 
@@ -158,16 +137,12 @@ void main() {
       expect(gestesAboutis.value, avant + 1);
     });
 
-    test('ok faux (refus sous_minimum de creer_classe_depuis_demandes) : '
-        'un signal aussi, la page de la demande doit etre relue', () async {
-      reponse = <String, Object?>{'ok': false, 'code': 'sous_minimum'};
+    test('ok faux (refus enseignant_occupe de proposer_eleve) : '
+        'un signal aussi, la page de l eleve doit etre relue', () async {
+      reponse = <String, Object?>{'ok': false, 'code': 'enseignant_occupe'};
       final int avant = gestesAboutis.value;
       await expectLater(
-        appelerGeste(
-          client,
-          'creer_classe_depuis_demandes',
-          const <String, Object?>{},
-        ),
+        appelerGeste(client, 'proposer_eleve', const <String, Object?>{}),
         throwsA(isA<GesteRefuse>()),
       );
       expect(gestesAboutis.value, avant + 1);

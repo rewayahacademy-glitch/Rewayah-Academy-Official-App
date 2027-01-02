@@ -23,7 +23,6 @@ import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_arrivees.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_contact_famille.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_equipe_direction.dart';
@@ -44,7 +43,6 @@ import '../../support/gestion_eleves/faux_arrivees.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/gestion_eleves/faux_compteurs.dart';
-import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/gestion_eleves/faux_equipe_direction.dart';
 import '../../support/gestion_eleves/faux_placement.dart';
@@ -212,9 +210,6 @@ List<Override> _communes(Releve r, AppRole role) => <Override>[
   ),
   portContactFamilleProvider.overrideWithValue(r.courriels),
   portPlacementProvider.overrideWithValue(r.placements),
-  portConseilsProvider.overrideWithValue(
-    FauxConseils(<Conseil>[conseilClasseDeTest()]),
-  ),
   serviceComptesProvider.overrideWithValue(
     _Comptes(<CompteAdmin>[for (int i = 0; i < combien; i++) _compte(i, role)]),
   ),
@@ -286,6 +281,7 @@ class ListeACocher {
       ecran: ecran,
       autres: const <String>[
         '/temoin/candidature',
+        '/admin/eleves/placer',
         '/admin/eleves/:eleveId',
         '/admin/familles/:foyerId',
         '/admin/inscriptions/:reference',

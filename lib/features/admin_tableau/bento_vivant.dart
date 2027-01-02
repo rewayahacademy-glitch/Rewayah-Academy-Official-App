@@ -400,7 +400,7 @@ class _EtatBentoVivant extends State<BentoVivant> {
         // La forme d'une case-chiffre le temps de sa lecture : la hauteur
         // d'une case, a sa place.
         Widget forme(Key cle) => Skeleton.tuileBento(key: cle, hauteur: 128);
-        // Le nombre de la page « Demandes de créneaux » qu'ouvre la case, le
+        // Le nombre de la page « Élèves à placer » qu'ouvre la case, le
         // meme que la barre laterale. Hors lecture, pas de case.
         final int? nombreDemandes = widget.demandes;
         final Widget? demandes = widget.demandesEnLecture
@@ -412,7 +412,7 @@ class _EtatBentoVivant extends State<BentoVivant> {
                 nombreDemandes,
                 tb.demandes,
                 AppIcons.attribution,
-                Routes.adminOperationsDemandesCreneaux,
+                RoutesGestionEleves.aPlacer,
                 motif: MotifDirection.demandes,
               );
         // Les eleves a placer de la page Eleves, qui s'ouvre sur cette vue («
@@ -428,7 +428,7 @@ class _EtatBentoVivant extends State<BentoVivant> {
                 aPlacer,
                 tb.foyers,
                 AppIcons.classes,
-                RoutesGestionEleves.elevesVue('a_placer'),
+                RoutesGestionEleves.aPlacer,
               );
         Widget cahiers({bool compacte = false}) => chiffre(
           BentoVivant.cleCahiers,

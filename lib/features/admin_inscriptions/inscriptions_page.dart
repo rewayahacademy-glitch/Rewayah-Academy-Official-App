@@ -59,9 +59,8 @@ import '../selection_personnes/lecture_personnes.dart';
 import 'etat_inscriptions.dart';
 import 'libelles_inscriptions.dart';
 import 'panneau_ecrire_groupe.dart';
-import 'panneaux_groupes.dart';
 
-enum _Mode { liste, placer, ecrire }
+enum _Mode { liste, ecrire }
 
 /// « Inscriptions » : les demandes des familles et des eleves adultes.
 class InscriptionsPage extends ConsumerStatefulWidget {
@@ -129,10 +128,6 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
 
   /// La selection : la demande par son identifiant.
   final Map<String, LigneArrivee> _choisies = <String, LigneArrivee>{};
-
-  /// Un placement groupe a deja ecrit (au moins un eleve place) : revenir a
-  /// la liste, meme sans « Fermer », la relit et retire la selection.
-  bool _groupeEcrit = false;
 
   @override
   void didUpdateWidget(InscriptionsPage ancien) {
@@ -233,7 +228,6 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   void _apresGeste(RetourAvis retour) {
     setState(() {
       _mode = _Mode.liste;
-      _groupeEcrit = false;
       _choisies.clear();
       _numeroRetour++;
       _retour = retour.message;
@@ -242,18 +236,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
     relireInscriptions(ref);
   }
 
-  /// Le retour de la page d'une operation groupee. Si un placement a deja
-  /// ete ecrit, la liste et la selection d'avant sont perimees : on relit et
-  /// on retire la selection ; sinon la selection reste, rien n'a change.
-  void _revenirALaListe() {
-    final bool ecrit = _groupeEcrit;
-    setState(() {
-      _mode = _Mode.liste;
-      _groupeEcrit = false;
-      if (ecrit) _choisies.clear();
-    });
-    if (ecrit) relireInscriptions(ref);
-  }
+  /// Le retour de la page d'une operation groupee : la selection reste.
+  void _revenirALaListe() => setState(() => _mode = _Mode.liste);
 
   int get _retenus =>
       (_filtre.type != null ? 1 : 0) + (_filtre.mesDossiers ? 1 : 0);
@@ -570,7 +554,11 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
             ),
       ],
     );
-    if (oui && mounted) setState(() => _mode = _Mode.placer);
+    if (!oui || !mounted) return;
+    ouvrirPlacement(context, <String>[
+      for (final LigneArrivee l in _choisies.values)
+        for (final ApprenantArrivee a in l.aPlacer) ?a.eleveId,
+    ]);
   }
 
   /// La barre des demandes cochees ; [lignes] : celles de la page.
@@ -816,21 +804,13 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   Widget _pageGroupe(CapacitesDirection cap) {
     final List<LigneArrivee> lignes = _choisies.values.toList();
     return PageShell(
-      titre: _mode == _Mode.placer
-          ? t.ge.placement.titreGroupe(n: _aPlacerRetenus)
-          : t.ge.inscriptions.ecrire.groupe(n: lignes.length),
+      titre: t.ge.inscriptions.ecrire.groupe(n: lignes.length),
       onRetour: _revenirALaListe,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
-          child: _mode == _Mode.placer
-              ? PanneauPlacerGroupe.desDemandes(
-                  demandes: lignes,
-                  onFait: _apresGeste,
-                  onEcrit: () => _groupeEcrit = true,
-                )
-              : PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
+          child: PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
         ),
       ),
     );

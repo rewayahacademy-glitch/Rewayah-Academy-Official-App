@@ -88,6 +88,31 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch).at(1)).value, isFalse);
   });
 
+  testWidgets('« Classes et placement » : chaque reglage du serveur, sa phrase '
+      'et ses bornes ; un serveur d\'avant n\'a pas la ligne', (
+    WidgetTester tester,
+  ) async {
+    final _Config config = _Config(<String, Object?>{
+      clePlacementAvis: true,
+      clePlacementAttente: 30,
+      clePlacementEcart: 240,
+    });
+    await _monter(tester, config, taille: const Size(390, 1800));
+    final r = t.placer.reglages;
+    expect(find.text(r.titre), findsOneWidget);
+    expect(find.text(r.longue), findsOneWidget);
+    expect(find.text(r.ecart), findsOneWidget);
+    expect(find.text(r.journee), findsNothing);
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('reglage-$clePlacementAvis')),
+        matching: find.byType(Switch),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(config.ecritures, <(String, Object)>[(clePlacementAvis, false)]);
+  });
+
   group('captures R3', skip: sautSansCapture, () {
     for (final (AppLocale langue, double largeur) cas in <(AppLocale, double)>[
       (AppLocale.fr, 390),
@@ -100,8 +125,14 @@ void main() {
         await tester.runAsync(() => LocaleSettings.setLocale(cas.$1));
         await _monter(
           tester,
-          _Config(<String, Object?>{_cle: true}),
-          taille: Size(cas.$2, 900),
+          _Config(<String, Object?>{
+            _cle: true,
+            clePlacementAvis: true,
+            clePlacementAttente: 30,
+            clePlacementJournee: 360,
+            clePlacementEcart: 240,
+          }),
+          taille: Size(cas.$2, cas.$2 < 600 ? 1700 : 900),
         );
         await capturerVue(
           tester,

@@ -1,25 +1,11 @@
 // Un seul seuil d'ouverture, le reglage groupe.minimum_lancement, lu du serveur
 // ; jamais une valeur de l'ecran.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 
 void main() {
-  test('le creneau lit le minimum rendu par le serveur', () {
-    final GroupeCreneau g = GroupeCreneau.depuisJson(const <String, dynamic>{
-      'cle': 'c',
-      'nb_demandes': 3,
-      'seuil': 4,
-      'seuil_atteint': false,
-      'creer_possible': false,
-      'demandes': <Object?>[],
-    });
-    expect(g.seuil, 4);
-    expect(g.creerPossible, isFalse);
-  });
-
   test('sans regles du serveur, le repli du minimum est 4', () {
     final ReglesAcademie r = ReglesAcademie.depuisJson(
       const <String, dynamic>{},

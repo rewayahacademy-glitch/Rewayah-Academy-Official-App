@@ -27,7 +27,6 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
-import 'package:rewayah_academy/features/attente_classe/frise_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/libelles_attente.dart';
 import 'package:rewayah_academy/features/attente_classe/me_presenter_page.dart';
 import 'package:rewayah_academy/features/attente_classe/presentation_familles_page.dart';
@@ -124,7 +123,7 @@ void main() {
         await tester.tap(_cle('carte-attente-voir-d1'));
         await stabiliser(tester);
         expect(lieu(routeur), Routes.tuteurAttenteDemande('d1'));
-        expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
+        expect(_cle('placer-attendu'), findsOneWidget);
         expect(find.text(t.suiviAttente.titre), findsWidgets);
       },
     );
@@ -139,7 +138,7 @@ void main() {
         routeur.go(Routes.tuteurDemandes);
         await stabiliser(tester);
         expect(lieu(routeur), Routes.tuteurAttenteDemande('d1'));
-        expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
+        expect(_cle('placer-attendu'), findsOneWidget);
       },
     );
 
@@ -196,7 +195,7 @@ void main() {
           surcharges: _suivi(<SuiviAttente>[suiviDeTest(delai: delaiDeTest())]),
         );
         expect(lieu(routeur), Routes.tuteurDemande('d1'));
-        expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
+        expect(_cle('placer-attendu'), findsOneWidget);
         expect(find.byType(FriseDemandePage), findsNothing);
       },
     );
@@ -206,7 +205,7 @@ void main() {
       (WidgetTester tester) async {
         await monterRouteur(tester, Routes.tuteurDemande('d1'));
         expect(find.byType(FriseDemandePage), findsOneWidget);
-        expect(find.byKey(FriseAttente.cleEtape(5)), findsNothing);
+        expect(_cle('placer-attendu'), findsNothing);
       },
     );
 
@@ -250,7 +249,7 @@ void main() {
       await tester.tap(_cle('carte-attente-voir-d1'));
       await stabiliser(tester);
       expect(lieu(routeur), Routes.eleveAdulteAttenteDemande('d1'));
-      expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
+      expect(_cle('placer-attendu'), findsOneWidget);
     });
   });
 
@@ -276,7 +275,7 @@ void main() {
       );
       await stabiliser(tester);
       expect(lieu(routeur), Routes.eleveAdulteAttenteDemande('d1'));
-      expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
+      expect(_cle('placer-attendu'), findsOneWidget);
       expect(find.text(t.suiviAttente.titre), findsWidgets);
     });
 
@@ -290,7 +289,7 @@ void main() {
         routeur.go(Routes.tuteurDemandes);
         await stabiliser(tester);
         expect(lieu(routeur), Routes.tuteurAttenteDemande('d1'));
-        expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
+        expect(_cle('placer-attendu'), findsOneWidget);
       },
     );
 
@@ -306,7 +305,7 @@ void main() {
       await stabiliser(tester);
       expect(lieu(routeur), Routes.tuteurAttenteDemande('d1'));
       expect(lieu(routeur), isNot(Routes.accesRefuse));
-      expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
+      expect(_cle('placer-attendu'), findsOneWidget);
     });
   });
 

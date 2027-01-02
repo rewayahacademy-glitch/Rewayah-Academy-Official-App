@@ -17,7 +17,6 @@ import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -30,7 +29,6 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
-import 'package:rewayah_academy/features/admin_demandes_creneaux/demandes_creneaux_page.dart';
 import 'package:rewayah_academy/features/admin_dossiers/dossiers_page.dart';
 import 'package:rewayah_academy/features/admin_tableau/tableau_de_bord_page.dart';
 import 'package:rewayah_academy/features/appareils/ajouter_enfant_page.dart';
@@ -47,12 +45,14 @@ import 'package:rewayah_academy/features/eleve_connexion/eleve_connexion_page.da
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/inscription/inscription_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/placer/eleves_a_placer_page.dart';
+import 'package:rewayah_academy/features/placer/placer_eleve_page.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/revue_groupe/revue_groupe_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
+import '../features/placer/faux_placer.dart';
 import '../features/point_seance/faux_point_seance.dart';
-import '../support/faux_demandes_creneaux.dart';
 import '../support/harnais.dart';
 import '../support/horloge_fictive.dart';
 
@@ -378,7 +378,6 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
         sourceSessionProvider.overrideWithValue(
           FausseSourceSession(_sessionEnseignant),
         ),
-        serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
         monHorlogeDeTest(),
         servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
         serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
@@ -411,7 +410,6 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
         ),
         monHorlogeDeTest(),
         servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-        serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
         serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
         servicePriereProvider.overrideWithValue(FauxServicePriere()),
         // Depuis le pivot du 19 septembre 2026, la Journee lit le service
@@ -570,10 +568,21 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
     ),
   ),
   _EcranAVerifier(
-    'CY-E1',
+    'A-PLACER',
     (TextDirection d, double e) => hote(
-      _enveloppe(const DemandesCreneauxPage(), direction: d, echelleTexte: e),
-      surcharges: surchargesDemandesCreneaux(FauxDemandesCreneaux()),
+      _enveloppe(const ElevesAPlacerPage(), direction: d, echelleTexte: e),
+      surcharges: surchargesPlacer(FauxPlacer(liste: listeAPlacer())),
+    ),
+  ),
+  _EcranAVerifier(
+    'PLACER-ELEVE',
+    (TextDirection d, double e) => hote(
+      _enveloppe(
+        const PlacerElevePage(eleveId: 'yacine'),
+        direction: d,
+        echelleTexte: e,
+      ),
+      surcharges: surchargesPlacer(FauxPlacer(choix: choixEnseignant())),
     ),
   ),
 ];
@@ -614,13 +623,13 @@ void main() {
   final List<_EcranAVerifier> ecrans = _ecrans();
 
   test(
-    'vingt-trois ecrans reels sont couverts, un par identifiant du catalogue',
+    'vingt-quatre ecrans reels sont couverts, un par identifiant du catalogue',
     () {
       // Garde-fou : un ecran ajoute au catalogue sans entree ici passerait
       // inapercu, comme `catalogue_galerie_test.dart` le fait deja pour les
       // composants.
-      expect(ecrans.length, 23);
-      expect(ecrans.map((_EcranAVerifier e) => e.nom).toSet().length, 23);
+      expect(ecrans.length, 24);
+      expect(ecrans.map((_EcranAVerifier e) => e.nom).toSet().length, 24);
     },
   );
 

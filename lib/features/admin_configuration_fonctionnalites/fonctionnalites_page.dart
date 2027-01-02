@@ -11,9 +11,11 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/carte_lignes.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/sous_navigation_domaine.dart';
 import 'ligne_placement_direct.dart';
+import 'reglages_placement.dart';
 
 /// Exemple donne par le contrat lui-meme : « Activer les cours
 /// multi-participants -> Configuration > Fonctionnalites ». Le plafond de
@@ -76,38 +78,57 @@ class _Corps extends StatelessWidget {
     String erreurEcriture(String message) =>
         t.admin.fonctionnalites.erreurEcriture(message: message);
 
-    return CarteLignes(
-      lignes: <Widget>[
-        ConfigLigneBooleenne(
-          titre: t.admin.fonctionnalites.multiParticipants,
-          description: t.admin.fonctionnalites.multiParticipantsDetail,
-          cle: 'allow_multi_participant_sessions',
-          valeur: v['allow_multi_participant_sessions']?.versBooleen ?? false,
-          erreurEcriture: erreurEcriture,
-          onEcrit: onEcrit,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        CarteLignes(
+          lignes: <Widget>[
+            ConfigLigneBooleenne(
+              titre: t.admin.fonctionnalites.multiParticipants,
+              description: t.admin.fonctionnalites.multiParticipantsDetail,
+              cle: 'allow_multi_participant_sessions',
+              valeur:
+                  v['allow_multi_participant_sessions']?.versBooleen ?? false,
+              erreurEcriture: erreurEcriture,
+              onEcrit: onEcrit,
+            ),
+            ConfigLigneEntiere(
+              titre: t.admin.fonctionnalites.participantsMax,
+              description: t.admin.fonctionnalites.participantsMaxDetail,
+              cle: 'max_participants_per_session',
+              valeur: v['max_participants_per_session']?.versEntier ?? 0,
+              affichage: (int n) =>
+                  t.admin.fonctionnalites.uniteNombre(n: '$n'),
+              champValeur: t.admin.fonctionnalites.champValeur,
+              envoyer: t.admin.fonctionnalites.envoyer,
+              valeurInvalide: t.admin.fonctionnalites.valeurInvalide,
+              erreurEcriture: erreurEcriture,
+              onEcrit: onEcrit,
+            ),
+          ],
         ),
-        // Une cle jamais lue vaut vrai : c'est le defaut de la base (`ge_placement_refus`).
-        ConfigLigneBooleenne(
-          titre: t.admin.fonctionnalites.photoEnfant,
-          description: t.admin.fonctionnalites.photoEnfantDetail,
-          cle: 'placement.photo_enfant_obligatoire',
-          valeur: v['placement.photo_enfant_obligatoire']?.valeur != false,
-          erreurEcriture: erreurEcriture,
-          onEcrit: onEcrit,
-        ),
-        // VT-D : l'interrupteur de la vitrine, lu du serveur (`lire_reglages_vitrine`).
-        const LignePlacementDirect(),
-        ConfigLigneEntiere(
-          titre: t.admin.fonctionnalites.participantsMax,
-          description: t.admin.fonctionnalites.participantsMaxDetail,
-          cle: 'max_participants_per_session',
-          valeur: v['max_participants_per_session']?.versEntier ?? 0,
-          affichage: (int n) => t.admin.fonctionnalites.uniteNombre(n: '$n'),
-          champValeur: t.admin.fonctionnalites.champValeur,
-          envoyer: t.admin.fonctionnalites.envoyer,
-          valeurInvalide: t.admin.fonctionnalites.valeurInvalide,
-          erreurEcriture: erreurEcriture,
-          onEcrit: onEcrit,
+        Ecart.vXxl,
+        SectionHeader(titre: t.placer.reglages.titre),
+        Ecart.vMd,
+        CarteLignes(
+          lignes: <Widget>[
+            // Une cle jamais lue vaut vrai : c'est le defaut de la base (`ge_placement_refus`).
+            ConfigLigneBooleenne(
+              titre: t.admin.fonctionnalites.photoEnfant,
+              description: t.admin.fonctionnalites.photoEnfantDetail,
+              cle: 'placement.photo_enfant_obligatoire',
+              valeur: v['placement.photo_enfant_obligatoire']?.valeur != false,
+              erreurEcriture: erreurEcriture,
+              onEcrit: onEcrit,
+            ),
+            // VT-D : l'interrupteur de la vitrine, lu du serveur (`lire_reglages_vitrine`).
+            const LignePlacementDirect(),
+            ...lignesReglagesPlacement(
+              valeurs: v,
+              erreurEcriture: erreurEcriture,
+              onEcrit: onEcrit,
+            ),
+          ],
         ),
       ],
     );

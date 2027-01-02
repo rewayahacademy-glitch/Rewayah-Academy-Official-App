@@ -4,14 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/widgets/menu_actions.dart';
-import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_pedagogie_evaluations/evaluations_page.dart';
 
 import '../features/support_form_l2.dart';
 import 'outil_capture.dart';
 
-enum _Feuille { creation, ajout, evaluation }
+enum _Feuille { evaluation }
 
 Future<void> _ouvrir(
   WidgetTester tester,
@@ -24,9 +22,7 @@ Future<void> _ouvrir(
   );
   await tester.pumpWidget(
     hoteCapture(
-      feuille == _Feuille.evaluation
-          ? const EvaluationsPage()
-          : const ClassesPage(),
+      const EvaluationsPage(),
       surcharges: surcharges,
       themeMode: mode,
       echelleTexte: echelle,
@@ -34,22 +30,12 @@ Future<void> _ouvrir(
   );
   await stabiliser(tester);
   switch (feuille) {
-    case _Feuille.creation:
-      await tester.tap(find.byKey(ClassesPage.cleCreer));
-    case _Feuille.ajout:
-      await tester.tap(find.byType(MenuActions).first);
-      await stabiliser(tester);
-      await tester.tap(find.text(t.admin.groupes.actionAjouter).last);
     case _Feuille.evaluation:
       await tester.tap(find.text(t.admin.evaluations.planifier).first);
   }
   await stabiliser(tester);
   // Un choix fait : l'etat retenu se voit sur la carte.
-  final Finder carte = find.byKey(
-    ValueKey<String>(
-      feuille == _Feuille.creation ? 'personne-t-yacine' : 'personne-e-ines',
-    ),
-  );
+  final Finder carte = find.byKey(const ValueKey<String>('personne-e-ines'));
   await tester.ensureVisible(carte);
   await stabiliser(tester);
   await tester.tap(carte);
@@ -66,10 +52,7 @@ void main() {
     const EdgeInsets zone = EdgeInsets.only(top: 47, bottom: 34);
 
     for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
-      for (final _Feuille feuille in <_Feuille>[
-        _Feuille.creation,
-        _Feuille.evaluation,
-      ]) {
+      for (final _Feuille feuille in <_Feuille>[_Feuille.evaluation]) {
         testWidgets('390x844 @3, ${feuille.name}, ${mode.name}', (
           WidgetTester tester,
         ) async {

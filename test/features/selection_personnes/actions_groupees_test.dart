@@ -4,16 +4,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_saisis.dart';
 import 'package:rewayah_academy/core/documents/liste_imprimee.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
 import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
-import 'package:rewayah_academy/features/admin_inscriptions/panneaux_groupes.dart';
 import 'package:rewayah_academy/features/listes_imprimees/feuille_liste.dart';
 import 'package:rewayah_academy/features/selection_personnes/actions_groupees.dart';
 import 'package:rewayah_academy/features/selection_personnes/barre_choix.dart';
@@ -155,19 +156,20 @@ void main() {
 
     testWidgets('eleves, $ou : « Ajouter a une classe » nomme ceux qui en ont '
         'deja une, et place les autres', (WidgetTester tester) async {
-      final Releve r = await _liste('eleves').monter(tester, taille);
+      await _liste('eleves').monter(tester, taille);
       await _cocher(tester, <int>[0, 1, 2]);
       await toucherActionDeLaBarre(tester, null, t.choisir.actions.classe);
       expect(_exclues(tester), contains(personne(1)));
       expect(_exclues(tester), isNot(contains(personne(0))));
       await tester.tap(find.byKey(cleContinuer));
       await laisser(tester);
-      expect(find.byType(PanneauPlacerGroupe), findsOneWidget);
-      await tester.ensureVisible(find.byKey(PanneauPlacerGroupe.clePlacer));
-      await laisser(tester, fois: 2);
-      await tester.tap(find.byKey(PanneauPlacerGroupe.clePlacer));
-      await laisser(tester);
-      expect(r.placements.gestes, isNotEmpty);
+      // Deux eleves a placer : la page de ceux qui attendent.
+      expect(
+        GoRouter.of(tester.element(find.byType(Scaffold).last))
+            .state
+            .matchedLocation,
+        RoutesGestionEleves.aPlacer,
+      );
     });
   }
 

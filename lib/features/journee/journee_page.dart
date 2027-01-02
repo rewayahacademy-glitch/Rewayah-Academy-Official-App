@@ -131,9 +131,11 @@ import '../com_communaute/entree_communaute.dart';
 import '../fiche_groupe/preparation_seance.dart'
     show PreparationSeance, preparationSeanceProvider;
 import '../installer/installer_page.dart' show LienInstallerApplication;
+import '../placer/eleves_proposes.dart';
 import '../remplacements/remplacements_page.dart'
     show titreRemplacementPreparation, titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
+import '../semaine/lien_semaine.dart';
 import '../tc_espace_groupe/carte_session.dart' show EmplacementEntreeVue;
 import 'absence_remplacement_vue.dart';
 import 'avant_de_rentrer.dart' show effectifLisible;
@@ -862,6 +864,14 @@ class _Composition extends StatelessWidget {
       ?reportees,
       ?cahiers,
     ];
+    // Un eleve propose, juste apres un remplacement urgent. Il porte son
+    // propre espace : sans proposition, la page ne bouge pas.
+    final int rang = urgent == null ? 0 : 1;
+    pile[rang] = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[const ElevesProposes(), pile[rang]],
+    );
     final List<Widget> volet = <Widget>[maJournee, ?signaux];
     Widget empiler(List<Widget> blocs, double ecart) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1758,6 +1768,12 @@ class _MaJournee extends ConsumerWidget {
                   ),
                 ],
               ],
+              // La journee, puis la suite : tous ses cours, jour par jour.
+              Ecart.vSm,
+              LienSemaine(
+                libelle: t.semaine.mienne,
+                chemin: Routes.enseignantSemaine,
+              ),
               // La ligne « Communaute enseignants », dans ce bloc toujours
               // rendu, jamais un cinquieme bloc (K-42). Rien tant que la
               // Communaute ne repond pas : son filet avec elle.

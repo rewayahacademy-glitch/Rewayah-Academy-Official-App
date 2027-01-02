@@ -3,7 +3,6 @@
 // Regles.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -13,25 +12,18 @@ import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/cours_individuel_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_cours_individuel.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
-import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
-import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/planning/heures_classe.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
-import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
-import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/core/widgets/champ_date.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
-import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/cours_individuel_classe.dart';
 import 'package:rewayah_academy/features/admin_groupes/dossier_classe_sections.dart';
@@ -47,15 +39,11 @@ import '../../support/routes_classes_admin.dart';
 import '../support_form_l2.dart';
 
 const Montant _prix79 = Montant(7900, 'USD');
-const Montant _prix85 = Montant(8500, 'USD');
 const String _id = 'cours-1';
 
 /// Le serveur des cours individuels, en memoire.
 class _FauxCours implements PortCoursIndividuel {
-  _FauxCours({this.absent = false, this.echec});
-
-  /// Un serveur d'avant la migration.
-  final bool absent;
+  _FauxCours({this.echec});
 
   /// Leve au changement de prix.
   final Exception? echec;
@@ -96,17 +84,7 @@ class _FauxCours implements PortCoursIndividuel {
   crees = <({Montant prix, List<Creneau> creneaux, List<int?> durees})>[];
 
   @override
-  Future<DepartCoursIndividuel> depart() async => absent
-      ? throw const CapaciteIndisponible(dependanceIndividuel)
-      : const DepartCoursIndividuel(
-          prix: _prix79,
-          prixAdulte: _prix85,
-          dureeMinutes: 45,
-          seancesParSemaine: 3,
-        );
-
-  @override
-  Future<CoursIndividuel?> lire(String classeId) async => absent ? null : cours;
+  Future<CoursIndividuel?> lire(String classeId) async => cours;
 
   @override
   Future<CoursIndividuel> fixerPrix(String classeId, Montant prix) async {
@@ -117,19 +95,6 @@ class _FauxCours implements PortCoursIndividuel {
       enseignantHeure: cours.enseignantHeure,
       suivant: (prix: prix, des: cours.effetLe),
     );
-  }
-
-  @override
-  Future<String> creer({
-    required String? teacherId,
-    required TypePublicGroupe type,
-    required GenreClasse genre,
-    required List<Creneau> creneaux,
-    required List<int?> durees,
-    required Montant prix,
-  }) async {
-    crees.add((prix: prix, creneaux: creneaux, durees: durees));
-    return _id;
   }
 }
 
@@ -174,62 +139,6 @@ Future<void> _presser(WidgetTester tester, Finder f) async {
 }
 
 Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
-
-/// Vrai quand la carte de choix [cle] se montre cochee.
-bool _retenue(WidgetTester tester, String cle) => tester
-    .widgetList<Semantics>(
-      find.descendant(of: _cle(cle), matching: find.byType(Semantics)),
-    )
-    .any((Semantics s) => s.properties.checked ?? false);
-
-Future<void> _heure(WidgetTester tester, String champ, int heure) async {
-  await _presser(tester, _cle(champ));
-  await _presser(
-    tester,
-    find
-        .text(
-          t.admin.groupes.formulaire.heureValeur(
-            heure: heureClasseDeuxChiffres(heure),
-          ),
-        )
-        .last,
-  );
-}
-
-Future<void> _ouvrirCreation(
-  WidgetTester tester,
-  _FauxCours cours,
-  FauxCreationClasse creation, {
-  Size taille = const Size(1440, 1600),
-}) async {
-  _vue(tester, taille);
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: <Override>[
-        ...surchargesFormL2(comptes: FauxComptesFormL2(comptesFormL2)),
-        portEnseignantsClasseProvider.overrideWithValue(
-          FauxEnseignantsClasse(const <EnseignantPropose>[]),
-        ),
-        portCreationClasseProvider.overrideWithValue(creation),
-        portCoursIndividuelProvider.overrideWithValue(cours),
-        serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
-      ],
-      child: TranslationProvider(
-        child: Builder(
-          builder: (BuildContext context) => MaterialApp(
-            theme: AppTheme.pour(InterfaceMode.standard, Brightness.light),
-            locale: TranslationProvider.of(context).flutterLocale,
-            supportedLocales: AppLocaleUtils.supportedLocales,
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            home: const ClassesPage(),
-          ),
-        ),
-      ),
-    ),
-  );
-  await tester.pumpAndSettle();
-  await _presser(tester, find.byKey(ClassesPage.cleCreer));
-}
 
 Future<void> _ouvrirClasse(
   WidgetTester tester,
@@ -293,101 +202,52 @@ void main() {
       });
     }
 
-    test(
-      'valeurs de depart, cours, prix a venir et part de l\'enseignant',
-      () async {
-        final DepartCoursIndividuel depart = await port(
-          (_) => <String, Object?>{
-            'devise': 'USD',
-            'prix_mineur': 7900,
-            'duree_minutes': 30,
-            'seances_par_semaine': 2,
-          },
-        ).depart();
-        expect(depart.prix, _prix79);
-        // Un serveur d'avant n'a qu'un prix : il vaut pour tous.
-        expect(depart.prixPour(TypePublicGroupe.adulte), _prix79);
-        expect(appels.single.$2, <String, Object?>{'p_classe': null});
+    test('cours, prix a venir et part de l\'enseignant', () async {
+      final CoursIndividuel? cours = await port(
+        (_) => <String, Object?>{
+          'devise': 'USD',
+          'prix_mineur': 7900,
+          'prix_suivant_mineur': 8900,
+          'prix_suivant_le': '2027-01-01',
+          'effet_le': '2027-01-01',
+          'page_ouverte': true,
+          'enseignant_heure_mineur': 820,
+        },
+      ).lire(_id);
+      expect(cours!.enseignantHeure, const Montant(820, 'USD'));
+      expect(cours.suivant!.prix, const Montant(8900, 'USD'));
+      expect(cours.suivant!.des, DateTime(2027));
+      expect(cours.effetLe, DateTime(2027));
+      expect(cours.pageOuverte, isTrue);
 
-        final DepartCoursIndividuel deux = await port(
-          (_) => <String, Object?>{
-            'devise': 'USD',
-            'prix_mineur': 7900,
-            'prix_adulte_mineur': 8500,
-            'duree_minutes': 45,
-            'seances_par_semaine': 3,
-          },
-        ).depart();
-        expect(deux.prixPour(TypePublicGroupe.enfant), _prix79);
-        expect(deux.prixPour(TypePublicGroupe.adulte), _prix85);
+      // Le premier mois n'a pas encore de date : aucun mois n'est invente.
+      final CoursIndividuel? attend = await port(
+        (_) => <String, Object?>{
+          'devise': 'USD',
+          'prix_mineur': 7900,
+          'effet_le': null,
+          'apres_premier_mois': true,
+          'page_ouverte': false,
+          'prix_suivant_mineur': 9900,
+          'prix_suivant_le': null,
+        },
+      ).lire(_id);
+      expect(attend!.effetLe, isNull);
+      expect(attend.suivant!.prix, const Montant(9900, 'USD'));
+      expect(attend.suivant!.des, isNull);
+      expect(attend.peutAvancer, isFalse);
 
-        final CoursIndividuel? cours = await port(
-          (_) => <String, Object?>{
-            'devise': 'USD',
-            'prix_mineur': 7900,
-            'prix_suivant_mineur': 8900,
-            'prix_suivant_le': '2027-01-01',
-            'effet_le': '2027-01-01',
-            'page_ouverte': true,
-            'enseignant_heure_mineur': 820,
-          },
-        ).lire(_id);
-        expect(cours!.enseignantHeure, const Montant(820, 'USD'));
-        expect(cours.suivant!.prix, const Montant(8900, 'USD'));
-        expect(cours.suivant!.des, DateTime(2027));
-        expect(cours.effetLe, DateTime(2027));
-        expect(cours.pageOuverte, isTrue);
+      // Un serveur d'avant ne dit pas pourquoi : rien n'est affirme.
+      final CoursIndividuel? avant = await port(
+        (_) => <String, Object?>{
+          'devise': 'USD',
+          'prix_mineur': 7900,
+          'effet_le': '2027-01-01',
+        },
+      ).lire(_id);
+      expect(avant!.pageOuverte, isFalse);
 
-        // Le premier mois n'a pas encore de date : aucun mois n'est invente.
-        final CoursIndividuel? attend = await port(
-          (_) => <String, Object?>{
-            'devise': 'USD',
-            'prix_mineur': 7900,
-            'effet_le': null,
-            'apres_premier_mois': true,
-            'page_ouverte': false,
-            'prix_suivant_mineur': 9900,
-            'prix_suivant_le': null,
-          },
-        ).lire(_id);
-        expect(attend!.effetLe, isNull);
-        expect(attend.suivant!.prix, const Montant(9900, 'USD'));
-        expect(attend.suivant!.des, isNull);
-        expect(attend.peutAvancer, isFalse);
-
-        // Un serveur d'avant ne dit pas pourquoi : rien n'est affirme.
-        final CoursIndividuel? avant = await port(
-          (_) => <String, Object?>{
-            'devise': 'USD',
-            'prix_mineur': 7900,
-            'effet_le': '2027-01-01',
-          },
-        ).lire(_id);
-        expect(avant!.pageOuverte, isFalse);
-
-        expect(await port((_) => null).lire(_id), isNull);
-      },
-    );
-
-    test('la creation envoie les creneaux, leur duree et le prix', () async {
-      await port((_) => _id).creer(
-        teacherId: null,
-        type: TypePublicGroupe.adulte,
-        genre: GenreClasse.femmes,
-        creneaux: const <Creneau>[
-          Creneau(jour: 1, heure: 18, minute: 30, fuseau: 'Asia/Riyadh'),
-          Creneau(jour: 4, heure: 18, fuseau: 'Asia/Riyadh'),
-        ],
-        durees: <int?>[30, 30],
-        prix: _prix79,
-      );
-      expect(appels.single.$1, 'creer_cours_individuel');
-      expect(appels.single.$2!['p_prix_mineur'], 7900);
-      expect(appels.single.$2!['p_timezone_iana'], 'Asia/Riyadh');
-      expect(appels.single.$2!['p_creneaux'], <Map<String, int>>[
-        <String, int>{'jour': 1, 'heure': 18, 'minute': 30, 'duree': 30},
-        <String, int>{'jour': 4, 'heure': 18, 'duree': 30},
-      ]);
+      expect(await port((_) => null).lire(_id), isNull);
     });
 
     test(
@@ -406,96 +266,11 @@ void main() {
           port(
             (_) =>
                 throw const PostgrestException(message: 'x', code: 'PGRST202'),
-          ).depart(),
+          ).lire(_id),
           throwsA(isA<CapaciteIndisponible>()),
         );
       },
     );
-  });
-
-  group('creation', () {
-    testWidgets('un cours individuel : trois creneaux de 45 minutes, aucune '
-        'place a choisir, 79 dollars au depart, prix change avant l\'envoi', (
-      WidgetTester tester,
-    ) async {
-      final _FauxCours cours = _FauxCours();
-      final FauxCreationClasse creation = FauxCreationClasse();
-      await _ouvrirCreation(
-        tester,
-        cours,
-        creation,
-        taille: const Size(1440, 2600),
-      );
-      expect(find.text(t.admin.groupes.formulaire.titreSeuil), findsOneWidget);
-      expect(find.byType(ChoixPrixCours), findsNothing);
-      // Les choix de depart se voient : une classe, d'enfants.
-      expect(_retenue(tester, 'classe-format-groupe'), isTrue);
-      expect(_retenue(tester, 'classe-public-enfant'), isTrue);
-
-      await _presser(tester, _cle('classe-format-individuel'));
-      expect(find.text(t.admin.groupes.formulaire.titreSeuil), findsNothing);
-      expect(find.byType(ChoixPrixCours), findsOneWidget);
-      expect(_cle('classe-autre-3-retirer'), findsOneWidget);
-
-      await _presser(tester, _cle('classe-genre-femmes'));
-      await _presser(tester, _cle('classe-enseignant-sans'));
-      await _presser(tester, _cle('classe-jour-1'));
-      await _heure(tester, 'classe-heure', 18);
-      await _presser(tester, _cle('classe-autre-2-jour-4'));
-      await _heure(tester, 'classe-autre-2-heure', 18);
-      await _presser(tester, _cle('classe-autre-3-jour-6'));
-      await _heure(tester, 'classe-autre-3-heure', 18);
-      await _presser(tester, find.byKey(SelecteurEntier.clePuce(89)));
-      await _presser(tester, find.text(i.creer));
-
-      expect(creation.creations, isEmpty);
-      expect(cours.crees.single.prix, const Montant(8900, 'USD'));
-      expect(cours.crees.single.durees, <int?>[45, 45, 45]);
-      expect(
-        <int>[for (final Creneau c in cours.crees.single.creneaux) c.jour],
-        <int>[1, 4, 6],
-      );
-    });
-
-    testWidgets(
-      'le prix suit le public, sauf un prix choisi par la direction',
-      (WidgetTester tester) async {
-        await _ouvrirCreation(tester, _FauxCours(), FauxCreationClasse());
-        Montant prix() =>
-            tester.widget<ChoixPrixCours>(find.byType(ChoixPrixCours)).prix;
-        await _presser(tester, _cle('classe-format-individuel'));
-        expect(prix(), _prix79);
-        await _presser(tester, _cle('classe-public-adulte'));
-        expect(prix(), _prix85);
-        await _presser(tester, find.byKey(SelecteurEntier.clePuce(95)));
-        await _presser(tester, _cle('classe-public-enfant'));
-        expect(prix(), const Montant(9500, 'USD'));
-      },
-    );
-
-    testWidgets('revenir a une classe de groupe rend la feuille d\'avant', (
-      WidgetTester tester,
-    ) async {
-      await _ouvrirCreation(tester, _FauxCours(), FauxCreationClasse());
-      await _presser(tester, _cle('classe-format-individuel'));
-      await _presser(tester, _cle('classe-format-groupe'));
-      expect(find.text(t.admin.groupes.formulaire.titreSeuil), findsOneWidget);
-      expect(find.byType(ChoixPrixCours), findsNothing);
-      expect(_cle('classe-autre-2-retirer'), findsNothing);
-      expect(find.text(t.admin.groupes.creerEnvoyer), findsOneWidget);
-    });
-
-    testWidgets('serveur d\'avant la migration : aucun choix de format', (
-      WidgetTester tester,
-    ) async {
-      await _ouvrirCreation(
-        tester,
-        _FauxCours(absent: true),
-        FauxCreationClasse(),
-      );
-      expect(find.text(i.formatTitre), findsNothing);
-      expect(find.text(t.admin.groupes.formulaire.titreSeuil), findsOneWidget);
-    });
   });
 
   group('page de la classe', () {
@@ -772,19 +547,6 @@ void main() {
         ]) {
       testWidgets(nom, (WidgetTester tester) async {
         await tester.runAsync(() => LocaleSettings.setLocale(langue));
-        await _ouvrirCreation(
-          tester,
-          _FauxCours(),
-          FauxCreationClasse(),
-          taille: taille,
-        );
-        await _presser(tester, _cle('classe-format-individuel'));
-        await capturerVue(tester, 'creation-format-$nom');
-        await tester.ensureVisible(find.byType(ChoixPrixCours));
-        await tester.pumpAndSettle();
-        await capturerVue(tester, 'creation-prix-$nom');
-
-        await tester.pumpWidget(const SizedBox());
         await _ouvrirClasse(
           tester,
           _FauxCours(),

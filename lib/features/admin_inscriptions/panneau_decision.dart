@@ -5,17 +5,20 @@
 // phrase (K-59), chaque geste a sa cle d'idempotence, gardee pour les nouveaux
 // essais.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
-import '../../core/gestion_eleves/port_placement.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -25,8 +28,6 @@ import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../admin_admissions/ligne_whatsapp_direction.dart';
 import 'libelles_inscriptions.dart';
-import 'panneaux_groupes.dart';
-import 'selecteur_classes.dart';
 
 /// Les modeles d'un refus, dans l'ordre propose (liste fermee du serveur,
 /// `private.candidature_modeles_message`).
@@ -39,8 +40,6 @@ const List<String> modelesRefus = <String>[
 
 enum _Vue {
   resume,
-  accepterPlacer,
-  placer,
   refuser,
   precisions,
   ecrire,
@@ -74,10 +73,9 @@ class PanneauDecision extends ConsumerStatefulWidget {
     'decision-accepter',
   );
 
-  /// La cle de « Accepter et placer » (tests).
-  static const ValueKey<String> cleAccepterPlacer = ValueKey<String>(
-    'decision-accepter-placer',
-  );
+  /// Le bouton qui ouvre « Placer » pour un eleve accepte.
+  static ValueKey<String> clePlacer(String eleve) =>
+      ValueKey<String>('decision-placer-$eleve');
 
   @override
   ConsumerState<PanneauDecision> createState() => _EtatPanneauDecision();
@@ -90,10 +88,8 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
   final TextEditingController _sujet = TextEditingController();
   final TextEditingController _message = TextEditingController();
   final Map<_Vue, String> _cles = <_Vue, String>{};
-  final Map<String, String?> _choix = <String, String?>{};
   bool _envoi = false;
   String? _erreur;
-  ResultatPlacements? _resultat;
 
   LigneArrivee get _l => widget.ligne;
   CapacitesDirection get _cap => widget.capacites;
@@ -109,7 +105,6 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
   void _aller(_Vue v) => setState(() {
     _vue = v;
     _erreur = null;
-    _resultat = null;
   });
 
   String _cle(_Vue v) => _cles.putIfAbsent(v, () => const Uuid().v4());
@@ -163,134 +158,6 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
         .accepter(_l.aDemande(), cle: _cle(_Vue.resume));
     return t.ge.inscriptions.gestes.fait(nom: _l.nom);
   }, vue: _Vue.resume);
-
-  List<PlacementApprenant> get _placementsApprenants => <PlacementApprenant>[
-    for (final ApprenantArrivee a in _l.apprenants)
-      if (_choix[a.id] case final String classe)
-        PlacementApprenant(apprenant: a.id, classe: classe),
-  ];
-
-  String _prenomApprenant(String? id) {
-    for (final ApprenantArrivee a in _l.apprenants) {
-      if (a.id == id || a.eleveId == id) return a.detail.prenom;
-    }
-    return '';
-  }
-
-  Future<void> _accepterEtPlacer() async {
-    if (ref.read(horsLigneProvider).value ?? false) {
-      setState(() => _erreur = t.admissions.horsLigne);
-      return;
-    }
-    setState(() {
-      _envoi = true;
-      _erreur = null;
-    });
-    try {
-      final ResultatPlacements r = await ref
-          .read(portPlacementProvider)
-          .accepterEtPlacer(
-            _l.id,
-            _l.version,
-            _placementsApprenants,
-            motif: t.ge.inscriptions.gestes.motifAccepterPlacer,
-            cle: _cle(_Vue.accepterPlacer),
-          );
-      _cles.remove(_Vue.accepterPlacer);
-      if (!mounted) return;
-      if (r.code == 'fait') {
-        widget.onFait((
-          message: t.ge.inscriptions.gestes.fait(nom: _l.nom),
-          nature: NatureAvis.reussite,
-        ));
-        setState(() => _vue = _Vue.resume);
-      } else {
-        // L'acceptation est faite ; au moins un placement est refuse.
-        setState(() => _resultat = r);
-        // Des refus : un echec qui reste, jamais une coche.
-        widget.onFait((
-          message: phraseCode('fait_partiel', <String, Object?>{
-            'places': r.places,
-            'refuses': r.refuses,
-          }),
-          nature: NatureAvis.echec,
-        ));
-      }
-    } on Object catch (e) {
-      if (mounted) setState(() => _erreur = phraseEchec(e));
-    } finally {
-      if (mounted) setState(() => _envoi = false);
-    }
-  }
-
-  Future<void> _placer() async {
-    final List<PlacementEleve> lignes = <PlacementEleve>[
-      for (final ApprenantArrivee a in _l.aPlacer)
-        if (_choix[a.eleveId!] case final String classe)
-          PlacementEleve(eleve: a.eleveId!, classe: classe),
-    ];
-    if (lignes.isEmpty) {
-      setState(() => _erreur = t.ge.placement.rienAChoisir);
-      return;
-    }
-    if (ref.read(horsLigneProvider).value ?? false) {
-      setState(() => _erreur = t.admissions.horsLigne);
-      return;
-    }
-    setState(() {
-      _envoi = true;
-      _erreur = null;
-    });
-    try {
-      final ResultatPlacements r = await ref
-          .read(portPlacementProvider)
-          .placerPlusieurs(
-            lignes,
-            motif: t.ge.inscriptions.gestes.motifPlacer,
-            cle: _cle(_Vue.placer),
-          );
-      if (!mounted) return;
-      // Un refus du geste entier rend une reponse sans aucune ligne : une
-      // erreur, dite par la phrase de son code.
-      if (!r.ok && r.places == 0 && r.refuses == 0) {
-        setState(() => _erreur = phraseCode(r.code));
-        return;
-      }
-      if (r.code == 'fait') {
-        _cles.remove(_Vue.placer);
-        widget.onFait((
-          message: phraseCode('fait'),
-          nature: NatureAvis.reussite,
-        ));
-        setState(() => _vue = _Vue.resume);
-      } else {
-        // Aucune demande n'est acceptee ici : le partiel a sa phrase.
-        final ResultatPlacements vu = r.code == 'fait_partiel'
-            ? ResultatPlacements(
-                ok: r.ok,
-                code: 'fait_partiel_groupe',
-                lignes: r.lignes,
-                places: r.places,
-                refuses: r.refuses,
-              )
-            : r;
-        setState(() => _resultat = vu);
-        if (r.places > 0) {
-          widget.onFait((
-            message: phraseCode('fait_partiel_groupe', <String, Object?>{
-              'places': r.places,
-              'refuses': r.refuses,
-            }),
-            nature: NatureAvis.echec,
-          ));
-        }
-      }
-    } on Object catch (e) {
-      if (mounted) setState(() => _erreur = phraseEchec(e));
-    } finally {
-      if (mounted) setState(() => _envoi = false);
-    }
-  }
 
   Future<void> _refuser() async {
     final a = t.admissions;
@@ -444,7 +311,6 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
     final TextTheme textes = Theme.of(context).textTheme;
     final Widget corps = switch (_vue) {
       _Vue.resume => _resume(textes),
-      _Vue.accepterPlacer || _Vue.placer => _placement(),
       _Vue.refuser => _refus(),
       _Vue.precisions => _formulairePrecisions(),
       _Vue.ecrire => _formulaireEmail(),
@@ -466,7 +332,6 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
     final bool traitable = _l.traitable;
     final bool acceptee = _l.acceptee;
     final bool refusee = _l.issue == 'refusee';
-    final bool places = _peutPlacer && _l.apprenants.isNotEmpty;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -481,29 +346,13 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
           Ecart.vMd,
         ],
         if (traitable && _peutDecider) ...<Widget>[
-          // Un seul bouton plein (K-56) : « Accepter et placer » quand la
-          // personne peut aussi placer, sinon « Accepter ».
-          if (places) ...<Widget>[
-            _plein(
-              PanneauDecision.cleAccepterPlacer,
-              d.gestes.accepterEtPlacer,
-              () => _aller(_Vue.accepterPlacer),
-            ),
-            Ecart.vSm,
-            _plein(
-              PanneauDecision.cleAccepter,
-              d.gestes.accepter,
-              _accepter,
-              enCours: _envoi,
-              niveau: NiveauAction.secondaire,
-            ),
-          ] else
-            _plein(
-              PanneauDecision.cleAccepter,
-              d.gestes.accepter,
-              _accepter,
-              enCours: _envoi,
-            ),
+          // Accepter, puis placer : deux gestes, le second a sa page.
+          _plein(
+            PanneauDecision.cleAccepter,
+            d.gestes.accepter,
+            _accepter,
+            enCours: _envoi,
+          ),
           Ecart.vSm,
           _texte(d.gestes.accepterConsequence),
           Ecart.vLg,
@@ -511,13 +360,22 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
           _texte(d.dossier.lectureSeule),
           Ecart.vMd,
         ],
-        if (acceptee && _l.aPlacer.isNotEmpty && places) ...<Widget>[
-          _plein(
-            const ValueKey<String>('decision-placer'),
-            d.gestes.placer,
-            () => _aller(_Vue.placer),
-          ),
-          Ecart.vLg,
+        if (acceptee && _peutPlacer && _l.aPlacer.isNotEmpty) ...<Widget>[
+          for (final (int i, ApprenantArrivee a) in _l.aPlacer.indexed)
+            if (a.eleveId case final String eleve) ...<Widget>[
+              _plein(
+                PanneauDecision.clePlacer(eleve),
+                t.placer.titreEleve(prenom: a.detail.prenom),
+                () => unawaited(
+                  context.push<void>(RoutesGestionEleves.placerPour(eleve)),
+                ),
+                niveau: i == 0
+                    ? NiveauAction.principale
+                    : NiveauAction.secondaire,
+              ),
+              Ecart.vSm,
+            ],
+          Ecart.vSm,
         ],
         if (refusee && _peutDecider && _annulable) ...<Widget>[
           _plein(
@@ -551,90 +409,6 @@ class _EtatPanneauDecision extends ConsumerState<PanneauDecision> {
           Text(d.whatsapp, style: textes.labelLarge),
           LigneWhatsappDirection(cible: (candidatureId: _l.id, profilId: null)),
         ],
-      ],
-    );
-  }
-
-  Widget _placement() {
-    final bool acceptation = _vue == _Vue.accepterPlacer;
-    final p = t.ge.placement;
-    final List<SujetAPlacer> sujets = acceptation
-        ? <SujetAPlacer>[
-            for (final ApprenantArrivee a in _l.apprenants)
-              SujetAPlacer(
-                cle: a.id,
-                prenom: a.detail.prenom,
-                apprenantId: a.id,
-                enfant: a.enfant,
-                photo: a.photo,
-              ),
-          ]
-        : <SujetAPlacer>[
-            for (final ApprenantArrivee a in _l.aPlacer)
-              SujetAPlacer(
-                cle: a.eleveId!,
-                prenom: a.detail.prenom,
-                eleveId: a.eleveId,
-                enfant: a.enfant,
-                photo: a.photo,
-              ),
-          ];
-    final ResultatPlacements? resultat = _resultat;
-    if (resultat != null) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            phraseCode(resultat.code, <String, Object?>{
-              'places': resultat.places,
-              'refuses': resultat.refuses,
-            }),
-            key: const ValueKey<String>('decision-resultat'),
-            style: Theme.of(context).textTheme.titleSmall,
-          ),
-          Ecart.vMd,
-          for (final LignePlacement l in resultat.lignes) ...<Widget>[
-            // Le gabarit de la langue (en arabe, ni l'espace insecable ni les
-            // deux-points a la francaise).
-            Text(
-              p.ligneEleve(
-                prenom: _prenomApprenant(l.apprenant ?? l.eleve),
-                resultat: l.ok
-                    ? phraseCode('fait')
-                    : p.resultatRefus(phrase: phraseCode(l.code)),
-              ),
-            ),
-            Ecart.vSm,
-          ],
-          Ecart.vMd,
-          if (!(resultat.code == 'aucun_place'))
-            _lien(t.commun.fermer, 'decision-fermer', _Vue.resume)
-          else
-            _retour(),
-        ],
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        _texte(p.contexte),
-        Ecart.vLg,
-        PileSelecteurs(
-          sujets: sujets,
-          preselection: !acceptation,
-          onChange: (String cle, String? classe) =>
-              setState(() => _choix[cle] = classe),
-        ),
-        Ecart.vXl,
-        _erreurWidget(),
-        _plein(
-          const ValueKey<String>('decision-placement-confirmer'),
-          acceptation ? p.confirmer : p.confirmerPlacer,
-          acceptation ? _accepterEtPlacer : _placer,
-          enCours: _envoi,
-        ),
-        Ecart.vSm,
-        _retour(),
       ],
     );
   }

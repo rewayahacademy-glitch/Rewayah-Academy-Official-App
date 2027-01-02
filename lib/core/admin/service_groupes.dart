@@ -8,7 +8,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../gestion_eleves/reponse_geste.dart' show signalerGeste;
 import '../offres/affectation_refusee.dart';
 import '../planning/service_planning.dart';
-import 'creation_classe_refusee.dart';
 import 'creneaux_classe.dart' show CreneauRefuse, MotifRefusCreneau;
 import 'personnes_modifiees.dart';
 
@@ -188,16 +187,6 @@ abstract interface class ServiceGroupes {
   /// Les membres actifs d'un groupe.
   Future<List<MembreGroupe>> membres(String groupeId);
 
-  /// Cree un groupe. `seuilMax` nul reprend le defaut du type (5 enfants,
-  /// 6 adultes).
-  Future<String> creer({
-    required String teacherId,
-    required TypePublicGroupe type,
-    required String libelle,
-    required Creneau creneau,
-    int? seuilMax,
-  });
-
   /// Modifie le libelle, le seuil et le creneau d'un groupe. Deplacer une
   /// classe qui a son enseignant peut etre refuse : [AffectationRefusee].
   Future<void> modifier({
@@ -262,34 +251,6 @@ class ServiceGroupesSupabase implements ServiceGroupes {
         )
         .toList(growable: false);
   }
-
-  /// Un refus du serveur arrive en [CreationClasseRefusee], jamais avec le
-  /// texte SQL.
-  @override
-  Future<String> creer({
-    required String teacherId,
-    required TypePublicGroupe type,
-    required String libelle,
-    required Creneau creneau,
-    int? seuilMax,
-  }) => traduireRefusCreationClasse<String>(
-    () => _client.rpc<String>(
-      'creer_groupe',
-      params: <String, dynamic>{
-        'p_teacher_profile_id': teacherId,
-        'p_type_public': type.valeurSql,
-        'p_libelle': libelle,
-        'p_weekday': creneau.jour,
-        'p_hour_local': creneau.heure,
-        'p_seuil_max': seuilMax,
-        // Signature gardee (8 arguments). Fuseau et couleur ne sont pas saisis
-        // dans cet ecran : null, le serveur retient Europe/Paris et aucune
-        // couleur.
-        'p_timezone_iana': null,
-        'p_couleur_jeton': null,
-      },
-    ),
-  );
 
   /// Changer le jour ou l'heure d'une classe qui a son enseignant repasse le
   /// predicat d'affectation cote serveur. Son refus (couverture par les

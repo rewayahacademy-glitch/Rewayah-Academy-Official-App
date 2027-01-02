@@ -454,6 +454,19 @@ const List<String> clesRemplacementA3bis = <String>[
 const String cleRemplacementSeanceNonTenue =
     'remplacement.seance_non_tenue_minutes';
 
+/// L'avis a l'enseignant quand un eleve lui est propose
+/// (`20261226402720_placer_un_eleve_avis.sql`).
+const String clePlacementAvis = 'placement.avis_proposition';
+
+/// Au dela de ces minutes, une attente entre deux cours se signale.
+const String clePlacementAttente = 'placement.attente_longue_minutes';
+
+/// Deux cours plus eloignes que ces minutes ne se suivent pas.
+const String clePlacementJournee = 'placement.meme_journee_minutes';
+
+/// Jusqu'ou chercher une autre heure, avant ou apres.
+const String clePlacementEcart = 'placement.autre_heure_ecart_minutes';
+
 /// Les cles du domaine Configuration > Fonctionnalites.
 const List<String> clesFonctionnalites = <String>[
   'allow_multi_participant_sessions',
@@ -461,6 +474,11 @@ const List<String> clesFonctionnalites = <String>[
   // GE V1-S-PLACEMENT : photo obligatoire pour placer un enfant (vrai par
   // defaut, seme par la migration).
   'placement.photo_enfant_obligatoire',
+  // « Placer un eleve » (20261226402700). Un serveur d'avant ne les rend pas.
+  clePlacementAvis,
+  clePlacementAttente,
+  clePlacementJournee,
+  clePlacementEcart,
 ];
 
 /// Les defauts d'Academie de l'observation par les tuteurs.

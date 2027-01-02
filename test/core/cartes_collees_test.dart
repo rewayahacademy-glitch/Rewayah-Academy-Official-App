@@ -6,8 +6,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
-    show nombreDemandesCreneauxATraiterProvider;
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
@@ -361,7 +359,6 @@ void main() {
             (_) async =>
                 const CapacitesDirection(codes: <String>{'classes.voir'}),
           ),
-          nombreDemandesCreneauxATraiterProvider.overrideWith((_) async => 4),
         ],
         // VIVANT : les cases du bento sont comptees (`CaseVivante`). Sans
         // lecture du recrutement, la page montre huit cases : Praxis, les six

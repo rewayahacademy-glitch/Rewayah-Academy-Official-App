@@ -24,25 +24,6 @@ class PlacementSupabase implements PortPlacement {
   });
 
   @override
-  Future<ResultatPlacements> accepterEtPlacer(
-    String demande,
-    int version,
-    List<PlacementApprenant> placements, {
-    required String motif,
-    required String cle,
-  }) async => ResultatPlacements.depuisReponse(
-    await appelerGeste(_client, 'accepter_et_placer', <String, Object?>{
-      'p_demande': demande,
-      'p_version_attendue': version,
-      'p_placements': <Map<String, Object?>>[
-        for (final PlacementApprenant p in placements) p.versJson(),
-      ],
-      'p_motif': motif,
-      'p_cle': cle,
-    }),
-  );
-
-  @override
   Future<ResultatPlacements> placerPlusieurs(
     List<PlacementEleve> placements, {
     required String motif,

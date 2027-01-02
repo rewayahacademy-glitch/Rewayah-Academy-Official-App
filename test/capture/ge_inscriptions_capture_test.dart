@@ -18,7 +18,6 @@ import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_effectives.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_arrivees.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -28,7 +27,6 @@ import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import '../support/demo/mode_demonstration.dart';
 import '../support/gestion_eleves/faux_arrivees.dart';
 import '../support/gestion_eleves/faux_compteurs.dart';
-import '../support/gestion_eleves/faux_conseils.dart';
 import '../support/gestion_eleves/faux_placement.dart';
 import 'outil_capture.dart';
 
@@ -102,33 +100,6 @@ Future<void> _monter(
           ),
         ),
         portPlacementProvider.overrideWithValue(FauxPlacement()),
-        portConseilsProvider.overrideWithValue(
-          FauxConseils(<Conseil>[
-            conseilClasseDeTest(),
-            conseilClasseDeTest(
-              id: 'c2',
-              libelle: 'Classe du mercredi',
-              rang: 2,
-              score: 71,
-              places: 1,
-              raisons: const <RaisonConseil>[
-                RaisonConseil(code: 'horaire_proche', sens: 'plus'),
-                RaisonConseil(code: 'niveau_voisin', sens: 'moins'),
-              ],
-            ),
-            conseilClasseDeTest(
-              id: 'c3',
-              libelle: 'Classe du matin',
-              rang: 3,
-              score: 40,
-              conforme: false,
-              places: 0,
-              raisons: const <RaisonConseil>[
-                RaisonConseil(code: 'classe_pleine', sens: 'bloque'),
-              ],
-            ),
-          ]),
-        ),
         capacitesDirectionProvider.overrideWith(
           (Ref _) async => capacitesToutes,
         ),
@@ -223,14 +194,6 @@ void main() {
           route: '/admin/inscriptions/CAND-00004?vue=a_decider',
         );
         debugPrint('PNG ${await capturer(tester, 'dossier_${c.$1}')}');
-        // Accepter et placer : les classes conseillees, leurs raisons.
-        final Finder placer = find.byKey(
-          const ValueKey<String>('decision-accepter-placer'),
-        );
-        await tester.ensureVisible(placer);
-        await tester.tap(placer);
-        await stabiliser(tester);
-        debugPrint('PNG ${await capturer(tester, 'placer_${c.$1}')}');
       });
     }
 

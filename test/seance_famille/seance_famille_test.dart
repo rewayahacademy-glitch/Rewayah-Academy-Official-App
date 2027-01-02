@@ -540,26 +540,6 @@ void main() {
       },
     );
 
-    test('le planning date est une capacite indisponible', () async {
-      await expectLater(
-        sansHorloge().planning(
-          groupeId: 'g1',
-          eleveId: a1,
-          periode: DateTimeRange(
-            start: _t0,
-            end: _t0.add(const Duration(days: 7)),
-          ),
-        ),
-        throwsA(
-          isA<CapaciteIndisponible>().having(
-            (CapaciteIndisponible c) => c.dependance,
-            'dependance',
-            'DB-CRS-03',
-          ),
-        ),
-      );
-    });
-
     test('suivre emet la seance, ou dit qu elle est introuvable', () async {
       final SeancesFamilleDepuisPlanning port = sansHorloge();
 

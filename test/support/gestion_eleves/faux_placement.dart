@@ -54,25 +54,6 @@ class FauxPlacement implements PortPlacement {
   });
 
   @override
-  Future<ResultatPlacements> accepterEtPlacer(
-    String demande,
-    int version,
-    List<PlacementApprenant> placements, {
-    required String motif,
-    required String cle,
-  }) async {
-    _fait('accepterEtPlacer', <String, Object?>{
-      'demande': demande,
-      'version': version,
-      'placements': <Map<String, Object?>>[
-        for (final PlacementApprenant p in placements) p.versJson(),
-      ],
-      'cle': cle,
-    });
-    return resultat;
-  }
-
-  @override
   Future<ResultatPlacements> placerPlusieurs(
     List<PlacementEleve> placements, {
     required String motif,

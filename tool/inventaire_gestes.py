@@ -178,14 +178,6 @@ RELUS_A_LA_MAIN: dict[tuple[str, str], tuple[str, str]] = {
         "a",
         "onDebut rappele avant l'envoi : chaque page appelante pose son attente",
     ),
-    ("lib/features/admin_demandes_creneaux/demandes_creneaux_page.dart", "_prendre"): (
-        "a",
-        "ligne en attente (anneau et phrase dans la colonne Prise en charge)",
-    ),
-    ("lib/features/admin_demandes_creneaux/demandes_creneaux_page.dart", "_geste"): (
-        "a",
-        "placer : ligne en attente (anneau et phrase dans la colonne Prise en charge)",
-    ),
     ("lib/features/admin_acces_agents/questions_praxis.dart", "_repondre"): (
         "a",
         "ligne en attente (anneau et phrase dans la colonne d'etat)",

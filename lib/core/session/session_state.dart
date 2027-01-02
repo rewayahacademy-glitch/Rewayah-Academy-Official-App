@@ -152,6 +152,13 @@ class SessionState {
   /// « acces refuse », la capacite lue juste apres ne l'en sortait plus).
   final bool capaciteEleveEnLecture;
 
+  /// Vrai tant qu'on ne sait pas si ce compte est un eleve adulte : la session
+  /// elle-meme n'est pas lue (l'application s'ouvre ou se recharge), ou sa
+  /// capacite ne l'est pas encore. Une route ne renvoie personne pendant ce
+  /// temps : la lecture reveille le routeur.
+  bool get eleveAdulteInconnu =>
+      porte == PorteAcces.chargement || capaciteEleveEnLecture;
+
   /// Capacite « seconde etape requise » : le compte doit encore enroler ou
   /// verifier un facteur TOTP avant de naviguer. Calculee a la lecture du jeton
   /// par [secondeEtapeExigee], faux par defaut. Un widget lit cette capacite,

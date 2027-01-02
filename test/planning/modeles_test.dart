@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 
@@ -125,30 +124,6 @@ void main() {
         expect(surchargee.valeurPlateforme, 60);
         expect(defaut.surchargee, isFalse);
         expect(defaut.valeurEffective, defaut.valeurPlateforme);
-      },
-    );
-
-    test(
-      'une demande porte qui l\'a faite, en quelle qualite, et pourquoi',
-      () {
-        final Demande demande = Demande.depuisJson(const <String, dynamic>{
-          'id': 'd1',
-          'kind': 'capacity',
-          'subject_profile_id': 't1',
-          'subject_first_name': 'Omar',
-          'subject_immutable_id': 'TEACH-OS-000001',
-          'rule_key': 'max_students_per_teacher',
-          'rule_value': 8,
-          'reason': 'j\'ai du temps le samedi',
-          'requester_role': 'teacher',
-          'created_at': '2026-09-06T09:00:00Z',
-        });
-
-        expect(demande.sorte, SorteDemande.plafond);
-        expect(demande.cleRegle, CleRegle.plafondEleves);
-        expect(demande.valeurDemandee, 8);
-        expect(demande.roleDemandeur, AppRole.teacher);
-        expect(demande.motif, isNotEmpty);
       },
     );
   });

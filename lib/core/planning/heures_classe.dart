@@ -31,10 +31,6 @@ String heureClasseDeuxChiffres(int heure) => heure.toString().padLeft(2, '0');
 /// d'erreur ; jamais toute la largeur de la feuille.
 const double largeurChampHeureClasse = 280;
 
-/// La largeur du champ de l'heure d'un creneau suivant : il partage sa ligne
-/// avec Duree et Retirer, qui la gardent (rien ne passe a la ligne).
-const double largeurChampHeureCreneauSuivant = 136;
-
 /// La largeur au plus du champ de l'heure ([largeur] a la taille de texte 1),
 /// qui suit la taille du texte de la personne ; le champ ne depasse jamais la
 /// place qu'il a.

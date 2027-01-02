@@ -25,7 +25,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -81,12 +80,12 @@ const IndicateursAdmin _indicateurs = IndicateursAdmin(
 /// porte le nombre, jamais celui des foyers des indicateurs).
 const SituationsEleves _situations = SituationsEleves(
   aPlacer: 2,
-  demandes: 1,
+  demandes: 4,
   bloques: 0,
   enClasse: 10,
   enPause: 1,
   partis: 0,
-  tous: 14,
+  tous: 17,
 );
 
 /// Une page de la liste des candidatures : des personnes fictives, avec leur
@@ -134,7 +133,6 @@ List<Override> _surcharges({
   List<DossierAValider> dossiers = const <DossierAValider>[],
   SituationsEleves situations = _situations,
   Future<CompteursGestion> Function()? lireCompteurs,
-  Future<int?> Function()? lireATraiter,
   bool voitClasses = true,
   Future<AttentesRecrutement> Function()? lireAttentes,
 }) => <Override>[
@@ -145,17 +143,11 @@ List<Override> _surcharges({
           CompteursGestion(situations: situations),
         ),
   ),
-  // Avec la capacite de voir les classes, « Demandes à trancher » porte le
-  // nombre de la page qu'elle ouvre (celui de la barre) ; 4 par defaut. Sans
-  // elle, la case ne s'affiche pas.
-  if (voitClasses) ...<Override>[
+  // Sans la capacite de voir les classes, pas de case « Demandes à trancher ».
+  if (voitClasses)
     capacitesDirectionProvider.overrideWith(
       (_) async => const CapacitesDirection(codes: <String>{'classes.voir'}),
     ),
-    nombreDemandesCreneauxATraiterProvider.overrideWith(
-      (_) => lireATraiter?.call() ?? Future<int?>.value(4),
-    ),
-  ],
   serviceAdminProvider.overrideWithValue(
     FauxServiceAdmin()..indicateursRendus = indicateurs,
   ),
@@ -542,7 +534,6 @@ void main() {
         hote(
           _page(),
           surcharges: _surcharges(
-            lireATraiter: () async => 0,
             indicateurs: const IndicateursAdmin(
               dossiersAValider: 0,
               rapportsManquants: 0,
@@ -635,17 +626,8 @@ void main() {
       (BentoVivant.cleMessages, 'messages', Routes.adminCommunicationsMessages),
       (BentoVivant.cleCourriels, 'courriels', Routes.adminOperationsCourriels),
       (BentoVivant.cleDossiers, 'dossiers', Routes.adminPersonnesDossiers),
-      (
-        BentoVivant.cleDemandes,
-        'demandes',
-        Routes.adminOperationsDemandesCreneaux,
-      ),
-      // La vue « À placer » de la page Eleves, dont elle porte le nombre.
-      (
-        BentoVivant.cleEleves,
-        'eleves',
-        RoutesGestionEleves.elevesVue('a_placer'),
-      ),
+      (BentoVivant.cleDemandes, 'demandes', RoutesGestionEleves.aPlacer),
+      (BentoVivant.cleEleves, 'eleves', RoutesGestionEleves.aPlacer),
       (BentoVivant.cleCahiers, 'cahiers', Routes.adminPedagogieQualite),
       (
         BentoVivant.cleIncidents,
@@ -957,7 +939,12 @@ void main() {
     ) async {
       fixerVueCapture(tester, const Size(1440, 1600), 1);
       await tester.pumpWidget(
-        hote(_page(), surcharges: _surcharges(lireATraiter: () async => 9)),
+        hote(
+          _page(),
+          surcharges: _surcharges(
+            situations: const SituationsEleves(aPlacer: 2, demandes: 9),
+          ),
+        ),
       );
       await _vivre(tester);
       expect(
@@ -987,7 +974,12 @@ void main() {
     ) async {
       fixerVueCapture(tester, const Size(1440, 1600), 1);
       await tester.pumpWidget(
-        hote(_page(), surcharges: _surcharges(lireATraiter: () async => null)),
+        hote(
+          _page(),
+          surcharges: _surcharges(
+            situations: const SituationsEleves(aPlacer: 2),
+          ),
+        ),
       );
       await _vivre(tester);
       expect(find.byKey(BentoVivant.cleDemandes), findsNothing);
@@ -1021,14 +1013,10 @@ void main() {
     ) async {
       fixerVueCapture(tester, const Size(1440, 1600), 1);
       final Completer<CompteursGestion> lecture = Completer<CompteursGestion>();
-      final Completer<int?> aTraiter = Completer<int?>();
       await tester.pumpWidget(
         hote(
           _page(),
-          surcharges: _surcharges(
-            lireCompteurs: () => lecture.future,
-            lireATraiter: () => aTraiter.future,
-          ),
+          surcharges: _surcharges(lireCompteurs: () => lecture.future),
         ),
       );
       await _vivre(tester);
@@ -1046,18 +1034,11 @@ void main() {
       }
       expect(find.text(t.admin.tableau.calme), findsNothing);
       lecture.completeError(StateError('panne'));
-      aTraiter.complete(9);
       await _vivre(tester);
       expect(find.byKey(BentoVivant.cleEleves), findsNothing);
+      expect(find.byKey(BentoVivant.cleDemandes), findsNothing);
       expect(
         find.byKey(const ValueKey<String>('tableau-eleves-echec')),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byKey(BentoVivant.cleDemandes),
-          matching: find.text('9'),
-        ),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

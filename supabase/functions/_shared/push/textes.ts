@@ -597,6 +597,14 @@ export const TEXTES: Record<string, Ligne> = {
       ? 'Há novidades sobre uma ausência anunciada: leia-as na aplicação.'
       : 'A ausência de um aluno altera uma das suas aulas: veja o seu dia na aplicação.',
   },
+  // PLACER-UN-ELEVE (02/01/2027) : a l'enseignant. Ecrit, eteint (reglage placement.avis_proposition). Aucun nom ici.
+  eleve_propose: {
+    fr: 'La direction vous propose un élève : lisez ses heures et répondez dans l\'application.',
+    ar: 'تعرض عليكم الإدارة طالبًا جديدًا: اطّلعوا على مواعيده وأجيبوا في التطبيق.',
+    en: 'You have been offered a new student: see the times and answer in the app.',
+    es: 'La dirección le propone un alumno: vea sus horarios y responda en la aplicación.',
+    pt: 'A direção propõe-lhe um aluno: veja os horários e responda na aplicação.',
+  },
   enseignant_sorti_salle: {
     fr: 'Un enseignant est sorti de sa salle pendant son cours : voyez le planning dans l\'application.',
     ar: 'خرج معلّم من قاعته أثناء درسه: اطّلعوا على الجدول في التطبيق.',

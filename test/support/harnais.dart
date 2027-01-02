@@ -33,7 +33,6 @@ import 'package:rewayah_academy/core/fraicheur/avis_flottant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/icons/app_icons.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -672,30 +671,6 @@ class FauxServicePlanning implements ServicePlanning {
   Future<List<Seance>> seances({String? eleveId}) async => seancesRendues;
 }
 
-/// Un service de matching en memoire.
-class FauxServiceMatching implements ServiceMatching {
-  /// Les demandes deposees.
-  final List<({SorteDemande sorte, String sujetId, String motif, int? valeur})>
-  demandes =
-      <({SorteDemande sorte, String sujetId, String motif, int? valeur})>[];
-
-  @override
-  Future<void> demander({
-    required SorteDemande sorte,
-    required String sujetId,
-    required String motif,
-    CleRegle? cle,
-    int? valeur,
-  }) async {
-    demandes.add((
-      sorte: sorte,
-      sujetId: sujetId,
-      motif: motif,
-      valeur: valeur,
-    ));
-  }
-}
-
 /// Un service d'administration en memoire.
 class FauxServiceAdmin implements ServiceAdmin {
   /// Les six compteurs rendus. **Tous a zero par defaut**, parce que c'est
@@ -707,18 +682,8 @@ class FauxServiceAdmin implements ServiceAdmin {
     comptesEchus: 0,
   );
 
-  /// La file rendue.
-  List<Demande> file = const <Demande>[];
-
   /// Ce que la lecture des compteurs doit jeter.
   Object? erreurIndicateurs;
-
-  /// Ce que la lecture de la file doit jeter.
-  Object? erreurFile;
-
-  /// Les verdicts rendus, dans l'ordre.
-  final List<({String demandeId, bool accepte, String? motif})> verdicts =
-      <({String demandeId, bool accepte, String? motif})>[];
 
   @override
   Future<IndicateursAdmin> indicateurs() async {
@@ -728,25 +693,6 @@ class FauxServiceAdmin implements ServiceAdmin {
       throw erreur;
     }
     return indicateursRendus;
-  }
-
-  @override
-  Future<List<Demande>> demandesEnAttente() async {
-    final Object? erreur = erreurFile;
-    if (erreur != null) {
-      // ignore: only_throw_errors
-      throw erreur;
-    }
-    return file;
-  }
-
-  @override
-  Future<void> decider({
-    required String demandeId,
-    required bool accepte,
-    String? motif,
-  }) async {
-    verdicts.add((demandeId: demandeId, accepte: accepte, motif: motif));
   }
 }
 

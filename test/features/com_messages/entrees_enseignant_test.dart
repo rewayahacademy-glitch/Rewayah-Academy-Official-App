@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/profil/service_profil_enseignant.dart';
@@ -166,7 +165,6 @@ List<Override> _surcharges(
     serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
     serviceEnseignantProvider.overrideWithValue(serviceEnseignant),
     servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-    serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
     serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
     servicePriereProvider.overrideWithValue(FauxServicePriere()),
     profilEnseignantProvider.overrideWith(

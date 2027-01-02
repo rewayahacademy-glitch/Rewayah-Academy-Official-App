@@ -62,9 +62,11 @@ const Map<String, int> _domaines = <String, int>{
   'juridique': 90,
   'destructif': 0,
   // Choisir plusieurs personnes, « Exporter » (02/01/2027).
-  'choisir': 34,
+  'choisir': 33,
   // L'absence annoncee d'un eleve (01/01/2027).
   'absenceEleve': 63,
+  // « La semaine » (02/01/2027).
+  'semaine': 45,
   'avatar': 0,
   'pin': 2,
   'enfant': 2,
@@ -100,7 +102,6 @@ const Map<String, int> _domaines = <String, int>{
   // Les refus de format au depot.
   'fichiers': 4,
   'contrat': 10,
-  'creneaux': 20,
   'disponibilites': 10,
   'controleur': 190,
   'agent': 12,

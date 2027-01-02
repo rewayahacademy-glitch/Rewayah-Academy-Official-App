@@ -1,12 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../admin/creation_classe_refusee.dart';
-import '../admin/service_groupes.dart' show TypePublicGroupe;
 import '../finance/montant.dart';
-import '../planning/service_planning.dart' show Creneau;
-import 'creation_classe_supabase.dart';
 import 'port_cours_individuel.dart';
-import 'port_enseignants_classe.dart' show GenreClasse;
 import 'rpc_finance_supabase.dart';
 
 /// Le nom de la capacite quand le serveur ne la sert pas encore.
@@ -38,26 +33,6 @@ class CoursIndividuelSupabase implements PortCoursIndividuel {
   }
 
   @override
-  Future<DepartCoursIndividuel> depart() async {
-    final Map<String, dynamic> j = objetJson(
-      await _appeler('cours_individuel', <String, dynamic>{'p_classe': null}),
-      'cours_individuel',
-    );
-    return DepartCoursIndividuel(
-      prix: Montant(entierJson(j, 'prix_mineur'), texteJson(j, 'devise')),
-      // Absent d'un serveur d'avant le prix adulte.
-      prixAdulte: j['prix_adulte_mineur'] == null
-          ? null
-          : Montant(
-              entierJson(j, 'prix_adulte_mineur'),
-              texteJson(j, 'devise'),
-            ),
-      dureeMinutes: entierJson(j, 'duree_minutes'),
-      seancesParSemaine: entierJson(j, 'seances_par_semaine'),
-    );
-  }
-
-  @override
   Future<CoursIndividuel?> lire(String classeId) async {
     final Object? rendu = await _appeler('cours_individuel', <String, dynamic>{
       'p_classe': classeId,
@@ -73,32 +48,6 @@ class CoursIndividuelSupabase implements PortCoursIndividuel {
           'p_prix_mineur': prix.mineur,
         }),
       );
-
-  @override
-  Future<String> creer({
-    required String? teacherId,
-    required TypePublicGroupe type,
-    required GenreClasse genre,
-    required List<Creneau> creneaux,
-    required List<int?> durees,
-    required Montant prix,
-  }) => traduireRefusCreationClasse<String>(() async {
-    final Object? id = await _appeler(
-      'creer_cours_individuel',
-      <String, dynamic>{
-        'p_teacher_profile_id': teacherId,
-        'p_type_public': type.valeurSql,
-        // Vide : le serveur nomme la classe, comme toute autre.
-        'p_libelle': '',
-        'p_timezone_iana': creneaux.first.fuseau,
-        'p_creneaux': creneauxClasseSql(creneaux, durees),
-        'p_genre': genreClasseSql(genre),
-        'p_prix_mineur': prix.mineur,
-      },
-    );
-    if (id is String) return id;
-    throw const FormatException('identifiant de classe invalide');
-  });
 
   /// Un mois ; nul si le serveur dit qu'il n'est pas encore connu.
   static DateTime? _mois(Map<String, dynamic> j, String cle) =>

@@ -54,8 +54,6 @@ import 'package:rewayah_academy/features/admin_familles/arbre_famille.dart';
 import 'package:rewayah_academy/features/admin_familles/famille_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
 import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
-import 'package:rewayah_academy/features/admin_personnes/dossier/section_placement_dossier.dart'
-    show PanneauPlacement;
 import 'package:rewayah_academy/features/mfa_controleur/double_verification.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -455,7 +453,11 @@ Future<void> _monterEleves(
   tester,
   chemin: '/admin/eleves',
   ecran: (_) => page,
-  autres: <String>['/admin/eleves/:eleveId', '/admin/familles/:foyerId'],
+  autres: <String>[
+    '/admin/eleves/:eleveId',
+    '/admin/eleves/:eleveId/placer',
+    '/admin/familles/:foyerId',
+  ],
   surcharges: <Override>[
     ..._surcharges(eleves: eleves),
     ...plus,
@@ -1515,7 +1517,7 @@ void main() {
       // comportement, une action fantome).
       await tester.tap(find.text(e.volet.gestePlacer));
       await laisser(tester);
-      expect(find.byKey(PanneauPlacement.cle), findsOneWidget);
+      expect(find.text('temoin:/admin/eleves/:eleveId/placer'), findsOneWidget);
       expect(find.text('temoin:/admin/eleves/:eleveId'), findsNothing);
     });
 

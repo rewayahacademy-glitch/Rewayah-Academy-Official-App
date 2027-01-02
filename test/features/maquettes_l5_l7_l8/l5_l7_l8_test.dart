@@ -130,7 +130,7 @@ void main() {
         );
         expect(find.text(t.classe.groupeSuivre), findsOneWidget);
         for (final String libelle in <String>[
-          t.classe.planning,
+          t.semaine.titre,
           t.classe.travail,
           t.classe.progression,
           t.classe.ressources,

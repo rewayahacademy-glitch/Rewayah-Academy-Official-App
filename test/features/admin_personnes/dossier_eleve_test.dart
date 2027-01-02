@@ -1,7 +1,5 @@
 // Ce que ces tests prouvent : la tete (phase, signaux, famille, freres et
-// soeurs, ce qui manque), le placement (trois bandes dans l'ordre du serveur,
-// rien de cache, pas de bouton sur une classe qui ne convient pas, photo
-// obligatoire pour un enfant, reserve confirmee, refus traduit), le retrait,
+// soeurs, ce qui manque), le bouton qui ouvre la page du placement, le retrait,
 // les corrections K1 a K5 (apercu d'abord, puis motif, puis confirmation ;
 // blocage ; refus traduit), les signalements, le journal, l'e-mail nomme «
 // e-mail », et le renouvellement de session a la notification. Ce qu'ils ne
@@ -31,7 +29,6 @@ import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/notes_eleve.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_corrections_comptes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_noms.dart';
@@ -80,7 +77,6 @@ import '../../capture/outil_capture.dart'
 import '../../support/faux_relance_famille.dart';
 import '../../support/faux_whatsapp_direction.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
-import '../../support/gestion_eleves/faux_conseils.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
 import '../../support/gestion_eleves/faux_noms.dart';
 import '../../support/gestion_eleves/faux_placement.dart';
@@ -149,39 +145,13 @@ class _PortFiche implements PortFicheEleveDirection {
   }) => throw UnimplementedError();
 }
 
-class _FauxConseils extends FauxConseils {
-  _FauxConseils(super.classes, {this.erreur});
-
-  final Object? erreur;
-
-  @override
-  Future<PageCurseur<Conseil>> classesConseillees({
-    String? eleve,
-    String? apprenant,
-    String? curseur,
-    int taille = 20,
-  }) async {
-    if (erreur != null) Error.throwWithStackTrace(erreur!, StackTrace.current);
-    return super.classesConseillees(
-      eleve: eleve,
-      apprenant: apprenant,
-      curseur: curseur,
-      taille: taille,
-    );
-  }
-}
-
-/// Le faux de BARRE, avec le motif et le refus voulu pour `placer` et
+/// Le faux de BARRE, avec le motif recu par `placer` et
 /// `retirerDeClasse`.
 class _FauxPlacement extends FauxPlacement {
-  _FauxPlacement({this.refus});
-
-  final String? refus;
   final List<Map<String, Object?>> envois = <Map<String, Object?>>[];
 
   Future<ReponseGeste> _g(String nom, Map<String, Object?> p) async {
     envois.add(<String, Object?>{'geste': nom, ...p});
-    if (refus != null) throw GesteRefuse(refus!);
     return const ReponseGeste(ok: true, code: 'fait');
   }
 
@@ -361,31 +331,6 @@ class _FauxEmail implements PortEcrireFamille {
   }
 }
 
-Conseil _conseil(
-  String id,
-  String libelle,
-  BandeConseil bande, {
-  List<RaisonConseil> raisons = const <RaisonConseil>[],
-  int rang = 1,
-}) => Conseil(
-  rang: rang,
-  score: 80,
-  conforme: bande != BandeConseil.neConvientPas,
-  bande: bande,
-  raisons: raisons,
-  cible: CibleClasse(
-    id: id,
-    libelle: libelle,
-    places: 2,
-    enseignant: 'Salma Idrissi',
-  ),
-);
-
-const List<RaisonConseil> _raisonsBonnes = <RaisonConseil>[
-  RaisonConseil(code: 'HORAIRE_IDENTIQUE', sens: 'plus'),
-  RaisonConseil(code: 'NIVEAU_IDENTIQUE', sens: 'plus'),
-];
-
 DossierEleve _dossier({
   PhaseEleve phase = PhaseEleve.accepteSansClasse,
   List<SignalEleve> signaux = const <SignalEleve>[],
@@ -536,12 +481,9 @@ Future<_Monte> _monter(
   WidgetTester tester, {
   DossierEleve? dossier,
   Object? erreurDossier,
-  List<Conseil> conseils = const <Conseil>[],
-  Object? erreurConseils,
   FauxCapacites? capacites,
   bool enfant = true,
   bool dansUneClasse = false,
-  String? refusPlacement,
   ApercuCorrection? apercu,
   String? refusCorrection,
   List<SignalementEleve> signalements = const <SignalementEleve>[],
@@ -558,7 +500,7 @@ Future<_Monte> _monter(
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = taille;
   addTearDown(tester.view.reset);
-  final _FauxPlacement placement = _FauxPlacement(refus: refusPlacement);
+  final _FauxPlacement placement = _FauxPlacement();
   final FauxCorrectionsComptes corrections = FauxCorrectionsComptes(
     apercuRendu:
         apercu ??
@@ -604,6 +546,11 @@ Future<_Monte> _monter(
               Scaffold(body: Text('dossier-${e.pathParameters['eleveId']}')),
         ),
         GoRoute(
+          path: RoutesGestionEleves.placerEleve,
+          builder: (BuildContext _, GoRouterState e) =>
+              Scaffold(body: Text('placer-${e.pathParameters['eleveId']}')),
+        ),
+        GoRoute(
           path: '${Routes.adminOperationsGroupes}/:groupeId',
           builder: (BuildContext _, GoRouterState e) =>
               Scaffold(body: Text('classe-${e.pathParameters['groupeId']}')),
@@ -630,9 +577,6 @@ Future<_Monte> _monter(
                 ),
         ),
         portFamillesProvider.overrideWithValue(familles),
-        portConseilsProvider.overrideWithValue(
-          _FauxConseils(conseils, erreur: erreurConseils),
-        ),
         portNomsAVerifierProvider.overrideWithValue(
           noms ?? FauxNomsAVerifier(),
         ),
@@ -728,173 +672,20 @@ void main() {
     );
   });
 
-  group('placement conseille', () {
-    final List<Conseil> trois = <Conseil>[
-      _conseil(
-        'c1',
-        'Classe des lettres',
-        BandeConseil.conseille,
-        raisons: _raisonsBonnes,
-      ),
-      _conseil(
-        'c2',
-        'Classe du soir',
-        BandeConseil.possible,
-        raisons: const <RaisonConseil>[
-          RaisonConseil(code: 'LANGUE_DIFFERENTE', sens: 'moins'),
-        ],
-        rang: 2,
-      ),
-      _conseil(
-        'c3',
-        'Classe pleine',
-        BandeConseil.neConvientPas,
-        raisons: const <RaisonConseil>[
-          RaisonConseil(code: 'CLASSE_PLEINE', sens: 'bloque'),
-        ],
-        rang: 3,
-      ),
-    ];
-
-    testWidgets('trois bandes, ordre du serveur, rien de cache', (
+  group('placer : un seul chemin, la page de l eleve', () {
+    testWidgets('sans classe : une phrase, un bouton, rien ne part', (
       tester,
     ) async {
-      await _monter(tester, conseils: trois);
-      expect(find.text('Conseillées (1)'), findsOneWidget);
-      expect(find.text('Aussi possibles (1)'), findsOneWidget);
-      expect(find.text('Ne conviennent pas (1)'), findsOneWidget);
-      // La marque « Conseillée » est un mot, pas une couleur seule.
-      expect(find.text('Conseillée'), findsOneWidget);
-      expect(find.text('+ Même horaire'), findsOneWidget);
-      // Une reserve est toujours montree.
-      expect(find.text('- Langue de cours différente'), findsOneWidget);
-      // La bande qui ne convient pas est repliee, mais son titre est la.
-      expect(find.byKey(SectionPlacementDossier.cleClasse('c3')), findsNothing);
-      await _toucher(
-        tester,
-        find.byKey(SectionPlacementDossier.cleBandeNeConvientPas),
-      );
-      expect(
-        find.byKey(SectionPlacementDossier.cleClasse('c3')),
-        findsOneWidget,
-      );
-      expect(find.text('× Classe pleine'), findsOneWidget);
-      // Aucun bouton de choix sur une classe qui ne convient pas.
-      expect(find.byKey(SectionPlacementDossier.clePlacer('c3')), findsNothing);
-      expect(
-        find.byKey(SectionPlacementDossier.clePlacer('c1')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('« Placer ici » d\'une classe sans reserve : un geste, sans '
-        'feuille', (tester) async {
-      final _Monte m = await _monter(tester, conseils: trois);
-      await _toucher(
-        tester,
-        find.byKey(SectionPlacementDossier.clePlacer('c1')),
-      );
-      expect(m.placement.envois, hasLength(1));
-      expect(m.placement.envois.single['classe'], 'c1');
-      expect(m.placement.envois.single['motif'], isNotEmpty);
-      expect(m.placement.envois.single['cle'], isNotEmpty);
-      expect(
-        find.text('Yasmine est placé dans Classe des lettres.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('une classe a reserve demande une confirmation qui la cite', (
-      tester,
-    ) async {
-      final _Monte m = await _monter(tester, conseils: trois);
-      await _toucher(
-        tester,
-        find.byKey(SectionPlacementDossier.clePlacer('c2')),
-      );
+      final _Monte m = await _monter(tester);
+      await _toucher(tester, find.byKey(SectionPlacementDossier.clePlacer));
+      expect(find.text('placer-e1'), findsOneWidget);
       expect(m.placement.envois, isEmpty);
-      expect(find.textContaining('Langue de cours différente'), findsWidgets);
-      expect(find.byKey(FeuilleConfirmation.cleConfirmer), findsOneWidget);
-      await _toucher(tester, find.byKey(FeuilleConfirmation.cleConfirmer));
-      expect(m.placement.envois.single['classe'], 'c2');
-      expect(find.byKey(FeuilleConfirmation.cleFait), findsOneWidget);
     });
-
-    testWidgets(
-      'un enfant sans photo : la phrase previent, le serveur tranche',
-      (tester) async {
-        await _monter(
-          tester,
-          conseils: trois,
-          refusPlacement: 'photo_manquante',
-          dossier: _dossier(
-            signaux: const <SignalEleve>[SignalEleve.photoManquante],
-          ),
-        );
-        // La regle se regle dans Configuration : l'ecran previent sans cacher.
-        expect(find.text('La photo de l\'enfant manque'), findsOneWidget);
-        expect(
-          find.byKey(SectionPlacementDossier.cleClasse('c1')),
-          findsOneWidget,
-        );
-        await _toucher(
-          tester,
-          find.byKey(SectionPlacementDossier.clePlacer('c1')),
-        );
-        // Le refus du serveur dit quoi faire.
-        expect(
-          find.text(
-            phraseDuCode(t, 'photo_manquante', const <String, Object?>{}),
-          ),
-          findsNWidgets(2),
-        );
-        expect(
-          phraseDuCode(t, 'photo_manquante', const <String, Object?>{}),
-          contains('Configuration'),
-        );
-      },
-    );
 
     testWidgets('sans la capacite de placer : aucun bouton', (tester) async {
-      await _monter(tester, conseils: trois, capacites: FauxCapacites.aucune());
-      expect(find.byKey(SectionPlacementDossier.clePlacer('c1')), findsNothing);
-      expect(
-        find.byKey(SectionPlacementDossier.cleClasse('c1')),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('un refus du serveur est dit en une phrase', (tester) async {
-      await _monter(tester, conseils: trois, refusPlacement: 'classe_pleine');
-      await _toucher(
-        tester,
-        find.byKey(SectionPlacementDossier.clePlacer('c1')),
-      );
-      expect(
-        find.text(phraseDuCode(t, 'classe_pleine', const <String, Object?>{})),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('aucun conseil : le serveur le dit, la page aussi', (
-      tester,
-    ) async {
-      await _monter(tester);
-      expect(
-        find.text('Aucune classe à proposer pour le moment.'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('conseils illisibles : une phrase et rien de place', (
-      tester,
-    ) async {
-      final _Monte m = await _monter(tester, erreurConseils: StateError('x'));
-      expect(
-        find.textContaining('classes conseillées n\'ont pas pu être lues'),
-        findsOneWidget,
-      );
-      expect(m.placement.envois, isEmpty);
+      await _monter(tester, capacites: FauxCapacites.aucune());
+      expect(find.byKey(SectionPlacementDossier.cle), findsOneWidget);
+      expect(find.byKey(SectionPlacementDossier.clePlacer), findsNothing);
     });
   });
 
@@ -1011,12 +802,9 @@ void main() {
           journal: <LigneJournal>[],
           depart: DepartEleve(le: '2026-11-20', nature: 'depart_famille'),
         ),
-        conseils: <Conseil>[
-          _conseil('c1', 'Classe des lettres', BandeConseil.conseille),
-        ],
       );
       expect(find.textContaining('est parti'), findsWidgets);
-      expect(find.byKey(SectionPlacementDossier.clePlacer('c1')), findsNothing);
+      expect(find.byKey(SectionPlacementDossier.clePlacer), findsNothing);
     });
   });
 
@@ -1409,22 +1197,13 @@ void main() {
   });
 
   group('rendu : 1280, 390, arabe, sombre', () {
-    final List<Conseil> deux = <Conseil>[
-      _conseil(
-        'c1',
-        'Classe des lettres',
-        BandeConseil.conseille,
-        raisons: _raisonsBonnes,
-      ),
-      _conseil('c2', 'Classe du soir', BandeConseil.possible, rang: 2),
-    ];
     for (final Size taille in const <Size>[
       Size(1280, 800),
       Size(1440, 900),
       Size(390, 844),
     ]) {
       testWidgets('${taille.width.toInt()} : sans debordement', (tester) async {
-        await _monter(tester, conseils: deux, taille: taille);
+        await _monter(tester, taille: taille);
         expect(tester.takeException(), isNull);
         // La colonne reste bornee : jamais etiree sur toute la largeur.
         final double largeur = tester
@@ -1435,7 +1214,7 @@ void main() {
     }
 
     testWidgets('sombre, 1440 : sans debordement', (tester) async {
-      await _monter(tester, conseils: deux, themeMode: ThemeMode.dark);
+      await _monter(tester, themeMode: ThemeMode.dark);
       expect(tester.takeException(), isNull);
     });
   });
@@ -1444,20 +1223,11 @@ void main() {
     setUp(() => LocaleSettings.setLocale(AppLocale.ar));
     tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
 
-    final List<Conseil> deux = <Conseil>[
-      _conseil(
-        'c1',
-        'Classe des lettres',
-        BandeConseil.conseille,
-        raisons: _raisonsBonnes,
-      ),
-    ];
     testWidgets('arabe de droite a gauche, 390 : sans debordement', (
       tester,
     ) async {
       await _monter(
         tester,
-        conseils: deux,
         taille: const Size(390, 844),
         direction: TextDirection.rtl,
       );
@@ -1469,33 +1239,6 @@ void main() {
   group('captures R3', skip: sautSansCapture, () {
     setUp(masquerRubanDebug);
 
-    final List<Conseil> conseils = <Conseil>[
-      _conseil(
-        'c1',
-        'Classe des lettres',
-        BandeConseil.conseille,
-        raisons: _raisonsBonnes,
-      ),
-      _conseil(
-        'c2',
-        'Classe du soir',
-        BandeConseil.possible,
-        raisons: const <RaisonConseil>[
-          RaisonConseil(code: 'HORAIRE_PROCHE', sens: 'plus'),
-          RaisonConseil(code: 'LANGUE_DIFFERENTE', sens: 'moins'),
-        ],
-        rang: 2,
-      ),
-      _conseil(
-        'c3',
-        'Classe pleine',
-        BandeConseil.neConvientPas,
-        raisons: const <RaisonConseil>[
-          RaisonConseil(code: 'CLASSE_PLEINE', sens: 'bloque'),
-        ],
-        rang: 3,
-      ),
-    ];
     final DossierEleve dossier = _dossier(
       signaux: const <SignalEleve>[SignalEleve.paiementRetard],
       journal: <LigneJournal>[
@@ -1528,16 +1271,11 @@ void main() {
     }) async {
       await _monter(
         tester,
-        conseils: conseils,
         dossier: dossier,
         signalements: signalements,
         taille: taille,
         themeMode: themeMode,
         direction: direction,
-      );
-      await _toucher(
-        tester,
-        find.byKey(SectionPlacementDossier.cleBandeNeConvientPas),
       );
       debugPrint('PNG ${await capturerVue(tester, nom)}');
     }
@@ -1560,7 +1298,7 @@ void main() {
       );
     });
     testWidgets("feuille d'apercu d'une correction (K3), 1440", (tester) async {
-      await _monter(tester, conseils: conseils, dossier: dossier);
+      await _monter(tester, dossier: dossier);
       await _toucher(tester, find.byKey(MenuCorrectionsDossier.cle));
       await _toucher(tester, find.text("Corriger l'identité").last);
       await tester.enterText(_champsFeuille().at(0), 'Yasmina');
@@ -1643,54 +1381,6 @@ void main() {
     });
   });
 
-  group('lecture de la reponse des moteurs (MOTEURS.md §7)', () {
-    test('bande, classe, enseignant, places, blocages et reserves', () {
-      final Conseil c = Conseil.depuisJson(<String, Object?>{
-        'rang': 3,
-        'classe_id': 'c9',
-        'libelle': 'Classe du soir',
-        'numero': 2,
-        'bande': 'ne_convient_pas',
-        'score': 0.42,
-        'classe': <String, Object?>{
-          'places': 0,
-          'enseignant': <String, Object?>{
-            'id': 'p1',
-            'prenom': 'Salma',
-            'nom': 'Idrissi',
-          },
-        },
-        'raisons': <Map<String, Object?>>[
-          <String, Object?>{'code': 'HORAIRE_IDENTIQUE', 'sens': 'plus'},
-        ],
-        'blocages': <Map<String, Object?>>[
-          <String, Object?>{
-            'code': 'CLASSE_PLEINE',
-            'valeurs': <String, Object?>{},
-          },
-        ],
-        'reserves': <Map<String, Object?>>[
-          <String, Object?>{'code': 'LANGUE_DIFFERENTE'},
-        ],
-      });
-      expect(c.bande, BandeConseil.neConvientPas);
-      expect(c.conforme, isFalse);
-      final CibleClasse cible = c.cible as CibleClasse;
-      expect(cible.id, 'c9');
-      expect(cible.numero, 2);
-      expect(cible.places, 0);
-      expect(cible.enseignant, 'Salma Idrissi');
-      expect(
-        c.raisons.map((RaisonConseil r) => '${r.code}:${r.sens}'),
-        <String>[
-          'classe_pleine:bloque',
-          'langue_differente:moins',
-          'horaire_identique:plus',
-        ],
-      );
-    });
-  });
-
   // « Ce qui manque » du dossier, chaque ligne avec son geste reel ; «
   // demandez-la au tuteur » a son bouton. Sur l'ancien code, ces lignes
   // n'avaient aucun geste : ces tests echouent.
@@ -1743,18 +1433,19 @@ void main() {
       );
     });
 
-    testWidgets('classe : « Placer dans une classe » ouvre le placement', (
-      tester,
-    ) async {
-      await _monter(
-        tester,
-        dossier: incomplet,
-        autres: plus(FauxRelanceFamille()),
-      );
-      expect(find.byKey(TeteDossier.cleManque('classe')), findsOneWidget);
-      await _toucher(tester, find.byKey(TeteDossier.cleGeste('classe')));
-      expect(find.byKey(PanneauPlacement.cle), findsOneWidget);
-    });
+    testWidgets(
+      'classe : « Placer dans une classe » ouvre la page du placement',
+      (tester) async {
+        await _monter(
+          tester,
+          dossier: incomplet,
+          autres: plus(FauxRelanceFamille()),
+        );
+        expect(find.byKey(TeteDossier.cleManque('classe')), findsOneWidget);
+        await _toucher(tester, find.byKey(TeteDossier.cleGeste('classe')));
+        expect(find.text('placer-e1'), findsOneWidget);
+      },
+    );
 
     testWidgets('fiche d’inscription : « Relancer la famille » previent la '
         'famille', (tester) async {
@@ -1914,32 +1605,6 @@ void main() {
       expect(sansGeste(tester, 'photo'), r.sansGeste);
       expect(sansGeste(tester, 'classe'), r.sansGeste);
       expect(find.text(r.sansReseau), findsNothing);
-    });
-
-    testWidgets('section Classe : « Demander au tuteur » relance la famille', (
-      tester,
-    ) async {
-      final FauxRelanceFamille relance = FauxRelanceFamille();
-      await _monter(
-        tester,
-        dossier: _dossier(
-          signaux: const <SignalEleve>[SignalEleve.photoManquante],
-        ),
-        autres: plus(relance),
-      );
-      final Finder bouton = find.descendant(
-        of: find.byKey(SectionPlacementDossier.cleDemanderTuteur),
-        matching: find.byKey(RelancerFamille.cle),
-      );
-      expect(
-        find.descendant(
-          of: bouton,
-          matching: find.text(t.ge.eleves.relanceFamille.demanderTuteur),
-        ),
-        findsOneWidget,
-      );
-      await _toucher(tester, bouton);
-      expect(relance.relances, <String>['e1']);
     });
   });
 

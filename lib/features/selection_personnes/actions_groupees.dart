@@ -4,12 +4,16 @@
 // serveur garde le dernier mot.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -191,3 +195,13 @@ Future<BilanSuppression?> supprimerLesChoisis(
   }
   return bilan;
 }
+
+/// « Ajouter a une classe » : la page ou un eleve se place. Un seul eleve : la
+/// sienne ; plusieurs : la liste de ceux qui attendent, ou ils sont tous.
+void ouvrirPlacement(BuildContext context, List<String> eleves) => unawaited(
+  context.push<void>(
+    eleves.length == 1
+        ? RoutesGestionEleves.placerPour(eleves.single)
+        : RoutesGestionEleves.aPlacer,
+  ),
+);

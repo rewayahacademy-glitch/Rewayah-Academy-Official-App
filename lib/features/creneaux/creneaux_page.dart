@@ -9,17 +9,6 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/page_shell.dart';
 import 'plages_disponibilite.dart';
 
-/// La section « Classes disponibles », ou `null`.
-///
-/// **`null` tant qu'aucun serveur ne la nourrit** : la section n'est pas
-/// rendue, plutot que d'afficher un vide qui mentirait. Seule la demonstration
-/// (`/demo/enseignant`) la fournit, depuis
-/// `features/demo/classes_disponibles_demo.dart` : l'ecran ne depend d'aucun
-/// type de la demonstration.
-final Provider<Widget?> sectionClassesDisponiblesProvider = Provider<Widget?>(
-  (Ref ref) => null,
-);
-
 /// **L'ancien modele est retire de l'ecran** : plus d'onglet « Eleves en
 /// attente », plus de « Prendre {jour} a {heure} ». Le serveur n'est pas
 /// touche.
@@ -39,8 +28,6 @@ class CreneauxPage extends ConsumerWidget {
     // Le titre de la page dit deja « Disponibilites » : pas de sous-titre « Mes
     // disponibilites » qui le repete.
     const Widget heures = PlagesDisponibilite();
-    final Widget classes =
-        ref.watch(sectionClassesDisponiblesProvider) ?? const SizedBox.shrink();
 
     return PageShell(
       // Le titre concorde avec la destination de la coquille.
@@ -49,17 +36,19 @@ class CreneauxPage extends ConsumerWidget {
       // Compte.
       onRetour: () => retourBureau(context, repli: Routes.enseignantProfil),
       child: gabarit == Gabarit.desktop
-          ? Row(
+          ? const Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Expanded(child: heures),
+                Expanded(child: heures),
                 Ecart.hXxl,
-                Expanded(child: classes),
+                // Une moitie de la page : une liste d'heures ne s'etire pas sur
+                // tout l'ordinateur.
+                Expanded(child: SizedBox.shrink()),
               ],
             )
-          : Column(
+          : const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[heures, Ecart.vXxl, classes],
+              children: <Widget>[heures, Ecart.vXxl],
             ),
     );
   }

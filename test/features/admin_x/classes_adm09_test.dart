@@ -92,15 +92,6 @@ class _Groupes implements ServiceGroupes {
   }
 
   @override
-  Future<String> creer({
-    required String teacherId,
-    required TypePublicGroupe type,
-    required String libelle,
-    required Creneau creneau,
-    int? seuilMax,
-  }) async => 'x';
-
-  @override
   Future<void> modifier({
     required String groupeId,
     required String libelle,

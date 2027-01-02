@@ -60,7 +60,6 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$foyer$en foyer = _Traductions$foyer$en._(_root);
 	@override late final _Traductions$ficheEleve$en ficheEleve = _Traductions$ficheEleve$en._(_root);
 	@override late final _Traductions$disponibilites$en disponibilites = _Traductions$disponibilites$en._(_root);
-	@override late final _Traductions$creneaux$en creneaux = _Traductions$creneaux$en._(_root);
 	@override late final _Traductions$priere$en priere = _Traductions$priere$en._(_root);
 	@override late final _Traductions$eleveConnexion$en eleveConnexion = _Traductions$eleveConnexion$en._(_root);
 	@override late final _Traductions$recrutement$en recrutement = _Traductions$recrutement$en._(_root);
@@ -169,6 +168,8 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$coursDirect$en coursDirect = _Traductions$coursDirect$en._(_root);
 	@override late final _Traductions$absenceEleve$en absenceEleve = _Traductions$absenceEleve$en._(_root);
 	@override late final _Traductions$choisir$en choisir = _Traductions$choisir$en._(_root);
+	@override late final _Traductions$semaine$en semaine = _Traductions$semaine$en._(_root);
+	@override late final _Traductions$placer$en placer = _Traductions$placer$en._(_root);
 }
 
 // Path: commun
@@ -968,48 +969,6 @@ class _Traductions$disponibilites$en extends Traductions$disponibilites$fr {
 	);
 }
 
-// Path: creneaux
-class _Traductions$creneaux$en extends Traductions$creneaux$fr {
-	_Traductions$creneaux$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Slots';
-	@override String get ongletHeures => 'My times';
-	@override String get ongletEleves => 'Waiting students';
-	@override String get aucunEleve => 'No student waiting on your times';
-	@override String get aucunEleveDetail => 'Offer other times to see more families.';
-	@override String get attendUnJour => 'Waiting for 1 day';
-	@override String get attendAujourdhui => 'Request submitted today';
-	@override String niveau({required Object niveau}) => 'Level ${niveau}';
-	@override String prendre({required Object jour, required Object heure}) => 'Take ${jour} at ${heure}:00';
-	@override String get priseEnCours => 'Saving';
-	@override String get plafondDemander => 'Ask to follow more students';
-	@override String get demandeTitre => 'How many students can you follow?';
-	@override String get demandeMotif => 'Why this change?';
-	@override String get demandeMotifRequis => 'A reason is needed: it is what lets us decide.';
-	@override String get demandeEnvoyer => 'Send the request';
-	@override String get demandeEnvoyee => 'Request sent. The management will decide.';
-	@override String erreur({required Object message}) => 'The operation did not go through: ${message}';
-	@override String mesEleves({required num nombre, required Object plafond}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
-		one: 'You follow ${nombre} student out of ${plafond} possible.',
-		other: 'You follow ${nombre} students out of ${plafond} possible.',
-	);
-	@override String attendDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(jours,
-		one: 'Waiting for ${jours} day',
-		other: 'Waiting for ${jours} days',
-	);
-	@override String plafondAtteint({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
-		one: 'You already follow ${nombre} student, your maximum. A student taken is a lasting commitment, not a booking.',
-		other: 'You already follow ${nombre} students, your maximum. A student taken is a lasting commitment, not a booking.',
-	);
-	@override String eleves({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(nombre,
-		one: '${nombre} student',
-		other: '${nombre} students',
-	);
-}
-
 // Path: priere
 class _Traductions$priere$en extends Traductions$priere$fr {
 	_Traductions$priere$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -1677,7 +1636,6 @@ class _Traductions$classe$en extends Traductions$classe$fr {
 	// Translations
 	@override late final _Traductions$classe$enseignantEnClasse$en enseignantEnClasse = _Traductions$classe$enseignantEnClasse$en._(_root);
 	@override late final _Traductions$classe$entree$en entree = _Traductions$classe$entree$en._(_root);
-	@override String get planning => 'Schedule';
 	@override String get travail => 'Before the next class';
 	@override String get ressources => 'Library';
 	@override String get progression => 'Progress';
@@ -1692,7 +1650,6 @@ class _Traductions$classe$en extends Traductions$classe$fr {
 	@override String get disparue => 'This class no longer exists.';
 	@override late final _Traductions$classe$seance$en seance = _Traductions$classe$seance$en._(_root);
 	@override late final _Traductions$classe$observation$en observation = _Traductions$classe$observation$en._(_root);
-	@override late final _Traductions$classe$pagePlanning$en pagePlanning = _Traductions$classe$pagePlanning$en._(_root);
 	@override late final _Traductions$classe$pageTravail$en pageTravail = _Traductions$classe$pageTravail$en._(_root);
 	@override late final _Traductions$classe$pageRessources$en pageRessources = _Traductions$classe$pageRessources$en._(_root);
 	@override late final _Traductions$classe$pageProgression$en pageProgression = _Traductions$classe$pageProgression$en._(_root);
@@ -1826,7 +1783,6 @@ class _Traductions$formulaire$en extends Traductions$formulaire$fr {
 	@override late final _Traductions$formulaire$entier$en entier = _Traductions$formulaire$entier$en._(_root);
 	@override String get obligatoire => 'Required field';
 	@override String champObligatoire({required Object champ}) => '${champ}, required field';
-	@override String get legendeObligatoire => 'Fields marked with a dot are required.';
 	@override String get manqueAccord => 'Your agreement is missing: tick the box to continue.';
 }
 
@@ -3039,7 +2995,6 @@ class _Traductions$vitrine$en extends Traductions$vitrine$fr {
 	@override String jourRang1({required Object jour}) => '1st: ${jour}';
 	@override String jourRang2({required Object jour}) => '2nd: ${jour}';
 	@override String jourRang3({required Object jour}) => '3rd: ${jour}';
-	@override String get jourDejaChoisi => 'Already chosen';
 	@override String get rang1 => '1st';
 	@override String get rang2 => '2nd';
 	@override String get rang3 => '3rd';
@@ -3121,41 +3076,11 @@ class _Traductions$cy$en extends Traductions$cy$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Traductions$cy$individuel$en individuel = _Traductions$cy$individuel$en._(_root);
-	@override late final _Traductions$cy$sources$en sources = _Traductions$cy$sources$en._(_root);
-	@override String get barre => 'Slot requests';
-	@override String get titre => 'Slot requests';
-	@override String get contexte => 'Families\' requests for days and a time, oldest first.';
-	@override String get vue => 'Request view';
-	@override String get parCreneau => 'By slot';
-	@override String get uneParUne => 'One by one';
-	@override String get vide => 'No request to handle.';
-	@override String get videDetail => 'Every new request from a family arrives here, and a notification tells you.';
-	@override String get videCreneau => 'No slot has an open request.';
-	@override String get videCreneauDetail => 'Requests for the same slot are grouped here as soon as a family sends one.';
-	@override String get videFiltre => 'No request with these filters.';
-	@override String get videFiltreDetail => 'Change a filter to see the other requests.';
-	@override String get erreur => 'Requests are not loaded: the server did not answer. Try again in a moment.';
-	@override String get sansDonnees => 'slot requests';
-	@override String get droit => 'Your account is not allowed to see slot requests. Ask the administration for this right.';
-	@override String get suite => 'See the next requests';
-	@override String get suiteCreneaux => 'See the next slots';
-	@override String get suiteErreur => 'The next page is not loaded: the server did not answer. Try again.';
 	@override String aParis({required Object creneau}) => '${creneau} in Paris';
 	@override String chezFamille({required Object creneau}) => '${creneau} for the family';
 	@override String jourHeure({required Object jours, required Object heure}) => '${jours} at ${heure}';
-	@override late final _Traductions$cy$creneau$en creneau = _Traductions$cy$creneau$en._(_root);
-	@override late final _Traductions$cy$creer$en creer = _Traductions$cy$creer$en._(_root);
-	@override late final _Traductions$cy$ligne$en ligne = _Traductions$cy$ligne$en._(_root);
-	@override late final _Traductions$cy$etats$en etats = _Traductions$cy$etats$en._(_root);
-	@override late final _Traductions$cy$filtres$en filtres = _Traductions$cy$filtres$en._(_root);
-	@override late final _Traductions$cy$actions$en actions = _Traductions$cy$actions$en._(_root);
-	@override late final _Traductions$cy$detail$en detail = _Traductions$cy$detail$en._(_root);
 	@override late final _Traductions$cy$dossier$en dossier = _Traductions$cy$dossier$en._(_root);
-	@override late final _Traductions$cy$proposer$en proposer = _Traductions$cy$proposer$en._(_root);
 	@override late final _Traductions$cy$fermer$en fermer = _Traductions$cy$fermer$en._(_root);
-	@override late final _Traductions$cy$inviter$en inviter = _Traductions$cy$inviter$en._(_root);
-	@override late final _Traductions$cy$placer$en placer = _Traductions$cy$placer$en._(_root);
 	@override String get motifRequis => 'Write a reason of 3 to 500 characters.';
 	@override String get nonConfirme => 'The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.';
 	@override String get droitGeste => 'Your account is not allowed to do this. Ask the administration for it.';
@@ -4132,7 +4057,127 @@ class _Traductions$choisir$en extends Traductions$choisir$fr {
 	@override String get lecture => 'Loading the people you selected.';
 	@override String get lectureEchec => 'We could not load the people you selected. Nothing was done. Please try again.';
 	@override late final _Traductions$choisir$ecrire$en ecrire = _Traductions$choisir$ecrire$en._(_root);
-	@override String get motifPlacer => 'Placed from the student list';
+}
+
+// Path: semaine
+class _Traductions$semaine$en extends Traductions$semaine$fr {
+	_Traductions$semaine$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The week ahead';
+	@override String get mienne => 'My week';
+	@override String chezVous({required Object aVille}) => 'Your local time, ${aVille}';
+	@override String get cetteSemaine => 'This week';
+	@override String get suivante => 'Next week';
+	@override String get plusTard => 'Later on';
+	@override String get partielle => 'Some of the details could not be loaded.';
+	@override String get rienCetteSemaine => 'No more lessons this week.';
+	@override String get rienSuivante => 'Nothing planned yet.';
+	@override String aujourdhui({required Object jour}) => 'Today, ${jour}';
+	@override String ailleurs({required Object heure, required Object aVille}) => '${heure} ${aVille}';
+	@override String ailleursJour({required Object jour, required Object heure, required Object aVille}) => '${jour} ${heure} ${aVille}';
+	@override String chez({required Object heure, required Object prenom}) => '${heure} for ${prenom}';
+	@override String chezJour({required Object jour, required Object heure, required Object prenom}) => '${jour} ${heure} for ${prenom}';
+	@override String avec({required Object nomme}) => 'With ${nomme}';
+	@override String avecRemplacant({required Object nomme}) => 'With ${nomme}, covering this lesson';
+	@override String get premierCours => 'First lesson';
+	@override String premierCoursDe({required Object prenoms}) => 'First lesson for ${prenoms}';
+	@override String get remplaceLeVotre => 'Covering for your teacher';
+	@override String get remplacement => 'You are covering this class';
+	@override String absents({required Object prenoms}) => 'Away, told us ahead: ${prenoms}';
+	@override String get votreAbsence => 'You are marked as away';
+	@override String get remplacantConfirme => 'You are away, a colleague is covering';
+	@override String get annulee => 'Lesson cancelled';
+	@override String get reportee => 'Lesson postponed. New date to come.';
+	@override String reporteeAu({required Object quand}) => 'Lesson moved to ${quand}';
+	@override String get terminee => 'Lesson finished';
+	@override String get interrompue => 'Lesson cut short';
+	@override String get eleveAbsent => 'The student did not come';
+	@override String libre({required Object plages}) => 'Free ${plages}';
+	@override String plage({required Object de, required Object a}) => '${de} to ${a}';
+	@override String plagesEt({required Object premieres, required Object derniere}) => '${premieres} and ${derniere}';
+	@override String get minuit => 'midnight';
+	@override String get changerHeures => 'Change my free hours';
+	@override String get videTitre => 'No lessons this week or next';
+	@override String get videEnseignant => 'Your lessons will be listed here, day by day. Make sure your free hours are up to date.';
+	@override String get videFamille => 'Your children\'s lessons will be listed here, day by day, as soon as they are set.';
+	@override String get videAdulte => 'Your lessons will be listed here, day by day, as soon as they are set.';
+	@override String get erreur => 'We could not load the week. Try again in a moment.';
+	@override String dansLaVille({required Object ville}) => 'in ${ville}';
+	@override Map<String, String> get villes => {
+		'africaAlgiers': 'Algiers',
+		'africaCairo': 'Cairo',
+		'asiaDubai': 'Dubai',
+		'asiaKuwait': 'Kuwait',
+		'asiaBeirut': 'Beirut',
+		'asiaRiyadh': 'Riyadh',
+		'europeLondon': 'London',
+		'europeLisbon': 'Lisbon',
+		'europeBrussels': 'Brussels',
+		'americaMontreal': 'Montreal',
+	};
+}
+
+// Path: placer
+class _Traductions$placer$en extends Traductions$placer$fr {
+	_Traductions$placer$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Students waiting for a teacher';
+	@override String titreEleve({required Object prenom}) => 'Find a teacher for ${prenom}';
+	@override String prenomAge({required Object prenom, required Object age}) => '${prenom}, age ${age}';
+	@override String et({required Object debut, required Object fin}) => '${debut} and ${fin}';
+	@override String jusqua({required Object heure}) => 'Until ${heure}';
+	@override String duree({required Object duree}) => 'Each class lasts ${duree}.';
+	@override String get sansHeure => 'The family hasn’t given their times yet.';
+	@override String get familleReflechit => 'We’ve suggested another time to the family and are waiting for their answer.';
+	@override String personneLibre({required Object heure}) => 'No one is free at ${heure}.';
+	@override String get personneLibreCesHeures => 'No one is free at these times.';
+	@override String get personne => 'No teacher speaks this student’s language yet.';
+	@override String get trouverHeure => 'Find another time';
+	@override String get direHeures => 'Enter their times';
+	@override String get changerHeures => 'Change the times';
+	@override String get autres => 'See other teachers';
+	@override String proposerA({required Object nom}) => 'Ask ${nom}';
+	@override String voirJournee({required Object deNom}) => 'See ${deNom}’s day';
+	@override String dejaOui({required Object nom, required Object prenom}) => '${nom} said yes: place ${prenom}';
+	@override String propose({required Object nom}) => '${nom} has been asked';
+	@override String get retirer => 'Withdraw the request';
+	@override String get voirSuiviProposition => 'See the request';
+	@override String get perimee => 'The family has changed their request since then.';
+	@override String get cherche => 'Looking for a teacher…';
+	@override String get voirEnseignants => 'See the teachers';
+	@override String classeAttend({required Object classe}) => 'The class ${classe} is waiting for a teacher';
+	@override String enseignantDeClasse({required Object classe}) => 'A teacher for ${classe}';
+	@override String dejaOuiClasse({required Object nom}) => '${nom} said yes: give them this class';
+	@override String limite({required Object reglage}) => 'That is the limit set by “${reglage}”.';
+	@override late final _Traductions$placer$sansEnseignant$en sansEnseignant = _Traductions$placer$sansEnseignant$en._(_root);
+	@override String get enseignants => 'Possible teachers';
+	@override String get suite => 'Show more';
+	@override String get sansClasse => 'No class yet.';
+	@override String get vide => 'No one is waiting.';
+	@override String get videSuite => 'Students appear here as soon as their family is accepted.';
+	@override String dejaPlace({required Object prenom}) => '${prenom} already has a class.';
+	@override String get nonAccepte => 'This enrolment hasn’t been accepted yet.';
+	@override String get voirDossier => 'Open the file';
+	@override String get erreur => 'We can’t load the students right now. Please try again.';
+	@override String get sansDonnees => 'Students waiting for a teacher';
+	@override late final _Traductions$placer$etat$en etat = _Traductions$placer$etat$en._(_root);
+	@override late final _Traductions$placer$homme$en homme = _Traductions$placer$homme$en._(_root);
+	@override late final _Traductions$placer$femme$en femme = _Traductions$placer$femme$en._(_root);
+	@override late final _Traductions$placer$heure$en heure = _Traductions$placer$heure$en._(_root);
+	@override late final _Traductions$placer$journee$en journee = _Traductions$placer$journee$en._(_root);
+	@override late final _Traductions$placer$moi$en moi = _Traductions$placer$moi$en._(_root);
+	@override late final _Traductions$placer$raison$en raison = _Traductions$placer$raison$en._(_root);
+	@override late final _Traductions$placer$existante$en existante = _Traductions$placer$existante$en._(_root);
+	@override late final _Traductions$placer$fait$en fait = _Traductions$placer$fait$en._(_root);
+	@override late final _Traductions$placer$reglages$en reglages = _Traductions$placer$reglages$en._(_root);
+	@override late final _Traductions$placer$avis$en avis = _Traductions$placer$avis$en._(_root);
+	@override late final _Traductions$placer$famille$en famille = _Traductions$placer$famille$en._(_root);
 }
 
 // Path: commun.langue
@@ -8357,33 +8402,6 @@ class _Traductions$admin$demandes$en extends Traductions$admin$demandes$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Requests and rules';
-	@override String get restanteUne => '1 request pending';
-	@override String restantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} request pending',
-		other: '${n} requests pending',
-	);
-	@override String get aucune => 'No request pending';
-	@override String get aucuneDetail => 'Requests from families, independent students and teachers arrive here, oldest first.';
-	@override String faitePar({required Object date, required Object role}) => 'Requested on ${date}, by ${role}';
-	@override String get roleGuardian => 'a guardian';
-	@override String get roleTeacher => 'a teacher';
-	@override String get roleStudent => 'an independent student';
-	@override String get roleAdmin => 'the administration';
-	@override String get roleController => 'a reviewer';
-	@override String get roleInconnu => 'a party to the file';
-	@override String get reclame => 'What is requested';
-	@override String reclameReaffectation({required Object dePrenom}) => 'Change ${dePrenom}\'s teacher';
-	@override String reclameRegle({required Object regle, required Object valeur}) => 'Raise ${regle} to ${valeur} min';
-	@override String reclameRegleSansValeur({required Object regle}) => 'Review ${regle}';
-	@override String get motifDemande => 'Reason given';
-	@override String get verdict => 'Decision';
-	@override String get accorder => 'Grant';
-	@override String get refuser => 'Decline';
-	@override String get motif => 'What motivates this refusal, in one sentence';
-	@override String get motifRequis => 'A refusal must say why: it is the only sentence the party will receive.';
-	@override String get effet => 'Granting applies the effect in the database: the assignment closes, or the rule is set. This screen only gives the verdict.';
-	@override String get journalisation => 'Each decision and each rule set is written in the audit log, with your name.';
 	@override String feuille({required Object dePrenom}) => '${dePrenom}\'s rules';
 	@override String get feuilleIntro => 'The platform\'s value and the one that applies, side by side. A rule can be changed here without a request existing.';
 	@override String get regleDuree => 'Session length';
@@ -8408,11 +8426,6 @@ class _Traductions$admin$demandes$en extends Traductions$admin$demandes$fr {
 	@override String get manqueValeur => 'The value is missing: choose one from the list, or tap "Other" and write it.';
 	@override String get poserEnvoyer => 'Set the rule';
 	@override String get cloreEnvoyer => 'Close the override';
-	@override String get erreurFile => 'The requests queue could not load. Try again in a moment.';
-	@override String reclamePlafond({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(valeur,
-		one: 'Raise the ceiling to ${valeur} student',
-		other: 'Raise the ceiling to ${valeur} students',
-	);
 	@override String eleves({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(valeur,
 		one: '${valeur} student',
 		other: '${valeur} students',
@@ -8463,8 +8476,6 @@ class _Traductions$admin$groupes$en extends Traductions$admin$groupes$fr {
 	@override String get champJour => 'Day';
 	@override String get champHeure => 'Hour (0-23)';
 	@override String get champSeuil => 'Maximum ceiling';
-	@override String get creerEnvoyer => 'Create the class';
-	@override String creerErreur({required Object message}) => 'The creation did not go through: ${message}';
 	@override late final _Traductions$admin$groupes$refusCreation$en refusCreation = _Traductions$admin$groupes$refusCreation$en._(_root);
 	@override late final _Traductions$admin$groupes$c1$en c1 = _Traductions$admin$groupes$c1$en._(_root);
 	@override String detailTitre({required Object libelle}) => 'Class ${libelle}';
@@ -8484,7 +8495,6 @@ class _Traductions$admin$groupes$en extends Traductions$admin$groupes$fr {
 	@override String get champMotif => 'Reason';
 	@override String get motifRequis => 'A reason is required, it is written in the audit log.';
 	@override String get ajouterEnvoyer => 'Add';
-	@override String ajouterErreur({required Object message}) => 'The addition did not go through: ${message}';
 	@override String retirerTitre({required Object prenom, required Object deLibelle}) => 'Remove ${prenom} ${deLibelle}';
 	@override String get retirerEnvoyer => 'Remove';
 	@override String retirerErreur({required Object message}) => 'The removal did not go through: ${message}';
@@ -8569,101 +8579,8 @@ class _Traductions$admin$regroupements$en extends Traductions$admin$regroupement
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Classes to open';
-	@override String get sousTitre => 'Requests from families that look alike are grouped: same days, same time, same time zone, same audience, same language.';
-	@override String get tri => 'Requests ready to open a class first, then the most numerous.';
-	@override String get indisponibleTitre => 'Not available yet';
-	@override String get indisponiblePhrase => 'Grouped requests are not available yet.';
-	@override String get erreur => 'The grouped requests could not be displayed: the read may not have reached Rewayah. Try again in a moment.';
-	@override String get sansDonnees => 'The grouped requests could not be loaded';
-	@override String get vide => 'No request pending';
-	@override String get videDetail => 'New family requests will appear here, grouped when they look alike.';
-	@override String get sectionAFinir => 'Teacher to confirm';
-	@override String get sectionDemandes => 'Grouped requests';
-	@override String get cleJours => 'Days';
-	@override String get cleHeure => 'Reference time';
-	@override String get cleAilleurs => 'Elsewhere';
-	@override String get clePublic => 'Audience';
-	@override String get cleLangue => 'Language';
-	@override String get cleEleves => 'Requests';
 	@override String heure({required Object heure}) => '${heure}:00';
 	@override String heureMinutes({required Object heure, required Object minutes}) => '${heure}:${minutes}';
-	@override String heureFuseau({required Object heure, required Object deVille}) => '${heure}, ${deVille} time';
-	@override String ailleursMemeJour({required Object heure, required Object ville}) => '${heure} in ${ville}';
-	@override String ailleursVeille({required Object heure, required Object ville}) => '${heure} the day before in ${ville}';
-	@override String ailleursLendemain({required Object heure, required Object ville}) => '${heure} the next day in ${ville}';
-	@override String get cleJoursHeures => 'Days and times';
-	@override String get cleFuseau => 'Reference time zone';
-	@override String fuseauValeur({required Object deVille}) => '${deVille} time';
-	@override String jourHeure({required Object jour, required Object heure}) => '${jour} ${heure}';
-	@override String ailleursJour({required Object jour, required Object ailleurs}) => '${jour}: ${ailleurs}';
-	@override String demandes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} request',
-		other: '${n} requests',
-	);
-	@override String classesPossibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		zero: 'no class possible',
-		one: '${n} class possible',
-		other: '${n} classes possible',
-	);
-	@override String demandesVersClasses({required Object demandes, required Object classes}) => '${demandes} → ${classes}';
-	@override String get pret => 'Ready';
-	@override String get incomplete => 'Incomplete';
-	@override String get pretDetail => 'The quota is reached: the class can open full.';
-	@override String manquent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} request is missing to reach the quota: the class can be created as soon as the grouping is ready.',
-		other: '${n} requests are missing to reach the quota: the class can be created as soon as the grouping is ready.',
-	);
-	@override String get nonOuvert => 'Creating this class is not open to you: a member of the management who has the right can do it.';
-	@override String get affectationNonOuverte => 'Confirming the teacher is not open to you: a member of the management who has the right can do it.';
-	@override String classeAttend({required Object libelle}) => 'Class ${libelle} created: its teacher is still to be confirmed.';
-	@override String get creer => 'Create the class';
-	@override String get choisirEnseignant => 'Choose the teacher';
-	@override String get voirClasse => 'See the class';
-	@override String manquentCourt({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} request is missing.',
-		other: '${n} requests are missing.',
-	);
-	@override String contexte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'The student of these requests will be placed in the class as soon as it is created. You will then confirm the proposed teacher.',
-		other: 'The ${n} students of these requests will be placed in the class as soon as it is created. You will then confirm the proposed teacher.',
-	);
-	@override String get nomDetail => 'Deduced from the gender, audience, days and time.';
-	@override String get dejaCreee => 'Another member of the management has just created this class: nothing was created twice. Close this sheet to see the up-to-date list.';
-	@override String refusee({required Object motif}) => 'The class was not created: ${motif}. Check the requests, then press again.';
-	@override String get fratrieMotif => 'two children of the same household are in this group, and they never share a class';
-	@override String get nonConfirmee => 'The creation is not confirmed: the answer did not arrive. Press again: the same request will be resumed, with no duplicate class.';
-	@override String creee({required num n, required Object libelle}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Class ${libelle} created: ${n} student placed.',
-		other: 'Class ${libelle} created: ${n} students placed.',
-	);
-	@override String get enseignantTitre => 'Proposed teacher';
-	@override String get enseignantContexte => 'The first choice takes into account the class\'s gender, their free slots on the same days and at the same time, then the number of their classes. These times are compared as they are, with no time zone conversion: if the teacher lives in another time zone, check with them before confirming. Confirm them or choose another person.';
-	@override String get confirmerEnseignant => 'Confirm the teacher';
-	@override String get enseignantHorsLigne => 'The teacher can be confirmed when the connection has returned. Your choice stays displayed.';
-	@override String get affectationNonConfirmee => 'The teacher is not confirmed: the answer did not arrive. Press again.';
-	@override late final _Traductions$admin$regroupements$refusAffectation$en refusAffectation = _Traductions$admin$regroupements$refusAffectation$en._(_root);
-	@override String get dejaAffecte => 'Another member of the management has already confirmed this class\'s teacher: your choice does not replace theirs.';
-	@override String get famillesPrevenues => 'The families have been notified.';
-	@override String get famillesClasseValidee => 'The families have been notified that their class is validated.';
-	@override String termineDetail({required Object libelle, required Object enseignant}) => 'Class ${libelle}: ${enseignant} is its teacher.';
-	@override String decoupagePleines({required num n, required Object taille}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} class of ${taille}',
-		other: '${n} classes of ${taille}',
-	);
-	@override String get decoupageAucuneClasse => 'no class';
-	@override String decoupageDerniere({required Object n}) => 'a last class of ${n}';
-	@override String decoupageAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} student waiting',
-		other: '${n} students waiting',
-	);
-	@override String decoupage({required Object detail}) => 'Planned split: ${detail}.';
-	@override String get contexteReparti => 'The students of these requests will be distributed according to the split below. You will then confirm the proposed teacher.';
-	@override String classesExistantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} class is already open on this slot: the new one is added, none is changed.',
-		other: '${n} classes are already open on this slot: the new one is added, none is changed.',
-	);
-	@override late final _Traductions$admin$regroupements$liste$en liste = _Traductions$admin$regroupements$liste$en._(_root);
 }
 
 // Path: admin.diagnostics
@@ -9817,73 +9734,15 @@ class _Traductions$admin$pilotage$en extends Traductions$admin$pilotage$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Schedule steering';
-	@override String get sousTitre => 'For each timetable and each audience: classes, how full they are, pending requests, and teachers free or missing.';
-	@override String get sansDonnees => 'The steering board could not be loaded';
-	@override String get erreur => 'The steering board could not be read: the read may not have reached Rewayah. Try again in a moment.';
-	@override String get indisponibleTitre => 'Not available yet';
-	@override String get indisponiblePhrase => 'Steering by timetable is not available yet.';
-	@override String get vide => 'No timetable to steer';
-	@override String get videDetail => 'Timetables will appear here as soon as a class or a request exists.';
-	@override String get aucunAvecCeFiltre => 'No timetable with this filter';
-	@override String get aucunAvecCeFiltreDetail => 'Change the filter to see the other timetables.';
-	@override String get vueEnsemble => 'Overview';
 	@override String get cleClasses => 'Classes';
-	@override String get cleAttente => 'Waiting for a teacher';
 	@override String get cleSousMinimum => 'Below the minimum';
-	@override String get cleDemandes => 'Requests pending';
-	@override String get cleLibres => 'Free teachers';
-	@override String get cleManquants => 'Missing teachers';
-	@override String get attenteTitre => 'Classes waiting for a teacher';
-	@override String get attenteDetail => 'Confirm a teacher for each: the family is notified as soon as it is done.';
-	@override String attenteHoraire({required Object horaire}) => 'Timetable: ${horaire}';
-	@override String get voirToutes => 'See all classes waiting';
-	@override String get horairesTitre => 'Timetables';
 	@override String horaire({required Object jour, required Object heure, required Object ville}) => '${jour} · ${heure} · ${ville}';
-	@override String get colonneHoraire => 'Timetable';
-	@override String get colonnePublic => 'Audience';
-	@override String get colonneClasses => 'Classes';
-	@override String get colonneRemplissage => 'Fill level';
-	@override String get colonneDemandes => 'Requests pending';
-	@override String get colonneLibres => 'Free teachers';
-	@override String get colonneManquants => 'Missing teachers';
 	@override String get colonneEtat => 'To flag';
-	@override String remplissage({required Object taux, required Object effectif, required Object capacite}) => '${taux}% (${effectif} of ${capacite})';
-	@override String get remplissageInconnu => 'No place open';
-	@override String get aucun => 'None';
-	@override String nombreEtGenres({required Object n, required Object genres}) => '${n} (${genres})';
-	@override String genreHommes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} male teacher',
-		other: '${n} male teachers',
-	);
-	@override String genreFemmes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} female teacher',
-		other: '${n} female teachers',
-	);
-	@override String genreIndetermine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} teacher, gender to confirm',
-		other: '${n} teachers, gender to confirm',
-	);
 	@override String get etatPenurie => 'Teacher shortage';
-	@override String etatSousMinimum({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} class below the minimum',
-		other: '${n} classes below the minimum',
-	);
-	@override String etatAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} class waiting for a teacher',
-		other: '${n} classes waiting for a teacher',
-	);
-	@override String get etatCouvert => 'Covered';
 	@override String get filtreTous => 'All timetables';
 	@override String get filtrePenurie => 'Shortage';
 	@override String get filtreSousMinimum => 'Below the minimum';
 	@override String get filtreAttente => 'Waiting for a teacher';
-	@override String get filtrePublic => 'Audience';
-	@override String get filtreTousPublics => 'All audiences';
-	@override String positionSemantique({required Object page, required Object total}) => 'Page ${page} of ${total} of the steering board';
-	@override String get precedente => 'Previous page of the steering board';
-	@override String get suivante => 'Next page of the steering board';
-	@override String resume({required Object debut, required Object fin, required Object total}) => 'Timetables ${debut} to ${fin} of ${total}';
 }
 
 // Path: admin.fusion
@@ -11176,21 +11035,6 @@ class _Traductions$classe$observation$en extends Traductions$classe$observation$
 	);
 }
 
-// Path: classe.pagePlanning
-class _Traductions$classe$pagePlanning$en extends Traductions$classe$pagePlanning$fr {
-	_Traductions$classe$pagePlanning$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get prochaines => 'Upcoming sessions';
-	@override String ligne({required Object heure, required Object duree}) => '${heure} · ${duree}';
-	@override String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '${heure} (${fuseau}) · ${duree}';
-	@override String get aucune => 'No upcoming session for now';
-	@override String aucuneDetail({required Object dePrenom}) => '${dePrenom}\'s next sessions will appear here as soon as they are scheduled.';
-	@override String get indisponible => 'The class schedule is not yet linked to this space.';
-}
-
 // Path: classe.pageTravail
 class _Traductions$classe$pageTravail$en extends Traductions$classe$pageTravail$fr {
 	_Traductions$classe$pageTravail$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -11736,52 +11580,21 @@ class _Traductions$enseignant$creneaux$en extends Traductions$enseignant$creneau
 	@override String heureLibelle({required Object jour, required Object heure}) => '${jour} ${heure}:00';
 	@override String get aucuneHeure => 'You have not offered any time. Without a slot, no class can be offered to you.';
 	@override String heureEnregistree({required Object heure}) => '${heure} saved';
-	@override String heureRetiree({required Object heure}) => '${heure} removed';
-	@override String retraitEngage({required Object heure}) => '${heure} removed. The session already assigned at this time continues: request a reassignment to stop it.';
 	@override String get grilleErreur => 'Your times could not be loaded';
 	@override String get grilleErreurDetail => 'The times you have already set are not lost.';
 	@override String get horsLigneGrille => 'Your times stay available to read. They can be changed when the connection is back.';
 	@override String get fuseauManquant => 'Your time zone is not set. Without it, no availability can be set: first choose your city, it gives your time zone.';
 	@override String get reglerFuseau => 'Choose my city';
 	@override String plagesDansFuseau({required Object villes}) => 'These slots are in the time of ${villes}.';
-	@override String heureEngagee({required Object heures}) => 'You already have a class on ${heures}. Removing this time does not end the session: a reassignment is needed.';
-	@override String heuresEngagees({required Object heures}) => 'You already have a class on ${heures}. Removing these times does not end the sessions: a reassignment is needed.';
-	@override String get feedErreur => 'The waiting families could not be loaded';
-	@override String get feedErreurDetail => 'Nothing is lost: no one was taken, and your times stay set.';
-	@override String get horsLignePrise => 'You will be able to take a student when the connection is back. The requests below stay available to read.';
-	@override String get horsLigneDemande => 'This request can be sent when the connection is back.';
-	@override String get refusDejaPris => 'This student has just been taken by another teacher. The list below is up to date.';
-	@override String get refusDejaSuivi => 'This student already has a teacher. The list below is up to date.';
-	@override String get refusCreneauRetire => 'This family no longer offers this slot. The list below is up to date.';
-	@override String get refusHorsMesHeures => 'This slot is no longer in your times. Set it again in My times to be able to take it.';
-	@override String get refusPlafond => 'You have reached your maximum number of students. Ask for an increase to follow one more.';
 	@override String get mesDisponibilites => 'My availability';
-	@override String get ajouterCreneau => 'Add a slot';
 	@override String heure({required Object heure}) => '${heure}:00';
-	@override String get classesDisponibles => 'Available classes';
-	@override String get etatDisponible => 'Available';
-	@override String get etatEnAttente => 'Pending approval';
-	@override String get etatLimite => 'Load limit reached';
-	@override String get limiteDetail => 'Your current load does not allow booking an additional class.';
-	@override String get aucuneClasse => 'No compatible class for now';
-	@override String get aucuneClasseDetail => 'Change your availability if your schedule has changed.';
 	@override String get reserver => 'Book this class';
-	@override String get demandeTransmise => 'Your request has been passed on.';
-	@override String get demandeTransmiseDetail => 'It will appear in your classes after confirmation.';
-	@override String get confirmerTitre => 'Confirm this class?';
 	@override String get confirmer => 'Confirm this class';
-	@override String get revenir => 'Go back';
-	@override String get cleNiveau => 'Level';
-	@override String get cleLangue => 'Language';
-	@override String get cleRecurrence => 'Recurrence';
-	@override String get cleFuseau => 'Reference time zone';
 	@override String get cleHeureLocale => 'Local time';
-	@override String get cleDuree => 'Duration';
 	@override String get plagesContexte => 'One line per slot. Tap a slot to edit or delete it.';
 	@override String plageDe({required Object heure}) => 'from ${heure}:00';
 	@override String plageA({required Object heure}) => 'to ${heure}:00';
 	@override String get plageAMinuit => 'to midnight';
-	@override String plageEngagee({required Object heures}) => 'Class already committed on ${heures}';
 	@override String get ajouterPlage => 'Add a slot';
 	@override String get feuilleAjouterTitre => 'New availability slot';
 	@override String feuilleModifierTitre({required Object jour}) => 'Edit the ${jour} slot';
@@ -11803,16 +11616,10 @@ class _Traductions$enseignant$creneaux$en extends Traductions$enseignant$creneau
 	@override String plageEnregistree({required Object jours, required Object de, required Object a}) => 'Slot saved: ${jours}, ${de} ${a}.';
 	@override String plageInchangee({required Object jours, required Object de, required Object a}) => 'Nothing to save: ${jours}, ${de} ${a}, already in your availability.';
 	@override String plageSupprimee({required Object jour, required Object de, required Object a}) => 'Slot deleted: ${jour}, ${de} ${a}.';
-	@override String seanceContinue({required Object heures}) => 'The session already assigned on ${heures} continues: request a reassignment to stop it.';
-	@override String confirmerRetraitQuestion({required Object heures}) => 'Remove ${heures} from your availability?';
-	@override String confirmerRetraitConsequence({required Object heures}) => 'A class takes place on ${heures}. Removing this availability does not end the session: it continues until a reassignment.';
-	@override String get confirmerRetraitAction => 'Remove these hours';
 	@override String ajoutNonConfirme({required Object heures}) => 'Addition not confirmed: ${heures}.';
 	@override String retraitNonConfirme({required Object heures}) => 'Removal not confirmed: ${heures}.';
 	@override String get echecCause => 'The request may not have reached Rewayah.';
 	@override String echecQuoiFaire({required Object action}) => 'Tap "${action}" to try again: only these hours will be sent again, after rereading your slots.';
-	@override String get engagementsNonConfirmes => 'Your already committed classes are not confirmed: the request may not have reached Rewayah. A conflict with a slot cannot therefore be reported; tap "Try again".';
-	@override String retraitSansEngagements({required Object heures}) => 'Your already committed classes are not confirmed. If a class takes place on ${heures}, removing this availability does not end the session: it continues until a reassignment.';
 	@override String get horsLigneFeuille => 'This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again.';
 }
 
@@ -16044,7 +15851,6 @@ class _Traductions$journalSorties$rapport$en extends Traductions$journalSorties$
 	@override String minutes({required Object n}) => '${n} min';
 	@override String minutesSecondes({required Object m, required Object s}) => '${m} min ${s} s';
 	@override String resume({required Object nombre, required Object duree}) => '${nombre}, ${duree}';
-	@override String ligneEleve({required Object resume}) => 'Exits from the app: ${resume}';
 }
 
 // Path: journalSorties.reglages
@@ -16843,6 +16649,16 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get classe_plus_en_attente => 'This class already has its teacher.';
+	@override String get deja_propose => 'This student has already been offered to a teacher: withdraw that request first.';
+	@override String get famille_reflechit => 'The family is thinking about another time: wait for their answer.';
+	@override String get creneau_manquant => 'The class times are missing: choose the days and the time.';
+	@override String get demande_changee => 'The family has changed their request: these times no longer apply.';
+	@override String get proposition_fermee => 'This request is no longer open.';
+	@override String get raison_requise => 'Tell us why you can’t.';
+	@override String enseignant_classes_pleines({required Object maximum}) => 'This teacher already has the maximum number of classes: ${maximum}. The limit is set in the management settings.';
+	@override String get enseignant_heures_pleines => 'This teacher has no hours left this week.';
+	@override String get enseignant_non_recrute => 'This teacher hasn’t been hired yet.';
 	@override String get langue_inconnue => 'This teaching language does not exist or is no longer offered.';
 	@override String capacite_debutant({required Object capacite}) => 'A beginners\' class has exactly ${capacite} places.';
 	@override String get capacite_sous_effectif => 'The capacity cannot be below the number of students already in the class.';
@@ -17072,57 +16888,7 @@ class _Traductions$ge$placement$en extends Traductions$ge$placement$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object prenom}) => 'Place ${prenom}';
-	@override String get titreAcceptation => 'Accept and place';
-	@override String titreGroupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Place ${n} student',
-		other: 'Place ${n} students',
-	);
-	@override String get contexte => 'For each learner, pick a recommended class. With no choice, the learner is accepted and waits for a class.';
-	@override String get contexteGroupe => 'Each student gets the best-rated recommended class. Change it if needed; a refusal on one line does not block the others.';
-	@override String get pasMaintenant => 'No class for now';
-	@override String get conseillees => 'Recommended classes';
-	@override String scoreLigne({required Object n}) => 'Score ${n} out of 100';
-	@override String places({required Object n}) => '${n} free places';
-	@override String get placeUne => '1 free place';
-	@override String avec({required Object nom}) => 'With ${nom}';
-	@override String get sansEnseignant => 'Waiting for a teacher';
 	@override String creneau({required Object jour, required Object heure}) => '${jour} at ${heure}:00';
-	@override String get bloque => 'Placement not possible';
-	@override String get conforme => 'Placement allowed';
-	@override String get aucuneClasse => 'No class suits for now.';
-	@override String get aucuneClasseDetail => 'Accept anyway: suggestions come back as soon as a class opens.';
-	@override String get erreurLecture => 'Recommended classes cannot be read right now. Try again, or accept without placing.';
-	@override String photoManquante({required Object prenom}) => '${prenom}\'s photo is missing: the family must upload it before placement.';
-	@override String get confirmer => 'Accept and place';
-	@override String get confirmerPlacer => 'Place';
-	@override String resultatOk({required Object classe}) => 'Placed in ${classe}';
-	@override String resultatRefus({required Object phrase}) => 'Not placed: ${phrase}';
-	@override String get resultatAccepte => 'The request is accepted.';
-	@override String get fermer => 'Close';
-	@override String get pour => 'For';
-	@override String get contre => 'Against';
-	@override String get bloquePar => 'Prevents';
-	@override String get rienAChoisir => 'Choose at least one class.';
-	@override String arretTete({required Object places}) => 'Placement stopped before the end. Placed: ${places}.';
-	@override String arretRefuses({required Object refuses}) => 'Refused: ${refuses}.';
-	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(inconnus,
-		one: '${inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
-		other: '${inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.',
-	);
-	@override String arretRefusesPaquet({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(refusesPaquet,
-		one: '${refusesPaquet} student was refused with their batch: they are still waiting for a class.',
-		other: '${refusesPaquet} students were refused with their batch: they are still waiting for a class.',
-	);
-	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(restants,
-		one: '${restants} student was not sent: they are still waiting for a class.',
-		other: '${restants} students were not sent: they are still waiting for a class.',
-	);
-	@override String get resultatInconnu => 'Result unknown: reread the list.';
-	@override String get resultatRefusPaquet => 'Refused with the batch: this student was not placed and is still waiting for a class.';
-	@override String ligneEleve({required Object prenom, required Object resultat}) => '${prenom}: ${resultat}';
-	@override String get resultatPasEnvoye => 'Not sent: the placement stopped before this student.';
-	@override String raisonArret({required Object phrase}) => 'Reason for the stop: ${phrase}';
 }
 
 // Path: ge.moteurs
@@ -17367,239 +17133,6 @@ class _Traductions$vitrine$refus$en extends Traductions$vitrine$refus$fr {
 	@override String get autre => 'This place is no longer offered. Choose another place.';
 }
 
-// Path: cy.individuel
-class _Traductions$cy$individuel$en extends Traductions$cy$individuel$fr {
-	_Traductions$cy$individuel$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get filtre => 'Private lessons';
-	@override String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} request for private lessons',
-		other: '${n} requests for private lessons',
-	);
-	@override String get creer => 'Set up private lessons';
-	@override String get fait => 'Private lessons set up';
-	@override String get prixCours => 'Price of the lessons';
-	@override String get contexte => 'Lessons are set up on the days and at the time requested. The student is placed and the family is told.';
-	@override String get aideEnseignant => 'Same gender as the student, and speaking the language of the lessons. Those free at this time come first.';
-	@override String get videTitre => 'No teacher for these lessons';
-	@override String get videDetail => 'No active teacher is of the student\'s gender and speaks the language of the lessons. Bring one on board, or talk to the family.';
-	@override String occupe({required Object classe, required Object jour, required Object heure, required Object ville}) => 'This teacher already has “${classe}” on ${jour} at ${heure} (${ville}). Choose another one.';
-	@override late final _Traductions$cy$individuel$etats$en etats = _Traductions$cy$individuel$etats$en._(_root);
-	@override String get motif => 'Private lessons set up from the family\'s request';
-	@override String get succes => 'Private lessons set up. The family has been told.';
-}
-
-// Path: cy.sources
-class _Traductions$cy$sources$en extends Traductions$cy$sources$fr {
-	_Traductions$cy$sources$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get personnalisee => 'A place in the showcase';
-	@override String get offre => 'A published slot';
-	@override String get classe => 'An existing class';
-	@override String get avantVitrine => 'No time suited them, before the showcase';
-}
-
-// Path: cy.creneau
-class _Traductions$cy$creneau$en extends Traductions$cy$creneau$fr {
-	_Traductions$cy$creneau$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get public => 'Audience';
-	@override String get langue => 'Language';
-	@override String get creneau => 'Slot';
-	@override String get demandes => 'Requests';
-	@override String nbSurSeuil({required Object nb, required Object seuil}) => '${nb} of ${seuil} to open';
-	@override String get enseignants => 'Possible teachers';
-	@override String get places => 'Places left';
-	@override String get pret => 'Ready to open';
-	@override String get seuilAtteint => 'Enough requests, no free teacher';
-	@override String get enAttente => 'Waiting for more requests';
-	@override String demandeDe({required Object prenom, required Object date}) => '${prenom}, on ${date}';
-	@override String get creer => 'Create the class with these requests';
-	@override String creerPour({required Object creneau}) => 'Create the class with the requests for ${creneau}';
-}
-
-// Path: cy.creer
-class _Traductions$cy$creer$en extends Traductions$cy$creer$fr {
-	_Traductions$cy$creer$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Create the class';
-	@override String contexte({required Object nb}) => 'The class brings these ${nb} requests together. Each family is told in the app.';
-	@override String get enseignant => 'Teacher';
-	@override String get sansEnseignant => 'No teacher for now';
-	@override String get sansEnseignantDetail => 'Without a teacher, the class waits for one: you will choose them from the class.';
-	@override String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'One teacher is free for this slot.',
-		other: '${n} teachers are free for this slot.',
-	);
-	@override String get motif => 'Class created from slot requests';
-	@override String get envoyer => 'Create the class';
-	@override String get fait => 'Class created. The families are told.';
-}
-
-// Path: cy.ligne
-class _Traductions$cy$ligne$en extends Traductions$cy$ligne$fr {
-	_Traductions$cy$ligne$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get eleve => 'Student';
-	@override String get famille => 'Family';
-	@override String get public => 'Audience';
-	@override String get langue => 'Language';
-	@override String get creneau => 'Slot';
-	@override String get origine => 'Origin';
-	@override String get attente => 'Waiting';
-	@override String get prisePar => 'Taken on';
-	@override String get sansNom => 'Student without a name';
-	@override String get personne => 'Nobody';
-	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} min',
-		other: '${n} min',
-	);
-	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} h',
-		other: '${n} h',
-	);
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} d',
-		other: '${n} d',
-	);
-	@override String priseParLe({required Object nom, required Object date}) => '${nom}, on ${date}';
-	@override String get priseEnvoi => 'Taking it on: waiting for the server';
-	@override String get placementEnvoi => 'Placing in the class: waiting for the server';
-	@override String get aucunCreneau => 'No slot chosen';
-	@override String attenteDepassee({required Object heures}) => 'Waiting for more than ${heures} hours';
-	@override String get reponseAcceptee => 'The family accepted the proposed slot.';
-	@override String get reponseRefusee => 'The family declined the proposed slot.';
-	@override String echeance({required Object date}) => 'Answer expected before ${date}';
-}
-
-// Path: cy.etats
-class _Traductions$cy$etats$en extends Traductions$cy$etats$fr {
-	_Traductions$cy$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get aTraiter => 'To handle';
-	@override String get priseEnCharge => 'Taken on';
-	@override String get contreProposee => 'Other slot proposed';
-	@override String get placee => 'Placed';
-	@override String get fermee => 'Closed';
-	@override String get avantVitrine => 'Before the showcase';
-	@override String get vivantes => 'Open';
-	@override String get toutes => 'All';
-}
-
-// Path: cy.filtres
-class _Traductions$cy$filtres$en extends Traductions$cy$filtres$fr {
-	_Traductions$cy$filtres$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get etat => 'Status';
-	@override String get langue => 'Language';
-	@override String get toutesLangues => 'All languages';
-	@override String get public => 'Audience';
-	@override String get tousPublics => 'All audiences';
-	@override String get enfants => 'Children';
-	@override String get adultes => 'Adults';
-}
-
-// Path: cy.actions
-class _Traductions$cy$actions$en extends Traductions$cy$actions$fr {
-	_Traductions$cy$actions$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get voir => 'See the request';
-	@override String get dossier => 'Open the student\'s file';
-	@override String get prendre => 'Take on';
-	@override String get proposer => 'Propose another slot';
-	@override String get fermer => 'Close the request';
-	@override String get inviter => 'Invite to choose in the showcase';
-	@override String get placer => 'Place in the chosen class';
-	@override String get vitrine => 'See what the family sees';
-}
-
-// Path: cy.detail
-class _Traductions$cy$detail$en extends Traductions$cy$detail$fr {
-	_Traductions$cy$detail$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String titre({required Object dePrenom}) => '${dePrenom}\'s request';
-	@override String get prise => 'You are following this request. The family knows the administration is looking at it.';
-	@override String priseAutre({required Object nom}) => 'Taken on by ${nom}.';
-	@override String get raison => 'What the family said';
-	@override String get contexte => 'The whole request: the student, the family, the slot, what has already been done and the possible actions.';
-	@override String get retour => 'Back to the requests';
-	@override String get sansDonnees => 'the request';
-	@override String get introuvable => 'This request no longer exists, or you are not allowed to see it.';
-	@override String get eleve => 'The student';
-	@override String get famille => 'The family';
-	@override String get creneau => 'The requested slot';
-	@override String get historique => 'What has already been done';
-	@override String get gestes => 'Actions';
-	@override String get groupe => 'Requests for the same slot';
-	@override String age({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} year old',
-		other: '${n} years old',
-	);
-	@override String get ageCle => 'Age';
-	@override String get genre => 'Gender';
-	@override late final _Traductions$cy$detail$genres$en genres = _Traductions$cy$detail$genres$en._(_root);
-	@override String get niveau => 'Level declared by the family';
-	@override String get matricule => 'Student number';
-	@override String get langueCours => 'Course language';
-	@override String get tranche => 'Age group';
-	@override String get titulaire => 'Account holder';
-	@override String get langueFamille => 'Family language';
-	@override String get fuseau => 'Family time zone';
-	@override String get courriel => 'Email';
-	@override String get whatsapp => 'WhatsApp';
-	@override String get contactReserve => 'Contact details are shown only to people who are allowed to see them.';
-	@override String get contactAucun => 'No contact details are recorded for this family.';
-	@override String get dossierFamille => 'Open the family page';
-	@override String recue({required Object date}) => 'Received on ${date}';
-	@override String get recueCle => 'Received';
-	@override String get aLaMinute => 'This slot falls on a specific minute: it is not grouped with other requests yet. To open a class with other families, propose a slot on the hour.';
-	@override String get proposition => 'Slot proposed to the family';
-	@override String get sansGroupe => 'No other request for this slot yet.';
-	@override String get uneFamille => 'Only one family has requested this slot: the class is waiting for another family before it can open.';
-	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} family',
-		other: '${n} families',
-	);
-	@override String get tronquees => 'Only the 50 oldest are shown.';
-	@override String get creerPossible => 'This slot has enough requests, from several families: the class can open.';
-	@override String cetteDemande({required Object prenom}) => '${prenom}, this request';
-	@override late final _Traductions$cy$detail$hist$en hist = _Traductions$cy$detail$hist$en._(_root);
-	@override String histPar({required Object par}) => 'by ${par}';
-	@override String get histAgent => 'by an agent';
-	@override String get aucunGeste => 'No action is possible on this request for now.';
-	@override String get inconnu => 'Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.';
-	@override String get verifier => 'Check the request';
-	@override String phrasePrise({required Object nom, required Object date, required Object heure}) => 'Taken in charge by ${nom}, on ${date} at ${heure}.';
-	@override String get phraseATraiter => 'To handle: nobody follows this request yet.';
-}
-
 // Path: cy.dossier
 class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	_Traductions$cy$dossier$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -17607,82 +17140,11 @@ class _Traductions$cy$dossier$en extends Traductions$cy$dossier$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'The time slot';
-	@override String get retour => 'Back to time slots';
-	@override String voir({required Object creneau}) => 'View the time slot ${creneau}';
-	@override String position({required Object n, required Object total}) => 'Time slot ${n} of ${total}';
-	@override String get precedent => 'Previous time slot';
-	@override String get suivant => 'Next time slot';
-	@override String phrasePret({required Object nb, required Object seuil, required Object ens}) => 'Ready to open: ${nb} of ${seuil} requests, ${ens}.';
-	@override String phraseSeuil({required Object nb, required Object seuil, required Object ens}) => 'Enough requests (${nb} of ${seuil}), ${ens}.';
-	@override String phraseAttente({required Object nb, required Object seuil, required Object ens}) => 'Waiting for more requests: ${nb} of ${seuil}, ${ens}.';
-	@override String get ouverture => 'To open';
-	@override String get taille => 'Class size';
-	@override String tailleValeur({required Object nb, required Object taille}) => '${nb} of ${taille} places';
-	@override String get manque => 'What is missing';
-	@override String manqueEleves({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} more request is needed to open the class (${nb} of ${seuil}).',
-		other: '${n} more requests are needed to open the class (${nb} of ${seuil}).',
-	);
-	@override String get manqueFamille => 'Only one family asked for this time slot: the class is waiting for another family.';
-	@override String get manqueEnseignant => 'No teacher is free at this time slot.';
-	@override String get manqueEnseignantCreer => 'No teacher is free at this time slot. You can still create the class without a teacher.';
-	@override String get rienNeManque => 'Nothing is missing: the class can open.';
-	@override String get eleves => 'Students of this time slot';
-	@override String get elevesVide => 'No request for this time slot.';
-	@override String get enseignants => 'Possible teachers';
-	@override String get enseignantsVide => 'No teacher or applicant fits this time slot for now.';
-	@override String get enseignantsErreur => 'The possible teachers could not be loaded: the request may not have reached Rewayah. Try again.';
-	@override String get enseignantsDroit => 'Your account is not allowed to see possible teachers. Ask the management for this right.';
-	@override String get enseignantMasque => 'Teacher';
-	@override String get conseille => 'Recommended';
-	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} class',
-		other: '${n} classes',
-	);
-	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} applicant would fit once accepted: to be interviewed.',
-		other: '${n} applicants would fit once accepted: to be interviewed.',
-	);
-	@override String get aucunEnseignantLibre => 'no free teacher';
-	@override String get plusDe20Libres => 'more than 20 free teachers';
 	@override String get plusDe20Candidats => 'more than 20 applicants to interview';
-	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} free teacher',
-		other: '${n} free teachers',
-	);
 	@override String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} applicant to interview',
 		other: '${n} applicants to interview',
 	);
-	@override late final _Traductions$cy$dossier$dossiers$en dossiers = _Traductions$cy$dossier$dossiers$en._(_root);
-	@override late final _Traductions$cy$dossier$dossiersFemme$en dossiersFemme = _Traductions$cy$dossier$dossiersFemme$en._(_root);
-}
-
-// Path: cy.proposer
-class _Traductions$cy$proposer$en extends Traductions$cy$proposer$fr {
-	_Traductions$cy$proposer$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Propose another slot';
-	@override String contexte({required Object fuseau}) => 'Choose the days one by one, then the time. The time is the family\'s (${fuseau}).';
-	@override String jourRang({required Object rang, required Object total}) => 'Day ${rang} of ${total}';
-	@override String get joursChoisis => 'Chosen days';
-	@override String get joursRetour => 'Back removes the last day.';
-	@override String get retirerJour => 'Remove the last day';
-	@override String get heure => 'Time for the family';
-	@override String get motif => 'Why this slot';
-	@override List<String> get motifs => [
-		'A teacher is free for this slot',
-		'A class has room at this time',
-		'The requested slot has no teacher',
-	];
-	@override String get delai => 'The family has 72 hours to accept or decline.';
-	@override String get envoyer => 'Propose this slot';
-	@override String get fait => 'Slot proposed. The family is told.';
-	@override String incomplet({required Object total}) => 'Choose ${total} days and a time.';
 }
 
 // Path: cy.fermer
@@ -17702,35 +17164,6 @@ class _Traductions$cy$fermer$en extends Traductions$cy$fermer$fr {
 	];
 	@override String get envoyer => 'Close the request';
 	@override String get fait => 'Request closed. The family is told.';
-}
-
-// Path: cy.inviter
-class _Traductions$cy$inviter$en extends Traductions$cy$inviter$fr {
-	_Traductions$cy$inviter$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Invite to choose in the showcase';
-	@override String get contexte => 'The family gets a notification that opens their child\'s showcase, with the free places.';
-	@override String get motif => 'Why this invitation';
-	@override List<String> get motifs => [
-		'Places are free in the showcase',
-		'A new teacher has free slots',
-	];
-	@override String get envoyer => 'Invite the family';
-	@override String get fait => 'Invitation sent. The family is told.';
-}
-
-// Path: cy.placer
-class _Traductions$cy$placer$en extends Traductions$cy$placer$fr {
-	_Traductions$cy$placer$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get motif => 'Placement in the class chosen by the family';
-	@override String get fait => 'Student placed in the chosen class.';
 }
 
 // Path: cy.notifications
@@ -20089,6 +19522,247 @@ class _Traductions$choisir$ecrire$en extends Traductions$choisir$ecrire$fr {
 		other: 'We could not confirm ${n} e‑mails:',
 	);
 	@override String get reessayer => 'Try these again';
+}
+
+// Path: placer.sansEnseignant
+class _Traductions$placer$sansEnseignant$en extends Traductions$placer$sansEnseignant$fr {
+	_Traductions$placer$sansEnseignant$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'No teacher yet';
+	@override String phrase({required Object prenom}) => 'The times are kept. ${prenom} stays here until a teacher accepts.';
+	@override String action({required Object prenom}) => 'Place ${prenom} without a teacher';
+}
+
+// Path: placer.etat
+class _Traductions$placer$etat$en extends Traductions$placer$etat$fr {
+	_Traductions$placer$etat$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String libre({required Object nom}) => '${nom} is free';
+	@override String nonDeclare({required Object nom}) => '${nom} hasn’t said this time is free';
+	@override String pris({required Object nom}) => '${nom} already teaches at this time';
+	@override String heuresPleines({required Object nom}) => '${nom} has no hours left';
+	@override String classesPleines({required Object nom, required Object n}) => '${nom} already has ${n} classes, the limit';
+}
+
+// Path: placer.homme
+class _Traductions$placer$homme$en extends Traductions$placer$homme$fr {
+	_Traductions$placer$homme$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String chezLui({required Object ville}) => 'His time, ${ville}';
+	@override String finit({required Object heure}) => 'He finishes a class at ${heure}.';
+	@override String commence({required Object heure}) => 'He starts a class at ${heure}.';
+	@override String attendrait({required Object duree}) => 'He would wait ${duree} between two classes.';
+	@override String get journeeVide => 'He has no other class on these days.';
+	@override String get attend => 'He hasn’t answered yet.';
+	@override String refus({required Object raison}) => 'He said no: ${raison}.';
+	@override String libreA({required Object heure}) => 'He is free at ${heure}.';
+	@override String enchainerait({required Object heure}) => 'At ${heure}, his classes would follow on.';
+	@override String charge({required Object duree}) => 'He teaches ${duree} a week.';
+	@override String get sansCharge => 'He has no classes yet.';
+	@override String get nouveau => 'A new student for you';
+	@override String get voirMaJournee => 'See my day with him';
+	@override String estSonEnseignant({required Object nom, required Object prenom}) => '${nom} is ${prenom}’s teacher';
+}
+
+// Path: placer.femme
+class _Traductions$placer$femme$en extends Traductions$placer$femme$fr {
+	_Traductions$placer$femme$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String chezLui({required Object ville}) => 'Her time, ${ville}';
+	@override String finit({required Object heure}) => 'She finishes a class at ${heure}.';
+	@override String commence({required Object heure}) => 'She starts a class at ${heure}.';
+	@override String attendrait({required Object duree}) => 'She would wait ${duree} between two classes.';
+	@override String get journeeVide => 'She has no other class on these days.';
+	@override String get attend => 'She hasn’t answered yet.';
+	@override String refus({required Object raison}) => 'She said no: ${raison}.';
+	@override String libreA({required Object heure}) => 'She is free at ${heure}.';
+	@override String enchainerait({required Object heure}) => 'At ${heure}, her classes would follow on.';
+	@override String charge({required Object duree}) => 'She teaches ${duree} a week.';
+	@override String get sansCharge => 'She has no classes yet.';
+	@override String get nouveau => 'A new student for you';
+	@override String get voirMaJournee => 'See my day with her';
+	@override String estSonEnseignant({required Object nom, required Object prenom}) => '${nom} is ${prenom}’s teacher';
+}
+
+// Path: placer.heure
+class _Traductions$placer$heure$en extends Traductions$placer$heure$fr {
+	_Traductions$placer$heure$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String demander({required Object heure}) => 'Ask the family about ${heure}';
+	@override String essayer({required Object heure}) => 'Choose ${heure}';
+	@override String garder({required Object heure}) => 'Keep ${heure}';
+	@override String titre({required Object prenom}) => '${prenom}: class times';
+	@override String contexte({required Object ville}) => 'In ${ville} time, where the family lives.';
+	@override String get jours => 'Which days?';
+	@override String get quand => 'What time?';
+	@override String get combien => 'How long?';
+	@override String get chercher => 'Find a teacher';
+	@override String get incomplet => 'Choose at least one day, and a time.';
+	@override String get motif => 'A teacher is free at this time.';
+}
+
+// Path: placer.journee
+class _Traductions$placer$journee$en extends Traductions$placer$journee$fr {
+	_Traductions$placer$journee$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object deNom}) => '${deNom}’s day';
+	@override String get maJournee => 'My day';
+	@override String pause({required Object duree}) => '${duree} break';
+	@override String sansCours({required Object duree}) => '${duree} with no class';
+	@override String siAccepte({required Object nom}) => 'If ${nom} accepts';
+	@override String get siVous => 'If you accept';
+	@override String libre({required Object heure}) => 'Free until ${heure}';
+	@override String finissez({required Object heure}) => 'You finish at ${heure}.';
+}
+
+// Path: placer.moi
+class _Traductions$placer$moi$en extends Traductions$placer$moi$fr {
+	_Traductions$placer$moi$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get chezVous => 'Your time';
+	@override String accepter({required Object prenom}) => 'I’ll teach ${prenom}';
+	@override String get nePeuxPas => 'I can’t';
+	@override String apres({required Object noms}) => 'It comes right after your class with ${noms}.';
+	@override String avant({required Object noms}) => 'It comes right before your class with ${noms}.';
+	@override String attente({required Object duree}) => 'You would wait ${duree} between two classes.';
+	@override String get vide => 'You have no other class on these days.';
+	@override String get nouveaux => 'New students for you';
+	@override String get ensemble => 'A class waiting for its teacher';
+	@override String get accepterTous => 'I’ll teach this class';
+	@override String get journeeTous => 'See my day with them';
+	@override String get pourquoi => 'Why not?';
+	@override String get mot => 'Your message';
+	@override String get motFacultatif => 'Your message (optional)';
+	@override String get motRequis => 'Choose a reason. For “Another reason”, write it down.';
+	@override String get envoyer => 'Send my answer';
+	@override String get merci => 'Your answer is saved. The management will read it.';
+	@override String accepte({required Object prenom}) => '${prenom} is in your class. The family has been told.';
+	@override String get voirClasse => 'Open the class';
+	@override String get premier => 'First class';
+	@override late final _Traductions$placer$moi$raison$en raison = _Traductions$placer$moi$raison$en._(_root);
+}
+
+// Path: placer.raison
+class _Traductions$placer$raison$en extends Traductions$placer$raison$fr {
+	_Traductions$placer$raison$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get heure => 'this time doesn’t suit';
+	@override String get charge => 'enough students for now';
+	@override String get niveau => 'this level isn’t suitable';
+	@override String get autre => 'another reason';
+}
+
+// Path: placer.existante
+class _Traductions$placer$existante$en extends Traductions$placer$existante$fr {
+	_Traductions$placer$existante$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'With other students';
+	@override String get choisie => 'The family chose this class.';
+	@override String get mettre => 'Add to this class';
+	@override String mettreAvec({required Object prenom}) => 'Put with ${prenom}';
+	@override String avecEleve({required Object prenom}) => 'With ${prenom}';
+	@override String get autres => 'See other options';
+	@override String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 place left',
+		other: '${n} places left',
+	);
+	@override String avec({required Object nom}) => 'Taught by ${nom}';
+	@override String get sans => 'No teacher yet';
+}
+
+// Path: placer.fait
+class _Traductions$placer$fait$en extends Traductions$placer$fait$fr {
+	_Traductions$placer$fait$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String propose({required Object nom}) => 'Done. ${nom} will see it on their home page.';
+	@override String place({required Object prenom, required Object deNom}) => '${prenom} is now in ${deNom}’s class.';
+	@override String misEnClasse({required Object prenom, required Object classe}) => '${prenom} is now in the class ${classe}.';
+	@override String sansEnseignant({required Object prenom}) => 'Done. ${prenom} is waiting for a teacher, and the times are kept.';
+	@override String misAvec({required Object prenom, required Object avec}) => '${prenom} is now with ${avec}.';
+	@override String annule({required Object prenom}) => 'Undone. ${prenom} is waiting again.';
+	@override String get retire => 'The request has been withdrawn.';
+	@override String get demande => 'The family has been asked.';
+	@override String get motifAnnuler => 'Undone right after placing';
+	@override String get motifPlacer => 'Agreed in person';
+}
+
+// Path: placer.reglages
+class _Traductions$placer$reglages$en extends Traductions$placer$reglages$fr {
+	_Traductions$placer$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Classes and placement';
+	@override String get avis => 'Notify the teacher';
+	@override String get avisAide => 'When a student is offered to a teacher, the teacher gets a notice in the app and on their phone.';
+	@override String get longue => 'Long wait between two classes';
+	@override String get longueAide => 'Beyond this, the wait is shown in words and the teacher comes after the others.';
+	@override String get journee => 'Classes on the same day';
+	@override String get journeeAide => 'Two classes further apart than this do not follow each other.';
+	@override String get ecart => 'Look for another time';
+	@override String get ecartAide => 'When the requested time is not free: how far to look, before or after.';
+	@override String bornes({required Object min, required Object max}) => 'From ${min} to ${max} minutes.';
+}
+
+// Path: placer.avis
+class _Traductions$placer$avis$en extends Traductions$placer$avis$fr {
+	_Traductions$placer$avis$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String nomme({required Object prenom}) => 'You have been offered a new student, ${prenom}: see the times and answer.';
+	@override String get sansNom => 'You have been offered a new student: see the times and answer.';
+}
+
+// Path: placer.famille
+class _Traductions$placer$famille$en extends Traductions$placer$famille$fr {
+	_Traductions$placer$famille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String attend({required Object prenom}) => '${prenom} is waiting for a teacher';
+	@override String get demande => 'You asked for';
+	@override String fuseau({required Object ville}) => 'Your local time, ${ville}';
+	@override String get etapeRecue => 'Request received';
+	@override String get etapeCherche => 'We’re looking for a teacher';
+	@override String get etapePremier => 'First class';
+	@override String get rien => 'You don’t need to do anything. We’ll write to you as soon as it’s ready.';
+	@override String get premier => 'First class';
+	@override String get semaine => 'The week';
+	@override String chezEnseignant({required Object heure, required Object nom}) => '${heure} where ${nom} is';
 }
 
 // Path: commun.etats.recharge1
@@ -23730,7 +23404,6 @@ class _Traductions$admin$groupes$refusCreation$en extends Traductions$admin$grou
 	// Translations
 	@override String get reservee => 'The class is not created: your account is not allowed to create a class.';
 	@override String get compteEnseignant => 'The class is not created: this person\'s account no longer exists or is not active. Choose another person from the list.';
-	@override String get enseignantNonEligible => 'The class is not created: this person cannot receive a class yet (ID document not validated, access ended, incomplete teacher profile or gender not filled in). Choose another person from the list.';
 	@override String get genreIncompatible => 'The class is not created: this person\'s gender does not match the class\'s audience. Choose another person from the list.';
 	@override String get plafond => 'The class is not created: it would exceed this person\'s weekly hours ceiling. Choose another person from the list.';
 	@override String get chevauchementClasse => 'The class is not created: this person already has a class or a student at the same time. Change the slot or choose another person from the list.';
@@ -23741,7 +23414,6 @@ class _Traductions$admin$groupes$refusCreation$en extends Traductions$admin$grou
 	);
 	@override String get plafondClassesSansNombre => 'The class is not created: this teacher already holds the maximum number of active classes. Close one of their classes, or raise the maximum in the Rules.';
 	@override String get creneaux => 'The class is not created: a slot is incomplete or duplicated. Check the week\'s slots, then press again.';
-	@override String get releverMaximum => 'Raise the maximum in the Rules';
 	@override String get inconnu => 'The class is not created: these choices were refused. Check the teacher and the slot, then press again.';
 }
 
@@ -23752,12 +23424,6 @@ class _Traductions$admin$groupes$c1$en extends Traductions$admin$groupes$c1$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get autresCreneauxContexte => 'A class usually meets three times a week, on fixed days. Add one line for each other class day; no date to enter.';
-	@override String prisNommee({required Object nom, required Object classe, required Object quand}) => '${nom} already teaches the class "${classe}" on ${quand}: change the slot or choose another person from the list.';
-	@override String classeNommee({required Object classe, required Object quand}) => 'The class is not created: this person already teaches the class "${classe}" on ${quand}. Change the slot or choose another person from the list.';
-	@override String seanceNommee({required Object classe, required Object quand}) => 'The class is not created: this person already has a session of the class "${classe}" on ${quand}. Change the slot or choose another person from the list.';
-	@override String seanceDatee({required Object quand}) => 'The class is not created: this person already has a session planned on ${quand}. Change the slot or choose another person from the list.';
-	@override String get creneauxPropres => 'The class is not created: two of its slots overlap, the first runs into the next. Space these slots out or shorten the length, then press again.';
 	@override String quand({required Object jour, required Object heure, required Object deVille}) => '${jour} at ${heure}, ${deVille} time';
 	@override String quandMecque({required Object jour, required Object heure}) => '${jour} at ${heure}, Makkah time';
 	@override String quandSansVille({required Object jour, required Object heure}) => '${jour} at ${heure}';
@@ -23767,11 +23433,7 @@ class _Traductions$admin$groupes$c1$en extends Traductions$admin$groupes$c1$fr {
 	@override String fuseauEnseignant({required Object deVille}) => 'Times in ${deVille} time, the teacher\'s time zone.';
 	@override String fuseauDefaut({required Object deVille}) => 'Times in ${deVille} time, the time zone kept by default.';
 	@override String get fuseauAcademie => 'Times in Makkah time.';
-	@override String fuseauNonTransmis({required Object deVille}) => 'Times in ${deVille} time. The teacher\'s time zone is not taken into account yet.';
 	@override String get abandonQuestion => 'Abandon the new class?';
-	@override String get abandonConsequence => 'The choices made in this form (audience, teacher, slots, name) will be lost.';
-	@override String get abandonConfirmer => 'Abandon the new class';
-	@override String get abandonContinuer => 'Continue editing';
 	@override String get eleveDejaEnClasse => 'this student is already in an active class. First remove them from that class, or transfer them, then press again.';
 	@override String get fratrieMemeClasse => 'two children of the same household never share a class. Choose another class for this child, then press again.';
 	@override String get photoManquante => 'first add the child\'s photo: only their guardian can upload it from their space.';
@@ -24040,11 +23702,9 @@ class _Traductions$admin$groupes$individuel$en extends Traductions$admin$groupes
 	@override String creneauxContexte({required Object n}) => 'Private lessons start at ${n} sessions per week. Add or remove a line as agreed with the student.';
 	@override String get formatTitre => 'Format';
 	@override String get groupe => 'Class';
-	@override String get groupeDetail => 'Several students share the same time slots with the same teacher.';
 	@override String get nom => 'Private lessons';
 	@override String get detail => 'A single student with their teacher, at a price you set here.';
 	@override String get prixTitre => 'Price per month';
-	@override String get prixDetail => 'Before tax, for the student of this course. You can change it on the class page.';
 	@override String get creer => 'Create the private lessons';
 	@override String horsTaxes({required Object prix}) => '${prix} before tax';
 	@override String prixSuivant({required Object mois}) => 'Price from ${mois}';
@@ -24073,9 +23733,6 @@ class _Traductions$admin$groupes$formulaire$en extends Traductions$admin$groupes
 	// Translations
 	@override String get contexte => 'A class brings together a teacher and their students on the same slot each week. Choose the audience and the gender: the teachers list, the ceiling and the class name follow from them.';
 	@override String get titrePublic => 'Audience';
-	@override String get publicEnfantDetail => 'Choose for a children\'s class. Suggested ceiling: 5 students.';
-	@override String get publicAdulteDetail => 'Choose for an adults\' class. Suggested ceiling: 6 students.';
-	@override String get titreGenre => 'Class gender';
 	@override String get genreHommes => 'Men';
 	@override String get genreFemmes => 'Women';
 	@override String get genreGarcons => 'Boys';
@@ -24086,13 +23743,7 @@ class _Traductions$admin$groupes$formulaire$en extends Traductions$admin$groupes
 	@override String get genreGarconsDetail => 'Choose for a boys\' class: only male teachers will be able to take it.';
 	@override String get genreFillesDetail => 'Choose for a girls\' class: only female teachers will be able to take it.';
 	@override String get genreIndetermineDetail => 'Choose when the gender is not yet known: any teacher whose gender is filled in will be able to take it.';
-	@override String get autresCreneauxTitre => 'Other slots of the week';
-	@override String get autresCreneauxContexte => 'A class meets three times a week by default, on fixed days. Remove a line for a class that meets less often; no date to enter.';
-	@override String creneauNumero({required Object n}) => 'Slot ${n}';
 	@override String retirerCreneau({required Object n}) => 'Remove slot ${n}';
-	@override String get ajouterCreneauLigne => 'Add a slot';
-	@override String manqueAutreCreneau({required Object n}) => 'Choose the day and time of slot ${n}, or remove it.';
-	@override String get creneauEnDouble => 'Two slots fall on the same day at the same time: change one.';
 	@override String get duree => 'Length';
 	@override String get dureeClasse => 'Class length';
 	@override String dureeValeur({required Object minutes}) => '${minutes} min';
@@ -24104,9 +23755,6 @@ class _Traductions$admin$groupes$formulaire$en extends Traductions$admin$groupes
 	@override String get genreFemmesDetailSansSource => 'Choose for a women\'s class. Teachers\' gender is not yet readable here: check yourself that you choose a woman teacher.';
 	@override String get genreGarconsDetailSansSource => 'Choose for a boys\' class. Teachers\' gender is not yet readable here: check yourself that the teacher chosen is a man.';
 	@override String get genreFillesDetailSansSource => 'Choose for a girls\' class. Teachers\' gender is not yet readable here: check yourself that you choose a woman teacher.';
-	@override String get genreNonEnregistre => 'The gender guides the choice of teacher. For now, it is not saved with the class.';
-	@override String get aideEnseignant => 'Teachers are ranked from most to least suitable: class gender, free slot, then fewest classes in progress.';
-	@override String get aideEnseignantSansSource => 'Teachers are ranked from least to most loaded, and a teacher already in class at this slot cannot be chosen. Their gender and availability are not yet readable here: check them yourself.';
 	@override String plusAdapteCreneau({required Object charge}) => 'First choice: free at this slot, ${charge}.';
 	@override String plusAdapteSansCreneau({required Object libres, required Object charge}) => 'First choice: ${libres}, ${charge}.';
 	@override String classesEnCours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -24125,29 +23773,20 @@ class _Traductions$admin$groupes$formulaire$en extends Traductions$admin$groupes
 	@override String get raisonFilles => 'Girls\' class: only a female teacher can take it.';
 	@override String get raisonPris => 'Already in class at this slot: change the slot to choose them.';
 	@override String get raisonGenreInconnu => 'Gender not filled in on their profile: no class can be entrusted to them until it is.';
-	@override String get titreCreneau => 'Slot';
-	@override String get creneauContexte => 'The day and time of the class, each week.';
-	@override String creneauxLibresDe({required Object deNom}) => '${deNom}\'s free slots: tapping a slot sets the day and time.';
-	@override String aucunCreneauLibre({required Object nom}) => '${nom} has no free slot declared: choose a day and a time below.';
-	@override String disponibilitesInconnues({required Object deNom}) => '${deNom}\'s availability is not yet readable here: choose a day and a time below.';
 	@override String get jour => 'Day';
 	@override String get heure => 'Time';
 	@override String heureValeur({required Object heure}) => '${heure}:00';
 	@override String heureMinuteValeur({required Object heure, required Object minutes}) => '${heure}:${minutes}';
 	@override String fuseauEnseignant({required Object fuseau}) => 'Times read in the ${fuseau} time zone, the teacher\'s.';
 	@override String fuseauDefaut({required Object fuseau}) => 'Times read in the ${fuseau} time zone, kept by default.';
-	@override String fuseauNonTransmis({required Object fuseau}) => 'Times read in the ${fuseau} time zone. The teacher\'s time zone is not taken into account yet.';
-	@override String get titreSeuil => 'Maximum ceiling';
 	@override String get seuilDetail => 'The class is full as soon as it reaches this number of students. Suggested: 5 for children, 6 for adults; 6 at most.';
 	@override String seuilValeur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} student',
 		other: '${n} students',
 	);
-	@override String get nomAutomatique => 'The class name is chosen automatically from names of personalities of Islam: a woman\'s name for a women\'s class, a man\'s name for a men\'s class. You will be able to change it afterwards.';
 	@override String nomPropose({required Object base, required Object creneau}) => '${base}, ${creneau}';
 	@override String get manqueGenre => 'The class gender is missing: choose one of the three cards.';
 	@override String get manqueCreneau => 'The slot is missing: choose the day and time of the class.';
-	@override String get manqueSeuil => 'The maximum ceiling is missing: choose a number of students between 1 and 6.';
 	@override String manqueEnseignantHommes({required Object nom}) => '${nom} cannot take a men\'s class: choose a male teacher from the list.';
 	@override String manqueEnseignantGarcons({required Object nom}) => '${nom} cannot take a boys\' class: choose a male teacher from the list.';
 	@override String manqueEnseignantFemmes({required Object nom}) => '${nom} cannot take a women\'s class: choose a female teacher from the list.';
@@ -24157,12 +23796,8 @@ class _Traductions$admin$groupes$formulaire$en extends Traductions$admin$groupes
 	@override String get manqueListeEnseignants => 'The teachers list is not up to date yet, so the teacher chosen could not be checked: wait for it to display, then press again.';
 	@override String get horsLigne => 'The class can be created when the connection has returned. Your choices stay displayed.';
 	@override String get seuilHorsLigne => 'The ceiling can be saved when the connection has returned. Your choice stays displayed.';
-	@override String get titreEnseignantChoix => 'Teacher of the class';
 	@override String get avecEnseignant => 'With its teacher';
-	@override String get avecEnseignantDetail => 'You choose them from the list below: the class sessions are set as soon as it is created.';
 	@override String get sansEnseignant => 'No teacher for now';
-	@override String get sansEnseignantDetail => 'The class waits for its teacher: you can already place students in it, and no session takes place before you assign one from the class page.';
-	@override String get sansEnseignantPhrase => 'The class will be created as “Waiting for a teacher”. Families of the students placed in it see “Class confirmed, teacher to come”, and no invoice is issued for this class while it waits for its first teacher.';
 }
 
 // Path: admin.groupes.dossier
@@ -24245,7 +23880,6 @@ class _Traductions$admin$groupes$interrupteurs$en extends Traductions$admin$grou
 	@override String get rallumerAction => 'Request payment';
 	@override String get faitPaiementAllume => 'Payment is requested for this class.';
 	@override String get faitPaiementEteint => 'Payment is no longer requested for this class.';
-	@override String get creationEchecPaiement => 'The class was created, but not all its settings were saved. Check them on the class page.';
 }
 
 // Path: admin.groupes.paiements
@@ -24316,52 +23950,6 @@ class _Traductions$admin$offres$formulaire$en extends Traductions$admin$offres$f
 	@override String get manqueLangue => 'Choose the course language';
 	@override String get horsLigne => 'The offer can be created when the connection has returned. Your choices stay displayed.';
 	@override String get regles => 'The academy\'s rules could not be read: the number of days will be checked on sending.';
-}
-
-// Path: admin.regroupements.refusAffectation
-class _Traductions$admin$regroupements$refusAffectation$en extends Traductions$admin$regroupements$refusAffectation$fr {
-	_Traductions$admin$regroupements$refusAffectation$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get reservee => 'The teacher is not confirmed: your account is not allowed to confirm a teacher.';
-	@override String get classeIndisponible => 'The teacher is not confirmed: this class no longer awaits a teacher. Close this sheet to see the up-to-date list.';
-	@override String get enseignantIndisponible => 'The teacher is not confirmed: their account, ID document, course language or gender filled in do not yet allow this class. Choose another person.';
-	@override String get genreIncompatible => 'The teacher is not confirmed: their gender does not match the class\'s audience. Choose another person.';
-	@override String get plafond => 'The teacher is not confirmed: this class would exceed their weekly hours ceiling. Choose another person.';
-	@override String get nonDisponible => 'The teacher is not confirmed: their availability does not cover all of the class\'s slots. Choose another person.';
-	@override String get chevauchementClasse => 'The teacher is not confirmed: this person already has a class or a student at the same time. Choose another person.';
-	@override String get chevauchementSeance => 'The teacher is not confirmed: this person already has a session planned at the same time. Choose another person.';
-	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'The teacher is not confirmed: they already hold ${n} active class, for a maximum of ${maximum}. Close one of their classes, or raise the maximum in the Rules. Otherwise, choose another person.',
-		other: 'The teacher is not confirmed: they already hold ${n} active classes, for a maximum of ${maximum}. Close one of their classes, or raise the maximum in the Rules. Otherwise, choose another person.',
-	);
-	@override String get plafondClassesSansNombre => 'The teacher is not confirmed: they already hold the maximum number of active classes. Close one of their classes, or raise the maximum in the Rules. Otherwise, choose another person.';
-	@override String get inconnu => 'The teacher is not confirmed. Choose another.';
-}
-
-// Path: admin.regroupements.liste
-class _Traductions$admin$regroupements$liste$en extends Traductions$admin$regroupements$liste$fr {
-	_Traductions$admin$regroupements$liste$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get rechercheLibelle => 'Search for a request';
-	@override String get rechercheAide => 'Language, time zone or name of the class created';
-	@override String get filtreToutes => 'All';
-	@override String get filtreAFinir => 'Teacher to confirm';
-	@override String get filtrePrets => 'Ready';
-	@override String get filtreIncompletes => 'Incomplete';
-	@override String get filtrePublic => 'Audience';
-	@override String get filtreTousPublics => 'All audiences';
-	@override String get aucunAvecCeFiltre => 'No request with this filter';
-	@override String get aucunAvecCeFiltreDetail => 'Change the filter to see the other grouped requests.';
-	@override String positionSemantique({required Object page, required Object total}) => 'Page ${page} of ${total} of the grouped requests list';
-	@override String get precedente => 'Previous page of grouped requests';
-	@override String get suivante => 'Next page of grouped requests';
-	@override String resume({required Object debut, required Object fin, required Object total}) => 'Grouped requests ${debut} to ${fin} of ${total}';
 }
 
 // Path: admin.regles.classes
@@ -27745,7 +27333,6 @@ class _Traductions$tc$coran$reprise$en extends Traductions$tc$coran$reprise$fr {
 
 	// Translations
 	@override String get groupe => 'Resume the class';
-	@override String groupeDetail({required Object page}) => 'The class was at page ${page}';
 }
 
 // Path: tc.coran.focus
@@ -33343,7 +32930,6 @@ class _Traductions$ge$vitrine$apercu$en extends Traductions$ge$vitrine$apercu$fr
 	@override String avec({required Object titre}) => 'With ${titre}';
 	@override String get heureSaison => 'The time changes with the season';
 	@override String get prerequisPhoto => 'The child\'s photo is missing: their family must add it before choosing a class.';
-	@override String prerequisAutre({required Object code}) => 'A requirement is missing before the family can choose: ${code}.';
 	@override String get plus => 'Show the next cards';
 	@override String get fermer => 'Close';
 	@override String carteDe({required Object numero, required Object etat}) => 'Card ${numero}: ${etat}';
@@ -34085,11 +33671,9 @@ class _Traductions$ge$inscriptions$gestes$en extends Traductions$ge$inscriptions
 
 	// Translations
 	@override String get accepter => 'Accept';
-	@override String get accepterEtPlacer => 'Accept and place';
 	@override String get placer => 'Place in a class';
 	@override String get accepterConsequence => 'The account opens and the e‑mail "Your request is accepted" is sent right away. Each student can be placed in a class now or later.';
 	@override String fait({required Object nom}) => '${nom}\'s request is accepted; the e‑mail is on its way.';
-	@override String get motifAccepterPlacer => 'Acceptance and placement from the Enrolments page';
 	@override String get motifPlacer => 'Placement from the Enrolments page';
 }
 
@@ -34745,84 +34329,6 @@ class _Traductions$nomsDoubles$verif$lien$en extends Traductions$nomsDoubles$ver
 	@override String get frereSoeur => 'brother or sister';
 }
 
-// Path: cy.individuel.etats
-class _Traductions$cy$individuel$etats$en extends Traductions$cy$individuel$etats$fr {
-	_Traductions$cy$individuel$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get libre => 'Free at this time';
-	@override String get horsDisponibilites => 'Has not declared these hours: ask them before setting up the lessons';
-	@override String get pris => 'Already teaching at this time';
-	@override String get heuresPleines => 'Their weekly hours are full';
-}
-
-// Path: cy.detail.genres
-class _Traductions$cy$detail$genres$en extends Traductions$cy$detail$genres$fr {
-	_Traductions$cy$detail$genres$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get garcon => 'Boy';
-	@override String get fille => 'Girl';
-	@override String get homme => 'Man';
-	@override String get femme => 'Woman';
-}
-
-// Path: cy.detail.hist
-class _Traductions$cy$detail$hist$en extends Traductions$cy$detail$hist$fr {
-	_Traductions$cy$detail$hist$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get envoyee => 'Request sent by the family';
-	@override String get prendreEnCharge => 'Taken on';
-	@override String get contreProposer => 'Other slot proposed';
-	@override String get reponse => 'The family\'s answer';
-	@override String get fermer => 'Request closed';
-	@override String get inviter => 'Invitation to choose in the showcase';
-	@override String get placer => 'Placed in the chosen class';
-	@override String get creerClasse => 'Class created with this request';
-	@override String get autre => 'Action recorded';
-}
-
-// Path: cy.dossier.dossiers
-class _Traductions$cy$dossier$dossiers$en extends Traductions$cy$dossier$dossiers$fr {
-	_Traductions$cy$dossier$dossiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get admis => 'Academy teacher';
-	@override String get aRecevoir => 'Applicant, to be interviewed';
-	@override String get entretienPlanifie => 'Applicant, interview scheduled';
-	@override String get decisionAttendue => 'Applicant, decision pending';
-	@override String get aCompleter => 'Applicant, file to complete';
-	@override String get enExamen => 'Applicant, file under review';
-	@override String get recue => 'Applicant, application received';
-	@override String get candidat => 'Applicant';
-}
-
-// Path: cy.dossier.dossiersFemme
-class _Traductions$cy$dossier$dossiersFemme$en extends Traductions$cy$dossier$dossiersFemme$fr {
-	_Traductions$cy$dossier$dossiersFemme$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get admis => 'Academy teacher';
-	@override String get aRecevoir => 'Applicant, to be interviewed';
-	@override String get entretienPlanifie => 'Applicant, interview scheduled';
-	@override String get decisionAttendue => 'Applicant, decision pending';
-	@override String get aCompleter => 'Applicant, file to complete';
-	@override String get enExamen => 'Applicant, file under review';
-	@override String get recue => 'Applicant, application received';
-	@override String get candidat => 'Applicant';
-}
-
 // Path: avantSalle.tu.conseils
 class _Traductions$avantSalle$tu$conseils$en extends Traductions$avantSalle$tu$conseils$fr {
 	_Traductions$avantSalle$tu$conseils$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -35275,6 +34781,19 @@ class _Traductions$livresClasse$jeuPoints$lus$en extends Traductions$livresClass
 	@override String ventre1({required Object nom}) => '${nom}, one dot in its belly';
 	@override String aucun({required Object nom}) => '${nom}, no dot';
 	@override String juste({required Object lettre}) => '${lettre}: that\'s right.';
+}
+
+// Path: placer.moi.raison
+class _Traductions$placer$moi$raison$en extends Traductions$placer$moi$raison$fr {
+	_Traductions$placer$moi$raison$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get heure => 'This time doesn’t suit me';
+	@override String get charge => 'I have enough students';
+	@override String get niveau => 'This level isn’t right for me';
+	@override String get autre => 'Another reason';
 }
 
 // Path: salle.preparation.eleve.guidee
@@ -39727,14 +39246,8 @@ class _Traductions$ge$eleves$dossier$placement$en extends Traductions$ge$eleves$
 	@override String get transferer => 'Transfer to a parallel class';
 	@override String get retirer => 'Remove from the class';
 	@override String get photoTitre => 'The child\'s photo is missing';
-	@override String get photoPhrase => 'The child\'s photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.';
 	@override String get intro => 'The server orders the classes. Nothing is hidden: classes that do not fit are at the bottom, with the reason.';
-	@override String get aucunConseil => 'No class is recommended at the moment.';
 	@override String get aucuneClasse => 'No class to offer at the moment.';
-	@override String get conseilErreur => 'The recommended classes could not be read. Nothing is placed. Reload to try again.';
-	@override String get bandeConseille => 'Recommended';
-	@override String get bandePossible => 'Also possible';
-	@override String get bandeNeConvientPas => 'Do not fit';
 	@override String get conseille => 'Recommended';
 	@override String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		zero: 'No place available',
@@ -39764,7 +39277,6 @@ class _Traductions$ge$eleves$dossier$placement$en extends Traductions$ge$eleves$
 	@override String get transfertChevauche => 'A session of the student overlaps this class.';
 	@override String transfertAutre({required Object motif}) => 'The transfer is refused: ${motif}';
 	@override String transfertFait({required Object prenom, required Object classe}) => '${prenom} is transferred to ${classe}.';
-	@override String placeFait({required Object prenom, required Object classe}) => '${prenom} is placed in ${classe}.';
 	@override String retraitFait({required Object prenom}) => '${prenom} is removed from their class.';
 	@override String get nonConfirme => 'The action is not confirmed. Reload the file to see the real state before trying again.';
 	@override String get droitManquant => 'You do not have the right to do this. Ask the super administrator.';

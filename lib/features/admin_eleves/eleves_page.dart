@@ -61,7 +61,6 @@ import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
-import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
@@ -79,8 +78,6 @@ import '../admin_comptes/gestes_compte.dart'
     show BilanSuppression, VueBilanSuppression;
 import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import '../admin_familles/familles_donnees.dart';
-import '../admin_inscriptions/panneaux_groupes.dart' show PanneauPlacerGroupe;
-import '../admin_inscriptions/selecteur_classes.dart' show SujetAPlacer;
 import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
 import '../exporter/exporter.dart';
@@ -200,11 +197,6 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   /// Les eleves coches (`BarreChoix` : ce qu'on en fait).
   final Map<String, LigneEleve> _choisis = <String, LigneEleve>{};
 
-  /// « Ajouter a une classe » ouvert sur ces eleves, ou `null`.
-  List<SujetAPlacer>? _aPlacer;
-
-  /// Un eleve au moins a ete place : la liste est perimee meme sans « Fermer ».
-  bool _placementEcrit = false;
   String? _classe;
   String? _foyer;
   String? _signal;
@@ -515,63 +507,10 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       ],
     );
     if (!oui || !mounted) return;
-    setState(() {
-      _placementEcrit = false;
-      _aPlacer = <SujetAPlacer>[
-        for (final LigneEleve e in possibles)
-          SujetAPlacer(
-            cle: e.id,
-            prenom: e.prenom,
-            eleveId: e.id,
-            enfant: e.mineur,
-            photo: e.photo,
-          ),
-      ];
-    });
+    ouvrirPlacement(context, <String>[
+      for (final LigneEleve e in possibles) e.id,
+    ]);
   }
-
-  void _fermerPlacement(RequeteEleves requete, {bool fait = false}) {
-    final bool ecrit = fait || _placementEcrit;
-    setState(() {
-      _aPlacer = null;
-      _placementEcrit = false;
-      if (!ecrit) return;
-      _choisis.clear();
-      _suite = <LigneEleve>[];
-      _curseur = null;
-    });
-    if (ecrit) ref.invalidate(elevesPremierePageProvider(requete));
-  }
-
-  Widget _pagePlacement(RequeteEleves requete, List<SujetAPlacer> sujets) =>
-      PageShell(
-        titre: t.ge.placement.titreGroupe(n: sujets.length),
-        onRetour: () => _fermerPlacement(requete),
-        child: Align(
-          alignment: AlignmentDirectional.topStart,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppPage.largeurReglages,
-            ),
-            child: PanneauPlacerGroupe(
-              sujets: sujets,
-              motif: t.choisir.motifPlacer,
-              onEcrit: () => _placementEcrit = true,
-              onFait: (RetourAvis r) {
-                final AvisEphemereControleur avis = ref.read(
-                  avisEphemereProvider.notifier,
-                );
-                if (r.nature == NatureAvis.reussite) {
-                  avis.reussite(r.message);
-                } else {
-                  avis.echec(r.message);
-                }
-                _fermerPlacement(requete, fait: true);
-              },
-            ),
-          ),
-        ),
-      );
 
   /// La barre des eleves coches ; [lignes] : ceux qui sont a l'ecran.
   Widget? _barre(RequeteEleves requete, List<LigneEleve> lignes) {
@@ -743,9 +682,6 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
           case (final String id, final String nom) when nom.isNotEmpty) {
         _responsablesVus[id] = nom;
       }
-    }
-    if (_aPlacer case final List<SujetAPlacer> sujets) {
-      return _pagePlacement(requete, sujets);
     }
     final Widget barre = BarreRechargement(actif: _lecture.recharge);
     final bool bureau = DataCollection.enTableau(context);
