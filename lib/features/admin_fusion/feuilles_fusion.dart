@@ -22,7 +22,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_classes_admin.dart';
 import '../../core/admin/port_fusion_classes.dart';
-import '../../core/admin/port_pilotage.dart';
 import '../../core/admin/service_groupes.dart' show groupesProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -73,7 +72,6 @@ Future<void> ouvrirHistorique(BuildContext context, ClasseListee classe) =>
 void _relire(WidgetRef ref) => ref
   ..invalidate(groupesProvider)
   ..invalidate(pageClassesAdminProvider)
-  ..invalidate(pagePilotageProvider)
   ..invalidate(classesCiblesProvider)
   ..invalidate(membresTransferablesProvider)
   ..invalidate(historiqueClasseProvider);

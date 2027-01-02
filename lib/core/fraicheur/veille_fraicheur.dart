@@ -91,8 +91,6 @@ import '../gestion_eleves/port_demandes_creneaux.dart'
         demandesCreneauxProvider,
         groupesCreneauxProvider,
         nombreDemandesCreneauxATraiterProvider;
-import '../gestion_eleves/port_vitrine_direction.dart'
-    show fileChoixClasseProvider;
 import '../gestion_eleves/reponse_geste.dart' show gestesAboutis;
 import '../observabilite/journal_dev.dart';
 import '../observabilite/supervision.dart';
@@ -617,11 +615,10 @@ final List<ProviderOrFamily> lecturesApresGeste = <ProviderOrFamily>[
   remplacementsSemaineProvider,
   seancesReporteesProvider,
   placementsAFaireProvider,
-  // Demandes de creneaux et choix de classe de la vitrine.
+  // Demandes de creneaux.
   demandesCreneauxProvider,
   groupesCreneauxProvider,
   demandeEntiereProvider,
-  fileChoixClasseProvider,
   // Pauses.
   filePausesProvider,
   lecturePausesProvider,

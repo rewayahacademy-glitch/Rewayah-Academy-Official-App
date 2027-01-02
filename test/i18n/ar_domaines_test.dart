@@ -98,7 +98,6 @@ const Map<String, int> _domaines = <String, int>{
   // Les refus de format au depot.
   'fichiers': 4,
   'contrat': 10,
-  'creneaux': 20,
   'disponibilites': 10,
   'controleur': 190,
   'agent': 12,

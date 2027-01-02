@@ -8,7 +8,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -121,7 +120,6 @@ Widget _hote(_FauxCreneaux creneaux) => ProviderScope(
     portEnseignantsClasseProvider.overrideWithValue(
       FauxEnseignantsClasse(const []),
     ),
-    portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
     serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
     serviceCreneauxClasseProvider.overrideWithValue(creneaux),
   ],

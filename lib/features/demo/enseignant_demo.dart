@@ -130,62 +130,6 @@ class CahierDemo {
   final EtatCahierDemo etat;
 }
 
-/// L'etat d'une offre de Classe.
-enum EtatOffreDemo {
-  /// La Classe peut etre demandee.
-  disponible,
-
-  /// Demandee, l'academie n'a pas encore tranche.
-  enAttenteValidation,
-
-  /// La charge de l'enseignant est atteinte.
-  limiteAtteinte,
-}
-
-/// Une Classe proposee a l'enseignant.
-@immutable
-class OffreClasseDemo {
-  /// Cree l'offre.
-  const OffreClasseDemo({
-    required this.id,
-    required this.nom,
-    required this.niveau,
-    required this.langue,
-    required this.creneau,
-    required this.etat,
-    this.autresJours = const <int>[],
-    this.dureeMinutes,
-  });
-
-  /// Identifiant fictif.
-  final String id;
-
-  /// Nom de la Classe.
-  final String nom;
-
-  /// Niveau.
-  final int niveau;
-
-  /// Langue.
-  final String langue;
-
-  /// Creneau hebdomadaire, sans date (E15).
-  final Creneau creneau;
-
-  /// Son etat.
-  final EtatOffreDemo etat;
-
-  /// Les autres jours du meme rendez-vous (1 = lundi), a la meme heure :
-  /// l'enseignant accepte la Classe entiere.
-  final List<int> autresJours;
-
-  /// Duree d'une seance, `null` si la source ne la donne pas.
-  final int? dureeMinutes;
-
-  /// Tous les jours du rendez-vous hebdomadaire, dans l'ordre de la semaine.
-  List<int> get jours => <int>{creneau.jour, ...autresJours}.toList()..sort();
-}
-
 /// Un remplacement propose ou assure.
 @immutable
 class RemplacementDemo {
@@ -465,37 +409,6 @@ abstract final class DonneesEnseignantDemo {
     Creneau(jour: 5, heure: 18, fuseau: fuseau),
     Creneau(jour: 6, heure: 10, fuseau: fuseau),
     Creneau(jour: 6, heure: 11, fuseau: fuseau),
-  ];
-
-  /// Les Classes proposees, une par etat.
-  static const List<OffreClasseDemo> offres = <OffreClasseDemo>[
-    OffreClasseDemo(
-      id: 'demo-offre-ar-rahma',
-      nom: 'Ar-Rahma',
-      niveau: 1,
-      langue: 'Arabe',
-      creneau: Creneau(jour: 3, heure: 18, fuseau: fuseau),
-      etat: EtatOffreDemo.disponible,
-      autresJours: <int>[5],
-      // La duree des seances de demonstration (45 min, voir `seances`).
-      dureeMinutes: 45,
-    ),
-    OffreClasseDemo(
-      id: 'demo-offre-as-salam',
-      nom: 'As-Salam',
-      niveau: 2,
-      langue: 'Français',
-      creneau: Creneau(jour: 6, heure: 10, fuseau: fuseau),
-      etat: EtatOffreDemo.enAttenteValidation,
-    ),
-    OffreClasseDemo(
-      id: 'demo-offre-al-huda',
-      nom: 'Al-Huda',
-      niveau: 1,
-      langue: 'Arabe',
-      creneau: Creneau(jour: 4, heure: 17, fuseau: fuseau),
-      etat: EtatOffreDemo.limiteAtteinte,
-    ),
   ];
 
   /// Le remplacement : Al-Fatiha, mardi 29 septembre 2026 a 18 h. Le motif

@@ -16,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -48,7 +47,6 @@ List<Override> _surcharges() => <Override>[
       ),
     ),
   ),
-  serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
   monHorlogeDeTest(),
   servicePlanningProvider.overrideWithValue(
     FauxServicePlanning()

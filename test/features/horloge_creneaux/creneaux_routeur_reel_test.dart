@@ -16,7 +16,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
@@ -26,7 +25,6 @@ import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_eleves.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/lieu/lieu_direction.dart';
-import 'package:rewayah_academy/core/offres/port_regroupements_admin.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
@@ -38,7 +36,6 @@ import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 
 import '../../router/support_routeur.dart';
 import '../../support/demo/classes_admin_demo.dart';
-import '../../support/demo/regroupements_demo.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
@@ -360,7 +357,6 @@ void main() {
           portEnseignantsClasseProvider.overrideWithValue(
             FauxEnseignantsClasse(const []),
           ),
-          portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
           serviceCreneauxClasseProvider.overrideWithValue(creneaux),
           ..._horloges(_lecture(moi: moi), fuseaux: fuseaux),
         ],
@@ -580,12 +576,8 @@ void main() {
       'chaque horaire se lit a l heure de la personne puis a celle de '
       'La Mecque, jamais Riyad ni l heure enregistree brute',
       (tester) async {
-        final RegroupementsDemo regroupements = RegroupementsDemo(
-          depart: regroupementsVolumeDemo(),
-        );
         final ClassesAdminDemo classes = ClassesAdminDemo(
           classes: <ClasseListee>[...familleDemo(), ...volumeDemo()],
-          enseignantAffecte: (String id) => regroupements.enseignantDe[id],
         );
         // CL-E2 : le pilotage est la vue « Par horaire » de la page Classes.
         final FauxClasses serveur = FauxClasses(
@@ -602,7 +594,6 @@ void main() {
           surcharges: <Override>[
             portClassesProvider.overrideWithValue(serveur),
             portClassesAdminProvider.overrideWithValue(classes),
-            portRegroupementsAdminProvider.overrideWithValue(regroupements),
             ..._horloges(
               _lecture(),
               fuseaux: <String, Map<String, Object?>>{

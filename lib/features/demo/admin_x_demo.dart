@@ -4,9 +4,7 @@
 // identite, aucun appel serveur.
 
 import '../../core/admin/service_groupes.dart';
-import '../../core/domain/enums.dart';
 import '../../core/journal/service_journal.dart';
-import '../../core/matching/service_matching.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 
 /// Les trois dernieres entrees du journal, telles que l'Accueil les montre.
@@ -42,32 +40,6 @@ List<EntreeJournal> activiteRecenteDemo(DateTime maintenant) => <EntreeJournal>[
     roleActeur: 'admin',
     nomActeur: 'Direction Démo',
     details: const <String, dynamic>{},
-  ),
-];
-
-/// Deux demandes en attente, pour l'Espace de traitement et la tuile
-/// « Demandes a trancher » de la demonstration (meme nombre des deux cotes).
-List<Demande> demandesDemo(DateTime maintenant) => <Demande>[
-  Demande(
-    id: 'demo-demande-1',
-    sorte: SorteDemande.reaffectation,
-    sujetId: 'demo-eleve-1',
-    sujetPrenom: 'Sami',
-    sujetIdentifiant: 'STUDENT-SD-000001',
-    motif: 'Les horaires de la classe ne conviennent plus à la famille.',
-    roleDemandeur: AppRole.guardian,
-    creeeLe: maintenant.subtract(const Duration(hours: 5)),
-  ),
-  Demande(
-    id: 'demo-demande-2',
-    sorte: SorteDemande.plafond,
-    sujetId: 'demo-enseignant-1',
-    sujetPrenom: 'Inès',
-    sujetIdentifiant: 'TEACHER-IE-000002',
-    motif: 'Je peux accueillir deux élèves de plus le mercredi.',
-    roleDemandeur: AppRole.teacher,
-    valeurDemandee: 8,
-    creeeLe: maintenant.subtract(const Duration(days: 3)),
   ),
 ];
 
