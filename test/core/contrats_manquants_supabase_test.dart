@@ -8,10 +8,8 @@ import 'package:rewayah_academy/core/admin/classes_admin_supabase.dart';
 import 'package:rewayah_academy/core/admin/fusion_classes_supabase.dart';
 import 'package:rewayah_academy/core/admin/modeles_bibliotheque_admin.dart'
     hide PageClasses;
-import 'package:rewayah_academy/core/admin/pilotage_supabase.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/port_fusion_classes.dart';
-import 'package:rewayah_academy/core/admin/port_pilotage.dart';
 import 'package:rewayah_academy/core/capacites/enseignants_classe_supabase.dart';
 import 'package:rewayah_academy/core/capacites/notifications_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
@@ -195,78 +193,6 @@ void main() {
         isNull,
       );
     });
-  });
-
-  test('pilotage : ligne, genres et compteurs', () {
-    expect(
-      parametresPilotage(
-        const FiltrePilotage(signal: SignalPilotage.sousMinimum),
-        page: 1,
-        taille: 25,
-      ),
-      <String, dynamic>{
-        'p_page': 1,
-        'p_taille': 25,
-        'p_signal': 'sous_minimum',
-      },
-    );
-    final PagePilotage p = pagePilotageJson(<String, dynamic>{
-      'lignes': <Map<String, dynamic>>[
-        <String, dynamic>{
-          'id': 'enfant|1|18|Europe/Paris',
-          'jour': 1,
-          'heure': 18,
-          'fuseau': 'Europe/Paris',
-          'type': 'enfant',
-          'classes': 2,
-          'effectif': 7,
-          'capacite': 10,
-          'classes_sous_minimum': 1,
-          'classes_attente_enseignant': 1,
-          'demandes_en_attente': 4,
-          'par_genre': <Map<String, dynamic>>[
-            <String, dynamic>{'genre': 'hommes', 'libres': 0, 'manquants': 1},
-            <String, dynamic>{'genre': 'femmes', 'libres': 2, 'manquants': 0},
-            <String, dynamic>{
-              'genre': 'indetermine',
-              'libres': 0,
-              'manquants': 1,
-            },
-          ],
-        },
-      ],
-      'total': 1,
-      'page': 1,
-      'taille': 25,
-      'resume': <String, dynamic>{'classes': 2, 'enseignants_manquants': 2},
-      'compteurs': <String, dynamic>{'penurie': 1},
-      'jours': <int>[1],
-      'heures': <int>[18],
-      'fuseaux': <String>['Europe/Paris'],
-      'total_sans_filtre': 1,
-    });
-    final LignePilotage l = p.lignes.single;
-    expect(l.enseignantsManquants, 2);
-    expect(l.enseignantsLibres, 2);
-    expect(l.signaux, contains(SignalPilotage.penurie));
-    expect(l.tauxRemplissage, 70);
-    expect(p.resume.enseignantsManquants, 2);
-    expect(p.compteurs[SignalPilotage.sousMinimum], 0);
-    expect(l.creneau.minute, 0, reason: 'sans minute dans la reponse : 0');
-    // Une classe a 18:30 a sa ligne, la minute est lue.
-    final LignePilotage l30 = lignePilotageJson(<String, dynamic>{
-      'id': 'enfant|1|18|Europe/Paris|30',
-      'jour': 1,
-      'heure': 18,
-      'minute': 30,
-      'fuseau': 'Europe/Paris',
-      'type': 'enfant',
-      'classes': 1,
-      'effectif': 0,
-      'capacite': 5,
-    });
-    expect(l30.creneau.minute, 30);
-    expect(l30.id, 'enfant|1|18|Europe/Paris|30');
   });
 
   test('invitations : forme et quatre issues de la verification', () {

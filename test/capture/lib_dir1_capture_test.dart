@@ -18,7 +18,6 @@ import 'package:rewayah_academy/core/enseignant/depot_cahiers.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
@@ -74,7 +73,6 @@ List<Override> _surchargesJournee(List<LigneATerminer> retards) => <Override>[
       ]
       ..aTerminerRendu = retards,
   ),
-  serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
   serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
   servicePriereProvider.overrideWithValue(FauxServicePriere()),
   servicePreVolProvider.overrideWithValue(FauxServicePreVol()),

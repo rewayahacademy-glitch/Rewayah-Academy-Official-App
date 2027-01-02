@@ -22,10 +22,10 @@ import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
-import 'package:rewayah_academy/features/classe_tuteur/planning_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/progression_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/ressources_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/travail_classe_page.dart';
+import 'package:rewayah_academy/features/semaine/semaine_page.dart';
 
 import '../../router/support_routeur.dart';
 import 'support_classe.dart';
@@ -78,7 +78,7 @@ final List<_Ecran> _ecrans = <_Ecran>[
     Routes.classePour(classeA, eleveId: eleveA1),
     ClasseTuteurPage,
   ),
-  _Ecran('Planning', _sousPage('planning'), PlanningClassePage),
+  const _Ecran('La semaine', Routes.tuteurSemaine, SemainePage),
   _Ecran('Travail', _sousPage('travail'), TravailClassePage),
   _Ecran('Bibliotheque', _sousPage('ressources'), RessourcesClassePage),
   _Ecran('Progression', _sousPage('progression'), ProgressionClassePage),

@@ -134,6 +134,7 @@ import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../remplacements/remplacements_page.dart'
     show titreRemplacementPreparation, titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
+import '../semaine/lien_semaine.dart';
 import '../tc_espace_groupe/carte_session.dart' show EmplacementEntreeVue;
 import 'absence_remplacement_vue.dart';
 import 'avant_de_rentrer.dart' show effectifLisible;
@@ -1758,6 +1759,12 @@ class _MaJournee extends ConsumerWidget {
                   ),
                 ],
               ],
+              // La journee, puis la suite : tous ses cours, jour par jour.
+              Ecart.vSm,
+              LienSemaine(
+                libelle: t.semaine.mienne,
+                chemin: Routes.enseignantSemaine,
+              ),
               // La ligne « Communaute enseignants », dans ce bloc toujours
               // rendu, jamais un cinquieme bloc (K-42). Rien tant que la
               // Communaute ne repond pas : son filet avec elle.

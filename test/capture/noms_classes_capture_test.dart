@@ -4,7 +4,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
@@ -39,7 +38,6 @@ List<Override> _surcharges() => <Override>[
   portEnseignantsClasseProvider.overrideWithValue(
     FauxEnseignantsClasse(_enseignants),
   ),
-  portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
   serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
 ];
 

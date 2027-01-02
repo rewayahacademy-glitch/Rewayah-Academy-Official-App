@@ -1,8 +1,7 @@
-/// Lot creer_groupe : le refus, par le serveur, de creer une classe avec
+/// Le refus, par le serveur, de creer une classe avec
 /// l'enseignant choisi.
 ///
-/// Depuis la migration `20261021210200`, `creer_groupe` passe par le predicat
-/// d'affectation. Le serveur refuse donc legitimement : ces refus sont une
+/// `creer_classe_creneaux_admin` passe par le predicat d'affectation. Le serveur refuse donc legitimement : ces refus sont une
 /// reponse, et l'ecran dit une phrase par motif. **Jamais le texte SQL** : «
 /// plafond horaire enseignant dépassé » est technique, et en francais meme dans
 /// l'interface arabe. Un motif inconnu donne une phrase generique honnete.
@@ -182,7 +181,7 @@ class CreationClasseRefusee implements Exception {
   String toString() => 'CreationClasseRefusee(${motif.name})';
 }
 
-/// Les debuts des messages leves par `creer_groupe` et par le predicat
+/// Les debuts des messages leves par la creation d'une classe et par le predicat
 /// d'affectation (`0082`, repris par `20261021210200`), avec leur motif. Le
 /// prefixe suffit, et deux messages portent un accent que le serveur ecrit
 /// tel quel : on compare sans eux.

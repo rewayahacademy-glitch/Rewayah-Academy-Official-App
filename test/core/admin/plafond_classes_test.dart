@@ -8,7 +8,6 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
 import 'package:rewayah_academy/features/admin_groupes/refus_creation_classe_libelles.dart';
 import 'package:rewayah_academy/features/admin_groupes/refus_deplacement_libelles.dart';
-import 'package:rewayah_academy/features/admin_regroupements/regroupements_libelles.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 void main() {
@@ -148,13 +147,13 @@ void main() {
     });
 
     test('les phrases nomment le maximum, jamais le code', () {
-      final String confirmation = libelleRefusAffectation(
+      final String nombres = phraseRefusDeplacement(
         MotifRefusAffectation.plafondClasses,
         actives: 3,
         maximum: 3,
       ).replaceAll(' ', ' ');
-      expect(confirmation, contains('3 classes actives, pour un maximum de 3'));
-      expect(confirmation, isNot(contains('plafond_classes_atteint')));
+      expect(nombres, contains('3 classes actives, pour un maximum de 3'));
+      expect(nombres, isNot(contains('plafond_classes_atteint')));
       final String horaire = phraseRefusDeplacement(
         MotifRefusAffectation.plafondClasses,
       );

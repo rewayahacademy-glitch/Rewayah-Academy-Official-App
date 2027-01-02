@@ -150,17 +150,11 @@ class ClassesAdminDemo implements PortClassesAdmin {
     List<ClasseListee>? classes,
     this.latence = Duration.zero,
     this.horsLigne = false,
-    this.enseignantAffecte,
     this.ajuster,
   }) : _classes = classes ?? <ClasseListee>[...familleDemo(), ...volumeDemo()];
 
   /// Les classes creees pendant la demonstration.
   final ClassesCreeesDemo? creees;
-
-  /// L'enseignant confirme pour une classe pendant la demonstration (la
-  /// feuille « Choisir l'enseignant »), par l'identifiant de la classe. Nul :
-  /// aucune affectation n'est suivie.
-  final String? Function(String classeId)? enseignantAffecte;
 
   /// Ce que la demonstration a change a une classe depuis (fusion,
   /// transfert) : son effectif et son etat. Nul : rien n'a bouge.
@@ -206,37 +200,7 @@ class ClassesAdminDemo implements PortClassesAdmin {
       if (creees != null)
         for (final GroupeAdmin g in creees.groupes)
           ClasseListee(groupe: g, genre: creees.genreDe(g.id)),
-      for (final ClasseListee c in _classes) _avecAffectation(c),
+      ..._classes,
     ];
-  }
-
-  /// Une classe sans enseignant qui en a recu un pendant la demonstration
-  /// n'attend plus : elle porte son enseignant.
-  ClasseListee _avecAffectation(ClasseListee c) {
-    final String? id = c.sansEnseignant ? enseignantAffecte?.call(c.id) : null;
-    if (id == null) return c;
-    final ({String identifiant, String nom, String prenom}) e =
-        enseignantDemoParId(id);
-    final GroupeAdmin g = c.groupe;
-    return ClasseListee(
-      groupe: GroupeAdmin(
-        id: g.id,
-        libelle: g.libelle,
-        type: g.type,
-        seuilMax: g.seuilMax,
-        teacherId: id,
-        teacherIdentifiant: e.identifiant,
-        teacherPrenom: e.prenom,
-        teacherNom: e.nom,
-        creneau: g.creneau,
-        nombreMembres: g.nombreMembres,
-        actif: g.actif,
-      ),
-      numeroDansFamille: c.numeroDansFamille,
-      codeCourt: c.codeCourt,
-      genre: c.genre,
-      peutFusionner: c.peutFusionner,
-      peutTransferer: c.peutTransferer,
-    );
   }
 }

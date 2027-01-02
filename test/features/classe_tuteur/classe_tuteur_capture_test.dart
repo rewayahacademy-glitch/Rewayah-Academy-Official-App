@@ -194,7 +194,6 @@ void main() {
       });
 
       for (final String segment in <String>[
-        'planning',
         'travail',
         'ressources',
         'progression',

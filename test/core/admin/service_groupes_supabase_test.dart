@@ -1,14 +1,14 @@
-// Lot creer_groupe : l'adaptateur reel de la creation d'une classe traduit le
+// L'adaptateur reel de la creation d'une classe traduit le
 // refus du serveur, sur le chemin de production.
 //
 // Le VRAI client Supabase parle a un serveur HTTP local (aucun service reel,
 // aucune dependance ajoutee), comme `raccordement_1016_test.dart` et
 // `classes_foyer_supabase_tri_test.dart` : le faux serveur rend, pour
-// `POST /rest/v1/rpc/creer_groupe`, le corps d'erreur que PostgREST rend pour
+// `POST /rest/v1/rpc/creer_classe_creneaux_admin`, le corps d'erreur que PostgREST rend pour
 // un RAISE EXCEPTION (400, P0001) ou un droit EXECUTE retire (403, 42501). La
-// feuille Classes lit `portCreationClasseProvider`, donc ce test passe par lui.
+// feuille Classes cree par cet adaptateur (`CreationClasseSupabase`).
 //
-// Sans `traduireRefusCreationClasse` dans `ServiceGroupesSupabase.creer`, la
+// Sans `traduireRefusCreationClasse` dans `CreationClasseSupabase.creer`, la
 // PostgrestException brute remonterait jusqu'a la feuille, qui afficherait
 // `creerErreur(message: ...)` avec le texte SQL et le SQLSTATE : ce test echoue
 // alors.
@@ -24,6 +24,7 @@ import 'package:rewayah_academy/core/admin/creation_classe_refusee.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart'
     show CreneauRefuse, MotifRefusCreneau;
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
+import 'package:rewayah_academy/core/capacites/creation_classe_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart'
     show GenreClasse;
@@ -114,7 +115,7 @@ typedef _Refus = ({
   MotifRefusCreationClasse motif,
 });
 
-/// Quelques refus de `creer_groupe`, accents compris (ils traversent le JSON
+/// Quelques refus de la creation, accents compris (ils traversent le JSON
 /// en UTF-8), et le refus d'EXECUTE. Ce test prouve le branchement, pas la
 /// liste : que ces messages soient bien ceux du serveur, et qu'aucun n'y
 /// manque, `creation_classe_refusee_test.dart` le verifie en lisant les
@@ -123,8 +124,8 @@ const List<_Refus> _refus = <_Refus>[
   (
     statut: HttpStatus.badRequest,
     code: 'P0001',
-    message: "creation de groupe reservee a l'administration",
-    motif: MotifRefusCreationClasse.reservee,
+    message: "cet enseignant n'existe pas ou son compte n'est pas valide",
+    motif: MotifRefusCreationClasse.compteEnseignant,
   ),
   (
     statut: HttpStatus.badRequest,
@@ -147,7 +148,7 @@ const List<_Refus> _refus = <_Refus>[
   (
     statut: HttpStatus.forbidden,
     code: '42501',
-    message: 'permission denied for function creer_groupe',
+    message: 'permission denied for function creer_classe_creneaux_admin',
     motif: MotifRefusCreationClasse.reservee,
   ),
   (
@@ -164,9 +165,9 @@ void main() {
   late _FauxPostgrest serveur;
   late ProviderContainer conteneur;
 
-  /// La creation telle que la feuille Classes la lit : le fournisseur de
-  /// production, avec le seul service des groupes pointe sur le faux serveur.
-  PortCreationClasse creation() => conteneur.read(portCreationClasseProvider);
+  /// La creation telle que la feuille Classes la lit : l'adaptateur que rend
+  /// `portCreationClasseProvider`, sur le faux serveur.
+  PortCreationClasse creation() => CreationClasseSupabase(serveur.client);
 
   Future<String> creer() => creation().creer(
     teacherId: 'enseignante-1',
@@ -194,12 +195,8 @@ void main() {
     await serveur.arreter();
   });
 
-  test('le fournisseur de production delegue a l\'adaptateur Supabase', () {
-    expect(creation(), isA<CreationClasseParServiceGroupes>());
-  });
-
   test('creation acceptee : l\'identifiant rendu, et la RPC part avec ses '
-      'huit parametres', () async {
+      'huit parametres, genre, fuseau et heure compris', () async {
     serveur.corps = 'classe-1';
 
     expect(await creer(), 'classe-1');
@@ -207,15 +204,17 @@ void main() {
     expect(serveur.requetes, hasLength(1));
     final _Requete r = serveur.requetes.single;
     expect(r.methode, 'POST');
-    expect(r.chemin, 'rpc/creer_groupe');
+    expect(r.chemin, 'rpc/creer_classe_creneaux_admin');
     expect(r.corps, <String, Object?>{
       'p_teacher_profile_id': 'enseignante-1',
       'p_type_public': 'adulte',
       'p_libelle': 'Tajwid du mardi',
-      'p_weekday': 2,
-      'p_hour_local': 17,
       'p_seuil_max': 6,
-      'p_timezone_iana': null,
+      'p_timezone_iana': 'Europe/Paris',
+      'p_creneaux': <Object?>[
+        <String, Object?>{'jour': 2, 'heure': 17},
+      ],
+      'p_genre': 'femmes',
       'p_couleur_jeton': null,
     });
   });
@@ -243,7 +242,7 @@ void main() {
       final String texte = leve.toString();
       expect(texte, isNot(contains(refus.message)));
       expect(texte, isNot(contains(refus.code)));
-      expect(serveur.requetes.single.chemin, 'rpc/creer_groupe');
+      expect(serveur.requetes.single.chemin, 'rpc/creer_classe_creneaux_admin');
     });
   }
 
@@ -415,6 +414,30 @@ void main() {
 
       expect(leve, isA<PostgrestException>());
       expect(leve, isNot(isA<AffectationRefusee>()));
+    });
+  }
+
+  // Une passerelle, un jeton expire, un delai ou un interblocage ne sont pas un
+  // verdict : la meme demande peut aboutir en pressant de nouveau.
+  for (final (int statut, String code) in const <(int, String)>[
+    (502, '502'),
+    (503, '503'),
+    (504, '504'),
+    (401, 'PGRST303'),
+    (500, '57014'),
+    (500, '40P01'),
+    (500, '40001'),
+    (500, '55P03'),
+  ]) {
+    test('sans verdict ($code) : l\'erreur passe telle quelle, pas un refus '
+        'd\'horaire', () async {
+      serveur.refuser(statut: statut, code: code, message: 'sans verdict');
+      await expectLater(
+        modifier(),
+        throwsA(
+          allOf(isA<PostgrestException>(), isNot(isA<AffectationRefusee>())),
+        ),
+      );
     });
   }
 

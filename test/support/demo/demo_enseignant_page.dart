@@ -55,7 +55,6 @@ import 'package:rewayah_academy/features/revenus_enseignant/entree_revenus.dart'
 import 'package:rewayah_academy/features/revenus_enseignant/revenus_enseignant_page.dart';
 
 import 'classe_demo.dart' show DonneesClasseDemo, EtatDemoClasse;
-import 'classes_disponibles_demo.dart';
 import 'demo_classe_page.dart' show adresseDemoClasse;
 import 'enseignant_demo.dart';
 import 'finance_demo.dart' show RevenusEnseignantDemo;
@@ -244,12 +243,6 @@ List<Override> surchargesCoquilleEnseignantDemo(EtatDemoEnseignant etat) {
     disponibilitesProvider(id).overrideWith(
       (Ref _) async =>
           vide ? const <Creneau>[] : DonneesEnseignantDemo.disponibilites,
-    ),
-    // Classes disponibles, une par etat.
-    sectionClassesDisponiblesProvider.overrideWithValue(
-      ClassesDisponiblesDemo(
-        offres: vide ? const <OffreClasseDemo>[] : DonneesEnseignantDemo.offres,
-      ),
     ),
     // Mes revenus : le double de la Finance, calcule dans la demonstration,
     // jamais dans l'ecran. Le provider de l'ecran est surcharge aussi : sous ce

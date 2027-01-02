@@ -23,18 +23,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart';
-import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
-import 'package:rewayah_academy/core/admin/port_pilotage.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/lieu/lieu_direction.dart';
-import 'package:rewayah_academy/core/offres/page_regroupements.dart'
-    show portRegroupementsPagesProvider;
-import 'package:rewayah_academy/core/offres/port_regroupements_admin.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/tc_horloge/apercu_creneau.dart';
@@ -46,9 +40,6 @@ import 'package:rewayah_academy/features/admin_groupes/feuille_reglages_classe.d
 
 import '../features/support_form_l2.dart';
 import '../router/support_routeur.dart' hide stabiliser;
-import '../support/demo/classes_admin_demo.dart';
-import '../support/demo/pilotage_demo.dart';
-import '../support/demo/regroupements_demo.dart';
 import '../support/harnais.dart';
 import 'outil_capture.dart';
 
@@ -268,7 +259,6 @@ Future<void> _monterClasses(
       portEnseignantsClasseProvider.overrideWithValue(
         FauxEnseignantsClasse(const []),
       ),
-      portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
       serviceCreneauxClasseProvider.overrideWithValue(
         _FauxCreneaux(refus: refus),
       ),
@@ -366,55 +356,6 @@ Future<void> _ficheClasse(WidgetTester tester, _Montage m) async {
   await tester.pumpAndSettle();
 }
 
-/// Les trois ports de la demonstration d'administration, sans grand volume.
-({
-  RegroupementsDemo regroupements,
-  ClassesAdminDemo classes,
-  PilotageDemo pilotage,
-})
-_demos() {
-  final RegroupementsDemo regroupements = RegroupementsDemo();
-  final ClassesAdminDemo classes = ClassesAdminDemo(
-    classes: familleDemo(),
-    enseignantAffecte: (String id) => regroupements.enseignantDe[id],
-  );
-  final PilotageDemo pilotage = PilotageDemo(
-    classes: classes.toutes,
-    regroupements: regroupements.regroupements,
-  );
-  return (regroupements: regroupements, classes: classes, pilotage: pilotage);
-}
-
-Future<void> _monterAdminDemo(
-  WidgetTester tester,
-  _Montage m,
-  String route,
-) async {
-  final d = _demos();
-  await monterRouteur(
-    tester,
-    route,
-    source: FausseSourceSession(sessionActive(AppRole.admin)),
-    taille: m.taille,
-    themeMode: m.theme,
-    direction: m.direction,
-    surcharges: <Override>[
-      portPilotageProvider.overrideWithValue(d.pilotage),
-      portClassesAdminProvider.overrideWithValue(d.classes),
-      portRegroupementsAdminProvider.overrideWithValue(d.regroupements),
-      portRegroupementsPagesProvider.overrideWithValue(d.regroupements),
-      ..._horloges(),
-    ],
-  );
-  await tester.pumpAndSettle();
-}
-
-Future<void> _pilotage(WidgetTester tester, _Montage m) =>
-    _monterAdminDemo(tester, m, Routes.adminOperationsPilotage);
-
-Future<void> _regroupements(WidgetTester tester, _Montage m) =>
-    _monterAdminDemo(tester, m, Routes.adminOperationsDemandesCreneaux);
-
 Future<void> _monterComptes(WidgetTester tester, _Montage m) async {
   await monterRouteur(
     tester,
@@ -478,8 +419,6 @@ void main() {
             ('feuille_reglages', 1000, 900, _feuilleReglages),
             ('feuille_reglages_refus', 1100, 1000, _feuilleReglagesRefus),
             ('fiche_classe', 1100, 900, _ficheClasse),
-            ('pilotage', 1500, 1100, _pilotage),
-            ('regroupements', 1500, 1100, _regroupements),
             ('comptes_villes', 1500, 1000, _comptesVilles),
             ('comptes_verifier_ville', 1300, 900, _comptesVerifierVille),
           ];
