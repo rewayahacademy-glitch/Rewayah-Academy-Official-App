@@ -40394,11 +40394,11 @@ class Traductions$placer$reunir$fr {
 	/// fr: '{noms} : la même heure.'
 	String memeHeure({required Object noms}) => '${noms} : la même heure.';
 
-	/// fr: '{noms} : aujourd'hui {heures}. Sa famille dira d'abord si cela lui convient.'
-	String autreHeure({required Object noms, required Object heures}) => '${noms} : aujourd\'hui ${heures}. Sa famille dira d\'abord si cela lui convient.';
+	/// fr: '{noms} : actuellement {heures}. Sa famille dira d'abord si cela lui convient.'
+	String autreHeure({required Object noms, required Object heures}) => '${noms} : actuellement ${heures}. Sa famille dira d\'abord si cela lui convient.';
 
-	/// fr: '{noms} : aujourd'hui {heures}. Leurs familles diront d'abord si cela leur convient.'
-	String autresHeures({required Object noms, required Object heures}) => '${noms} : aujourd\'hui ${heures}. Leurs familles diront d\'abord si cela leur convient.';
+	/// fr: '{noms} : actuellement {heures}. Leurs familles diront d'abord si cela leur convient.'
+	String autresHeures({required Object noms, required Object heures}) => '${noms} : actuellement ${heures}. Leurs familles diront d\'abord si cela leur convient.';
 
 	/// fr: 'Les réunir'
 	String get action => 'Les réunir';
@@ -40448,8 +40448,8 @@ class Traductions$placer$reunion$fr {
 	/// fr: 'Vous pouvez apprendre avec d'autres élèves, à une autre heure.'
 	String get phraseMoi => 'Vous pouvez apprendre avec d\'autres élèves, à une autre heure.';
 
-	/// fr: 'Aujourd'hui'
-	String get avant => 'Aujourd\'hui';
+	/// fr: 'Actuellement'
+	String get avant => 'Actuellement';
 
 	/// fr: 'Avec les autres élèves'
 	String get apres => 'Avec les autres élèves';

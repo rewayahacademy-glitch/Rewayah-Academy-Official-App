@@ -700,7 +700,7 @@ void main() {
     );
     expect(
       _dit(
-        "Issa : aujourd'hui samedi, 20 h. Sa famille dira d'abord si cela lui "
+        "Issa : actuellement samedi, 20 h. Sa famille dira d'abord si cela lui "
         'convient.',
       ),
       findsOneWidget,
