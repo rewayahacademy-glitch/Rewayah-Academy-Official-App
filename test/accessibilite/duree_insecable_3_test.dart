@@ -18,8 +18,6 @@ import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/tc_observation/guardian_observation_policy.dart';
 import 'package:rewayah_academy/core/widgets/ligne_presence.dart';
 import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
-import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.dart'
-    show uniteMinutesRegle;
 import 'package:rewayah_academy/features/consentements/explication_observation.dart';
 
 import '../fixtures/tuteur/faux_seances_famille.dart';
@@ -167,11 +165,6 @@ String b() {
   });
 
   group('Durees et unites restantes : valeurs rendues', () {
-
-    test('regles de l academie : « 45 min » insecable et ancree', () {
-      expect(uniteMinutesRegle(45), '${_lrm}45${_nbsp}min');
-    });
-
     test('consentement : « 2 visites de 2 min par seance » insecable', () {
       final List<String> lignes = phrasesExplication(
         const GuardianObservationPolicy.defautsNormatifs(policyVersion: 'v1'),

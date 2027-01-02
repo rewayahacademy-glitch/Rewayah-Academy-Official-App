@@ -21,7 +21,7 @@ import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/carte_lignes.dart';
 import 'package:rewayah_academy/features/admin_admissions/ligne_whatsapp_direction.dart';
-import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.dart';
+import 'package:rewayah_academy/features/admin_reglages/modeles_whatsapp_page.dart';
 
 import '../capture/outil_capture.dart';
 import '../support/harnais.dart' show FauxServiceReseau;

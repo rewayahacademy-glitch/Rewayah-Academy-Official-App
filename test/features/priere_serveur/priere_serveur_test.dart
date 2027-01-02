@@ -17,7 +17,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart'
@@ -46,7 +45,6 @@ import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/core/widgets/entete_page.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
-import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
 import 'package:rewayah_academy/features/priere_serveur/bloc_priere_classe.dart';
 import 'package:rewayah_academy/features/priere_serveur/lieux_priere_page.dart';
@@ -138,53 +136,6 @@ class _PriereEnAttente extends FauxServicePriere {
     return super.lieu(enseignantId: enseignantId);
   }
 }
-
-class _Config implements ServiceConfiguration {
-  _Config(this.valeurs);
-
-  final Map<String, Object?> valeurs;
-  final List<(String, Object)> ecritures = <(String, Object)>[];
-
-  @override
-  Future<List<ValeurConfig>> lire(List<String> cles) async => <ValeurConfig>[
-    for (final String c in cles) ValeurConfig(cle: c, valeur: valeurs[c]),
-  ];
-
-  @override
-  Future<void> ecrire(String cle, Object valeur) async {
-    ecritures.add((cle, valeur));
-    valeurs[cle] = valeur;
-  }
-}
-
-const Map<String, Object?> _clesRegles = <String, Object?>{
-  'absence_threshold_minutes': 5,
-  'session_duration_minutes': 60,
-  'session_paid_minimum_minutes': 45,
-  'break_minutes_between_sessions': 30,
-  'max_students_per_teacher': 5,
-  'matching_horizon_weeks': 4,
-  'camera_auto_allow_min_age': 11,
-  'child_ui_mode_max_age': 8,
-  'max_devices_per_student': 2,
-  'max_concurrent_sessions_per_profile': 1,
-  'enseignant.classes_max': 3,
-  'grace_after_end_minutes': 15,
-};
-
-Map<String, Object?> _clesPriere() => <String, Object?>{
-  'priere.methode_defaut': 'muslim_world_league',
-  'priere.ecole_asr_defaut': 'shafi',
-  'priere.pause_minutes': 10,
-  'priere.pause_ramadan_maghrib_minutes': 20,
-  'priere.ramadan_en_cours': false,
-  'priere.debut_marge_minutes': 5,
-  'priere.fin_marge_minutes': 15,
-  'priere.horizon_jours': 14,
-  'priere.marge_avant_cours_minutes': 20,
-  'priere.delai_fermeture_minutes': 10,
-  'priere.methode_selon_pays': true,
-};
 
 List<Override> _surcharges(
   FauxServicePriere priere, {
@@ -887,123 +838,6 @@ void main() {
     });
   });
 
-  group('Configuration > Regles : la priere de l ecole', () {
-    Future<_Config> monter(WidgetTester tester, Map<String, Object?> v) async {
-      final _Config config = _Config(v);
-      fixerVueCapture(tester, const Size(390, 4000), 1);
-      await tester.pumpWidget(
-        hote(
-          const ReglesPage(),
-          surcharges: <Override>[
-            serviceConfigurationProvider.overrideWithValue(config),
-            peutReglerPolitiqueKycProvider.overrideWithValue(false),
-          ],
-        ),
-      );
-      await tester.pumpAndSettle();
-      return config;
-    }
-
-    testWidgets('la section est la, avec la mention a valider', (
-      WidgetTester tester,
-    ) async {
-      await monter(tester, <String, Object?>{..._clesRegles, ..._clesPriere()});
-      await tester.ensureVisible(
-        find.byKey(const ValueKey<String>('regles-priere')),
-      );
-      expect(find.text(t.priere.regles.section), findsOneWidget);
-      // Les valeurs chiffrees sont repliees : la pause ne se voit pas d'abord.
-      expect(find.text(t.priere.regles.pause), findsNothing);
-      expect(find.text(t.priere.regles.valeurs), findsOneWidget);
-      expect(find.textContaining(t.priere.aValider), findsWidgets);
-    });
-
-    testWidgets('« methode selon le pays » : un interrupteur, il s ecrit', (
-      WidgetTester tester,
-    ) async {
-      final _Config config = await monter(tester, <String, Object?>{
-        ..._clesRegles,
-        ..._clesPriere(),
-      });
-      final Finder ligne = find.byKey(
-        const ValueKey<String>('regles-priere-selon-pays'),
-      );
-      await tester.ensureVisible(ligne);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(of: ligne, matching: find.byType(Switch)),
-      );
-      await tester.pumpAndSettle();
-      expect(config.ecritures, <(String, Object)>[
-        ('priere.methode_selon_pays', false),
-      ]);
-    });
-
-    testWidgets('un serveur d avant le lot : la section n est pas montree', (
-      WidgetTester tester,
-    ) async {
-      await monter(tester, <String, Object?>{..._clesRegles});
-      expect(find.text(t.priere.regles.section), findsNothing);
-    });
-
-    testWidgets('le Ramadan se pose a la main, il s ecrit', (
-      WidgetTester tester,
-    ) async {
-      final _Config config = await monter(tester, <String, Object?>{
-        ..._clesRegles,
-        ..._clesPriere(),
-      });
-      final Finder ligne = find.byKey(
-        const ValueKey<String>('regles-priere-ramadan'),
-      );
-      await tester.ensureVisible(ligne);
-      await tester.pumpAndSettle();
-      await tester.tap(
-        find.descendant(of: ligne, matching: find.byType(Switch)),
-      );
-      await tester.pumpAndSettle();
-      expect(config.ecritures, <(String, Object)>[
-        ('priere.ramadan_en_cours', true),
-      ]);
-    });
-
-    testWidgets('la methode se choisit parmi les douze, elle s ecrit', (
-      WidgetTester tester,
-    ) async {
-      final _Config config = await monter(tester, <String, Object?>{
-        ..._clesRegles,
-        ..._clesPriere(),
-      });
-      await _toucher(
-        tester,
-        find.byKey(const ValueKey<String>('regles-priere.methode_defaut')),
-      );
-      await _toucher(tester, find.text(t.priere.methodes.egyptian));
-      expect(config.ecritures, <(String, Object)>[
-        ('priere.methode_defaut', 'egyptian'),
-      ]);
-    });
-
-    testWidgets('la duree de la pause : 5 a 20 minutes, elle s ecrit', (
-      WidgetTester tester,
-    ) async {
-      final _Config config = await monter(tester, <String, Object?>{
-        ..._clesRegles,
-        ..._clesPriere(),
-      });
-      await _toucher(
-        tester,
-        find.byKey(const ValueKey<String>('regles-priere-valeurs')),
-      );
-      await _toucher(
-        tester,
-        find.byKey(const ValueKey<String>('regles-priere.pause_minutes')),
-      );
-      await _toucher(tester, find.text(t.admin.regles.envoyer));
-      expect(config.ecritures.single.$1, 'priere.pause_minutes');
-    });
-  });
-
   // Captures PRIERE-1 et PRIERE-2 : donnees fictives, jamais sans CAPTURE_DIR.
   // Les ecrans de la priere sans formulaire (« zero saisie ») : 390 et 1440,
   // clair et sombre, francais et arabe.
@@ -1197,31 +1031,6 @@ void main() {
         await _toucher(tester, find.byKey(LieuxPrierePage.cleLigne('ens-2')));
         debugPrint(
           'PNG ${await capturerVue(tester, 'priere_feuille_attente_390_$nom')}',
-        );
-      });
-
-      testWidgets('regles, la section La priere, $nom', (
-        WidgetTester tester,
-      ) async {
-        final _Config config = _Config(<String, Object?>{
-          ..._clesRegles,
-          ..._clesPriere(),
-        });
-        await tester.runAsync(() => LocaleSettings.setLocale(langue));
-        fixerVueCapture(tester, const Size(390, 5200), 1);
-        await tester.pumpWidget(
-          hoteCapture(
-            const ReglesPage(),
-            surcharges: <Override>[
-              serviceConfigurationProvider.overrideWithValue(config),
-              peutReglerPolitiqueKycProvider.overrideWithValue(false),
-            ],
-            themeMode: theme,
-          ),
-        );
-        await tester.pumpAndSettle();
-        debugPrint(
-          'PNG ${await capturerVue(tester, 'priere_regles_academie_390_$nom')}',
         );
       });
     }

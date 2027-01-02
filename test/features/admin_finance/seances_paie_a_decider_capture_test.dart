@@ -163,17 +163,6 @@ class _Paie implements PortReglagesPaie {
     required DateTime mois,
   }) async {}
 
-  @override
-  Future<ReglagesPointSeance> lirePointSeance() async =>
-      const ReglagesPointSeance(
-        modifiableHeures: 24,
-        aSuiviParSemaine: 1,
-        tientLieuDeCahier: true,
-      );
-
-  @override
-  Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance r) async =>
-      r;
 }
 
 Future<void> _monterPaie(WidgetTester tester) async {

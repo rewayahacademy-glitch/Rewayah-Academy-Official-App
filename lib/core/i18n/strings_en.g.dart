@@ -7919,7 +7919,7 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 	@override String get titre => 'Settings';
 	@override String get intro => 'What the academy decides once, for everyone.';
 	@override String get chercher => 'Find a setting';
-	@override String get chercherAide => 'For example: late, price, break';
+	@override String get chercherAide => 'Late, price, break';
 	@override String get aucun => 'No setting matches';
 	@override String get aucunAide => 'Try a shorter word, or open a section.';
 	@override String get changements => 'Latest changes';
@@ -7980,10 +7980,10 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 		'reports': 'Postponed lesson',
 		'compte': 'What is paid',
 		'versement': 'Pay day',
-		'limites': 'One-to-one lessons',
+		'limites': 'Individual lessons',
 		'contrat': 'The contract',
 		'payer': 'Paying',
-		'individuel': 'One-to-one lessons',
+		'individuel': 'Individual lessons',
 		'pauses': 'A month off',
 		'familles': 'To families',
 		'courriels': 'Emails',
@@ -8014,7 +8014,7 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 		'vitrine_source_cellules': 'Also offer times with no open class',
 		'demandes_creneaux_alerte_heures': 'Reminder about an unanswered request',
 		'formation_delai_jours': 'Wait before an alert: class still forming',
-		'formation_point_jours': 'Updates to a family that is waiting',
+		'formation_point_jours': 'Update a waiting family every',
 		'seance_duree_minutes_enfant': 'Length of a children\'s lesson',
 		'seance_duree_minutes_adulte': 'Length of an adult lesson',
 		'salle_ouverture_enseignant_minutes': 'How early the teacher can go in',
@@ -8064,8 +8064,8 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 		'paie_fenetre_versement_jourFin': 'Pay day: last day',
 		'paie_contestation_jours': 'Time to dispute pay for a lesson',
 		'paie_seance_montant_max_mineur': 'Highest amount set by hand for a lesson',
-		'max_students_per_teacher': 'Most one-to-one students',
-		'break_minutes_between_sessions': 'Free time between one-to-one lessons',
+		'max_students_per_teacher': 'Most individual students',
+		'break_minutes_between_sessions': 'Free time between individual lessons',
 		'contrat_signature_jours': 'Contract: time to sign',
 		'contrat_preavis_fin_jours': 'Contract: notice to end it',
 		'contrat_preavis_taux_jours': 'Contract: notice before a pay change',
@@ -8075,10 +8075,10 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 		'paiement_delai_jours': 'Days to pay before lessons close',
 		'paiement_mois_max': 'Months a family can pay at once',
 		'contrat_preavis_prix_jours': 'Notice to families before a price change',
-		'individuel_prix_mensuel_mineur': 'One-to-one lessons for a child, per month',
-		'individuel_prix_mensuel_adulte_mineur': 'One-to-one lessons for an adult, per month',
-		'individuel_seances_par_semaine': 'One-to-one lessons a week',
-		'individuel_duree_minutes': 'Length of a one-to-one lesson',
+		'individuel_prix_mensuel_mineur': 'Individual lessons for a child, per month',
+		'individuel_prix_mensuel_adulte_mineur': 'Individual lessons for an adult, per month',
+		'individuel_seances_par_semaine': 'Individual lessons a week',
+		'individuel_duree_minutes': 'Length of a individual lesson',
 		'session_duration_minutes': 'Former private lessons: length',
 		'pause_demande_famille_ouverte': 'Families can ask for a month off',
 		'pause_preavis_jours': 'Month off: notice needed',
@@ -8087,16 +8087,16 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 		'pause_fenetre_mois': 'Months off are counted over',
 		'pause_exception_mois_max': 'Longest pause the management can grant',
 		'cahier_avis_famille': 'Tell families when a lesson is over',
-		'notifications_seuil_diffusion': 'Announcements without email above',
+		'notifications_seuil_diffusion': 'Announcements also emailed up to',
 		'courriels_non_essentiels_par_jour': 'Most information emails a day',
 		'courriels_non_essentiels_par_heure': 'Most information emails an hour',
 		'courriels_resume_direction_heure': 'Morning summary: time sent',
 		'courriels_resume_direction_lignes': 'Morning summary: lines per topic',
 		'demandes_creneaux_resume_heure': 'Class request summary: time',
-		'point_seance_modifiable_heures': 'Correct end-of-lesson notes within',
+		'point_seance_modifiable_heures': 'Correct lesson notes within',
 		'point_seance_a_suivi_par_semaine': '"Followed" counts as "Acquired"',
-		'point_seance_tient_lieu_de_cahier': 'End-of-lesson notes are enough',
-		'cahier_echeance_heures': 'End-of-lesson notes due within',
+		'point_seance_tient_lieu_de_cahier': 'Lesson notes are enough',
+		'cahier_echeance_heures': 'Lesson notes due within',
 		'programme_age_voit_date_limite': 'Students see their target dates from',
 		'feedback_cadence_seances': 'Ask students if they understood, every',
 		'feedback_seuil_tendance': 'Answers before a result is shown',
@@ -8205,21 +8205,21 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 		'paie_fenetre_versement_jourFin': 'The month\'s pay is sent by this day.',
 		'paie_contestation_jours': 'A teacher can dispute it up to this many days after the month ends.',
 		'paie_seance_montant_max_mineur': 'Guards against a typing mistake when the management sets the pay for a lesson.',
-		'max_students_per_teacher': 'How many students one teacher can teach one to one.',
-		'break_minutes_between_sessions': 'The rest a teacher gets between two one-to-one lessons.',
+		'max_students_per_teacher': 'How many students one teacher can teach individually.',
+		'break_minutes_between_sessions': 'The rest a teacher gets between two individual lessons.',
 		'contrat_signature_jours': 'How many days people have to sign a new version of the contract.',
 		'contrat_preavis_fin_jours': 'The notice written in the contract for ending it.',
 		'contrat_preavis_taux_jours': 'The notice owed to teachers before their share changes.',
 		'contrat_non_sollicitation_mois': 'After leaving, a teacher does not offer lessons to the academy\'s families for this long.',
 		'contrat_reponse_jours': 'The time the academy gives itself, in the contract, to answer a written request.',
-		'paiement_premier_avant_cours': 'Yes: a placed student pays before joining lessons. Switching to Yes sends the payment request to the families concerned straight away.',
+		'paiement_premier_avant_cours': 'Yes: a placed student pays before joining lessons. No: the first month is asked for later. Switching to Yes sends the payment request to the families concerned straight away.',
 		'paiement_delai_jours': 'The family has this many days to pay. After that the student cannot join lessons until payment is made.',
 		'paiement_mois_max': '1: one month at a time. More lets families pay ahead, with the discount from 3 months.',
 		'contrat_preavis_prix_jours': 'The notice promised to families in their agreement.',
-		'individuel_prix_mensuel_mineur': 'Before tax. Offered for each new one-to-one course; existing ones keep their price.',
-		'individuel_prix_mensuel_adulte_mineur': 'Before tax. Offered for each new one-to-one course; existing ones keep their price.',
-		'individuel_seances_par_semaine': 'How many lessons the price of a new one-to-one course covers.',
-		'individuel_duree_minutes': 'Offered for each new one-to-one course, 45 minutes at most.',
+		'individuel_prix_mensuel_mineur': 'Before tax. Offered for each new individual course; existing ones keep their price.',
+		'individuel_prix_mensuel_adulte_mineur': 'Before tax. Offered for each new individual course; existing ones keep their price.',
+		'individuel_seances_par_semaine': 'How many lessons the price of a new individual course covers.',
+		'individuel_duree_minutes': 'Offered for each new individual course, 45 minutes at most.',
 		'session_duration_minutes': 'Only for former private lessons, outside classes.',
 		'pause_demande_famille_ouverte': 'Yes: they ask in the app and the management answers. No: they write to the management.',
 		'pause_preavis_jours': 'The request comes at least this many days before the month starts.',
@@ -8227,7 +8227,7 @@ class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
 		'pause_max_mois_fenetre': 'How many months off a student may take over the period below.',
 		'pause_fenetre_mois': 'The period over which months off add up.',
 		'pause_exception_mois_max': 'The longest pause the management can grant in one go.',
-		'cahier_avis_famille': 'Yes: families get a notice once the teacher has finished the end-of-lesson notes. No: they read them whenever they like.',
+		'cahier_avis_famille': 'Yes: families get a notice once the teacher has finished the lesson notes. No: they read them whenever they like.',
 		'notifications_seuil_diffusion': 'An announcement to more people than this arrives in the app, not by email.',
 		'courriels_non_essentiels_par_jour': 'The rest wait until the next day. Important emails (codes, payments) always go out.',
 		'courriels_non_essentiels_par_heure': 'Keeps a large mailing from holding up important emails.',
@@ -22513,6 +22513,7 @@ class _Traductions$admin$reglages$unites$en extends Traductions$admin$reglages$u
 	@override String nombre({required Object n}) => '${n}';
 	@override String pourcent({required Object n}) => '${n}%';
 	@override String heureDuJour({required Object n}) => '${n}:00';
+	@override String get premierDuMois => 'day 1';
 	@override String jourDuMois({required Object n}) => 'day ${n}';
 }
 
@@ -36449,7 +36450,7 @@ class _Traductions$admin$reglages$rubriques$familles$en extends Traductions$admi
 
 	// Translations
 	@override String get titre => 'Family payments';
-	@override String get contenu => 'Time to pay, paying ahead, one-to-one, months off';
+	@override String get contenu => 'Time to pay, paying ahead, individual lessons, months off';
 }
 
 // Path: admin.reglages.rubriques.messages
@@ -36471,7 +36472,7 @@ class _Traductions$admin$reglages$rubriques$programme$en extends Traductions$adm
 
 	// Translations
 	@override String get titre => 'Programme and progress';
-	@override String get contenu => 'End-of-lesson notes, dates, calendar';
+	@override String get contenu => 'Lesson notes, dates, calendar';
 }
 
 // Path: admin.reglages.rubriques.inscriptions

@@ -79,6 +79,28 @@ class RangeeReglage extends StatelessWidget {
     );
     final String? dessous = portee;
     final String? suite = lien;
+    // Une valeur longue (le nom d'une methode, un grand texte) passe dessous :
+    // ni elle ni la phrase ne se coupent.
+    final bool longue =
+        valeur.length * MediaQuery.textScalerOf(context).scale(1) > 14;
+    final Widget phrase = TexteSansCoupure(titre, style: textes.titleSmall);
+    final Widget pastille = DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.surfaceSunken.background,
+        borderRadius: AppRadius.arrondiMd,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: TexteSansCoupure(
+          valeur,
+          textAlign: TextAlign.center,
+          style: textes.titleSmall,
+        ),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -98,40 +120,21 @@ class RangeeReglage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: TexteSansCoupure(
-                          titre,
-                          style: textes.titleSmall,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Flexible(
-                        flex: 0,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 160),
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: palette.surfaceSunken.background,
-                              borderRadius: AppRadius.arrondiMd,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: AppSpacing.sm,
-                              ),
-                              child: TexteSansCoupure(
-                                valeur,
-                                textAlign: TextAlign.center,
-                                style: textes.titleSmall,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  if (longue) ...<Widget>[
+                    phrase,
+                    Ecart.vSm,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: pastille,
+                    ),
+                  ] else
+                    Row(
+                      children: <Widget>[
+                        Expanded(child: phrase),
+                        const SizedBox(width: AppSpacing.md),
+                        pastille,
+                      ],
+                    ),
                   if (dessous != null) Text(dessous, style: petit),
                 ],
               ),
@@ -145,12 +148,16 @@ class RangeeReglage extends StatelessWidget {
               end: AppSpacing.lg,
               bottom: AppSpacing.xs,
             ),
-            child: LienFleche(
-              libelle: suite,
-              fleche: false,
-              alignerEnDebut: true,
-              enCours: enCours,
-              onPress: onLien ?? onPress,
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                libelle: suite,
+                fleche: false,
+                legende: true,
+                alignerEnDebut: true,
+                enCours: enCours,
+                onPress: onLien ?? onPress,
+              ),
             ),
           ),
       ],
@@ -465,7 +472,8 @@ class _AvantApres extends StatelessWidget {
       children: <Widget>[
         Expanded(child: Text(nom, style: attenue)),
         const SizedBox(width: AppSpacing.md),
-        Flexible(
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 200),
           child: Text(
             valeur,
             textAlign: TextAlign.end,

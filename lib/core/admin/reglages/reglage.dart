@@ -270,7 +270,8 @@ class Reglage {
       UniteReglage.nombre => u.nombre(n: '$n'),
       UniteReglage.pourcent => u.pourcent(n: '$n'),
       UniteReglage.heureDuJour => u.heureDuJour(n: '$n'),
-      UniteReglage.jourDuMois => u.jourDuMois(n: '$n'),
+      UniteReglage.jourDuMois =>
+        n == 1 ? u.premierDuMois : u.jourDuMois(n: '$n'),
     };
   }
 

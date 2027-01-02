@@ -303,7 +303,7 @@ void main() {
       etat: _etat(superAdmin: false),
     );
     await _domaine(tester, AdminDomaine.configuration);
-    expect(find.text(t.admin.regles.titre), findsWidgets);
+    expect(find.text(t.admin.reglages.titre), findsWidgets);
     expect(find.text(t.admin.politiqueRevueKyc.titre), findsNothing);
     expect(find.byType(Switch), findsNothing);
 
@@ -492,7 +492,7 @@ void main() {
     final GoRouter routeur = conteneur.read(routeurProvider)..go(Routes.admin);
     await _stabiliser(tester);
     await _domaine(tester, AdminDomaine.configuration);
-    expect(find.text(t.admin.regles.titre), findsWidgets);
+    expect(find.text(t.admin.reglages.titre), findsWidgets);
     expect(find.text(t.admin.politiqueRevueKyc.titre), findsNothing);
 
     routeur.go(Routes.adminConfigurationPolitiqueRevueKyc);

@@ -486,7 +486,7 @@ void main() {
       'defile', () {
     const Map<String, String> pages = <String, String>{
       'Journal': Routes.adminSecuriteAuditJournal,
-      'Regles': Routes.adminConfigurationRegles,
+      'Regles': Routes.adminConfiguration,
       // Le groupe (1 ter) garde Dossiers : aucun debordement a 320 x2.
     };
     for (final MapEntry<String, String> page in pages.entries) {
@@ -590,7 +590,7 @@ void main() {
   group('(1 ter) barre mobile admin, 320x640, texte x2, guidee, cloche', () {
     for (final String route in const <String>[
       Routes.adminSecuriteAuditJournal,
-      Routes.adminConfigurationRegles,
+      Routes.adminConfiguration,
       Routes.adminPersonnesDossiers,
     ]) {
       for (final TextDirection sens in TextDirection.values) {

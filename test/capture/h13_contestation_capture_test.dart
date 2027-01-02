@@ -322,14 +322,6 @@ class _File implements PortReglagesPaie {
   );
 
   @override
-  Future<ReglagesPointSeance> lirePointSeance() async =>
-      const ReglagesPointSeance(
-        modifiableHeures: 24,
-        aSuiviParSemaine: 1,
-        tientLieuDeCahier: true,
-      );
-
-  @override
   dynamic noSuchMethod(Invocation invocation) =>
       Future<Never>.error(const CapaciteIndisponible('CAPTURE'));
 }

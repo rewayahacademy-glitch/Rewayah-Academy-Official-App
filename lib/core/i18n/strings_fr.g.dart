@@ -15931,8 +15931,8 @@ class Traductions$admin$reglages$fr {
 	/// fr: 'Chercher un réglage'
 	String get chercher => 'Chercher un réglage';
 
-	/// fr: 'Par exemple : retard, prix, pause'
-	String get chercherAide => 'Par exemple : retard, prix, pause';
+	/// fr: 'Retard, prix, pause'
+	String get chercherAide => 'Retard, prix, pause';
 
 	/// fr: 'Aucun réglage ne correspond'
 	String get aucun => 'Aucun réglage ne correspond';
@@ -16110,7 +16110,7 @@ class Traductions$admin$reglages$fr {
 		'vitrine_source_cellules': 'Proposer aussi des horaires sans classe ouverte',
 		'demandes_creneaux_alerte_heures': 'Rappel d\'une demande sans réponse',
 		'formation_delai_jours': 'Attente avant d\'alerter : classe en formation',
-		'formation_point_jours': 'Nouvelles données à la famille qui attend',
+		'formation_point_jours': 'Donner des nouvelles à la famille qui attend, tous les',
 		'seance_duree_minutes_enfant': 'Durée d\'un cours d\'enfants',
 		'seance_duree_minutes_adulte': 'Durée d\'un cours d\'adultes',
 		'salle_ouverture_enseignant_minutes': 'Entrée de l\'enseignant avant le cours',
@@ -16183,7 +16183,7 @@ class Traductions$admin$reglages$fr {
 		'pause_fenetre_mois': 'Ces mois de pause se comptent sur',
 		'pause_exception_mois_max': 'Pause accordée par la direction, au plus',
 		'cahier_avis_famille': 'Prévenir la famille quand un cours est fini',
-		'notifications_seuil_diffusion': 'Annonce sans courriel au-delà de',
+		'notifications_seuil_diffusion': 'Annonce envoyée aussi par courriel jusqu\'à',
 		'courriels_non_essentiels_par_jour': 'Courriels d\'information par jour, au plus',
 		'courriels_non_essentiels_par_heure': 'Courriels d\'information par heure, au plus',
 		'courriels_resume_direction_heure': 'Résumé du matin : heure d\'envoi',
@@ -16308,7 +16308,7 @@ class Traductions$admin$reglages$fr {
 		'contrat_preavis_taux_jours': 'Le préavis dû aux enseignants avant un changement de leur part.',
 		'contrat_non_sollicitation_mois': 'Après son départ, l\'enseignant ne propose pas ses cours aux familles de l\'académie pendant ce temps.',
 		'contrat_reponse_jours': 'Le temps que l\'académie se donne, dans le contrat, pour répondre à une demande écrite.',
-		'paiement_premier_avant_cours': 'Oui : un élève placé paie avant d\'entrer en cours. Passer à Oui envoie tout de suite la demande de paiement aux familles concernées.',
+		'paiement_premier_avant_cours': 'Oui : un élève placé paie avant d\'entrer en cours. Non : son premier mois est demandé plus tard. Passer à Oui envoie tout de suite la demande de paiement aux familles concernées.',
 		'paiement_delai_jours': 'La famille a ce nombre de jours pour payer. Ensuite l\'élève ne peut plus rejoindre ses cours, jusqu\'au paiement.',
 		'paiement_mois_max': '1 : un mois à la fois. Au-delà, elle peut payer d\'avance, et la remise s\'applique dès 3 mois.',
 		'contrat_preavis_prix_jours': 'Le préavis promis aux familles dans leur contrat.',
@@ -45183,6 +45183,9 @@ class Traductions$admin$reglages$unites$fr {
 
 	/// fr: '{n} h'
 	String heureDuJour({required Object n}) => '${n} h';
+
+	/// fr: 'le 1er'
+	String get premierDuMois => 'le 1er';
 
 	/// fr: 'le {n}'
 	String jourDuMois({required Object n}) => 'le ${n}';

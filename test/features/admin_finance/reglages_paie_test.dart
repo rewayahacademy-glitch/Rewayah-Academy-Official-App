@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/comptable/statuts_comptable.dart';
 import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_mois.dart';
 import 'package:rewayah_academy/features/admin_finance/reglages_paie.dart';
 import 'package:rewayah_academy/features/comptable/paiements/detail_paiement_page.dart';
@@ -66,28 +65,6 @@ class _Port implements PortReglagesPaie {
     final RefusReglagePaie? r = refus;
     if (r != null) throw ReglagePaieRefuse(r);
     gestes.add((mineur: montantMineur, mois: mois));
-  }
-
-  ReglagesPointSeance point = const ReglagesPointSeance(
-    modifiableHeures: 24,
-    aSuiviParSemaine: 1,
-    tientLieuDeCahier: true,
-  );
-  final List<ReglagesPointSeance> gestesPoint = <ReglagesPointSeance>[];
-
-  @override
-  Future<ReglagesPointSeance> lirePointSeance() async {
-    if (indisponible) throw const CapaciteIndisponible('REGLAGES-PAIE');
-    return point;
-  }
-
-  @override
-  Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance r) async {
-    final RefusReglagePaie? refuse = refus;
-    if (refuse != null) throw ReglagePaieRefuse(refuse);
-    gestesPoint.add(r);
-    point = r;
-    return r;
   }
 
   // La file des seances a decider n'est pas l'objet de ce test.
@@ -331,68 +308,6 @@ void main() {
     );
     expect(find.byKey(BlocReglagesPaie.cleChanger), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  test('point de fin de seance : decodage et parametres', () async {
-    final ReglagesPaieSupabase a = ReglagesPaieSupabase.avecAppel((
-      String f,
-      Map<String, dynamic>? p,
-    ) async {
-      if (f == 'fixer_reglages_point_seance') {
-        expect(p, <String, dynamic>{
-          'p_modifiable_heures': 48,
-          'p_a_suivi_par_semaine': 0,
-          'p_tient_lieu_de_cahier': false,
-        });
-      }
-      return <String, Object?>{
-        'modifiableHeures': 48,
-        'aSuiviParSemaine': 0,
-        'tientLieuDeCahier': false,
-      };
-    });
-    final ReglagesPointSeance r = await a.fixerPointSeance(
-      const ReglagesPointSeance(
-        modifiableHeures: 48,
-        aSuiviParSemaine: 0,
-        tientLieuDeCahier: false,
-      ),
-    );
-    expect(r.modifiableHeures, 48);
-    expect(r.tientLieuDeCahier, isFalse);
-    expect((await a.lirePointSeance()).aSuiviParSemaine, 0);
-  });
-
-  testWidgets('point de fin de seance : le bloc le dit, la feuille l ecrit', (
-    WidgetTester tester,
-  ) async {
-    final _Port port = _Port();
-    await _monterBloc(tester, port);
-    final p = t.admin.finance.reglagesPaie.point;
-    expect(find.text(p.titre), findsOneWidget);
-    expect(find.text(p.resume(heures: 24, n: 1)), findsOneWidget);
-    await tester.tap(find.byKey(BlocReglagesPaie.cleChangerPoint));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(FeuillePointSeance.cleHeures),
-        matching: find.byKey(ChoixNombre.clePlus),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final Finder bouton = find.byKey(FeuillePointSeance.cleConfirmer);
-    await tester.ensureVisible(bouton);
-    await tester.pumpAndSettle();
-    verifierUnSeulBoutonPlein(tester);
-    await tester.tap(bouton);
-    await tester.pumpAndSettle();
-    expect(port.gestesPoint, hasLength(1));
-    expect(port.gestesPoint.single.modifiableHeures, 25);
-    expect(port.gestesPoint.single.aSuiviParSemaine, 1);
-    // La valeur lue repart telle quelle : elle ne se choisit plus.
-    expect(port.gestesPoint.single.tientLieuDeCahier, isTrue);
-    expect(find.byType(Switch), findsNothing);
-    expect(find.byKey(FeuillePointSeance.cleConfirmer), findsNothing);
   });
 
   testWidgets('sans serveur, aucun bloc', (WidgetTester tester) async {

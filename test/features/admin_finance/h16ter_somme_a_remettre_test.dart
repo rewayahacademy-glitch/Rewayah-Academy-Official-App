@@ -139,17 +139,6 @@ class _Port implements PortReglagesPaie {
     required DateTime mois,
   }) => Future<void>.error(const CapaciteIndisponible('REGLAGES-PAIE'));
 
-  @override
-  Future<ReglagesPointSeance> lirePointSeance() =>
-      Future<ReglagesPointSeance>.error(
-        const CapaciteIndisponible('REGLAGES-PAIE'),
-      );
-
-  @override
-  Future<ReglagesPointSeance> fixerPointSeance(ReglagesPointSeance r) =>
-      Future<ReglagesPointSeance>.error(
-        const CapaciteIndisponible('REGLAGES-PAIE'),
-      );
 }
 
 Future<void> _monter(WidgetTester tester, _Port port) async {

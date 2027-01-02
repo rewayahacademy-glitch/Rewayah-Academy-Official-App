@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/admin/config_edition.dart';
 import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -20,7 +19,7 @@ import '../features/support_form_l2.dart';
 import '../support/harnais.dart';
 import 'outil_capture.dart';
 
-enum _Ecran { cloture, configuration }
+enum _Ecran { cloture }
 
 class _Configuration implements ServiceConfiguration {
   @override
@@ -58,22 +57,6 @@ Future<void> _ouvrir(
   ];
   final Widget page = switch (ecran) {
     _Ecran.cloture => const ClassesPage(),
-    _Ecran.configuration => Scaffold(
-      body: SafeArea(
-        child: ConfigLigneEntiere(
-          titre: t.admin.regles.dureeSeance,
-          description: t.admin.regles.dureeSeanceDetail,
-          cle: 'session_duration_minutes',
-          valeur: 60,
-          affichage: (int n) => t.admin.regles.uniteMinutes(n: '$n'),
-          champValeur: t.admin.regles.champValeur,
-          envoyer: t.admin.regles.envoyer,
-          valeurInvalide: t.admin.regles.valeurInvalide,
-          erreurEcriture: (String m) => m,
-          onEcrit: () {},
-        ),
-      ),
-    ),
   };
   await tester.pumpWidget(
     hoteCapture(
@@ -103,8 +86,6 @@ Future<void> _ouvrir(
       );
       await tester.ensureVisible(find.byKey(SelecteurMotif.clePuce(0)));
       await stabiliser(tester);
-    case _Ecran.configuration:
-      await toucher(find.text(t.admin.regles.dureeSeance));
   }
   expect(tester.takeException(), isNull);
 }

@@ -48,7 +48,7 @@ void main() {
     const ThemeMode clair = ThemeMode.light;
     const ThemeMode sombre = ThemeMode.dark;
     const String journal = Routes.adminSecuriteAuditJournal;
-    const String regles = Routes.adminConfigurationRegles;
+    const String regles = Routes.adminConfiguration;
     for (final _Cas cas in const <_Cas>[
       (
         nom: 'journal_390x844_clair_haut',

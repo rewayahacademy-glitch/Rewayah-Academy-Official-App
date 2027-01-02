@@ -7957,7 +7957,7 @@ class _Traductions$admin$reglages$ar extends Traductions$admin$reglages$fr {
 	@override String get titre => 'الإعدادات';
 	@override String get intro => 'ما تقرره الأكاديمية مرة واحدة للجميع.';
 	@override String get chercher => 'البحث عن إعداد';
-	@override String get chercherAide => 'مثلًا: تأخر، سعر، استراحة';
+	@override String get chercherAide => 'تأخر، سعر، استراحة';
 	@override String get aucun => 'لا يوجد إعداد مطابق';
 	@override String get aucunAide => 'جرّبوا كلمة أقصر أو افتحوا قسمًا.';
 	@override String get changements => 'آخر التغييرات';
@@ -8056,7 +8056,7 @@ class _Traductions$admin$reglages$ar extends Traductions$admin$reglages$fr {
 		'vitrine_source_cellules': 'عرض مواعيد ليس فيها فصل مفتوح',
 		'demandes_creneaux_alerte_heures': 'التذكير بطلب لم يُجب عنه',
 		'formation_delai_jours': 'مدة الانتظار قبل التنبيه: فصل قيد التكوين',
-		'formation_point_jours': 'إطلاع الأسرة المنتظرة على المستجدات',
+		'formation_point_jours': 'إطلاع الأسرة المنتظرة على المستجدات كل',
 		'seance_duree_minutes_enfant': 'مدة حصة الأطفال',
 		'seance_duree_minutes_adulte': 'مدة حصة الكبار',
 		'salle_ouverture_enseignant_minutes': 'دخول المعلّم قبل الحصة',
@@ -8129,7 +8129,7 @@ class _Traductions$admin$reglages$ar extends Traductions$admin$reglages$fr {
 		'pause_fenetre_mois': 'تُحتسب أشهر التوقف خلال',
 		'pause_exception_mois_max': 'أطول توقف تمنحه الإدارة',
 		'cahier_avis_famille': 'إبلاغ الأسرة عند انتهاء الحصة',
-		'notifications_seuil_diffusion': 'إعلان بلا بريد إذا تجاوز',
+		'notifications_seuil_diffusion': 'يُرسل الإعلان بالبريد أيضًا حتى',
 		'courriels_non_essentiels_par_jour': 'أقصى عدد لرسائل البريد الإخبارية في اليوم',
 		'courriels_non_essentiels_par_heure': 'أقصى عدد لرسائل البريد الإخبارية في الساعة',
 		'courriels_resume_direction_heure': 'ملخص الصباح: وقت الإرسال',
@@ -8254,7 +8254,7 @@ class _Traductions$admin$reglages$ar extends Traductions$admin$reglages$fr {
 		'contrat_preavis_taux_jours': 'مدة إشعار المعلّمين قبل أي تغيير في نصيبهم.',
 		'contrat_non_sollicitation_mois': 'لا يعرض المعلّم بعد مغادرته دروسه على أسر الأكاديمية طوال هذه المدة.',
 		'contrat_reponse_jours': 'المدة التي تلتزم فيها الأكاديمية، بحسب العقد، بالرد على طلب مكتوب.',
-		'paiement_premier_avant_cours': 'نعم: يدفع الطالب قبل دخول الحصص. واختيار «نعم» يرسل طلب الدفع فورًا إلى الأسر المعنية.',
+		'paiement_premier_avant_cours': 'نعم: يدفع الطالب قبل دخول الحصص. لا: يُطلب الشهر الأول لاحقًا. واختيار «نعم» يرسل طلب الدفع فورًا إلى الأسر المعنية.',
 		'paiement_delai_jours': 'أمام الأسرة هذا العدد من الأيام للدفع. وبعده لا ينضم الطالب إلى حصصه حتى يتم الدفع.',
 		'paiement_mois_max': '1: شهر في كل مرة. وما فوقه يتيح الدفع مقدّمًا، ويُطبَّق الخصم ابتداءً من 3 أشهر.',
 		'contrat_preavis_prix_jours': 'مدة الإشعار الموعود بها للأسر في عقدها.',
@@ -25065,6 +25065,7 @@ class _Traductions$admin$reglages$unites$ar extends Traductions$admin$reglages$u
 	@override String nombre({required Object n}) => '⁨${n}⁩';
 	@override String pourcent({required Object n}) => '⁨${n}%⁩';
 	@override String heureDuJour({required Object n}) => '⁨${n}:00⁩';
+	@override String get premierDuMois => 'يوم ⁨1⁩';
 	@override String jourDuMois({required Object n}) => 'يوم ⁨${n}⁩';
 }
 

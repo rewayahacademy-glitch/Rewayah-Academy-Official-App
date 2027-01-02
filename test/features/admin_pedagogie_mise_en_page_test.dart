@@ -200,7 +200,7 @@ void main() {
     ('evaluations', Routes.adminPedagogieEvaluations),
     ('programmes', Routes.adminPedagogieProgrammes),
     ('qualite', Routes.adminPedagogieQualite),
-    ('configuration', Routes.adminConfigurationFonctionnalites),
+    ('configuration', '/admin/configuration/rubrique/classes'),
   ];
 
   for (final double echelle in const <double>[1, 2]) {

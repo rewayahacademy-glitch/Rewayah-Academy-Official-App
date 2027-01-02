@@ -75,7 +75,7 @@ void main() {
 
     for (final (String domaine, String route) d in <(String, String)>[
       ('pedagogie', Routes.adminPedagogieDiagnostics),
-      ('configuration', Routes.adminConfigurationFonctionnalites),
+      ('configuration', '/admin/configuration/rubrique/classes'),
     ]) {
       for (final (String nom, Size taille) t in <(String, Size)>[
         ('320', const Size(320, 640)),

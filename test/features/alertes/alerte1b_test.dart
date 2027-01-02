@@ -311,7 +311,7 @@ void main() {
       _Cas(
         '390x700 page defilante (regles)',
         Size(390, 700),
-        route: Routes.adminConfigurationRegles,
+        route: Routes.adminConfiguration,
       ),
       // La tete d'Interface guidee du Journal est haute. Sous le bandeau fige,
       // son noyau (titre, actions, onglets) reste fixe tant qu'il laisse au
@@ -331,13 +331,13 @@ void main() {
       _Cas(
         '1440x500 page defilante (regles)',
         Size(1440, 500),
-        route: Routes.adminConfigurationRegles,
+        route: Routes.adminConfiguration,
       ),
       _Cas(
         '1440x500 page defilante (regles) RTL',
         Size(1440, 500),
         sens: TextDirection.rtl,
-        route: Routes.adminConfigurationRegles,
+        route: Routes.adminConfiguration,
       ),
       _Cas('320x640 texte x2 LTR', Size(320, 640), echelle: 2),
       _Cas(

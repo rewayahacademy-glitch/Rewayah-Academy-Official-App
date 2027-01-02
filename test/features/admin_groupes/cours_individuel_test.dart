@@ -8,14 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
-import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/cours_individuel_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_cours_individuel.dart';
 import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
-import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
@@ -32,7 +30,6 @@ import 'package:rewayah_academy/core/widgets/champ_date.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
-import 'package:rewayah_academy/features/admin_configuration_regles/regles_page.dart';
 import 'package:rewayah_academy/features/admin_groupes/cours_individuel_classe.dart';
 import 'package:rewayah_academy/features/admin_groupes/dossier_classe_sections.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
@@ -131,33 +128,6 @@ class _FauxCours implements PortCoursIndividuel {
     crees.add((prix: prix, creneaux: creneaux, durees: durees));
     return _id;
   }
-}
-
-class _Config implements ServiceConfiguration {
-  _Config({this.absentes = const <String>{}});
-
-  /// Les cles qu'un serveur d'avant ne rend pas.
-  final Set<String> absentes;
-
-  final Map<String, Object?> ecrits = <String, Object?>{};
-
-  static const Map<String, Object?> _valeurs = <String, Object?>{
-    clePaiementMoisMax: 1,
-    cleIndividuelPrix: 7900,
-    cleIndividuelPrixAdulte: 8500,
-    cleIndividuelSeances: 3,
-    cleIndividuelDuree: 45,
-    cleDeviseReference: 'USD',
-  };
-
-  @override
-  Future<List<ValeurConfig>> lire(List<String> cles) async => <ValeurConfig>[
-    for (final String c in cles)
-      ValeurConfig(cle: c, valeur: absentes.contains(c) ? null : _valeurs[c]),
-  ];
-
-  @override
-  Future<void> ecrire(String cle, Object valeur) async => ecrits[cle] = valeur;
 }
 
 void _vue(WidgetTester tester, Size taille) {
@@ -608,95 +578,6 @@ void main() {
     });
   });
 
-  testWidgets('regles : le prix de depart se change en dollars entiers', (
-    WidgetTester tester,
-  ) async {
-    final _Config config = _Config();
-    _vue(tester, const Size(1440, 1600));
-    await tester.pumpWidget(
-      hoteCapture(
-        const ReglesPage(),
-        surcharges: <Override>[
-          serviceConfigurationProvider.overrideWithValue(config),
-          peutReglerPolitiqueKycProvider.overrideWithValue(false),
-        ],
-      ),
-    );
-    await stabiliser(tester);
-    final Finder ligne = _cle('regles-prix-individuel');
-    await tester.ensureVisible(ligne);
-    await stabiliser(tester);
-    await tester.tap(ligne);
-    await stabiliser(tester);
-    await tester.tap(find.byTooltip(t.choix.augmenter).last);
-    await stabiliser(tester);
-    await tester.tap(find.text(t.admin.regles.envoyer).last);
-    await stabiliser(tester);
-    expect(config.ecrits, <String, Object?>{cleIndividuelPrix: 8000});
-  });
-
-  Future<_Config> ouvrirRegles(WidgetTester tester, _Config config) async {
-    _vue(tester, const Size(1440, 1600));
-    await tester.pumpWidget(
-      hoteCapture(
-        const ReglesPage(),
-        surcharges: <Override>[
-          serviceConfigurationProvider.overrideWithValue(config),
-          peutReglerPolitiqueKycProvider.overrideWithValue(false),
-        ],
-      ),
-    );
-    await stabiliser(tester);
-    return config;
-  }
-
-  Future<void> toucher(WidgetTester tester, Finder f) async {
-    await tester.ensureVisible(f);
-    await stabiliser(tester);
-    await tester.tap(f);
-    await stabiliser(tester);
-  }
-
-  testWidgets('regles : prix adulte, 3 seances, 45 minutes au plus', (
-    WidgetTester tester,
-  ) async {
-    final p = t.admin.regles.paiementFamilles;
-    final _Config config = await ouvrirRegles(tester, _Config());
-    expect(find.text(p.individuelEnfant), findsOneWidget);
-    expect(find.text(p.individuelAdulte), findsOneWidget);
-
-    await toucher(tester, _cle('regles-$cleIndividuelDuree'));
-    // 45 est le plafond : aucune valeur proposee au-dela.
-    expect(find.byKey(SelecteurEntier.clePuce(60)), findsNothing);
-    await tester.tap(find.byKey(SelecteurEntier.clePuce(30)));
-    await stabiliser(tester);
-    await tester.tap(find.text(t.admin.regles.envoyer).last);
-    await stabiliser(tester);
-    expect(config.ecrits, <String, Object?>{cleIndividuelDuree: 30});
-
-    await toucher(tester, _cle('regles-prix-individuel-adulte'));
-    await tester.tap(find.byTooltip(t.choix.augmenter).last);
-    await stabiliser(tester);
-    await tester.tap(find.text(t.admin.regles.envoyer).last);
-    await stabiliser(tester);
-    expect(config.ecrits[cleIndividuelPrixAdulte], 8600);
-  });
-
-  testWidgets("regles : un serveur d'avant ne montre que le premier prix", (
-    WidgetTester tester,
-  ) async {
-    await ouvrirRegles(
-      tester,
-      _Config(absentes: const <String>{cleIndividuelPrixAdulte}),
-    );
-    expect(
-      find.text(t.admin.regles.paiementFamilles.individuel),
-      findsOneWidget,
-    );
-    expect(_cle('regles-prix-individuel-adulte'), findsNothing);
-    expect(_cle('regles-$cleIndividuelDuree'), findsNothing);
-  });
-
   group('captures du prix repousse', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
     setUp(masquerRubanDebug);
@@ -801,14 +682,6 @@ void main() {
         await capturerVue(tester, 'classe-$nom');
         await _presser(tester, find.byKey(PrixCoursIndividuel.cleChanger));
         await capturerVue(tester, 'changer-prix-$nom');
-
-        await tester.pumpWidget(const SizedBox());
-        await ouvrirRegles(tester, _Config());
-        _vue(tester, taille);
-        await stabiliser(tester);
-        await tester.ensureVisible(_cle('regles-$cleIndividuelDuree'));
-        await stabiliser(tester);
-        await capturerVue(tester, 'regles-$nom');
       });
     }
   });

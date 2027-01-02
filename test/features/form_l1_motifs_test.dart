@@ -11,15 +11,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/admin/config_edition.dart';
-import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
-import 'package:rewayah_academy/core/widgets/choix_nombre.dart';
 import 'package:rewayah_academy/core/widgets/filter_pill.dart';
 import 'package:rewayah_academy/core/widgets/menu_actions.dart';
 import 'package:rewayah_academy/core/widgets/selecteur_motif.dart';
@@ -77,18 +74,6 @@ class _Dossier extends DossierClasseDemo {
     fermetures.add(motif);
     return const ReponseGeste(ok: true, code: 'fait');
   }
-}
-
-class _Configuration implements ServiceConfiguration {
-  final List<(String, Object)> ecrits = <(String, Object)>[];
-
-  @override
-  Future<List<ValeurConfig>> lire(List<String> cles) async =>
-      const <ValeurConfig>[];
-
-  @override
-  Future<void> ecrire(String cle, Object valeur) async =>
-      ecrits.add((cle, valeur));
 }
 
 void main() {
@@ -454,151 +439,6 @@ void main() {
       await tester.enterText(find.byType(TextField).last, 'Fusion des deux');
       await _presser(tester, envoyer);
       expect(dossier.fermetures, <String>['Fusion des deux']);
-    });
-  });
-
-  group('L13 : valeurs proposees des reglages entiers', () {
-    test('les vingt-deux cles ont une proposition coherente', () {
-      // La quatorzieme : le delai de reflexion de la suppression de compte. La
-      // quinzieme : le nombre maximal de Classes par enseignant. Les quatre
-      // suivantes : le minimum et les trois maximums d'une classe. La vingtieme
-      // : les mois payables en une fois. Les deux dernieres : les seances et la
-      // duree du cours individuel, plafonds du declencheur (20261226260000).
-      expect(reglagesEntiersProposes, hasLength(22));
-      for (final MapEntry<String, ReglageEntierPropose> e
-          in reglagesEntiersProposes.entries) {
-        // Aucune borne inventee (08/10) : seuls les plafonds a source ecrite
-        // restent : C11 (appareils, 2) et le declencheur
-        // `app_config_classes_max` (Classes par enseignant, 80).
-        expect(e.value.max, switch (e.key) {
-          'max_devices_per_student' => 2,
-          'enseignant.classes_max' => 80,
-          'paiement.mois_max' => 12,
-          'individuel.seances_par_semaine' => 7,
-          'individuel.duree_minutes' => 45,
-          _ => isNull,
-        }, reason: e.key);
-        for (final int v in e.value.proposees) {
-          expect(v, greaterThanOrEqualTo(0), reason: e.key);
-          if (e.value.max case final int max) {
-            expect(v, lessThanOrEqualTo(max), reason: e.key);
-          }
-        }
-      }
-    });
-
-    Future<void> monter(
-      WidgetTester tester,
-      _Configuration config, {
-      String cle = 'session_duration_minutes',
-      int valeur = 60,
-    }) async {
-      _fenetre(tester, const Size(390, 900));
-      await tester.pumpWidget(
-        hote(
-          Scaffold(
-            body: ConfigLigneEntiere(
-              titre: 'Duree de seance',
-              description: 'Detail',
-              cle: cle,
-              valeur: valeur,
-              affichage: (int n) => '$n min',
-              champValeur: 'Valeur',
-              envoyer: 'Enregistrer',
-              valeurInvalide: 'Entrez un nombre valide.',
-              erreurEcriture: (String m) => m,
-              onEcrit: () {},
-            ),
-          ),
-          surcharges: <Override>[
-            serviceConfigurationProvider.overrideWithValue(config),
-          ],
-        ),
-      );
-      await tester.pumpAndSettle();
-      await _presser(tester, find.text('Duree de seance'));
-    }
-
-    testWidgets('la valeur choisie est ecrite telle quelle', (
-      WidgetTester tester,
-    ) async {
-      final _Configuration config = _Configuration();
-      await monter(tester, config);
-      // La valeur courante est retenue d'office.
-      expect(
-        tester
-            .widget<FilterPill>(
-              find.descendant(
-                of: find.byKey(SelecteurEntier.clePuce(60)),
-                matching: find.byType(FilterPill),
-              ),
-            )
-            .retenue,
-        isTrue,
-      );
-      await _presser(tester, find.byKey(SelecteurEntier.clePuce(45)));
-      await _presser(tester, find.text('Enregistrer').last);
-      expect(config.ecrits, <(String, Object)>[
-        ('session_duration_minutes', 45),
-      ]);
-    });
-
-    testWidgets('« Autre » se choisit au pas a pas, jamais au clavier '
-        '(17/10), sans plafond sans source ecrite', (
-      WidgetTester tester,
-    ) async {
-      final _Configuration config = _Configuration();
-      await monter(tester, config);
-      await _presser(tester, find.byKey(SelecteurEntier.cleAutre));
-      expect(find.byType(TextField), findsNothing);
-      // Le pas a pas part de la valeur courante (60) ; aucun plafond.
-      await _presser(tester, find.byKey(ChoixNombre.clePlus));
-      await _presser(tester, find.byKey(ChoixNombre.clePlus));
-      await _presser(tester, find.text('Enregistrer').last);
-      expect(config.ecrits, <(String, Object)>[
-        ('session_duration_minutes', 62),
-      ]);
-    });
-
-    // Valeurs de production hors des anciennes bornes de la branche (seuil
-    // <= 30, horizon <= 12, duree payee >= 15, pause >= 15) : elles se
-    // relisent dans « Autre » et se reenregistrent telles quelles.
-    for (final (String cle, int valeur) in <(String, int)>[
-      ('absence_threshold_minutes', 45),
-      ('matching_horizon_weeks', 16),
-      ('session_paid_minimum_minutes', 10),
-      ('break_minutes_between_sessions', 0),
-    ]) {
-      testWidgets('$cle = $valeur (production) se reenregistre', (
-        WidgetTester tester,
-      ) async {
-        final _Configuration config = _Configuration();
-        await monter(tester, config, cle: cle, valeur: valeur);
-        expect(
-          tester
-              .widget<ChoixNombre>(find.byKey(SelecteurEntier.cleChamp))
-              .valeur,
-          valeur,
-        );
-        await _presser(tester, find.text('Enregistrer').last);
-        expect(config.ecrits, <(String, Object)>[(cle, valeur)]);
-      });
-    }
-
-    testWidgets('appareils : seul le plafond a source ecrite (C11) refuse', (
-      WidgetTester tester,
-    ) async {
-      final _Configuration config = _Configuration();
-      await monter(tester, config, cle: 'max_devices_per_student', valeur: 2);
-      await _presser(tester, find.byKey(SelecteurEntier.cleAutre));
-      // Au plafond (2), « plus » n'existe pas : on ne peut pas le depasser.
-      expect(find.byKey(ChoixNombre.clePlus), findsNothing);
-      await _presser(tester, find.byKey(ChoixNombre.cleMoins));
-      await _presser(tester, find.byKey(ChoixNombre.cleMoins));
-      // A zero, « moins » disparait a son tour.
-      expect(find.byKey(ChoixNombre.cleMoins), findsNothing);
-      await _presser(tester, find.text('Enregistrer').last);
-      expect(config.ecrits, <(String, Object)>[('max_devices_per_student', 0)]);
     });
   });
 }

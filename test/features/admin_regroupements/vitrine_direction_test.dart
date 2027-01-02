@@ -25,7 +25,6 @@ import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_vitrine_direction.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/features/admin_configuration_fonctionnalites/ligne_placement_direct.dart';
 import 'package:rewayah_academy/features/admin_regroupements/apercu_vitrine_feuille.dart';
 
 import '../../capture/outil_capture.dart' show chargerPolicesDuDepot;
@@ -220,54 +219,6 @@ void main() {
           tester,
           feuille(),
           port: VitrineDirectionFausse(vitrine: vitrine),
-          largeur: largeur,
-          echelle: echelle,
-          direction: dir,
-        );
-        expect(tester.takeException(), isNull);
-        verifierEcranSansMotCoupe(tester);
-      });
-    }
-  });
-
-  group('L\'interrupteur du placement direct', () {
-    testWidgets('non branche : une phrase vraie, aucune commande', (
-      tester,
-    ) async {
-      final VitrineDirectionFausse port = VitrineDirectionFausse();
-      await _monter(tester, const LignePlacementDirect(), port: port);
-      expect(
-        find.textContaining('Pas encore branché sur le serveur'),
-        findsOneWidget,
-      );
-      expect(find.byType(Switch), findsNothing);
-      expect(find.text('Éteint'), findsOneWidget);
-      expect(port.reglages_, isEmpty);
-    });
-
-    testWidgets('branche : l\'avertissement et un vrai interrupteur', (
-      tester,
-    ) async {
-      final VitrineDirectionFausse port = VitrineDirectionFausse(branche: true);
-      await _monter(tester, const LignePlacementDirect(), port: port);
-      expect(find.textContaining('placée sans votre accord'), findsOneWidget);
-      expect(find.byKey(LignePlacementDirect.cleInterrupteur), findsOneWidget);
-      await tester.tap(find.byKey(LignePlacementDirect.cleInterrupteur));
-      await _laisser(tester);
-      expect(port.reglages_, <bool>[true]);
-    });
-
-    for (final (String nom, double largeur, double echelle, TextDirection dir)
-        in <(String, double, double, TextDirection)>[
-          ('1280', 1280, 1, TextDirection.ltr),
-          ('390, texte x2', 390, 2, TextDirection.ltr),
-          ('arabe, 390, texte x2', 390, 2, TextDirection.rtl),
-        ]) {
-      testWidgets('largeurs : $nom', (tester) async {
-        await _monter(
-          tester,
-          const LignePlacementDirect(),
-          port: VitrineDirectionFausse(),
           largeur: largeur,
           echelle: echelle,
           direction: dir,
