@@ -51,9 +51,11 @@ import 'package:rewayah_academy/features/admin_inscriptions/inscriptions_page.da
 import 'package:rewayah_academy/features/admin_inscriptions/libelles_inscriptions.dart'
     show choixDeLaDemande, libelleVue, phraseCode, phraseRefusAdmission;
 import 'package:rewayah_academy/features/admin_inscriptions/panneau_ecrire_groupe.dart';
+import 'package:rewayah_academy/features/selection_personnes/barre_choix.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
+import '../../support/barre_choix.dart';
 import '../../support/gestion_eleves/faux_arrivees.dart';
 import '../../support/gestion_eleves/faux_compteurs.dart';
 import '../../support/gestion_eleves/faux_conseils.dart';
@@ -329,6 +331,16 @@ Future<void> _dossierEtAvis(WidgetTester tester) async {
 
 Future<void> _toucher(WidgetTester tester, String cle) async {
   final Finder f = find.byKey(ValueKey<String>(cle));
+  // Au telephone, une action de la barre des cases est dans son menu.
+  if (cle.startsWith('inscriptions-selection-')) {
+    return toucherActionDeLaBarre(
+      tester,
+      ValueKey<String>(cle),
+      cle.endsWith('placer')
+          ? t.choisir.actions.classe
+          : t.choisir.actions.ecrire,
+    );
+  }
   await tester.ensureVisible(f);
   await tester.tap(f);
   await laisser(tester);
@@ -1319,16 +1331,13 @@ void main() {
         vue: VueArrivees.acceptees,
       );
       await retenirPremiere(tester);
-      expect(t.ge.inscriptions.selection.placer(n: 1), 'Placer 1 élève');
       expect(
         find.text(t.ge.inscriptions.selection.titre(n: 1)),
         findsOneWidget,
       );
       expect(t.ge.inscriptions.selection.titre(n: 1), '1 demande choisie');
-      expect(
-        find.text(t.ge.inscriptions.selection.placer(n: 1)),
-        findsOneWidget,
-      );
+      // Le meme mot que dans la liste des eleves.
+      expect(find.text(t.choisir.actions.classe), findsOneWidget);
       await _toucher(tester, 'inscriptions-selection-placer');
       expect(find.text(t.ge.placement.titreGroupe(n: 1)), findsWidgets);
       expect(t.ge.placement.titreGroupe(n: 1), 'Placer 1 élève');
@@ -1357,6 +1366,8 @@ void main() {
       await _toucher(tester, 'groupe-ecrire');
       await _toucher(tester, 'groupe-terminer');
       attendreAvisEchec(tester, i.ecrire.groupeResultat(ok: '0', ko: '1'));
+      // Rien n'est parti : elle reste cochee, et un second essai garde sa cle.
+      expect(find.byType(BarreChoix), findsOneWidget);
     });
 
     testWidgets('dossier : la decision prise ailleurs est un echec', (

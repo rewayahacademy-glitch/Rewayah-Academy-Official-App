@@ -33,7 +33,6 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bandeau_attention.dart';
-import '../../core/widgets/barre_selection.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../../core/widgets/menu_actions.dart';
@@ -49,6 +48,9 @@ const Key cleFermerBilanSuppression = ValueKey<String>('comptes-bilan-fermer');
 
 /// Une suppression porte sur ce nombre de comptes au plus.
 const int plafondSuppressionComptes = 200;
+
+/// La confirmation nomme ces premiers comptes, puis compte les autres.
+const int nomsMontresSuppression = 5;
 
 /// Etape (f) point 2 : les profils dont on demande la reference de dossier
 /// (ceux qui peuvent porter une candidature d'enseignant).
@@ -142,81 +144,6 @@ List<EntreeAction> gestesDossierEtVille(
       ),
     ),
 ];
-
-/// La barre des comptes choisis : leur nombre (« dont N sur cette page »),
-/// « Supprimer », jamais au-dela du plafond.
-class BarreSuppressionComptes extends StatelessWidget {
-  /// Cree la barre.
-  const BarreSuppressionComptes({
-    required this.nombre,
-    required this.surLaPage,
-    required this.enCours,
-    required this.onRelacher,
-    required this.onSupprimer,
-    this.cleBarre,
-    this.cleSupprimer,
-    this.operationsAvant = const <Widget>[],
-    super.key,
-    this.titre,
-  });
-
-  /// Les autres operations de la selection, avant « Supprimer » : des
-  /// `ActionPrincipale` compactes.
-  final List<Widget> operationsAvant;
-
-  /// Le nombre de comptes choisis.
-  final int nombre;
-
-  /// Ceux de la page affichee.
-  final int surLaPage;
-
-  /// Une suppression est partie.
-  final bool enCours;
-
-  /// Relache la selection.
-  final VoidCallback onRelacher;
-
-  /// Supprime les comptes choisis.
-  final VoidCallback onSupprimer;
-
-  /// La cle de la barre elle-meme.
-  final Key? cleBarre;
-
-  /// La cle de « Supprimer ».
-  final Key? cleSupprimer;
-
-  /// Le titre de la barre, quand la page nomme ce qu'elle choisit (« 2 eleves
-  /// choisis » dans Eleves) ; par defaut, « n comptes choisis ».
-  final String? titre;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = t.admin.comptes.retrait;
-    return BarreSelection.compacte(
-      key: cleBarre,
-      titre:
-          titre ??
-          (surLaPage == nombre
-              ? r.retenus(n: nombre)
-              : r.retenusPage(n: nombre, p: '$surLaPage')),
-      onRelacher: onRelacher,
-      operations: <Widget>[
-        ...operationsAvant,
-        if (nombre <= plafondSuppressionComptes)
-          ActionPrincipale(
-            key: cleSupprimer,
-            libelle: r.supprimerSelection(n: nombre),
-            niveau: NiveauAction.destructive,
-            compacte: true,
-            pleineLargeur: false,
-            enCours: enCours,
-            // Un envoi en cours ignore le second toucher.
-            onPress: onSupprimer,
-          ),
-      ],
-    );
-  }
-}
 
 /// L2 des listes : une ligne « En attente » d'une demande d'admission porte
 /// l'action qui la debloque.
@@ -369,7 +296,9 @@ Future<BilanSuppression?> supprimerComptes(
     question: nomDuCompte != null
         ? r.questionUn(deNom: deDevant(nomDuCompte))
         : r.questionPlusieurs(n: comptes.length),
-    consequence: r.consequence,
+    consequence: un
+        ? r.consequence
+        : '${_quiPart(comptes)}\n\n${r.consequence}',
     libelleConfirmer: un
         ? r.confirmerUn
         : r.supprimerSelection(n: comptes.length),
@@ -405,6 +334,17 @@ Future<BilanSuppression?> supprimerComptes(
   // signal part apres la reponse du serveur (geste sensible).
   ref.read(personnesModifieesProvider.notifier).signaler();
   return bilan;
+}
+
+/// Les premiers noms, puis le nombre des autres : on relit qui part avant de
+/// confirmer.
+String _quiPart(List<CompteAdmin> comptes) {
+  final String noms = comptes
+      .take(nomsMontresSuppression)
+      .map((CompteAdmin c) => c.libelle)
+      .join(LocaleSettings.currentLocale == AppLocale.ar ? '، ' : ', ');
+  final int autres = comptes.length - nomsMontresSuppression;
+  return autres > 0 ? t.choisir.nomsEtAutres(n: autres, noms: noms) : '$noms.';
 }
 
 /// Ce que la derniere suppression a donne : les comptes supprimes, et pour

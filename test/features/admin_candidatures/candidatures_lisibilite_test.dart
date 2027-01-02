@@ -116,13 +116,9 @@ Future<void> _etat(
   );
   await _verifier(tester, '${etat.nom}, ${g.nom}');
   if (etat.avecSelection) {
-    await tester.tap(
-      find.byKey(const ValueKey<String>('candidatures-selectionner')),
-    );
+    await tester.tap(caseCandidature('a1'));
     await laisser(tester);
-    await tester.tap(find.byKey(const ValueKey<String>('candidature-a1')));
-    await laisser(tester);
-    await tester.tap(find.byKey(const ValueKey<String>('candidature-c3')));
+    await tester.tap(caseCandidature('c3'));
     await laisser(tester);
     await _verifier(tester, '${etat.nom} avec selection, ${g.nom}');
   }

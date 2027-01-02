@@ -19,10 +19,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/documents/liste_imprimee.dart' show SourceListe;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/gestion_eleves/modeles_classes.dart';
+import '../../core/gestion_eleves/port_classes.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -30,6 +32,7 @@ import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
+import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -60,6 +63,9 @@ import '../../core/widgets/status_pill.dart';
 import '../admin_groupes/groupes_page.dart'
     show entreesGestesClasse, ouvrirCreationClasse;
 import '../creneaux/plages.dart' show jourCapitalise;
+import '../exporter/exporter.dart';
+import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/lien_exporter.dart';
 import 'libelles_classes.dart';
 import 'ligne_vers_classe.dart';
 import 'par_horaire_classes.dart';
@@ -137,6 +143,9 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   /// precedente » revient au curseur d'avant, sans decalage.
   List<String?> _curseurs = <String?>[null];
   int _index = 0;
+
+  /// Les fuseaux des lignes affichees, lus au dernier rendu.
+  Map<String, FuseauVu?> _fuseaux = const <String, FuseauVu?>{};
 
   late final TextEditingController _saisie = TextEditingController(
     text: _recherche,
@@ -648,8 +657,9 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   Widget _tete(
     bool bureau,
     CompteursVuesClasses? compteurs,
-    FacettesClasses facettes,
-  ) {
+    FacettesClasses facettes, {
+    Widget? exporter,
+  }) {
     final List<FiltreActif> actifs = _filtresActifs(facettes);
     final bool aVues = _presentation == PresentationClasses.liste;
     final Widget panneau = RangeeFiltres(
@@ -675,6 +685,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        if (!_telephone && exporter != null)
+          Align(alignment: AlignmentDirectional.centerStart, child: exporter),
         if (!bureau) ...<Widget>[
           if (_telephone) ...<Widget>[
             if (!_horaire) ...<Widget>[_champRecherche(), Ecart.vMd],
@@ -705,9 +717,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
             FiltresActifs(filtres: actifs, onToutEffacer: _toutEffacer),
             Ecart.vMd,
           ],
-          // Au telephone, « Reglages des classes » en lien, sous les filtres.
-          if (_telephone && reglages != null) ...<Widget>[
-            Align(alignment: AlignmentDirectional.centerStart, child: reglages),
+          // Au telephone, « Exporter » et « Reglages des classes » en liens, sous
+          // les filtres.
+          if (_telephone && (reglages ?? exporter) != null) ...<Widget>[
+            Wrap(
+              spacing: AppSpacing.lg,
+              children: <Widget>[?exporter, ?reglages],
+            ),
             Ecart.vMd,
           ],
         ] else ...<Widget>[
@@ -804,14 +820,25 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     );
   }
 
-  List<Widget> _actionsEntete(bool bureau, int retenus) => <Widget>[
-    if (bureau) ...<Widget>[
-      _boutonFiltres(retenus),
-      if (_peutRegler) _boutonReglages(),
-      _boutonProjection(),
-    ],
-    if (!_telephone) _boutonCreer(),
-  ];
+  /// Vrai : « Exporter » tient sur la ligne du titre (texte non agrandi).
+  bool get _exporterAuTitre =>
+      !_telephone && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+
+  Widget _lienExporter(PageListeClasses page) =>
+      LienExporter(sujet: SujetExport.classe, liste: () => _source(page));
+
+  /// [exporter] : sur la ligne du titre des la tablette, sans prendre de place a
+  /// la liste.
+  List<Widget> _actionsEntete(bool bureau, int retenus, {Widget? exporter}) =>
+      <Widget>[
+        if (_exporterAuTitre) ?exporter,
+        if (bureau) ...<Widget>[
+          _boutonFiltres(retenus),
+          if (_peutRegler) _boutonReglages(),
+          _boutonProjection(),
+        ],
+        if (!_telephone) _boutonCreer(),
+      ];
 
   /// La largeur de la recherche, sur sa ligne avec le choix de presentation.
   static const double _largeurRecherche = 360;
@@ -863,7 +890,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       titre: t.admin.groupes.titre,
       teteAvecLaListe: true,
       listeBureau: true,
-      actionsEntete: _actionsEntete(bureau, actifs.length),
+      actionsEntete: _actionsEntete(
+        bureau,
+        actifs.length,
+        exporter: connue == null || connue.lignes.isEmpty
+            ? null
+            : _lienExporter(connue),
+      ),
       // Le tableau porte son propre defilement (la tete de la page avec lui) ;
       // la grille defile avec la page : une seule barre de defilement.
       defilante: grille,
@@ -881,8 +914,35 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     );
   }
 
+  /// La liste de l'ecran, a exporter : memes vue, recherche et filtres. Pas de case :
+  /// une classe ne fait que s'exporter, et la case coutait une ligne visible.
+  SourceListe _source(PageListeClasses page) => sourceClasses(
+    lues: page.lignes,
+    total: page.total,
+    cochees: const <LigneClasse>[],
+    precision: libelleVueClasses(_vue),
+    horaire: (LigneClasse c) => horaireDeClasse(c, _fuseaux),
+    page: (String? curseur) => ref
+        .read(portClassesProvider)
+        .lister(
+          _vue,
+          recherche: _recherche.isEmpty ? null : _recherche,
+          filtre: _filtre,
+          curseur: curseur,
+          taille: 100,
+        ),
+  );
+
   Widget _corpsListe(PageListeClasses page, bool bureau, bool grille) {
-    final Widget tete = _tete(bureau, page.compteurs, page.facettes);
+    _fuseaux = fuseauxDesLignes(ref, page.lignes);
+    final Widget tete = _tete(
+      bureau,
+      page.compteurs,
+      page.facettes,
+      exporter: page.lignes.isEmpty || _exporterAuTitre
+          ? null
+          : _lienExporter(page),
+    );
     final bool reduit = _recherche.isNotEmpty || !_filtre.vide;
     if (page.lignes.isEmpty) {
       return SingleChildScrollView(

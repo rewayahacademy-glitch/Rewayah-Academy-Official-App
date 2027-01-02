@@ -25416,6 +25416,74 @@
     },
     "viendra": "If the student comes anyway, we will let you know."
   },
+  "choisir": {
+    "toutCocher": "Select all ({n})",
+    "personnes(param=n)": {
+      "one": "{n} person selected",
+      "other": "{n} people selected"
+    },
+    "familles(param=n)": {
+      "one": "{n} family selected",
+      "other": "{n} families selected"
+    },
+    "dontPage": "{compte}, {p} on this page",
+    "actions": {
+      "exporter": "Export",
+      "ecrire": "Write",
+      "classe": "Add to a class",
+      "supprimer": "Delete",
+      "autres": "More actions"
+    },
+    "pourQui": {
+      "faisables(param=n)": {
+        "one": "This will go ahead for {n} person.",
+        "other": "This will go ahead for {n} people."
+      },
+      "exclus(param=n)": {
+        "one": "{n} person will be left out:",
+        "other": "{n} people will be left out:"
+      },
+      "aucune": "This cannot be done for anyone you selected:",
+      "ligne": "{noms}: {raison}",
+      "continuer": "Continue"
+    },
+    "raisons": {
+      "horsEquipe": "this person is not on the team list.",
+      "pasAcceptee": "the request has not been accepted yet.",
+      "sansFamille": "no family is linked to this student, so there is no address to write to.",
+      "dejaEnClasse": "already in a class.",
+      "demandeNonAcceptee": "there is no profile sheet until the request is accepted.",
+      "sansTitulaire": "we do not know the account holder.",
+      "sansCompte": "no teacher account is linked to this file.",
+      "sansDossier": "no teacher file is linked to this account."
+    },
+    "tropDeMessages": "You can write to up to {max} people at a time, and you selected {n}. Nothing was sent. Remove some from the selection.",
+    "nomsEtAutres(param=n)": {
+      "one": "{noms} and {n} other.",
+      "other": "{noms} and {n} others."
+    },
+    "tropDeComptes": "You can delete up to {max} accounts at a time, and you selected {n}. Remove some from the selection.",
+    "lecture": "Loading the people you selected.",
+    "lectureEchec": "We could not load the people you selected. Nothing was done. Please try again.",
+    "ecrire": {
+      "titre(param=n)": {
+        "one": "Write to {n} family",
+        "other": "Write to {n} families"
+      },
+      "contexte": "Each family's account holder receives the same e‑mail, sent one family at a time.",
+      "envoi": "Sending {i} of {n}",
+      "partis(param=n)": {
+        "one": "{n} e‑mail is queued.",
+        "other": "{n} e‑mails are queued."
+      },
+      "nonPartis(param=n)": {
+        "one": "We could not confirm {n} e‑mail:",
+        "other": "We could not confirm {n} e‑mails:"
+      },
+      "reessayer": "Try these again"
+    },
+    "motifPlacer": "Placed from the student list"
+  },
   "semaine": {
     "titre": "The week ahead",
     "mienne": "My week",

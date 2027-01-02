@@ -22,16 +22,39 @@ import 'selecteur_classes.dart';
 /// Placer plusieurs eleves : chacun a sa classe conseillee la mieux notee,
 /// modifiable ; un refus sur une ligne ne bloque pas les autres.
 class PanneauPlacerGroupe extends ConsumerStatefulWidget {
-  /// Cree le panneau pour les [demandes] retenues.
+  /// Cree le panneau pour ces [sujets], tous des eleves deja acceptes.
   const PanneauPlacerGroupe({
-    required this.demandes,
+    required this.sujets,
+    required this.motif,
     required this.onFait,
     this.onEcrit,
     super.key,
   });
 
-  /// Les demandes retenues dans la liste.
-  final List<LigneArrivee> demandes;
+  /// Le panneau pour les eleves sans classe des [demandes] retenues.
+  PanneauPlacerGroupe.desDemandes({
+    required List<LigneArrivee> demandes,
+    required this.onFait,
+    this.onEcrit,
+    super.key,
+  }) : motif = t.ge.inscriptions.gestes.motifPlacer,
+       sujets = <SujetAPlacer>[
+         for (final LigneArrivee d in demandes)
+           for (final ApprenantArrivee a in d.aPlacer)
+             SujetAPlacer(
+               cle: a.eleveId!,
+               prenom: a.detail.prenom,
+               eleveId: a.eleveId,
+               enfant: a.enfant,
+               photo: a.photo,
+             ),
+       ];
+
+  /// Ceux qu'on place.
+  final List<SujetAPlacer> sujets;
+
+  /// Le motif ecrit au journal.
+  final String motif;
 
   /// Appele une fois le resultat lu : la phrase a dire sur la liste et sa
   /// nature (un refus, meme partiel, n'est jamais une reussite).
@@ -73,16 +96,11 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
   String _cle = const Uuid().v4();
   String _signature = '';
 
-  List<({ApprenantArrivee apprenant, LigneArrivee demande})> get _sujets =>
-      <({ApprenantArrivee apprenant, LigneArrivee demande})>[
-        for (final LigneArrivee d in widget.demandes)
-          for (final ApprenantArrivee a in d.aPlacer)
-            (apprenant: a, demande: d),
-      ];
+  List<SujetAPlacer> get _sujets => widget.sujets;
 
   String _prenomDe(String? eleve) {
-    for (final s in _sujets) {
-      if (s.apprenant.eleveId == eleve) return s.apprenant.detail.prenom;
+    for (final SujetAPlacer s in _sujets) {
+      if (s.eleveId == eleve) return s.prenom;
     }
     return '';
   }
@@ -92,10 +110,10 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
     // lignes du resultat suivent les eleves tels qu'ils sont montres.
     final Set<String> vus = <String>{};
     final List<PlacementEleve> lignes = <PlacementEleve>[
-      for (final s in _sujets)
-        if (_choix[s.apprenant.eleveId] case final String classe)
-          if (vus.add(s.apprenant.eleveId!))
-            PlacementEleve(eleve: s.apprenant.eleveId!, classe: classe),
+      for (final SujetAPlacer s in _sujets)
+        if (_choix[s.cle] case final String classe)
+          if (vus.add(s.eleveId!))
+            PlacementEleve(eleve: s.eleveId!, classe: classe),
     ];
     if (lignes.isEmpty) {
       setState(() => _erreur = t.ge.placement.rienAChoisir);
@@ -136,7 +154,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
               .read(portPlacementProvider)
               .placerPlusieurs(
                 lignes.sublist(i, fin),
-                motif: t.ge.inscriptions.gestes.motifPlacer,
+                motif: widget.motif,
                 cle: i == 0 ? _cle : const Uuid().v4(),
               );
         } on Object catch (e) {
@@ -338,16 +356,7 @@ class _EtatPlacerGroupe extends ConsumerState<PanneauPlacerGroupe> {
         Text(t.ge.placement.contexteGroupe, style: textes.bodyMedium),
         Ecart.vXl,
         PileSelecteurs(
-          sujets: <SujetAPlacer>[
-            for (final s in _sujets)
-              SujetAPlacer(
-                cle: s.apprenant.eleveId!,
-                prenom: s.apprenant.detail.prenom,
-                eleveId: s.apprenant.eleveId,
-                enfant: s.apprenant.enfant,
-                photo: s.apprenant.photo,
-              ),
-          ],
+          sujets: _sujets,
           preselection: true,
           onChange: (String cle, String? classe) =>
               setState(() => _choix[cle] = classe),

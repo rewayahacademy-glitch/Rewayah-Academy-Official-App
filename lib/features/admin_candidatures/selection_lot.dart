@@ -15,20 +15,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/candidature/gestes_candidature.dart';
 import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/candidature/modeles_lot_candidatures.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/i18n/strings.g.dart';
-import '../../core/theme/app_palette.dart';
-import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
-import '../../core/widgets/barre_selection.dart';
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/local_feedback.dart' show NatureAvis;
-import '../../core/widgets/menu_actions.dart';
 import '../admin_candidature/geste_de_ligne.dart';
+import '../selection_personnes/barre_choix.dart';
 import 'libelles_candidatures.dart' show nomAffiche;
 import 'lot_candidatures.dart';
 
@@ -44,9 +38,6 @@ class SelectionLot<L> {
 
   /// Les lignes retenues dont la page a donne la ligne, par identifiant.
   final Map<String, L> lignes = <String, L>{};
-
-  /// Le mode selection : la ligne coche sa case au lieu d'ouvrir.
-  bool enSelection = false;
 
   /// La selection est celle de tous les resultats du filtre ([totalTous] est
   /// le nombre exact rendu par le serveur).
@@ -92,23 +83,15 @@ class SelectionLot<L> {
     lignes.remove(id);
   }
 
-  /// Relache tout, sans quitter le mode selection.
+  /// Relache tout.
   void vider() {
     ids.clear();
     lignes.clear();
   }
 
-  /// Relache tout et quitte le mode selection.
+  /// Relache tout, et oublie « tous les resultats ».
   void relacherTout() {
     vider();
-    enSelection = false;
-    oublierTous();
-  }
-
-  /// Entre dans le mode selection, ou en sort (la selection est alors relachee).
-  void basculerMode() {
-    enSelection = !enSelection;
-    if (!enSelection) vider();
     oublierTous();
   }
 
@@ -117,12 +100,6 @@ class SelectionLot<L> {
     tousRetenus = false;
     totalTous = null;
     echecTous = false;
-  }
-
-  /// « Selectionner la page » : les lignes de la page lue s'ajoutent.
-  void retenirPage(Iterable<String> idsDeLaPage) {
-    ids.addAll(idsDeLaPage);
-    oublierTous();
   }
 
   /// Aucune candidature de ce lot ne peut recevoir le geste : elles restent
@@ -137,8 +114,7 @@ class SelectionLot<L> {
 
   /// Le serveur a rendu son rapport. Les lignes reussies sortent de la
   /// selection ; celles qui n'etaient pas dans ce lot restent retenues, puis
-  /// les exclues et les refusees, en fin d'ordre. Sans reste, le mode
-  /// selection se ferme. [toutRelacher] : la page relache tout apres un lot.
+  /// les exclues et les refusees, en fin d'ordre. [toutRelacher] : la page relache tout apres un lot.
   /// Rend la phrase a dire (le compte, apres la reponse du serveur ; les
   /// refus du serveur y sont dits).
   String apresRapport(RapportLot rapport, {bool toutRelacher = false}) {
@@ -152,7 +128,6 @@ class SelectionLot<L> {
         for (final LigneRapportLot l in rapport.lignes)
           if (l.issue != IssueLigneLot.reussie) l.id,
       ]);
-      if (ids.isEmpty) enSelection = false;
       oublierTous();
     }
     final r = t.admin.candidatures.lot.feuille.rapport;
@@ -247,10 +222,12 @@ Future<void> lancerLotDeLaSelection<L>(
       : null,
 );
 
-/// La barre du lot : le compte (« dont N sur cette page » quand une partie de
-/// la selection est sur d'autres pages), les gestes du lot que les capacites
-/// ouvrent (deux boutons et un menu, ou un seul menu a l'etroit), jamais
-/// grises. Hors ligne, aucun geste : la phrase dit pourquoi.
+/// La barre des dossiers coches (`BarreChoix`, la meme sur toutes les listes) :
+/// les actions communes a toutes les listes ([avant], « Exporter les fiches »
+/// d'abord), les gestes du lot que les capacites ouvrent, puis [apres]
+/// (« Supprimer »). Un geste que le serveur n'accepte pas pour tout le monde
+/// reste propose : la feuille du lot nomme ceux qu'il exclut, et pourquoi. Hors
+/// ligne, aucune action : la phrase dit pourquoi.
 class BarreLot extends StatelessWidget {
   /// Cree la barre.
   const BarreLot({
@@ -262,8 +239,13 @@ class BarreLot extends StatelessWidget {
     required this.cleOperation,
     this.surLaPage,
     this.gestes = GesteLot.values,
-    this.parTranches = true,
-    this.ecrire = true,
+    this.avant = const <ActionChoix>[],
+    this.apres = const <ActionChoix>[],
+    this.nombreTout = 0,
+    this.onToutCocher,
+    this.compte,
+    this.lecture = false,
+    this.phrase = '',
     this.cleBarre,
     super.key,
   });
@@ -271,8 +253,26 @@ class BarreLot extends StatelessWidget {
   /// La cle de la barre elle-meme.
   final Key? cleBarre;
 
-  /// Vrai : « Ecrire » est offert avec le droit d'agir en lot.
-  final bool ecrire;
+  /// Le compte en mots ; `null` : « 3 selectionnees ».
+  final String? compte;
+
+  /// Les actions avant les gestes du lot.
+  final List<ActionChoix> avant;
+
+  /// Les actions apres eux.
+  final List<ActionChoix> apres;
+
+  /// Le nombre de dossiers de la page affichee.
+  final int nombreTout;
+
+  /// Coche la page ; `null` : elle l'est deja.
+  final VoidCallback? onToutCocher;
+
+  /// Vrai : les dossiers coches se lisent avant une action.
+  final bool lecture;
+
+  /// Ce que la page a de plus a dire (« Lecture de tous les resultats »).
+  final String phrase;
 
   /// Le nombre de dossiers retenus.
   final int nombre;
@@ -286,12 +286,8 @@ class BarreLot extends StatelessWidget {
   /// Vrai hors connexion.
   final bool horsLigne;
 
-  /// Les gestes proposes (ceux que toutes les lignes retenues permettent).
+  /// Les gestes proposes.
   final List<GesteLot> gestes;
-
-  /// Vrai : au-dela du plafond du serveur, les gestes restent offerts et
-  /// portent sur les premieres retenues ; faux : ils ne sont plus offerts.
-  final bool parTranches;
 
   /// Relache la selection.
   final VoidCallback onRelacher;
@@ -303,214 +299,54 @@ class BarreLot extends StatelessWidget {
   final Key Function(GesteLot geste) cleOperation;
 
   /// La cle du menu « Autres actions » (« Actions » au telephone).
-  static const Key cleAutres = ValueKey<String>('barre-lot-autres');
-
-  /// Les gestes les plus courants : des boutons a l'ordinateur.
-  static const List<GesteLot> _courants = <GesteLot>[
-    GesteLot.ecrire,
-    GesteLot.mettreEnPause,
-  ];
+  static const Key cleAutres = BarreChoix.cleAutres;
 
   @override
   Widget build(BuildContext context) {
     final l = t.admin.candidatures.lot;
     final int n = nombre;
-    final int page = surLaPage ?? n;
     final bool tropNombreuses = n > plafondLotCandidatures;
-    // Les gestes que les capacites ouvrent, jamais grises.
-    final List<GesteLot> offerts = <GesteLot>[
-      if (!horsLigne && (parTranches || !tropNombreuses))
-        for (final GesteLot g in gestes)
-          // « Ecrire » n'est pas un geste de la fiche : il suit le droit
-          // d'agir en lot, que le serveur controle a nouveau.
-          if (g.geste == null
-              ? ecrire && capacites.peutAgirEnLot
-              : capacites.geste(g.geste!.capacite))
-            g,
-    ];
-    // Une seule rangee, de la hauteur d'un bouton (pilote, 21/11/2026 : la
-    // barre ne mange plus la liste). A l'ordinateur, les deux gestes les plus
-    // courants en boutons, le reste dans « Autres actions » ; au telephone,
-    // tout dans « Actions ». Celui qui refuse en dernier, en couleur d'alerte.
-    final bool etroit =
-        MediaQuery.sizeOf(context).width < BarreSelection.largeurCoteACote;
-    final List<GesteLot> boutons = etroit
-        ? const <GesteLot>[]
-        : <GesteLot>[
-            for (final GesteLot g in _courants)
-              if (offerts.contains(g)) g,
-          ];
-    final List<GesteLot> auMenu = <GesteLot>[
-      for (final GesteLot g in offerts)
-        if (!boutons.contains(g) && g != GesteLot.refuser) g,
-      if (offerts.contains(GesteLot.refuser)) GesteLot.refuser,
-    ];
-    return BarreSelection.compacte(
-      key: cleBarre,
-      uneLigne: true,
-      titre: page < n
-          ? l.avecDont(
-              selection: l.selectionnees(n: n),
-              dont: l.dontPage(n: page),
-            )
-          : l.selectionnees(n: n),
-      // Une phrase seulement quand elle dit pourquoi un geste manque ou sur
-      // quoi il porte ; « les autres gestes se font un par un » ne prend plus
-      // de place tant qu'un geste est offert.
-      phrase: horsLigne
-          ? t.admin.candidatures.selection.horsLigne
-          : tropNombreuses
-          ? (parTranches
-                ? l.parTranche(
-                    n: plafondLotCandidatures,
-                    reste: n - plafondLotCandidatures,
-                  )
-                : l.plafond(n: plafondLotCandidatures))
-          // Aucun geste a offrir : la phrase dit ou ils se font.
-          : (offerts.isEmpty ? l.autresGestes : ''),
-      onRelacher: onRelacher,
-      operations: <Widget>[
-        for (final GesteLot g in boutons)
-          ActionPrincipale(
-            key: cleOperation(g),
+    final List<ActionChoix> duLot = <ActionChoix>[
+      // « Ecrire » d'abord : le plus courant.
+      for (final GesteLot g in <GesteLot>[
+        if (gestes.contains(GesteLot.ecrire)) GesteLot.ecrire,
+        ...gestes.where((GesteLot g) => g != GesteLot.ecrire),
+      ])
+        // « Ecrire » n'est pas un geste de la fiche : il suit le droit d'agir
+        // en lot, que le serveur controle a nouveau.
+        if (g.geste == null
+            ? capacites.peutAgirEnLot
+            : capacites.geste(g.geste!.capacite))
+          ActionChoix(
+            cle: cleOperation(g),
             libelle: libelleGesteLot(g),
-            niveau: NiveauAction.secondaire,
-            compacte: true,
-            pleineLargeur: false,
+            destructive: g == GesteLot.refuser,
             onPress: () => onLancer(g),
           ),
-        if (auMenu.isNotEmpty)
-          MenuActions(
-            key: cleAutres,
-            etiquette: true,
-            libelle: etroit ? t.commun.listes.actions : l.autresActions,
-            actions: <EntreeAction>[
-              for (final GesteLot g in auMenu)
-                EntreeAction(
-                  libelle: libelleGesteLot(g),
-                  destructif: g == GesteLot.refuser,
-                  onChoix: () => onLancer(g),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-/// « Selectionner la page », puis, la page entiere retenue et d'autres
-/// resultats au-dela, « Selectionner les N resultats », avec le nombre exact
-/// du serveur (le geste de Gmail). Jamais en silence : la ligne dit ce qui est
-/// retenu.
-class LigneSelectionTous<L> extends StatelessWidget {
-  /// Cree la ligne.
-  const LigneSelectionTous({
-    required this.selection,
-    required this.idsDeLaPage,
-    required this.total,
-    required this.onRetenirPage,
-    required this.onRetenirTous,
-    super.key,
-  });
-
-  /// La selection.
-  final SelectionLot<L> selection;
-
-  /// Les identifiants de la page affichee.
-  final List<String> idsDeLaPage;
-
-  /// Le nombre de resultats du filtre.
-  final int total;
-
-  /// Retient la page affichee.
-  final VoidCallback onRetenirPage;
-
-  /// Retient tous les resultats, ou `null` : la page ne sait pas le faire.
-  final VoidCallback? onRetenirTous;
-
-  /// La cle de « Selectionner la page ».
-  static const Key clePage = ValueKey<String>('candidatures-selection-page');
-
-  @override
-  Widget build(BuildContext context) {
-    final s = t.admin.candidatures.selection;
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-    final TextStyle style = palette.inkMuted.applyTo(
-      textes.bodyMedium ?? const TextStyle(),
-    );
-    final bool pageRetenue =
-        idsDeLaPage.isNotEmpty && idsDeLaPage.every(selection.contient);
-    final int? totalTous = selection.totalTous;
-    final List<Widget> morceaux;
-    if (selection.tousRetenus && totalTous != null) {
-      morceaux = <Widget>[
-        TexteSansCoupure(
-          selection.nombre < totalTous
-              ? s.tousPlafond(plafond: selection.nombre, n: totalTous)
-              : s.tousRetenus(n: totalTous),
-          key: const ValueKey<String>('candidatures-tous-retenus'),
-          style: style,
-        ),
-      ];
-    } else if (selection.lectureTous) {
-      morceaux = <Widget>[
-        const SizedBox.square(
-          dimension: AppSpacing.lg,
-          child: CircularProgressIndicator(strokeWidth: 2),
-        ),
-        TexteSansCoupure(s.lectureTous, style: style),
-      ];
-    } else if (!pageRetenue) {
-      morceaux = <Widget>[
-        LienFleche(
-          key: clePage,
-          libelle: s.page,
-          fleche: false,
-          legende: true,
-          alignerEnDebut: true,
-          onPress: onRetenirPage,
-        ),
-      ];
-    } else {
-      morceaux = <Widget>[
-        TexteSansCoupure(s.pageRetenue(n: idsDeLaPage.length), style: style),
-        if (total > idsDeLaPage.length && onRetenirTous != null)
-          LienFleche(
-            key: const ValueKey<String>('candidatures-selection-tous'),
-            libelle: s.tous(n: total),
-            fleche: false,
-            legende: true,
-            alignerEnDebut: true,
-            onPress: onRetenirTous!,
-          ),
-      ];
-    }
-    return Semantics(
-      liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: morceaux,
-          ),
-          if (selection.echecTous)
-            Padding(
-              padding: const EdgeInsets.only(top: AppSpacing.xs),
-              child: TexteSansCoupure(
-                s.echecTous,
-                key: const ValueKey<String>('candidatures-tous-echec'),
-                style: palette.inkAlert.applyTo(
-                  textes.bodyMedium ?? const TextStyle(),
-                ),
-              ),
-            ),
-        ],
-      ),
+    ];
+    return BarreChoix(
+      cleBarre: cleBarre,
+      compte: compte ?? l.selectionnees(n: n),
+      nombre: n,
+      surLaPage: surLaPage,
+      nombreTout: nombreTout,
+      onToutCocher: onToutCocher,
+      onRelacher: onRelacher,
+      phrase: horsLigne
+          ? t.admin.candidatures.selection.horsLigne
+          : lecture
+          ? t.choisir.lecture
+          : phrase.isNotEmpty
+          ? phrase
+          : tropNombreuses
+          ? l.parTranche(
+              n: plafondLotCandidatures,
+              reste: n - plafondLotCandidatures,
+            )
+          : '',
+      actions: horsLigne
+          ? const <ActionChoix>[]
+          : <ActionChoix>[...avant, ...duLot, ...apres],
     );
   }
 }

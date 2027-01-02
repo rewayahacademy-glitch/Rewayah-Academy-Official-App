@@ -89,6 +89,7 @@ class PageShell extends StatelessWidget {
     this.entete,
     this.enteteSecondaire,
     this.actions,
+    this.actionsCollees = false,
     this.defilante = true,
     this.encartBasDansLeCorps = false,
     this.actionsCoquille = true,
@@ -209,6 +210,12 @@ class PageShell extends StatelessWidget {
   /// contenu, et defile avec lui. Plus aucune barre collee en bas. Seule une
   /// page qui porte son propre defilement la garde sous le corps.
   final Widget? actions;
+
+  /// Vrai : [actions] reste sous le corps, a l'ecran, meme sur une page
+  /// defilante. Reserve a la barre d'une selection en cours
+  /// (`DECISION-DEFILEMENT-2026-11-01.md`, regle 3) : posee apres le contenu,
+  /// elle ne se voyait qu'au bout de la liste.
+  final bool actionsCollees;
 
   /// Faux quand le corps gere son propre defilement, par exemple une liste
   /// paresseuse ou une grille de semaine defilante horizontalement.
@@ -466,6 +473,7 @@ class PageShell extends StatelessWidget {
     // En mode non defilant, le contenu devient l'enfant direct de l'`Expanded`
     // ci-dessous et recoit donc une hauteur bornee. La respiration n'a de sens
     // que dans le cas defilant, ou c'est le contenu qui pousse le bas de page.
+    final bool collee = actions != null && (!defilante || actionsCollees);
     final Widget corps = defilante
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -473,7 +481,7 @@ class PageShell extends StatelessWidget {
               child,
               // Les actions suivent le contenu, dans le fil de la page ; elles
               // defilent avec lui.
-              if (actions != null) ...<Widget>[
+              if (actions != null && !collee) ...<Widget>[
                 Ecart.vXl,
                 // Meme pose que l'ancienne zone : centree, largeur lache (un
                 // bouton garde la largeur de son contenu au bureau, B5).
@@ -490,7 +498,8 @@ class PageShell extends StatelessWidget {
               // La page defile jusqu'au bord de l'ecran, sous la barre
               // flottante de `NavShell` et la zone sure ; sa fin s'arrete
               // au-dessus d'elles.
-              SizedBox(height: MediaQuery.paddingOf(context).bottom),
+              if (!collee)
+                SizedBox(height: MediaQuery.paddingOf(context).bottom),
             ],
           )
         : child;
@@ -520,7 +529,7 @@ class PageShell extends StatelessWidget {
         // Une page qui defile garde l'encart bas DANS son defilement (voir
         // `corps`) : son contenu passe sous la barre flottante au lieu de
         // s'arreter net au bord d'un rectangle.
-        bottom: !defilante && !encartBasDansLeCorps,
+        bottom: (collee || !defilante) && !encartBasDansLeCorps,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -597,9 +606,9 @@ class PageShell extends StatelessWidget {
                 ),
               ),
             ),
-            // Seule une page qui porte son propre defilement garde ses actions
-            // sous le corps.
-            if (actions != null && !defilante)
+            // Seules une page qui porte son propre defilement et la barre d'une
+            // selection ([actionsCollees]) gardent leurs actions sous le corps.
+            if (collee)
               _ZoneAction(gouttiere: gabarit.gouttiere, child: actions!),
           ],
         ),

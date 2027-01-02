@@ -21,6 +21,7 @@ import 'package:rewayah_academy/core/fichiers/ouvrir_onglet.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/badge_nouveau.dart';
+import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_enseignants/enseignants_page.dart';
 
 import '../../fixtures/candidature/faux_candidatures_direction.dart';
@@ -175,17 +176,22 @@ void main() {
     );
 
     test(
-      'les gestes de lot sont ceux que TOUTES les lignes retenues permettent',
+      'les gestes de lot : « Ecrire », et ceux qu\'au moins une ligne permet',
       () {
         final List<LigneEnseignant> l = _lignes();
-        expect(gestesDeLot(<LigneEnseignant>[l[0]]), <GesteLot>[
+        expect(gestesDeLot(<LigneEnseignant>[l[0]]), <GesteLot>{
+          GesteLot.ecrire,
           GesteLot.mettreEnPause,
           GesteLot.refuser,
-        ]);
-        expect(gestesDeLot(<LigneEnseignant>[l[0], l[1]]), <GesteLot>[
+        });
+        expect(gestesDeLot(<LigneEnseignant>[l[1], l[2]]), <GesteLot>{
+          GesteLot.ecrire,
           GesteLot.mettreEnPause,
+        });
+        // Personne ne groupe rien : « Ecrire » reste, jamais une barre vide.
+        expect(gestesDeLot(<LigneEnseignant>[l[2]]), <GesteLot>[
+          GesteLot.ecrire,
         ]);
-        expect(gestesDeLot(<LigneEnseignant>[l[0], l[2]]), isEmpty);
         expect(gestesDeLot(const <LigneEnseignant>[]), isEmpty);
       },
     );
@@ -349,50 +355,32 @@ void main() {
       ]);
     });
 
-    testWidgets(
-      'la selection : « Selectionner » et les gestes groupables de TOUTES les lignes',
-      (tester) async {
-        await _monter(tester, port: _FauxEnseignants(_lignes()));
-        await tester.tap(_cle('enseignants-selectionner'));
-        await laisser(tester);
-        await tester.tap(_cle('enseignant-c1'));
-        await laisser(tester);
-        // Une ligne : pause et refus.
-        expect(
-          await gestesOffertsDuLot(tester, EnseignantsPage.cleOperationLot),
-          <GesteLot>{GesteLot.mettreEnPause, GesteLot.refuser},
-        );
-        await tester.tap(_cle('enseignant-c2'));
-        await laisser(tester);
-        // Deux lignes : seulement ce que les deux permettent.
-        expect(
-          await gestesOffertsDuLot(tester, EnseignantsPage.cleOperationLot),
-          <GesteLot>{GesteLot.mettreEnPause},
-        );
-        await tester.tap(_cle('enseignant-c3'));
-        await laisser(tester);
-        // La troisieme ne groupe rien : aucune operation, la phrase le dit.
-        expect(
-          await gestesOffertsDuLot(tester, EnseignantsPage.cleOperationLot),
-          isEmpty,
-        );
-        expect(
-          find.text(t.admin.candidatures.lot.autresGestes),
-          findsOneWidget,
-        );
-      },
-    );
-
-    testWidgets('sans geste groupable, « Selectionner » n\'est pas rendu', (
-      tester,
-    ) async {
+    testWidgets('la case coche, sans mode a ouvrir ; un geste impossible pour une ligne '
+        'reste offert', (tester) async {
+      LigneCandidature? ouverte;
       await _monter(
         tester,
-        port: _FauxEnseignants(<LigneEnseignant>[
-          _ligne('c3', 'Farah Nasser', PhaseEnseignant.enPoste),
-        ]),
+        port: _FauxEnseignants(_lignes()),
+        ouvrir: (LigneCandidature l) => ouverte = l,
       );
-      expect(_cle('enseignants-selectionner'), findsNothing);
+      Finder caseDe(String nom) => find.byWidgetPredicate(
+        (Widget w) => w is CaseACocher && w.libelle.contains(nom),
+      );
+      await tester.tap(caseDe('Farah Nasser'));
+      await laisser(tester);
+      expect(ouverte, isNull);
+      // En poste, aucun geste groupable : « Ecrire » et « Supprimer » sont la.
+      expect(
+        await gestesOffertsDuLot(tester, EnseignantsPage.cleOperationLot),
+        <GesteLot>{GesteLot.ecrire},
+      );
+      await tester.tap(caseDe('Amina Diallo'));
+      await laisser(tester);
+      expect(find.text(t.choisir.personnes(n: 2)), findsOneWidget);
+      expect(
+        await gestesOffertsDuLot(tester, EnseignantsPage.cleOperationLot),
+        <GesteLot>{GesteLot.ecrire, GesteLot.mettreEnPause, GesteLot.refuser},
+      );
     });
   });
 

@@ -579,13 +579,6 @@ void main() {
       final Finder rangee = find
           .ancestor(of: _cle('candidatures-total'), matching: find.byType(Wrap))
           .first;
-      expect(
-        find.descendant(
-          of: rangee,
-          matching: _cle('candidatures-selectionner'),
-        ),
-        findsOneWidget,
-      );
       // Plus de bouton « Trier » dans cette ligne.
       expect(
         find.descendant(of: rangee, matching: _cle('candidatures-tri')),
