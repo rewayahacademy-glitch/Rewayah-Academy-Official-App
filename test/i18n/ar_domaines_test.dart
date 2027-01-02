@@ -35,6 +35,8 @@ const Map<String, int> _domaines = <String, int>{
   'lieuxHoraires': 7,
   'raccourcisSalle': 2,
   'listesImprimees': 45,
+  // Les imprimables sous l'habillage commun (PAPIERS, 02/01/2027).
+  'papiers': 60,
   'documentsAttestes': 41,
   'contrats': 130,
   'studio': 200,

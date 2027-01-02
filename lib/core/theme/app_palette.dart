@@ -1595,6 +1595,19 @@ abstract final class AppPaletteFiche {
     onBackground: Color(0xFFFFFFFF),
   );
 
+  /// Les deux violets des arches en profondeur du modele final des papiers
+  /// (directeur, 02/01/2027).
+  static const AppColorPair archeSombre = AppColorPair(
+    background: Color(0xFF7E49E2),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
+  /// L'arche la plus profonde.
+  static const AppColorPair archeProfonde = AppColorPair(
+    background: Color(0xFF6538E4),
+    onBackground: Color(0xFFFFFFFF),
+  );
+
   /// L'encre douce posee sur le violet profond (les reseaux, la mention).
   static const AppInkColor lavandeSurProfond = AppInkColor(Color(0xFFDCCAFD));
 

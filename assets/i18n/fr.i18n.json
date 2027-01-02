@@ -25612,5 +25612,83 @@
       "familleCorrigeeQuand": "{quand}\u00a0: pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre."
     },
     "viendra": "Si l'élève vient quand même, nous vous préviendrons."
+  },
+  "papiers": {
+    "service": {
+      "planification": "Service de Planification et de Suivi Académique",
+      "enseignants": "Service de Gestion des Enseignants",
+      "admissions": "Service des Admissions et des Familles",
+      "finance": "Service Financier",
+      "direction": "Direction générale"
+    },
+    "directionGenerale": "Direction générale",
+    "leDate": "Le {date}",
+    "responsableLe": "{nom}, le {date}",
+    "qrVerifier": "SCANNEZ POUR VÉRIFIER",
+    "qrSite": "SCANNEZ POUR VISITER NOTRE SITE",
+    "fiche": {
+      "eleveFille": "Élève",
+      "eleve": "Élève",
+      "enseignant": "Enseignant",
+      "enseignante": "Enseignante",
+      "sesCours": "Ses cours",
+      "sesClasses": "Ses classes",
+      "coursDe": "Les cours {dePrenom}",
+      "semaine": "Sa semaine de cours",
+      "age": "Âge",
+      "ans(plural, param=n)": {"one": "{n} an", "other": "{n} ans"},
+      "langue": "Langue",
+      "langues": "Langues",
+      "lecture": "Lecture",
+      "niveau": "Niveau",
+      "objectif": "But",
+      "matricule": "Matricule",
+      "reference": "Référence",
+      "origine": "Origine",
+      "pays": "Pays",
+      "memorisation": "Mémorisation",
+      "classe": "Classe",
+      "enseignantDe": "Enseignant",
+      "etape": "Étape",
+      "coursSemaine": "Cours par semaine",
+      "duree": "Durée",
+      "minutes(plural, param=n)": {"one": "{n} minute", "other": "{n} minutes"},
+      "presence": "Présence",
+      "presenceValeur": "{suivies} sur {total}",
+      "paiement": "Paiement du mois",
+      "classes": "Classes",
+      "eleves": "Élèves",
+      "heures": "Heures par semaine",
+      "chezPersonne": "chez {nom}, {ville}",
+      "elevesClasse(plural, param=n)": {
+        "one": "{n} élève",
+        "other": "{n} élèves"
+      },
+      "sansClasse": "Pas encore de classe.",
+      "dernieres": "Dernières séances"
+    },
+    "impression": {
+      "titre": "Fiches",
+      "preparation": "Préparation {fait} sur {total}",
+      "ecriture": "Écriture du PDF, page {page} sur {total}",
+      "pret(plural, param=n)": {
+        "one": "Une fiche dans le PDF.",
+        "other": "{n} fiches dans le PDF."
+      },
+      "aucune": "Aucune fiche n'a pu être faite.",
+      "manquees": "Non imprimées",
+      "rang": "Personne n° {rang} de votre sélection",
+      "fermer": "Fermer",
+      "raison": {
+        "introuvable": "dossier introuvable",
+        "masque": "nom non lisible avec vos droits",
+        "parti": "a quitté l'académie",
+        "situation": "situation inconnue",
+        "lecture": "la lecture a échoué",
+        "serveur": "en attente d'une mise à jour du serveur",
+        "sansCompte": "pas encore de compte enseignant"
+      },
+      "echec": "Le PDF n'a pas pu être écrit. Réessayez."
+    }
   }
 }

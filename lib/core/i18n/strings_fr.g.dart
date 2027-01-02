@@ -169,6 +169,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
 	late final Traductions$absenceEleve$fr absenceEleve = Traductions$absenceEleve$fr.internal(_root);
+	late final Traductions$papiers$fr papiers = Traductions$papiers$fr.internal(_root);
 }
 
 // Path: commun
@@ -7972,6 +7973,34 @@ class Traductions$absenceEleve$fr {
 
 	/// fr: 'Si l'élève vient quand même, nous vous préviendrons.'
 	String get viendra => 'Si l\'élève vient quand même, nous vous préviendrons.';
+}
+
+// Path: papiers
+class Traductions$papiers$fr {
+	Traductions$papiers$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$papiers$service$fr service = Traductions$papiers$service$fr.internal(_root);
+
+	/// fr: 'Direction générale'
+	String get directionGenerale => 'Direction générale';
+
+	/// fr: 'Le {date}'
+	String leDate({required Object date}) => 'Le ${date}';
+
+	/// fr: '{nom}, le {date}'
+	String responsableLe({required Object nom, required Object date}) => '${nom}, le ${date}';
+
+	/// fr: 'SCANNEZ POUR VÉRIFIER'
+	String get qrVerifier => 'SCANNEZ POUR VÉRIFIER';
+
+	/// fr: 'SCANNEZ POUR VISITER NOTRE SITE'
+	String get qrSite => 'SCANNEZ POUR VISITER NOTRE SITE';
+
+	late final Traductions$papiers$fiche$fr fiche = Traductions$papiers$fiche$fr.internal(_root);
+	late final Traductions$papiers$impression$fr impression = Traductions$papiers$impression$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -40715,6 +40744,197 @@ class Traductions$absenceEleve$notifications$fr {
 	String familleCorrigeeQuand({required Object quand}) => '${quand} : pas de cours, l\'absence était annoncée. Aucune nouvelle date n\'est à attendre.';
 }
 
+// Path: papiers.service
+class Traductions$papiers$service$fr {
+	Traductions$papiers$service$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Service de Planification et de Suivi Académique'
+	String get planification => 'Service de Planification et de Suivi Académique';
+
+	/// fr: 'Service de Gestion des Enseignants'
+	String get enseignants => 'Service de Gestion des Enseignants';
+
+	/// fr: 'Service des Admissions et des Familles'
+	String get admissions => 'Service des Admissions et des Familles';
+
+	/// fr: 'Service Financier'
+	String get finance => 'Service Financier';
+
+	/// fr: 'Direction générale'
+	String get direction => 'Direction générale';
+}
+
+// Path: papiers.fiche
+class Traductions$papiers$fiche$fr {
+	Traductions$papiers$fiche$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élève'
+	String get eleveFille => 'Élève';
+
+	/// fr: 'Élève'
+	String get eleve => 'Élève';
+
+	/// fr: 'Enseignant'
+	String get enseignant => 'Enseignant';
+
+	/// fr: 'Enseignante'
+	String get enseignante => 'Enseignante';
+
+	/// fr: 'Ses cours'
+	String get sesCours => 'Ses cours';
+
+	/// fr: 'Ses classes'
+	String get sesClasses => 'Ses classes';
+
+	/// fr: 'Les cours {dePrenom}'
+	String coursDe({required Object dePrenom}) => 'Les cours ${dePrenom}';
+
+	/// fr: 'Sa semaine de cours'
+	String get semaine => 'Sa semaine de cours';
+
+	/// fr: 'Âge'
+	String get age => 'Âge';
+
+	/// fr: '(one) {{n} an} (other) {{n} ans}'
+	String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} an',
+		other: '${n} ans',
+	);
+
+	/// fr: 'Langue'
+	String get langue => 'Langue';
+
+	/// fr: 'Langues'
+	String get langues => 'Langues';
+
+	/// fr: 'Lecture'
+	String get lecture => 'Lecture';
+
+	/// fr: 'Niveau'
+	String get niveau => 'Niveau';
+
+	/// fr: 'But'
+	String get objectif => 'But';
+
+	/// fr: 'Matricule'
+	String get matricule => 'Matricule';
+
+	/// fr: 'Référence'
+	String get reference => 'Référence';
+
+	/// fr: 'Origine'
+	String get origine => 'Origine';
+
+	/// fr: 'Pays'
+	String get pays => 'Pays';
+
+	/// fr: 'Mémorisation'
+	String get memorisation => 'Mémorisation';
+
+	/// fr: 'Classe'
+	String get classe => 'Classe';
+
+	/// fr: 'Enseignant'
+	String get enseignantDe => 'Enseignant';
+
+	/// fr: 'Étape'
+	String get etape => 'Étape';
+
+	/// fr: 'Cours par semaine'
+	String get coursSemaine => 'Cours par semaine';
+
+	/// fr: 'Durée'
+	String get duree => 'Durée';
+
+	/// fr: '(one) {{n} minute} (other) {{n} minutes}'
+	String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
+
+	/// fr: 'Présence'
+	String get presence => 'Présence';
+
+	/// fr: '{suivies} sur {total}'
+	String presenceValeur({required Object suivies, required Object total}) => '${suivies} sur ${total}';
+
+	/// fr: 'Paiement du mois'
+	String get paiement => 'Paiement du mois';
+
+	/// fr: 'Classes'
+	String get classes => 'Classes';
+
+	/// fr: 'Élèves'
+	String get eleves => 'Élèves';
+
+	/// fr: 'Heures par semaine'
+	String get heures => 'Heures par semaine';
+
+	/// fr: 'chez {nom}, {ville}'
+	String chezPersonne({required Object nom, required Object ville}) => 'chez ${nom}, ${ville}';
+
+	/// fr: '(one) {{n} élève} (other) {{n} élèves}'
+	String elevesClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève',
+		other: '${n} élèves',
+	);
+
+	/// fr: 'Pas encore de classe.'
+	String get sansClasse => 'Pas encore de classe.';
+
+	/// fr: 'Dernières séances'
+	String get dernieres => 'Dernières séances';
+}
+
+// Path: papiers.impression
+class Traductions$papiers$impression$fr {
+	Traductions$papiers$impression$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fiches'
+	String get titre => 'Fiches';
+
+	/// fr: 'Préparation {fait} sur {total}'
+	String preparation({required Object fait, required Object total}) => 'Préparation ${fait} sur ${total}';
+
+	/// fr: 'Écriture du PDF, page {page} sur {total}'
+	String ecriture({required Object page, required Object total}) => 'Écriture du PDF, page ${page} sur ${total}';
+
+	/// fr: '(one) {Une fiche dans le PDF.} (other) {{n} fiches dans le PDF.}'
+	String pret({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Une fiche dans le PDF.',
+		other: '${n} fiches dans le PDF.',
+	);
+
+	/// fr: 'Aucune fiche n'a pu être faite.'
+	String get aucune => 'Aucune fiche n\'a pu être faite.';
+
+	/// fr: 'Non imprimées'
+	String get manquees => 'Non imprimées';
+
+	/// fr: 'Personne n° {rang} de votre sélection'
+	String rang({required Object rang}) => 'Personne n° ${rang} de votre sélection';
+
+	/// fr: 'Fermer'
+	String get fermer => 'Fermer';
+
+	late final Traductions$papiers$impression$raison$fr raison = Traductions$papiers$impression$raison$fr.internal(_root);
+
+	/// fr: 'Le PDF n'a pas pu être écrit. Réessayez.'
+	String get echec => 'Le PDF n\'a pas pu être écrit. Réessayez.';
+}
+
 // Path: commun.etats.recharge1
 class Traductions$commun$etats$recharge1$fr {
 	Traductions$commun$etats$recharge1$fr.internal(this._root);
@@ -70774,6 +70994,36 @@ class Traductions$livresClasse$jeuPoints$lus$fr {
 
 	/// fr: '{lettre} : c'est juste.'
 	String juste({required Object lettre}) => '${lettre} : c\'est juste.';
+}
+
+// Path: papiers.impression.raison
+class Traductions$papiers$impression$raison$fr {
+	Traductions$papiers$impression$raison$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'dossier introuvable'
+	String get introuvable => 'dossier introuvable';
+
+	/// fr: 'nom non lisible avec vos droits'
+	String get masque => 'nom non lisible avec vos droits';
+
+	/// fr: 'a quitté l'académie'
+	String get parti => 'a quitté l\'académie';
+
+	/// fr: 'situation inconnue'
+	String get situation => 'situation inconnue';
+
+	/// fr: 'la lecture a échoué'
+	String get lecture => 'la lecture a échoué';
+
+	/// fr: 'en attente d'une mise à jour du serveur'
+	String get serveur => 'en attente d\'une mise à jour du serveur';
+
+	/// fr: 'pas encore de compte enseignant'
+	String get sansCompte => 'pas encore de compte enseignant';
 }
 
 // Path: salle.preparation.eleve.guidee

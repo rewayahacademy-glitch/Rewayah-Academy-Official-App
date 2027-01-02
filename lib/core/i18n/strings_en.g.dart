@@ -167,6 +167,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
 	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
 	@override late final _Traductions$absenceEleve$en absenceEleve = _Traductions$absenceEleve$en._(_root);
+	@override late final _Traductions$papiers$en papiers = _Traductions$papiers$en._(_root);
 }
 
 // Path: commun
@@ -4056,6 +4057,23 @@ class _Traductions$absenceEleve$en extends Traductions$absenceEleve$fr {
 	@override late final _Traductions$absenceEleve$planning$en planning = _Traductions$absenceEleve$planning$en._(_root);
 	@override late final _Traductions$absenceEleve$notifications$en notifications = _Traductions$absenceEleve$notifications$en._(_root);
 	@override String get viendra => 'If the student comes anyway, we will let you know.';
+}
+
+// Path: papiers
+class _Traductions$papiers$en extends Traductions$papiers$fr {
+	_Traductions$papiers$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$papiers$service$en service = _Traductions$papiers$service$en._(_root);
+	@override String get directionGenerale => 'General Management';
+	@override String leDate({required Object date}) => '${date}';
+	@override String responsableLe({required Object nom, required Object date}) => '${nom}, ${date}';
+	@override String get qrVerifier => 'SCAN TO VERIFY';
+	@override String get qrSite => 'SCAN TO VISIT OUR WEBSITE';
+	@override late final _Traductions$papiers$fiche$en fiche = _Traductions$papiers$fiche$en._(_root);
+	@override late final _Traductions$papiers$impression$en impression = _Traductions$papiers$impression$en._(_root);
 }
 
 // Path: commun.langue
@@ -19819,6 +19837,96 @@ class _Traductions$absenceEleve$notifications$en extends Traductions$absenceElev
 	@override String familleCorrigeeQuand({required Object quand}) => '${quand}: there was no lesson, as the absence had been announced. There is no new date to wait for.';
 }
 
+// Path: papiers.service
+class _Traductions$papiers$service$en extends Traductions$papiers$service$fr {
+	_Traductions$papiers$service$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get planification => 'Academic Planning and Follow-up Office';
+	@override String get enseignants => 'Teacher Management Office';
+	@override String get admissions => 'Admissions and Families Office';
+	@override String get finance => 'Finance Office';
+	@override String get direction => 'General Management';
+}
+
+// Path: papiers.fiche
+class _Traductions$papiers$fiche$en extends Traductions$papiers$fiche$fr {
+	_Traductions$papiers$fiche$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleveFille => 'Student';
+	@override String get eleve => 'Student';
+	@override String get enseignant => 'Teacher';
+	@override String get enseignante => 'Teacher';
+	@override String get sesCours => 'Classes';
+	@override String get sesClasses => 'Groups taught';
+	@override String coursDe({required Object dePrenom}) => 'Class times for ${dePrenom}';
+	@override String get semaine => 'Weekly teaching times';
+	@override String get age => 'Age';
+	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n}',
+		other: '${n}',
+	);
+	@override String get langue => 'Language';
+	@override String get langues => 'Languages';
+	@override String get lecture => 'Recitation';
+	@override String get niveau => 'Level';
+	@override String get objectif => 'Goal';
+	@override String get matricule => 'Registration number';
+	@override String get reference => 'Reference';
+	@override String get origine => 'From';
+	@override String get pays => 'Country';
+	@override String get memorisation => 'Memorisation';
+	@override String get classe => 'Group';
+	@override String get enseignantDe => 'Teacher';
+	@override String get etape => 'Stage';
+	@override String get coursSemaine => 'Lessons a week';
+	@override String get duree => 'Length';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
+	@override String get presence => 'Attendance';
+	@override String presenceValeur({required Object suivies, required Object total}) => '${suivies} of ${total}';
+	@override String get paiement => 'This month\'s payment';
+	@override String get classes => 'Groups';
+	@override String get eleves => 'Students';
+	@override String get heures => 'Hours a week';
+	@override String chezPersonne({required Object nom, required Object ville}) => 'for ${nom}, ${ville}';
+	@override String elevesClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student',
+		other: '${n} students',
+	);
+	@override String get sansClasse => 'Not in a group yet.';
+	@override String get dernieres => 'Recent lessons';
+}
+
+// Path: papiers.impression
+class _Traductions$papiers$impression$en extends Traductions$papiers$impression$fr {
+	_Traductions$papiers$impression$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Record sheets';
+	@override String preparation({required Object fait, required Object total}) => 'Preparing ${fait} of ${total}';
+	@override String ecriture({required Object page, required Object total}) => 'Writing the PDF, page ${page} of ${total}';
+	@override String pret({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'One sheet in the PDF.',
+		other: '${n} sheets in the PDF.',
+	);
+	@override String get aucune => 'No sheet could be made.';
+	@override String get manquees => 'Not printed';
+	@override String rang({required Object rang}) => 'Person ${rang} in your selection';
+	@override String get fermer => 'Close';
+	@override late final _Traductions$papiers$impression$raison$en raison = _Traductions$papiers$impression$raison$en._(_root);
+	@override String get echec => 'The PDF could not be written. Please try again.';
+}
+
 // Path: commun.etats.recharge1
 class _Traductions$commun$etats$recharge1$en extends Traductions$commun$etats$recharge1$fr {
 	_Traductions$commun$etats$recharge1$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -35043,6 +35151,22 @@ class _Traductions$livresClasse$jeuPoints$lus$en extends Traductions$livresClass
 	@override String ventre1({required Object nom}) => '${nom}, one dot in its belly';
 	@override String aucun({required Object nom}) => '${nom}, no dot';
 	@override String juste({required Object lettre}) => '${lettre}: that\'s right.';
+}
+
+// Path: papiers.impression.raison
+class _Traductions$papiers$impression$raison$en extends Traductions$papiers$impression$raison$fr {
+	_Traductions$papiers$impression$raison$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get introuvable => 'record not found';
+	@override String get masque => 'name hidden by your access rights';
+	@override String get parti => 'has left the academy';
+	@override String get situation => 'status unknown';
+	@override String get lecture => 'could not be read';
+	@override String get serveur => 'waiting for a server update';
+	@override String get sansCompte => 'no teacher account yet';
 }
 
 // Path: salle.preparation.eleve.guidee

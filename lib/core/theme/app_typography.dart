@@ -214,6 +214,22 @@ abstract final class AppTypography {
     );
   }
 
+  /// Le nom en grand d'un papier (modele final, 02/01/2027) : graisse 700 et
+  /// crenage serre en latin ([serre]).
+  static TextStyle nomDePapier(TextStyle base, {required bool serre}) =>
+      graisse(base, FontWeight.w700).copyWith(
+        letterSpacing: serre ? -.035 * (base.fontSize ?? 0) : 0,
+        height: 1.1,
+      );
+
+  /// La grande heure d'un papier.
+  static TextStyle heureDePapier(TextStyle base) =>
+      graisse(base, FontWeight.w700).copyWith(height: 1.24);
+
+  /// Le texte qui suit l'arche d'une porte, un peu espace en latin.
+  static TextStyle autourDUnePorte(TextStyle base, {required bool espace}) =>
+      base.copyWith(letterSpacing: espace ? .6 : 0, height: 1.2);
+
   /// Le meme style a une autre graisse : `fontWeight` **et** l'axe `wght`.
   ///
   /// **Le seul moyen de changer une graisse hors de ce fichier.** Un

@@ -167,6 +167,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
 	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
 	@override late final _Traductions$absenceEleve$ar absenceEleve = _Traductions$absenceEleve$ar._(_root);
+	@override late final _Traductions$papiers$ar papiers = _Traductions$papiers$ar._(_root);
 }
 
 // Path: notifications
@@ -4199,6 +4200,23 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override late final _Traductions$absenceEleve$planning$ar planning = _Traductions$absenceEleve$planning$ar._(_root);
 	@override late final _Traductions$absenceEleve$notifications$ar notifications = _Traductions$absenceEleve$notifications$ar._(_root);
 	@override String get viendra => 'إن حضر الطالب رغم ذلك فسنخبركم.';
+}
+
+// Path: papiers
+class _Traductions$papiers$ar extends Traductions$papiers$fr {
+	_Traductions$papiers$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$papiers$service$ar service = _Traductions$papiers$service$ar._(_root);
+	@override String get directionGenerale => 'الإدارة العامة';
+	@override String leDate({required Object date}) => 'في ⁨${date}⁩';
+	@override String responsableLe({required Object nom, required Object date}) => '⁨${nom}⁩، في ⁨${date}⁩';
+	@override String get qrVerifier => 'امسح الرمز للتحقّق';
+	@override String get qrSite => 'امسح الرمز لزيارة موقعنا';
+	@override late final _Traductions$papiers$fiche$ar fiche = _Traductions$papiers$fiche$ar._(_root);
+	@override late final _Traductions$papiers$impression$ar impression = _Traductions$papiers$impression$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -20643,6 +20661,112 @@ class _Traductions$absenceEleve$notifications$ar extends Traductions$absenceElev
 	@override String familleCorrigeeQuand({required Object quand}) => '⁨${quand}⁩: لم يكن هناك درس لأن الغياب كان مُبلَّغًا عنه، ولا موعد جديد يُنتظر.';
 }
 
+// Path: papiers.service
+class _Traductions$papiers$service$ar extends Traductions$papiers$service$fr {
+	_Traductions$papiers$service$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get planification => 'قسم التخطيط والمتابعة الدراسية';
+	@override String get enseignants => 'قسم شؤون المعلّمين';
+	@override String get admissions => 'قسم القبول وشؤون الأسر';
+	@override String get finance => 'القسم المالي';
+	@override String get direction => 'الإدارة العامة';
+}
+
+// Path: papiers.fiche
+class _Traductions$papiers$fiche$ar extends Traductions$papiers$fiche$fr {
+	_Traductions$papiers$fiche$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get eleveFille => 'طالبة';
+	@override String get eleve => 'طالب';
+	@override String get enseignant => 'معلّم';
+	@override String get enseignante => 'معلّمة';
+	@override String get sesCours => 'الدروس';
+	@override String get sesClasses => 'الحلقات';
+	@override String coursDe({required Object dePrenom}) => 'مواعيد دروس ⁨${dePrenom}⁩';
+	@override String get semaine => 'مواعيد التدريس الأسبوعية';
+	@override String get age => 'العمر';
+	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ سنة',
+		one: 'سنة واحدة',
+		two: 'سنتان',
+		few: '⁨${n}⁩ سنوات',
+		many: '⁨${n}⁩ سنة',
+		other: '⁨${n}⁩ سنة',
+	);
+	@override String get langue => 'اللغة';
+	@override String get langues => 'اللغات';
+	@override String get lecture => 'الرواية';
+	@override String get niveau => 'المستوى';
+	@override String get objectif => 'الهدف';
+	@override String get matricule => 'رقم التسجيل';
+	@override String get reference => 'المرجع';
+	@override String get origine => 'الأصل';
+	@override String get pays => 'بلد الإقامة';
+	@override String get memorisation => 'الحفظ';
+	@override String get classe => 'الحلقة';
+	@override String get enseignantDe => 'المعلّم';
+	@override String get etape => 'المرحلة';
+	@override String get coursSemaine => 'الدروس في الأسبوع';
+	@override String get duree => 'مدة الدرس';
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ دقيقة',
+		one: 'دقيقة واحدة',
+		two: 'دقيقتان',
+		few: '⁨${n}⁩ دقائق',
+		many: '⁨${n}⁩ دقيقة',
+		other: '⁨${n}⁩ دقيقة',
+	);
+	@override String get presence => 'الحضور';
+	@override String presenceValeur({required Object suivies, required Object total}) => '⁨${suivies}⁩ من ⁨${total}⁩';
+	@override String get paiement => 'دفعة هذا الشهر';
+	@override String get classes => 'عدد الحلقات';
+	@override String get eleves => 'عدد الطلاب';
+	@override String get heures => 'الساعات في الأسبوع';
+	@override String chezPersonne({required Object nom, required Object ville}) => 'بتوقيت ⁨${nom}⁩، ⁨${ville}⁩';
+	@override String elevesClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا طلاب',
+		one: 'طالب واحد',
+		two: 'طالبان',
+		few: '⁨${n}⁩ طلاب',
+		many: '⁨${n}⁩ طالبًا',
+		other: '⁨${n}⁩ طالب',
+	);
+	@override String get sansClasse => 'لم يلتحق بحلقة بعد.';
+	@override String get dernieres => 'آخر الدروس';
+}
+
+// Path: papiers.impression
+class _Traductions$papiers$impression$ar extends Traductions$papiers$impression$fr {
+	_Traductions$papiers$impression$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'البطاقات';
+	@override String preparation({required Object fait, required Object total}) => 'جارٍ التحضير ⁨${fait}⁩ من ⁨${total}⁩';
+	@override String ecriture({required Object page, required Object total}) => 'كتابة الملف، الصفحة ⁨${page}⁩ من ⁨${total}⁩';
+	@override String pret({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا بطاقات في الملف.',
+		one: 'في الملف بطاقة واحدة.',
+		two: 'في الملف بطاقتان.',
+		few: 'في الملف ⁨${n}⁩ بطاقات.',
+		many: 'في الملف ⁨${n}⁩ بطاقة.',
+		other: 'في الملف ⁨${n}⁩ بطاقة.',
+	);
+	@override String get aucune => 'تعذّر إعداد أي بطاقة.';
+	@override String get manquees => 'لم تُطبع';
+	@override String rang({required Object rang}) => 'الشخص رقم ⁨${rang}⁩ في اختيارك';
+	@override String get fermer => 'إغلاق';
+	@override late final _Traductions$papiers$impression$raison$ar raison = _Traductions$papiers$impression$raison$ar._(_root);
+	@override String get echec => 'تعذّرت كتابة الملف. أعد المحاولة.';
+}
+
 // Path: notifications.evenements.individuel
 class _Traductions$notifications$evenements$individuel$ar extends Traductions$notifications$evenements$individuel$fr {
 	_Traductions$notifications$evenements$individuel$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -36430,6 +36554,22 @@ class _Traductions$livresClasse$jeuPoints$lus$ar extends Traductions$livresClass
 	@override String ventre1({required Object nom}) => '⁨${nom}⁩، نقطة في بطنها';
 	@override String aucun({required Object nom}) => '⁨${nom}⁩، بلا نقاط';
 	@override String juste({required Object lettre}) => '⁨${lettre}⁩: صحيح.';
+}
+
+// Path: papiers.impression.raison
+class _Traductions$papiers$impression$raison$ar extends Traductions$papiers$impression$raison$fr {
+	_Traductions$papiers$impression$raison$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get introuvable => 'الملف غير موجود';
+	@override String get masque => 'الاسم لا يظهر بصلاحياتك';
+	@override String get parti => 'غادر الأكاديمية';
+	@override String get situation => 'الوضع غير معروف';
+	@override String get lecture => 'تعذّرت القراءة';
+	@override String get serveur => 'بانتظار تحديث الخادم';
+	@override String get sansCompte => 'ليس له حساب معلّم بعد';
 }
 
 // Path: classe.entree.demo.roles

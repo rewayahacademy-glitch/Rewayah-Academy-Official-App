@@ -27008,5 +27008,91 @@
       "familleCorrigeeQuand": "\u2068{quand}\u2069: لم يكن هناك درس لأن الغياب كان مُبلَّغًا عنه، ولا موعد جديد يُنتظر."
     },
     "viendra": "إن حضر الطالب رغم ذلك فسنخبركم."
+  },
+  "papiers": {
+    "service": {
+      "planification": "قسم التخطيط والمتابعة الدراسية",
+      "enseignants": "قسم شؤون المعلّمين",
+      "admissions": "قسم القبول وشؤون الأسر",
+      "finance": "القسم المالي",
+      "direction": "الإدارة العامة"
+    },
+    "directionGenerale": "الإدارة العامة",
+    "leDate": "في ⁨{date}⁩",
+    "responsableLe": "⁨{nom}⁩، في ⁨{date}⁩",
+    "qrVerifier": "امسح الرمز للتحقّق",
+    "qrSite": "امسح الرمز لزيارة موقعنا",
+    "fiche": {
+      "eleveFille": "طالبة",
+      "eleve": "طالب",
+      "enseignant": "معلّم",
+      "enseignante": "معلّمة",
+      "sesCours": "الدروس",
+      "sesClasses": "الحلقات",
+      "coursDe": "مواعيد دروس ⁨{dePrenom}⁩",
+      "semaine": "مواعيد التدريس الأسبوعية",
+      "age": "العمر",
+      "ans(plural, param=n)": {"zero": "⁨{n}⁩ سنة", "one": "سنة واحدة", "two": "سنتان", "few": "⁨{n}⁩ سنوات", "many": "⁨{n}⁩ سنة", "other": "⁨{n}⁩ سنة"},
+      "langue": "اللغة",
+      "langues": "اللغات",
+      "lecture": "الرواية",
+      "niveau": "المستوى",
+      "objectif": "الهدف",
+      "matricule": "رقم التسجيل",
+      "reference": "المرجع",
+      "origine": "الأصل",
+      "pays": "بلد الإقامة",
+      "memorisation": "الحفظ",
+      "classe": "الحلقة",
+      "enseignantDe": "المعلّم",
+      "etape": "المرحلة",
+      "coursSemaine": "الدروس في الأسبوع",
+      "duree": "مدة الدرس",
+      "minutes(plural, param=n)": {"zero": "⁨{n}⁩ دقيقة", "one": "دقيقة واحدة", "two": "دقيقتان", "few": "⁨{n}⁩ دقائق", "many": "⁨{n}⁩ دقيقة", "other": "⁨{n}⁩ دقيقة"},
+      "presence": "الحضور",
+      "presenceValeur": "⁨{suivies}⁩ من ⁨{total}⁩",
+      "paiement": "دفعة هذا الشهر",
+      "classes": "عدد الحلقات",
+      "eleves": "عدد الطلاب",
+      "heures": "الساعات في الأسبوع",
+      "chezPersonne": "بتوقيت ⁨{nom}⁩، ⁨{ville}⁩",
+      "elevesClasse(plural, param=n)": {
+        "zero": "لا طلاب",
+        "one": "طالب واحد",
+        "two": "طالبان",
+        "few": "⁨{n}⁩ طلاب",
+        "many": "⁨{n}⁩ طالبًا",
+        "other": "⁨{n}⁩ طالب"
+      },
+      "sansClasse": "لم يلتحق بحلقة بعد.",
+      "dernieres": "آخر الدروس"
+    },
+    "impression": {
+      "titre": "البطاقات",
+      "preparation": "جارٍ التحضير ⁨{fait}⁩ من ⁨{total}⁩",
+      "ecriture": "كتابة الملف، الصفحة ⁨{page}⁩ من ⁨{total}⁩",
+      "pret(plural, param=n)": {
+        "zero": "لا بطاقات في الملف.",
+        "one": "في الملف بطاقة واحدة.",
+        "two": "في الملف بطاقتان.",
+        "few": "في الملف ⁨{n}⁩ بطاقات.",
+        "many": "في الملف ⁨{n}⁩ بطاقة.",
+        "other": "في الملف ⁨{n}⁩ بطاقة."
+      },
+      "aucune": "تعذّر إعداد أي بطاقة.",
+      "manquees": "لم تُطبع",
+      "rang": "الشخص رقم ⁨{rang}⁩ في اختيارك",
+      "fermer": "إغلاق",
+      "raison": {
+        "introuvable": "الملف غير موجود",
+        "masque": "الاسم لا يظهر بصلاحياتك",
+        "parti": "غادر الأكاديمية",
+        "situation": "الوضع غير معروف",
+        "lecture": "تعذّرت القراءة",
+        "serveur": "بانتظار تحديث الخادم",
+        "sansCompte": "ليس له حساب معلّم بعد"
+      },
+      "echec": "تعذّرت كتابة الملف. أعد المحاولة."
+    }
   }
 }

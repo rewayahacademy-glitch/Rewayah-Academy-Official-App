@@ -25624,5 +25624,83 @@
       "familleCorrigeeQuand": "{quand}: there was no lesson, as the absence had been announced. There is no new date to wait for."
     },
     "viendra": "If the student comes anyway, we will let you know."
+  },
+  "papiers": {
+    "service": {
+      "planification": "Academic Planning and Follow-up Office",
+      "enseignants": "Teacher Management Office",
+      "admissions": "Admissions and Families Office",
+      "finance": "Finance Office",
+      "direction": "General Management"
+    },
+    "directionGenerale": "General Management",
+    "leDate": "{date}",
+    "responsableLe": "{nom}, {date}",
+    "qrVerifier": "SCAN TO VERIFY",
+    "qrSite": "SCAN TO VISIT OUR WEBSITE",
+    "fiche": {
+      "eleveFille": "Student",
+      "eleve": "Student",
+      "enseignant": "Teacher",
+      "enseignante": "Teacher",
+      "sesCours": "Classes",
+      "sesClasses": "Groups taught",
+      "coursDe": "Class times for {dePrenom}",
+      "semaine": "Weekly teaching times",
+      "age": "Age",
+      "ans(plural, param=n)": {"one": "{n}", "other": "{n}"},
+      "langue": "Language",
+      "langues": "Languages",
+      "lecture": "Recitation",
+      "niveau": "Level",
+      "objectif": "Goal",
+      "matricule": "Registration number",
+      "reference": "Reference",
+      "origine": "From",
+      "pays": "Country",
+      "memorisation": "Memorisation",
+      "classe": "Group",
+      "enseignantDe": "Teacher",
+      "etape": "Stage",
+      "coursSemaine": "Lessons a week",
+      "duree": "Length",
+      "minutes(plural, param=n)": {"one": "{n} minute", "other": "{n} minutes"},
+      "presence": "Attendance",
+      "presenceValeur": "{suivies} of {total}",
+      "paiement": "This month's payment",
+      "classes": "Groups",
+      "eleves": "Students",
+      "heures": "Hours a week",
+      "chezPersonne": "for {nom}, {ville}",
+      "elevesClasse(plural, param=n)": {
+        "one": "{n} student",
+        "other": "{n} students"
+      },
+      "sansClasse": "Not in a group yet.",
+      "dernieres": "Recent lessons"
+    },
+    "impression": {
+      "titre": "Record sheets",
+      "preparation": "Preparing {fait} of {total}",
+      "ecriture": "Writing the PDF, page {page} of {total}",
+      "pret(plural, param=n)": {
+        "one": "One sheet in the PDF.",
+        "other": "{n} sheets in the PDF."
+      },
+      "aucune": "No sheet could be made.",
+      "manquees": "Not printed",
+      "rang": "Person {rang} in your selection",
+      "fermer": "Close",
+      "raison": {
+        "introuvable": "record not found",
+        "masque": "name hidden by your access rights",
+        "parti": "has left the academy",
+        "situation": "status unknown",
+        "lecture": "could not be read",
+        "serveur": "waiting for a server update",
+        "sansCompte": "no teacher account yet"
+      },
+      "echec": "The PDF could not be written. Please try again."
+    }
   }
 }

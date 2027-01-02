@@ -17,6 +17,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import '../../core/documents/carte_membre.dart';
 import '../../core/documents/format_page.dart';
+import '../../core/documents/habillage_papier.dart' show StylesDeBase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart' show contientArabe;
 import '../../core/theme/app_color_pair.dart';
@@ -78,7 +79,7 @@ class RobeCarte {
 
 /// Les styles d'une carte, en unites de dessin. Une carte ne suit ni la taille
 /// de texte ni le theme de l'appareil.
-class StylesCarte {
+class StylesCarte implements StylesDeBase {
   /// Cree les styles d'une carte en arabe ou non.
   StylesCarte({required this.arabe});
 
@@ -99,6 +100,7 @@ class StylesCarte {
 
   /// Un nom, dans la police de son ecriture : un nom latin garde le titre latin
   /// sur une carte en arabe, et l'inverse.
+  @override
   TextStyle nom(String nom, double taille) => AppTypography.communication(
     _t.headlineLarge ?? const TextStyle(),
     arabe: contientArabe(nom),
@@ -109,12 +111,15 @@ class StylesCarte {
       _texte(_t.titleLarge, taille).copyWith(height: arabe ? 1.5 : 1.35);
 
   /// Un titre du verso.
+  @override
   TextStyle titre(double taille) => _texte(_t.titleLarge, taille);
 
   /// Un intitule ou une phrase.
+  @override
   TextStyle corps(double taille) => _texte(_t.bodyMedium, taille);
 
   /// Une valeur qui se lit d'abord (une date en toutes lettres).
+  @override
   TextStyle valeur(double taille) => _texte(_t.labelLarge, taille);
 
   /// Une suite de chiffres et de lettres latines (matricule, code, adresse) :

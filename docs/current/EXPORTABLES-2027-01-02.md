@@ -1,0 +1,61 @@
+# Tout ce qui s'exporte : une seule liste, un seul comportement (02/01/2027)
+
+Directeur, 02/01/2027 : « la liste complète des choses qui seront exportables, là où on doit les installer […] et surtout
+le comportement, parce que tu refuses toujours de voir la chose comme un seul corps ».
+
+## 1. Un seul corps
+- UN catalogue dans le code : sujet (élève, enseignant, famille, classe, équipe, candidat, liste) -> papiers -> service ->
+  qui y a droit -> source des données. Aucun écran ne dresse sa propre liste de papiers.
+- UN bouton, « Exporter », en haut de la page du sujet, toujours au même endroit. Il ouvre UNE feuille : les papiers permis
+  à celui qui regarde, et rien d'autre. La même feuille s'ouvre depuis le menu « ... » d'une ligne et depuis la barre des cases cochées.
+- QUATRE gestes, les mêmes partout : Voir, Télécharger (PDF), Imprimer, Partager (feuille du téléphone). La direction en a
+  un cinquième : Envoyer dans l'application, avec le nom de la personne et une confirmation. Liste : « Tableau » en plus.
+- Exporter n'écrit rien. Seul « Envoyer » laisse une trace, sur l'objet : « Envoyé à la famille le 2 janvier ».
+- Le papier dit ce que l'écran dit : mêmes lectures serveur, mêmes mots, mêmes heures. Jamais une seconde requête inventée.
+- Langue : celle du destinataire. Heure : celle du destinataire d'abord, avec sa ville, puis celle de l'autre.
+- Donnée absente : la ligne ne s'imprime pas ; côté direction, la feuille dit ce qui manque avec un lien pour compléter.
+- Papier impossible (élève sans classe, aucun paiement) : il reste dans la feuille, avec la raison. Jamais un bouton muet.
+- Un enfant ne voit jamais d'argent ni de papier de la famille. Jamais de contacts sur les papiers échangés entre
+  famille et enseignant. Le serveur décide des droits.
+- Plusieurs personnes : un PDF, une page par personne ; à la fin, qui n'a pas pu être fait, et pourquoi.
+
+## 2. Catalogue
+SUJET | PAPIER | SERVICE | QUI L'EXPORTE | OÙ | ÉTAT au 02/01
+Élève | Fiche complète | Planification | direction | dossier élève, liste | existe, incomplète
+Élève | Emploi du temps | Planification | direction, famille, élève adulte, enseignant (ses cours) | dossier, La semaine | à créer
+Élève | Suivi : étape, présences, à réviser | Planification | direction, famille, élève adulte, enseignant de la classe | dossier, progression | à créer
+Élève | Votre nouvel élève (pour l'enseignant) | Planification | direction, son enseignant | dossier, classe | à créer
+Élève | Certificat d'inscription | Admissions | direction, famille, élève adulte | dossier, documents | existe
+Élève | Carte d'élève | Admissions | direction, famille, l'élève | dossier, compte | existe
+Enseignant | Fiche complète | Enseignants | direction | dossier enseignant, liste | à créer
+Enseignant | Votre enseignant (pour la famille) | Planification | direction, famille, élève adulte | dossier, classe | à créer
+Enseignant | Emploi du temps | Enseignants | direction, lui-même | dossier, Ma semaine | à créer
+Enseignant | Attestation de collaboration | Enseignants | direction, lui-même | dossier, documents | existe
+Enseignant | Attestation d'activité | Enseignants | direction, lui-même | dossier, documents | existe
+Enseignant | Relevé de revenus du mois | Financier | direction, lui-même | dossier, Mes revenus | existe, incomplet
+Enseignant | Relevé des versements | Financier | direction, lui-même | dossier, documents | existe
+Enseignant | Contrat signé | Direction générale | direction, lui-même | dossier, documents | existe
+Enseignant | Carte d'enseignant | Enseignants | direction, lui-même | dossier, compte | existe
+Famille | Fiche de la famille | Admissions | direction | dossier famille, liste | à créer
+Famille | Emploi du temps de tous les enfants | Planification | direction, famille | dossier, La semaine | à créer
+Famille | Reçu de paiement | Financier | direction, famille, élève adulte | paiements, documents | existe
+Famille | Relevé des paiements (période) | Financier | direction, famille, élève adulte | paiements | à créer
+Famille | Engagement signé | Direction générale | direction, famille | dossier, documents | existe
+Famille | Carte de parent | Admissions | direction, parent | compte | existe
+Classe | Fiche de la classe | Planification | direction, son enseignant | page de la classe | à créer
+Classe | Liste d'appel | Planification | direction, son enseignant | page de la classe | à créer
+Classe | Suivi de la classe (cahiers) | Planification | direction, son enseignant | page de la classe | à créer
+Équipe | Fiche du membre | Direction générale | direction, lui-même | fiche du membre | à créer
+Équipe | Carte de membre | Direction générale | direction, lui-même | fiche, compte | existe
+Candidat | Dossier de candidature | Enseignants | direction | dossier du candidat, liste | à créer
+Listes | Élèves, enseignants, équipe | selon la liste | direction | la liste | existe, ignore parfois les cases
+Listes | Familles, classes, candidatures, paiements | selon la liste | direction (comptable : paiements) | la liste | à créer
+Direction | Planning de la semaine | Planification | direction | planning | à créer
+
+## 3. Par rôle
+Direction : tout. Enseignant : ses papiers, et ceux de ses classes et de ses élèves, sans contact ni argent de la famille.
+Famille et élève adulte : les leurs. Enfant : sa carte et son emploi du temps, rien d'autre. Comptable : papiers du Service Financier.
+
+## 4. Ordre
+1) catalogue + feuille « Exporter » + fiche élève, fiche enseignant, emplois du temps, « votre enseignant » / « votre nouvel élève » ;
+2) classe (fiche, appel, suivi), famille, listes ; 3) finances, équipe, candidat, anciens papiers rhabillés, anciens boutons retirés.
