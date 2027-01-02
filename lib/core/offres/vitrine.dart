@@ -46,6 +46,7 @@ abstract final class ClesVitrine {
     'conseillee',
     'creneaux',
     'langue',
+    'langue_secours',
     'cote',
     'enseignant',
     'raisons',
