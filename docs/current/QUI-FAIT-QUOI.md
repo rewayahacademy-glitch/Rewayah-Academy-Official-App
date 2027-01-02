@@ -31,7 +31,7 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Même PR que l'absence côté famille |
 | Téléphone qui ne répond plus en salle ; relire les cours du 2 janvier | Projet, « Tester les séances » | #1241 | Brouillon ; relecture ce soir à 23 h 30 UTC |
 | Supports dans la langue de l'application | Projet | #1237 | Brouillon |
-| L'application en espagnol et en portugais, chacun ne télécharge que sa langue | Projet, « Traduire l'application en portugais et espagnol » | `claude/project-thread-046ncd` | Brouillon ; `20261227100200` à installer **avant** la fusion |
+| L'application en espagnol et en portugais, chacun ne télécharge que sa langue | Projet, « Traduire l'application en portugais et espagnol » | `claude/project-thread-046ncd` | PR #1247, brouillon ; `20261227100200` à installer **avant** la fusion |
 
 En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (`402200` et `402300`, installées le 2 janvier à
 7 h 33 UTC et relues conformes).

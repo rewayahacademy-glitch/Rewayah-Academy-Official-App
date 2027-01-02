@@ -313,7 +313,10 @@ console.log(JSON.stringify(r));
     expect(RegExp('<p').allMatches(blocLent).length, 1);
     expect(
       blocLent,
-      contains('data-ar="إعادة التحميل" data-en="Reload">Recharger</button>'),
+      contains(
+        'data-ar="إعادة التحميل" data-en="Reload" data-es="Recargar" '
+        'data-pt="Recarregar">Recharger</button>',
+      ),
     );
     // Ni la barre ni la phrase d'ouverture pendant l'attente longue.
     expect(
