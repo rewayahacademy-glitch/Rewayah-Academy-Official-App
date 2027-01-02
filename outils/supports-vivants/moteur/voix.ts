@@ -99,13 +99,13 @@ export const charger = async (url: string, poids: number, avance: (k: number) =>
 /** `mots` : du premier au dernier mot, dans la réplique ; c'est ce que le journal retient, sans les silences autour. */
 export const lire = (url: string, id: string, a: number, de: number, duree: number, volume = 1, retard = 0, mots?: [number, number]): Lecture => {
   let fini = false, /** On lui a dit de se taire : elle ne reprendra plus. */ close = false, ok!: () => void; const fin = new Promise<void>((r) => (ok = r)), t0 = maintenant() + retard, tampon = tampons.get(url), bout = de + duree;
-  let src: AudioBufferSourceNode | null = null, g: GainNode | null = null, horloge = () => 0, minuterie: ReturnType<typeof setTimeout> | undefined, attente: number | null = null, note: Note | null = null; const clore = () => { fini = true; ok(); };
+  let src: AudioBufferSourceNode | null = null, g: GainNode | null = null, horloge = () => 0, minuterie: ReturnType<typeof setTimeout> | undefined, debutVoix: ReturnType<typeof setTimeout> | undefined; const moi = {}, /** Cette voix s'entend, ou ne s'entend plus : les bruits suivent ; sous le lecteur, c'est lui qui décide. */ entend = (oui: boolean) => { clearTimeout(debutVoix); if (oui) parlent.add(moi); else if (!parlent.delete(moi)) return; if (finLecteur <= maintenant()) doser(); }; let attente: number | null = null, note: Note | null = null; const clore = () => { fini = true; entend(false); ok(); };
   const partir = (depuis: number, dans: number, doux: boolean) => {
     if (ctx && gain && tampon && ctx.state === "running") {
       const c = ctx, d0 = c.currentTime + 0.008 + dans; src = c.createBufferSource(); src.buffer = tampon; g = c.createGain(); if (doux) { g.gain.setValueAtTime(0, d0); g.gain.linearRampToValueAtTime(volume, d0 + 0.03); } else g.gain.value = volume; src.connect(g); g.connect(gain); src.start(d0, Math.max(0, a + depuis + (decalages.get(url) ?? 0)), Math.max(0.02, bout - depuis));
-      const latence = Math.min(0.2, (c as any).outputLatency || c.baseLatency || 0); horloge = () => c.currentTime - d0 - latence + depuis;
+      clearTimeout(debutVoix); debutVoix = setTimeout(() => entend(true), dans * 1000); const latence = Math.min(0.2, (c as any).outputLatency || c.baseLatency || 0); horloge = () => c.currentTime - d0 - latence + depuis;
     } else { const t = maintenant() + dans; horloge = () => maintenant() - t + depuis; }
-    clearTimeout(minuterie); minuterie = setTimeout(clore, (dans + bout - depuis) * 1000 + 30); if (!/^[vm]-\d/.test(id)) note = noter("voix", id, dans + (mots ? Math.max(0, mots[0] - depuis) : 0), dans + (mots ? Math.max(0, Math.min(bout, mots[1]) - depuis) : bout - depuis));
+    clearTimeout(minuterie); minuterie = setTimeout(clore, (dans + bout - depuis) * 1000 + 30); if (!/^[vm]-\d/.test(id)) note = noter("voix", id, dans + (mots ? Math.max(0, mots[0] - depuis) : 0), dans + (mots ? Math.max(0, Math.min(bout, mots[1]) - depuis) : bout - depuis)); if (note && !url) note.muette = true;
   };
   partir(de, retard, false);
   const eteindre = (dans: number, fondu: number) => { if (src && g && ctx) { const t = ctx.currentTime + dans; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, fondu / 3); try { src.stop(t + fondu * 1.6); } catch { /* déjà fini */ } } couperNote(note, dans + fondu); };
@@ -113,7 +113,7 @@ export const lire = (url: string, id: string, a: number, de: number, duree: numb
     id, debut: t0, de, duree, fin, temps: () => attente ?? horloge(), get attend() { return attente != null; },
     arreter: (dans = 0, fondu = 0.09) => { if (fini) return; close = true; clearTimeout(minuterie); if (attente == null) eteindre(dans, fondu); if (dans + fondu < 0.02) clore(); else minuterie = setTimeout(clore, (dans + fondu * 0.5) * 1000); },
     volume: (v) => { if (g && ctx) g.gain.setTargetAtTime(v * volume, ctx.currentTime, 0.05); },
-    suspendre: (au) => { if (fini || close) return; clearTimeout(minuterie); if (attente == null) eteindre(0, 0.06); attente = Math.max(de, Math.min(au, bout - 0.05)); },
+    suspendre: (au) => { if (fini || close) return; clearTimeout(minuterie); if (attente == null) eteindre(0, 0.06); entend(false); attente = Math.max(de, Math.min(au, bout - 0.05)); },
     reprendre: () => { if (fini || close || attente == null) return; const x = attente; attente = null; partir(x, 0, true); },
   };
 };
@@ -127,12 +127,17 @@ let finLecteur = 0, noteLecteur: Note | null = null; const quandLecteur = new Se
 export const lecteurReste = () => Math.max(0, finLecteur + SOUFFLE - maintenant());
 export const ecouterLecteur = (f: (reste: number) => void) => { quandLecteur.add(f); return () => void quandLecteur.delete(f); };
 /** À appeler à l'instant où un son du lecteur part, pour `d` secondes. */
-export const lecteurParle = (id: string, d: number) => { finLecteur = maintenant() + d; if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(0, t, 0.012); bruits_.gain.setTargetAtTime(1, t + d + 0.1, 0.03); } couperNote(noteLecteur, 0); noteLecteur = noter("lecteur", id, 0, d); quandLecteur.forEach((f) => f(d + SOUFFLE)); };
-export const lecteurSeTait = () => { if (finLecteur <= maintenant()) return; finLecteur = maintenant(); if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(1, t, 0.03); } couperNote(noteLecteur, 0); quandLecteur.forEach((f) => f(SOUFFLE)); };
+export const lecteurParle = (id: string, d: number) => { finLecteur = maintenant() + d; if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); bruits_.gain.setTargetAtTime(0, t, 0.012); doser(d + 0.1, 0.03); } couperNote(noteLecteur, 0); noteLecteur = noter("lecteur", id, 0, d); quandLecteur.forEach((f) => f(d + SOUFFLE)); };
+export const lecteurSeTait = () => { if (finLecteur <= maintenant()) return; finLecteur = maintenant(); if (ctx && bruits_) { const t = ctx.currentTime; bruits_.gain.cancelScheduledValues(t); doser(0, 0.03); } couperNote(noteLecteur, 0); quandLecteur.forEach((f) => f(SOUFFLE)); };
 /** Ce qui s'est entendu, et quand : pour vérifier que jamais deux sons ne se couvrent (essais/robot.js, PARLE=1). */
-type Note = { quoi: string; id: string; de: number; a: number };
+/** Combien de personnages parlent : les bruits baissent sous leur voix, et se taisent sous celle du lecteur (directeur, 02/01/2027 : « le chevauchement entre les paroles des 2 personnages et les effets sonores »). */
+const parlent = new Set<object>(); const SOUS_LA_VOIX = 0.22;
+const doser = (quand = 0, doux = 0.05) => { if (ctx && bruits_) bruits_.gain.setTargetAtTime(parlent.size ? SOUS_LA_VOIX : 1, ctx.currentTime + quand, doux); };
+type Note = { quoi: string; id: string; de: number; a: number; /** Quand elle aurait fini, si rien ne la coupait. */ prevu: number; /** Écrite, sans voix. */ muette?: boolean };
 export const journal: Note[] = [];
-const noter = (quoi: string, id: string, dans: number, jusque: number): Note => { const t = maintenant(), n = { quoi, id, de: t + dans, a: t + jusque }; journal.push(n); if (journal.length > 900) journal.splice(0, 300); return n; };
+const noter = (quoi: string, id: string, dans: number, jusque: number): Note => { const t = maintenant(), n: Note = { quoi, id, de: t + dans, a: t + jusque, prevu: t + jusque }; journal.push(n); if (journal.length > 900) journal.splice(0, 300); return n; };
+/** Une consigne écrite qui n'a pas de voix : le robot la compte. */
+export const avouerMuette = (t: string) => { const n = noter("consigne", t, 0, 0); n.muette = true; };
 const couperNote = (n: Note | null, dans: number) => { const t = maintenant() + dans; if (n && n.a > t) n.a = Math.max(n.de, t); };
 
 // ───────── Les sons du lecteur : gardés prêts en mémoire, joués à l'instant du toucher ─────────

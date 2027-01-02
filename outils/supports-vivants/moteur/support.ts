@@ -174,10 +174,14 @@ export abstract class Support {
   /** Un moment grave (la prière, le Coran) : aucune plaisanterie, même quand l'élève attend ou se presse. */
   protected sobre = false;
   protected pause(s: number): Promise<void> { return this.hate ? this.e.attend(Promise.race([this.e.pause(this.presse ? 0.08 : s), this.hate.p.then(() => this.e.pause(0.05))])) : this.e.pause(s); }
-  /** Pendant un récit, l'élève peut agir sans attendre la fin : au premier toucher on abrège, on lui passe la main, et ils le prennent avec humour. */
+  /**
+   * Un récit s'écoute jusqu'au bout. Un enfant touche l'écran sans y penser : avant le 02/01/2027, ce seul toucher faisait taire toute l'histoire (directeur :
+   * « ils disent quelques mots au début et c'est bon, ils s'arrêtent »). Maintenant il touche la bulle pour passer une phrase ; un plus grand qui insiste
+   * (trois touchers) abrège, et celui qui parle finit sa phrase.
+   */
   protected async recit(f: () => Promise<void>, humour = true) {
-    this.hate = promesse(); this.presse = false; const h = this.hate, e = this.e;
-    const lache = this.monde.prise(e, { bas: (q) => { this.monde.rond(q, this.monde.theme.accent, 12, 100, 0.45); if (this.presse) return true; this.presse = true; bruit("appui-1"); h.ok(); this.T.taire(); return true; } });
+    this.hate = promesse(); this.presse = false; const h = this.hate, e = this.e; let touchers = 0;
+    const lache = this.monde.prise(e, { bas: (q) => { this.monde.rond(q, this.monde.theme.accent, 12, 100, 0.45); if (this.presse || this.enfant || ++touchers < 3) return true; this.presse = true; bruit("appui-1"); h.ok(); this.T.conclure(); return true; } });
     try { await f(); } finally { lache(); if (this.hate === h) this.hate = null; }
     const p = this.presse; this.presse = false; if (p && humour && !this.sobre && e.vivante) this.impatience();
   }

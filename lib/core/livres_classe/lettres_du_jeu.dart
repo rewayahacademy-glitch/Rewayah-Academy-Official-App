@@ -36,6 +36,45 @@ const Map<String, String> lettresDuJeu = <String, String>{
   'R1': 'قثي',
 };
 
+/// Les etapes de l'alphabet (directeur, 02/01/2027 : « 3 lettres au debut ne
+/// suffisent pas. Ou sont les autres lettres ? [...] comment l'enfant pourra
+/// continuer avec le reste ? ») : les sept premieres lignes de la lecon 1, dans
+/// l'ordre du livre. Vingt-huit lettres ; la hamza s'apprend avec l'alif.
+const List<String> etapesDeLAlphabet = <String>[
+  'ابتث',
+  'جحخد',
+  'ذرزس',
+  'شصضط',
+  'ظعغف',
+  'قكلم',
+  'نهوي',
+];
+
+/// Ce que chaque etape apprend, jeu par jeu ; une etape vide melange tout. Les
+/// jeux de mots et de phrases n'en ont pas : l'eleve y lit deja.
+///
+/// A la lecon 1, chaque lettre s'apprend d'abord seule, en entier
+/// (`partie_une_lettre.dart`) ; puis les quatre de la ligne se melangent.
+List<String> etapesDuJeu(String? lecon) => switch (lecon) {
+  'L1' => <String>[
+    for (final String ligne in etapesDeLAlphabet) ...<String>[
+      ...ligne.split(''),
+      ligne,
+    ],
+    '',
+  ],
+  'L2' => const <String>[...etapesDeLAlphabet, ''],
+  // Une voyelle sur des lettres deja connues : deux lignes a la fois.
+  'L4' ||
+  'L7' ||
+  'L10' => const <String>['ابتثجحخد', 'ذرزسشصضط', 'ظعغفقكلم', 'نهوي', ''],
+  // Les familles qui se ressemblent, une par une.
+  'L3' => const <String>['بتث', 'جحخ', 'رزذ', 'سشث', 'عغخ', 'فقغ'],
+  // Puis celles qu'on confond d'une famille a l'autre, et dans un mot.
+  'A' => const <String>['نيب', 'دذخ', 'ضظي', 'فقو', 'بتن'],
+  _ => const <String>[],
+};
+
 /// Le jeu de la lecon [code]. La regle : elle apprend a distinguer des lettres
 /// (tout l'alphabet, celles qui se ressemblent), on remet les points ; elle
 /// apprend un nom ou une voyelle, on ecoute et on touche ; elle apprend a lire
@@ -66,10 +105,15 @@ String? jeuDuChapitre(String? code, int rang) => code == null
     ? (rang < 2 ? leconOuverture : null)
     : (lettresDuJeu.containsKey(code) ? code : null);
 
-/// Les lettres d'un jeu, une par une ; celles de la premiere page pour un code
-/// inconnu (une adresse tapee a la main).
-List<String> lettresDeLaLecon(String? code) =>
-    (lettresDuJeu[code] ?? lettresDuJeu['L1']!).split('');
+/// Les lettres du jeu des points, une par une, a cette [etape] ; celles de la
+/// premiere page pour un code inconnu (une adresse tapee a la main).
+List<String> lettresDeLaLecon(String? code, [int? etape]) {
+  final List<String> etapes = etapesDuJeu(code);
+  return (etape != null && etape >= 0 && etape < etapes.length
+          ? etapes[etape]
+          : lettresDuJeu[code] ?? lettresDuJeu['L1']!)
+      .split('');
+}
 
 /// Vrai quand les lettres sont toutes le meme dessin sans leurs points : on
 /// peut alors les poser l'une sur l'autre pour le montrer.

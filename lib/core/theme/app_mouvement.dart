@@ -459,6 +459,17 @@ abstract final class AppMouvement {
   /// Un toucher vient d'ouvrir le son : on regarde s'il est la, a cette cadence.
   static const Duration jeuOuvertureDuSon = Duration(milliseconds: 25);
 
+  /// Apres la voix de l'enseignant, avant que les personnages reprennent : le
+  /// temps d'une respiration, pour ne pas parler dans ses pauses.
+  static const Duration jeuApresLeProfesseur = Duration(milliseconds: 1500);
+
+  /// Un eleve qui ne touche rien : la consigne se dit a voix haute, une fois.
+  static const Duration jeuConsigne = Duration(seconds: 7);
+
+  /// Un second toucher pendant une phrase, apres ce temps, la coupe ; avant,
+  /// elle finit et le jeu avance tout seul.
+  static const Duration jeuPasser = Duration(seconds: 1);
+
   /// Un clin d'oeil, et le temps entre deux.
   static const Duration jeuClin = Duration(milliseconds: 130);
 

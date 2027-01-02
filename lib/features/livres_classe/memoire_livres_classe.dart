@@ -82,6 +82,37 @@ class MemoireLivresClasse {
     required int revision,
   }) => _ecrire(_cleAvant(livre), '${acces.valeurSql}@$revision');
 
+  /// Ou en est la personne dans le jeu de la lecon [lecon] : l'etape a ouvrir,
+  /// et les lettres qui avaient demande de l'aide.
+  Future<({int etape, List<String> aRevoir})> etapeDuJeu(String lecon) async {
+    final List<String> garde = (await _lire(_cleJeu(lecon)) ?? '').split('|');
+    return (
+      etape: int.tryParse(garde.first) ?? 0,
+      aRevoir: garde.length < 2 || garde[1].isEmpty
+          ? const <String>[]
+          : garde[1].split(' '),
+    );
+  }
+
+  /// Retient [etape] et [aRevoir] pour la prochaine fois.
+  Future<void> garderEtapeDuJeu(
+    String lecon,
+    int etape, [
+    List<String> aRevoir = const <String>[],
+  ]) => _ecrire(_cleJeu(lecon), '$etape|${aRevoir.join(' ')}');
+
+  /// Les lettres que la personne a apprises en entier, une par une.
+  Future<Set<String>> lettresApprises() async =>
+      (await _lire(_cleLettres) ?? '').split('').toSet();
+
+  /// Retient qu'elle a fini [lettre].
+  Future<void> garderLettreApprise(String lettre) async =>
+      _ecrire(_cleLettres, <String>{...await lettresApprises(), lettre}.join());
+
+  String get _cleLettres => 'livresClasse.lettresApprises.$_profil';
+
+  String _cleJeu(String lecon) => 'livresClasse.jeu.$lecon.$_profil';
+
   String _cleAvant(LivreClasse l) => 'livresClasse.avant.${l.name}';
 }
 

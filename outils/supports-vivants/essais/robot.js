@@ -29,7 +29,10 @@ const { chromium } = require("playwright");
   });
   const debords = process.env.DEBORDS ? new Map() : null, mesurer = require("./debords"), sec = (x) => x.replace(/ \(.*\)$| de \d+$/, "");
   const cartes = new Set(); let avant = -1, t0 = Date.now(), vide = 0, vus = 0, tv = 0, nv = 0; const debut = Date.now(), CHOIX = [/J'ai fini$/, /trompé/, /C'est juste/, /^1 fois/, /Encore une fois/, /Revanche/, /Continuer/, /J'ai fait ma leçon/, /Envoyer/, /Terminer/];
+  // À la fin, la leçon rend la page au livre : le journal se garde en route.
+  let journal = [];
   for (;;) {
+    if (PARLE) journal = await F.evaluate(() => window.__lecon.journal).catch(() => null) ?? journal;
     const s = await etat(); if (!s || s.fini) break; if (s.i !== avant) { if (avant >= 0) console.log(`  étape ${avant + 1} : ${((Date.now() - t0) / 1000).toFixed(1)} s`); avant = s.i; t0 = Date.now(); vus = 0; }
     if (Date.now() - t0 > (PARLE ? 240000 : 150000) || Date.now() - debut > 540000) { console.log("BLOQUÉ à l'étape", s.i + 1, nom, JSON.stringify(s).slice(0, 300)); await p.screenshot({ path: `bloque-${nom}.png` }); await b.close(); process.exit(1); }
     if (process.env.VUES && Date.now() - tv > 2400) { tv = Date.now(); await p.screenshot({ path: `${process.env.VUES}-${String(nv++).padStart(3, "0")}.png` }); }
@@ -60,7 +63,10 @@ const { chromium } = require("playwright");
   // Deux voix ne se couvrent jamais : ni un personnage et le lecteur, ni deux personnages. On compare ce qui s'entend (du premier au dernier mot), pas les fichiers.
   if (e) { await p.waitForTimeout(1200); const seule = !e.cadre() && !!(await e.la(/^Jouer avec/)); if (!seule) erreurs++; console.log(seule ? "Terminer ramène au livre" : "ERREUR : Terminer ne ramène pas au livre"); }
   if (debords?.size) { erreurs += debords.size; for (const x of debords.values()) console.log("DÉBORDE", x); }
-  const S = await F.evaluate(() => { const J = window.__lecon.journal.filter((x) => x.a - x.de > 0.05), V = J.filter((x) => x.quoi === "voix"), Q = J.filter((x) => x.quoi === "lecteur"), C = [], E = []; for (const q of Q) for (const v of V) { const d = Math.min(q.a, v.a) - Math.max(q.de, v.de); if (d > 0.08) C.push([v.id, Math.round(d * 100) / 100]); } V.forEach((v, i) => V.slice(i + 1).forEach((w) => { const d = Math.min(w.a, v.a) - Math.max(w.de, v.de); if (d > 0.06) E.push([v.id, w.id, Math.round(d * 100) / 100]); })); return { lus: Q.length, dits: V.length, C, E }; }).catch(() => null);
+  const S = await F.evaluate((tout) => { const J = tout.filter((x) => x.a - x.de > 0.05), V = J.filter((x) => x.quoi === "voix"), Q = J.filter((x) => x.quoi === "lecteur"), C = [], E = []; for (const q of Q) for (const v of V) { const d = Math.min(q.a, v.a) - Math.max(q.de, v.de); if (d > 0.08) C.push([v.id, Math.round(d * 100) / 100]); } V.forEach((v, i) => V.slice(i + 1).forEach((w) => { const d = Math.min(w.a, v.a) - Math.max(w.de, v.de); if (d > 0.06) E.push([v.id, w.id, Math.round(d * 100) / 100]); })); return { lus: Q.length, dits: V.length, C, E }; }, journal).catch(() => null);
   if (S && PARLE) { console.log(`SONS ${nom} ${demande ?? ""} : ${S.lus} sons du lecteur, ${S.dits} répliques, ${S.C.length} chevauchement(s) avec le lecteur ${JSON.stringify(S.C.slice(0, 6))}, ${S.E.length} entre eux ${JSON.stringify(S.E.slice(0, 6))}`); if (S.C.length || S.E.length) erreurs++; }
+  // Ce qui s'écrit sans se dire, et ce qui s'arrête avant la fin de sa phrase.
+  const M = PARLE && (await F.evaluate((tout) => { const V = tout.filter((x) => x.quoi === "voix"); const Q = tout.filter((x) => x.quoi === "consigne"); return { consignes: [...new Set(Q.map((x) => x.id))], muettes: [...new Set(V.filter((x) => x.muette).map((x) => x.id))], coupees: V.filter((x) => !x.muette && x.prevu - x.a > 0.25).map((x) => `${x.id} (${(x.a - x.de).toFixed(1)} s sur ${(x.prevu - x.de).toFixed(1)})`) }; }, journal).catch(() => null));
+  if (M) console.log(`PHRASES ${nom} : ${M.muettes.length} sans voix ${M.muettes.join(" ")} ; ${M.coupees.length} coupées ${M.coupees.join(", ")} ; ${M.consignes.length} consignes sans voix${M.consignes.map((x) => `\n    « ${x} »`).join("")}`);
   const r = await F.evaluate(() => window.__fini).catch(() => null); await b.close(); console.log(`FINI ${nom} ${demande ?? "entier"} en ${((Date.now() - debut) / 1000).toFixed(0)} s, ${erreurs} erreur(s)${r ? ", " + JSON.stringify(r) : ""}`); process.exit(erreurs ? 1 : 0);
 })().catch((e) => { console.log("ECHEC", e.message.slice(0, 500)); process.exit(1); });

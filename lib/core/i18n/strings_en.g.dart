@@ -3948,6 +3948,7 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get ecouter => 'Listen';
 	@override String ecouterDetail({required Object livre}) => 'Listen and repeat: ${livre}';
 	@override late final _Traductions$livresClasse$jeuLettres$en jeuLettres = _Traductions$livresClasse$jeuLettres$en._(_root);
+	@override late final _Traductions$livresClasse$uneLettre$en uneLettre = _Traductions$livresClasse$uneLettre$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$en jeuPoints = _Traductions$livresClasse$jeuPoints$en._(_root);
 }
 
@@ -19573,10 +19574,151 @@ class _Traductions$livresClasse$jeuLettres$en extends Traductions$livresClasse$j
 	@override String get jaiLu => 'I\'ve read it';
 	@override String avance({required Object rang, required Object total}) => 'Question ${rang} of ${total}';
 	@override String get reprise => 'Let\'s pick up where we left off.';
+	@override String etape({required Object rang}) => 'Step ${rang}';
+	@override String get choisirEtape => 'Choose the letters';
+	@override String get etapeSuivante => 'Next letters';
+	@override String get toutesLesLettres => 'All the letters';
+	@override String get avisSalle => 'Your students can hear Bilal and Khadija, who go quiet whenever you speak. While your microphone is on, you won\'t hear them.';
 	@override String get ressemblent => 'Careful, these look alike.';
 	@override String cest({required Object nom}) => 'It\'s ${nom}.';
 	@override late final _Traductions$livresClasse$jeuLettres$tu$en tu = _Traductions$livresClasse$jeuLettres$tu$en._(_root);
 	@override late final _Traductions$livresClasse$jeuLettres$vous$en vous = _Traductions$livresClasse$jeuLettres$vous$en._(_root);
+}
+
+// Path: livresClasse.uneLettre
+class _Traductions$livresClasse$uneLettre$en extends Traductions$livresClasse$uneLettre$fr {
+	_Traductions$livresClasse$uneLettre$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'One letter';
+	@override String get points => 'Its dots';
+	@override String get son => 'Its name and sound';
+	@override String get seule => 'On its own';
+	@override String get formes => 'Inside a word';
+	@override String get ecrire => 'Writing it';
+	@override String get mots => 'Real words';
+	@override String etapeDe({required Object rang}) => 'Step ${rang} of 6';
+	@override String get aucun => 'No dots';
+	@override String get dessus => 'Above';
+	@override String get dessous => 'Below';
+	@override String get oui => 'Yes';
+	@override String get non => 'No';
+	@override String get debut => 'Start';
+	@override String get milieu => 'Middle';
+	@override String get fin => 'End';
+	@override String get attachee => 'Joined';
+	@override String get isolee => 'Alone';
+	@override String get montrer => 'Show me';
+	@override String get tracer => 'Trace';
+	@override String get suivante => 'Next letter';
+	@override String get connue => 'Learned';
+	@override String get ecouterLigne => 'Listen and tap these four letters';
+	@override String get combien => 'How many dots does it have?';
+	@override String get ou => 'Above or below?';
+	@override String get change => 'Inside a word, it changes shape.';
+	@override String get sansSuite => 'It never joins the letter after it.';
+	@override String get auDebut => 'How is it written at the start of a word?';
+	@override String get auMilieu => 'How is it written in the middle of a word?';
+	@override String get aLaFin => 'How is it written at the end of a word?';
+	@override String get touteSeule => 'How is it written on its own?';
+	@override String get estAttachee => 'How is it written when joined to the letter before?';
+	@override late final _Traductions$livresClasse$uneLettre$tu$en tu = _Traductions$livresClasse$uneLettre$tu$en._(_root);
+	@override late final _Traductions$livresClasse$uneLettre$vous$en vous = _Traductions$livresClasse$uneLettre$vous$en._(_root);
+	@override Map<String, String> get lieux => {
+		'vide': 'The mouth is open and nothing touches. It is a long sound.',
+		'gorgeBas': 'It comes from deep down in the throat.',
+		'gorgeMilieu': 'It comes from the middle of the throat.',
+		'gorgeHaut': 'It comes from the top of the throat, near the mouth.',
+		'langueFond': 'The back of the tongue rises and touches the roof of the mouth, far back.',
+		'langueFondAvant': 'The back of the tongue touches the roof of the mouth, a little further forward.',
+		'langueMilieu': 'The middle of the tongue rises towards the roof of the mouth.',
+		'langueBord': 'The side of the tongue touches the upper back teeth.',
+		'langueGencive': 'The tip of the tongue touches the gum behind the top teeth.',
+		'langueGenciveNez': 'The tip of the tongue touches the gum, and the sound goes through the nose.',
+		'langueGenciveArriere': 'The tip of the tongue barely touches the gum, and it rolls.',
+		'langueRacine': 'The tip of the tongue touches the base of the top teeth.',
+		'langueSifflet': 'The tongue is very close to the teeth, and the air whistles.',
+		'langueBordDents': 'The tip of the tongue comes between the teeth.',
+		'levreDents': 'The top teeth touch the bottom lip.',
+		'levres': 'Both lips close.',
+		'levresRondes': 'The lips make a circle without closing.',
+	};
+	@override Map<String, String> get sens => {
+		'اِسْم': 'a name',
+		'بَاب': 'a door',
+		'عَصَا': 'a stick',
+		'بَيْت': 'a house',
+		'حَبْل': 'a rope',
+		'قَلْب': 'a heart',
+		'تَمْر': 'dates',
+		'كِتَاب': 'a book',
+		'ثَلْج': 'snow',
+		'كَثِير': 'many',
+		'مُثَلَّث': 'a triangle',
+		'جَمَل': 'a camel',
+		'شَجَرَة': 'a tree',
+		'حَلِيب': 'milk',
+		'بَحْر': 'the sea',
+		'مِلْح': 'salt',
+		'خُبْز': 'bread',
+		'نَخْلَة': 'a palm tree',
+		'مَطْبَخ': 'a kitchen',
+		'دَرْس': 'a lesson',
+		'مَدْرَسَة': 'a school',
+		'يَد': 'a hand',
+		'ذَهَب': 'gold',
+		'حِذَاء': 'a shoe',
+		'تِلْمِيذ': 'a pupil',
+		'رَمْل': 'sand',
+		'كُرَة': 'a ball',
+		'قَمَر': 'the moon',
+		'زَيْت': 'oil',
+		'خِزَانَة': 'a cupboard',
+		'سَمَاء': 'the sky',
+		'مَسْجِد': 'a mosque',
+		'شَمْس': 'the sun',
+		'عُشْب': 'grass',
+		'عُشّ': 'a nest',
+		'صَابُون': 'soap',
+		'عَصِير': 'juice',
+		'قَمِيص': 'a shirt',
+		'ضَوْء': 'light',
+		'خُضَار': 'vegetables',
+		'بَيْض': 'eggs',
+		'طَرِيق': 'a road',
+		'مَطَر': 'rain',
+		'خَيْط': 'a thread',
+		'ظِلّ': 'shade',
+		'نَظَّارَة': 'glasses',
+		'حِفْظ': 'learning by heart',
+		'عَسَل': 'honey',
+		'لُعْبَة': 'a toy',
+		'إِصْبَع': 'a finger',
+		'غُرْفَة': 'a room',
+		'مَغْرِب': 'sunset',
+		'صَمْغ': 'glue',
+		'فَم': 'a mouth',
+		'سَفِينَة': 'a ship',
+		'صَيْف': 'summer',
+		'قَلَم': 'a pencil',
+		'بَقَرَة': 'a cow',
+		'سُكَّر': 'sugar',
+		'سَمَك': 'a fish',
+		'لَوْن': 'a colour',
+		'مَاء': 'water',
+		'نَار': 'fire',
+		'عِنَب': 'grapes',
+		'عَيْن': 'an eye',
+		'هِلَال': 'a crescent moon',
+		'نَهْر': 'a river',
+		'وَجْه': 'a face',
+		'وَرَق': 'leaves',
+		'مَوْز': 'bananas',
+		'دَلْو': 'a bucket',
+		'كُرْسِيّ': 'a chair',
+	};
 }
 
 // Path: livresClasse.jeuPoints
@@ -19599,7 +19741,7 @@ class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$je
 	@override late final _Traductions$livresClasse$jeuPoints$adulte$en adulte = _Traductions$livresClasse$jeuPoints$adulte$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$poser$en poser = _Traductions$livresClasse$jeuPoints$poser$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$lus$en lus = _Traductions$livresClasse$jeuPoints$lus$en._(_root);
-	@override String cest({required Object nom}) => 'This is ${nom}!';
+	@override String cest({required Object bravo, required Object nom}) => '${bravo} ${nom}!';
 	@override String sansPoint({required Object nom}) => 'This one has no dot: it is ${nom}.';
 	@override String zoneDessus({required Object rang, required Object nom}) => 'Above letter ${rang}, ${nom}';
 	@override String zoneDessous({required Object rang, required Object nom}) => 'Below letter ${rang}, ${nom}';
@@ -34938,6 +35080,52 @@ class _Traductions$livresClasse$jeuLettres$vous$en extends Traductions$livresCla
 	@override String get finDeux => 'Two rounds without help. Play again for the third.';
 	@override String get finUne => 'One round without help. Play again for the other two.';
 	@override String get finAucune => 'Not without help yet. Play again, it will come.';
+}
+
+// Path: livresClasse.uneLettre.tu
+class _Traductions$livresClasse$uneLettre$tu$en extends Traductions$livresClasse$uneLettre$tu$fr {
+	_Traductions$livresClasse$uneLettre$tu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get regarde => 'Take a good look at this letter. Does it have any dots?';
+	@override String get ecoute => 'Listen to its name.';
+	@override String get estCe => 'Listen. Is this the one?';
+	@override String estCeSansSon({required Object nom}) => 'Is this letter called ${nom}?';
+	@override String get trouve => 'Find it three times.';
+	@override String get trouveMilieu => 'Find it three times, in the middle of a word.';
+	@override String get trouveAttachee => 'Find it three times, joined.';
+	@override String get voirTrait => 'Watch how it is written.';
+	@override String get trace => 'Follow the line with your finger.';
+	@override String get traceDEncore => 'One more stroke. Follow it with your finger.';
+	@override String get poserPoints => 'Now its dots. Tap where they go.';
+	@override String get dansLeMot => 'Where is it in this word? Tap it.';
+	@override String get pasCa => 'Not quite. Look again.';
+	@override String get fini => 'You know this letter, alone and inside a word.';
+}
+
+// Path: livresClasse.uneLettre.vous
+class _Traductions$livresClasse$uneLettre$vous$en extends Traductions$livresClasse$uneLettre$vous$fr {
+	_Traductions$livresClasse$uneLettre$vous$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get regarde => 'Take a good look at this letter. Does it have any dots?';
+	@override String get ecoute => 'Listen to its name.';
+	@override String get estCe => 'Listen. Is this the one?';
+	@override String estCeSansSon({required Object nom}) => 'Is this letter called ${nom}?';
+	@override String get trouve => 'Find it three times.';
+	@override String get trouveMilieu => 'Find it three times, in the middle of a word.';
+	@override String get trouveAttachee => 'Find it three times, joined.';
+	@override String get voirTrait => 'Watch how it is written.';
+	@override String get trace => 'Follow the line with your finger.';
+	@override String get traceDEncore => 'One more stroke. Follow it with your finger.';
+	@override String get poserPoints => 'Now its dots. Tap where they go.';
+	@override String get dansLeMot => 'Where is it in this word? Tap it.';
+	@override String get pasCa => 'Not quite. Look again.';
+	@override String get fini => 'You know this letter, alone and inside a word.';
 }
 
 // Path: livresClasse.jeuPoints.enfant

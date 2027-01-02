@@ -326,7 +326,13 @@ void main() {
       soleil = m.soleil;
       await _passer(tester, 900);
       await _remplir(tester, i, doigt: true);
-      expect(_bulle(tester), _t.cest(nom: nom));
+      expect(
+        _bulle(tester),
+        _t.cest(
+          bravo: i.isEven ? _t.enfant.bravo : _t.enfant.exactement,
+          nom: nom,
+        ),
+      );
       expect(_aToi(tester), isFalse);
       await _passer(tester, 1800);
     }

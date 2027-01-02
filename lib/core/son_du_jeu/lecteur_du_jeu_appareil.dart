@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:just_audio/just_audio.dart';
 
@@ -16,12 +17,33 @@ class _LecteurAppareil implements LecteurDuJeu {
   void reveiller() {}
 
   @override
-  Future<FinDuSon> jouer(Uri son) async {
+  Future<void> preparer(Iterable<Uri> sons) => SonsCharges.preparer(sons);
+
+  @override
+  void assourdir({required bool muet}) {
+    if (_lecteur case final AudioPlayer l) {
+      unawaited(_sansBruit(l.setVolume(muet ? 0 : 1)));
+    }
+  }
+
+  @override
+  Future<FinDuSon> jouer(Uri son, {bool muet = false}) async {
     final int tour = ++_tour;
     try {
       final AudioPlayer l = _lecteur ??= AudioPlayer();
       await l.stop();
-      await l.setUrl('$son').timeout(const Duration(seconds: 6));
+      await l.setVolume(muet ? 0 : 1);
+      final Uint8List octets = await SonsCharges.lire(son);
+      if (tour != _tour) return FinDuSon.coupe;
+      try {
+        await l
+            .setAudioSource(_SourceChargee(octets))
+            .timeout(const Duration(seconds: 3));
+      } on Object {
+        // Un appareil qui ne lit pas ce qui est en memoire le redemande.
+        if (tour != _tour) return FinDuSon.coupe;
+        await l.setUrl('$son').timeout(const Duration(seconds: 6));
+      }
       if (tour != _tour) return FinDuSon.coupe;
       await l.play();
       return tour == _tour ? FinDuSon.entendu : FinDuSon.coupe;
@@ -50,5 +72,28 @@ class _LecteurAppareil implements LecteurDuJeu {
     } on Object catch (e) {
       journalDev('son du jeu : $e');
     }
+  }
+}
+
+/// Un son deja telecharge ([SonsCharges]).
+// ignore: experimental_member_use
+class _SourceChargee extends StreamAudioSource {
+  _SourceChargee(this._octets);
+
+  final Uint8List _octets;
+
+  @override
+  // ignore: experimental_member_use
+  Future<StreamAudioResponse> request([int? start, int? end]) async {
+    final int de = start ?? 0;
+    final int a = end ?? _octets.length;
+    // ignore: experimental_member_use
+    return StreamAudioResponse(
+      sourceLength: _octets.length,
+      contentLength: a - de,
+      offset: de,
+      stream: Stream<List<int>>.value(Uint8List.sublistView(_octets, de, a)),
+      contentType: 'audio/mp4',
+    );
   }
 }

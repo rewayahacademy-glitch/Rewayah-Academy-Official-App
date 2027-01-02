@@ -14,15 +14,15 @@ export const GARDES: Record<string, { titre: string; sous: string; cle?: string 
   voyelles: { titre: "Apprendre à lire", sous: "2. De l'allongement à la chadda : chapitres 2 à 5", relire: () => "le choix des mots, des phrases et des textes", cle: "Sur ce fond : un verset entier. Sans fond : des mots, ou une phrase écrite pour la lecture." },
   lecture: { titre: "Apprendre à lire", sous: "3. Les règles de récitation et l'écriture du Mushaf : chapitres 6 et 7", relire: () => "le choix des versets, des mots et des phrases", cle: "Sur un fond de couleur : du texte du Coran. Sur un fond blanc : des mots, ou une phrase écrite pour la lecture." },
   ablutions: { titre: "Les ablutions", sous: "Un geste par page, dans l'ordre", relire: () => "les gestes, les phrases et les paroles" },
-  priere: { titre: "La prière", sous: "Du début jusqu'au salut", relu: "le 23 décembre 2026" },
-  invocations: { titre: "Les invocations quotidiennes", sous: "Dix-neuf paroles, du réveil au coucher", relu: "le 23 décembre 2026, sauf les deux paroles dites à une femme" },
+  priere: { titre: "La prière", sous: "De l'appel au dernier salut", relire: () => "l'appel, ce qu'on dit après la prière, la prosternation de récitation, le qunût et l'istikhâra" },
+  invocations: { titre: "Les invocations quotidiennes", sous: "Pour chaque moment de la journée", relire: () => "les paroles ajoutées le 2 janvier 2027" },
 };
 
 /** Les trois livres illustrés, en anglais. */
 const EN: Record<Livre3, { titre: string; sous: string; relire: string }> = {
   ablutions: { titre: "Ablutions", sous: "Wudu, one action per page, in order", relire: "the instructions and the words to say" },
-  priere: { titre: "Prayer", sous: "From the beginning to the salam", relire: "the instructions and the words to say" },
-  invocations: { titre: "Supplications", sous: "Nineteen, for everyday life", relire: "the words, their pronunciation and their meaning" },
+  priere: { titre: "Prayer", sous: "From the call to the last salam", relire: "the instructions and the words to say" },
+  invocations: { titre: "Supplications", sous: "For every moment of the day", relire: "the words, their pronunciation and their meaning" },
 };
 const AGES_EN: Record<Age, string> = { enfants: "Ages 6 to 13", adolescents: "Ages 14 to 17", adultes: "Adults" };
 

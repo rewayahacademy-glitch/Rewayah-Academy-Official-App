@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:typed_data';
 
-import 'package:http/http.dart' as http;
-
 import '../observabilite/journal_dev.dart';
 import '../theme/app_mouvement.dart';
 import 'lecteur_du_jeu.dart';
@@ -17,11 +15,21 @@ extension type _Contexte._(JSObject _) implements JSObject {
   external JSPromise<JSAny?> close();
   external JSPromise<_Tampon> decodeAudioData(JSArrayBuffer octets);
   external _Source createBufferSource();
+  external _Volume createGain();
   external JSObject get destination;
 }
 
 extension type _Tampon._(JSObject _) implements JSObject {
   external double get duration;
+}
+
+extension type _Parametre._(JSObject _) implements JSObject {
+  external set value(double v);
+}
+
+extension type _Volume._(JSObject _) implements JSObject {
+  external _Parametre get gain;
+  external void connect(JSObject cible);
 }
 
 extension type _Source._(JSObject _) implements JSObject {
@@ -43,6 +51,8 @@ _Contexte? _contexte;
 class _LecteurWeb implements LecteurDuJeu {
   final Map<Uri, _Tampon> _sons = <Uri, _Tampon>{};
   _Source? _source;
+  _Volume? _volume;
+  bool _muet = false;
   Completer<FinDuSon>? _fin;
   int _tour = 0;
 
@@ -66,8 +76,18 @@ class _LecteurWeb implements LecteurDuJeu {
   }
 
   @override
-  Future<FinDuSon> jouer(Uri son) async {
+  Future<void> preparer(Iterable<Uri> sons) => SonsCharges.preparer(sons);
+
+  @override
+  void assourdir({required bool muet}) {
+    _muet = muet;
+    _volume?.gain.value = muet ? 0 : 1;
+  }
+
+  @override
+  Future<FinDuSon> jouer(Uri son, {bool muet = false}) async {
     taire();
+    _muet = muet;
     final int tour = _tour;
     try {
       reveiller();
@@ -81,10 +101,14 @@ class _LecteurWeb implements LecteurDuJeu {
       if (tour != _tour) return FinDuSon.coupe;
       if (c.state != 'running') return FinDuSon.absent;
       final Completer<FinDuSon> fin = _fin = Completer<FinDuSon>();
+      // Muet, il passe par un volume a zero : il dure autant que chez la classe.
+      final _Volume v = _volume = c.createGain();
+      v.gain.value = _muet ? 0 : 1;
+      v.connect(c.destination);
       final _Source s = _source = c.createBufferSource();
       s
         ..buffer = t
-        ..connect(c.destination)
+        ..connect(v)
         ..onended = (() {
           if (!fin.isCompleted) fin.complete(FinDuSon.entendu);
         }).toJS
@@ -111,11 +135,8 @@ class _LecteurWeb implements LecteurDuJeu {
   }
 
   static Future<_Tampon> _lire(_Contexte c, Uri son) async {
-    final http.Response r = await http
-        .get(son)
-        .timeout(const Duration(seconds: 6));
-    if (r.statusCode != 200) throw StateError('${r.statusCode}');
-    final Uint8List octets = Uint8List.fromList(r.bodyBytes);
+    // Une copie : le navigateur vide ce qu'on lui donne a lire.
+    final Uint8List octets = Uint8List.fromList(await SonsCharges.lire(son));
     return c.decodeAudioData(octets.buffer.toJS).toDart;
   }
 
@@ -131,6 +152,7 @@ class _LecteurWeb implements LecteurDuJeu {
       // Deja fini.
     }
     _source = null;
+    _volume = null;
   }
 
   @override

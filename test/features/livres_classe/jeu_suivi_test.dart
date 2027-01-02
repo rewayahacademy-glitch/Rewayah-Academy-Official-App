@@ -7,20 +7,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/livres_classe/lettres_du_jeu.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_en_salle.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_lettres.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_points.dart';
+import 'package:rewayah_academy/core/livres_classe/partie_une_lettre.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/son_du_jeu/lecteur_du_jeu.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_lettres.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
+import 'package:rewayah_academy/features/livres_classe/jeu_une_lettre.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/moteur_points.dart';
 import 'package:rewayah_academy/features/livres_classe/personnages_points.dart';
 import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
+import 'package:rewayah_academy/features/livres_classe/trace_lettre.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/faux_lecteur_du_jeu.dart';
@@ -99,10 +103,18 @@ ValueNotifier<PartieEnSalle?> _ouvrir(
   WidgetTester tester,
   String lecon, [
   AgeLivre age = AgeLivre.enfants,
+  int etape = 0,
 ]) {
   fixerVueCapture(tester, const Size(800, 844), 1);
   final ValueNotifier<PartieEnSalle?> partie = ValueNotifier<PartieEnSalle?>(
-    PartieEnSalle(support: 'l', page: 3, lecon: lecon, age: age, graine: 11),
+    PartieEnSalle(
+      support: 'l',
+      page: 3,
+      lecon: lecon,
+      age: age,
+      graine: 11,
+      etape: etape,
+    ),
   );
   addTearDown(partie.dispose);
   return partie;
@@ -259,9 +271,21 @@ void main() {
   for (final String lecon in <String>['L1', 'L9']) {
     testWidgets('$lecon, une question a la fois : l eleve voit chaque reponse, '
         'et entre au milieu', (WidgetTester tester) async {
-      final ValueNotifier<PartieEnSalle?> partie = _ouvrir(tester, lecon);
+      // L'alphabet, aux quatre premieres lettres ensemble.
+      const int quatre = 4;
+      final bool alphabet = etapesDuJeu(lecon).isNotEmpty;
+      final ValueNotifier<PartieEnSalle?> partie = _ouvrir(
+        tester,
+        lecon,
+        AgeLivre.enfants,
+        alphabet ? quatre : 0,
+      );
       await _monter(tester, partie);
-      final PartieLettres p = PartieLettres(lecon, hasard: HasardPartage(11));
+      final PartieLettres p = PartieLettres(
+        lecon,
+        hasard: HasardPartage(11),
+        etape: alphabet ? quatre : null,
+      );
       Finder prof(Key k) => _dans(_prof, find.byKey(k));
       Finder eleve(Key k) => _dans(_eleve, find.byKey(k));
       expect(eleve(JeuLettres.commencerKey), findsNothing);
@@ -306,6 +330,68 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+
+  testWidgets('une lettre, six etapes : l eleve voit la meme, du debut a la '
+      'fin, et entre au milieu', (WidgetTester tester) async {
+    final ValueNotifier<PartieEnSalle?> partie = _ouvrir(
+      tester,
+      'L1',
+      AgeLivre.enfants,
+      1,
+    );
+    await _monter(tester, partie);
+    final PartieUneLettre p = PartieUneLettre('ب', hasard: HasardPartage(11));
+    Finder prof(Key k) => _dans(_prof, find.byKey(k));
+    Finder eleve(Key k) => _dans(_eleve, find.byKey(k));
+    expect(eleve(JeuLettres.commencerKey), findsNothing);
+    await tester.tap(prof(JeuLettres.commencerKey));
+    await _passer(tester, 400);
+    while (p.question != null) {
+      final QuestionDeLettre q = p.question!;
+      if (p.rang == 3) {
+        // L'eleve perd la salle, et revient.
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _monter(tester, partie);
+        await _passer(tester, 9000);
+      }
+      if (q.genre == GenreQuestion.tracer) {
+        expect(eleve(JeuUneLettre.montrerKey), findsNothing);
+        while (_dans(
+          _prof,
+          find.byKey(TraceLettre.cle),
+        ).evaluate().isNotEmpty) {
+          if (prof(JeuUneLettre.montrerKey).evaluate().isNotEmpty) {
+            await tester.tap(prof(JeuUneLettre.montrerKey));
+          }
+          await _passer(tester, 500);
+        }
+      } else {
+        for (final int i in q.bons.take(q.besoin)) {
+          expect(eleve(JeuLettres.cleChoix(i)), findsOneWidget);
+          await tester.tap(prof(JeuLettres.cleChoix(i)));
+          await _passer(tester, 240);
+        }
+      }
+      p.suivante();
+      await _passer(tester, 9000);
+      expect(tester.takeException(), isNull);
+      if (p.question case final QuestionDeLettre q?) {
+        final String ici = switch (q.etape) {
+          EtapeLettre.points => t.livresClasse.uneLettre.points,
+          EtapeLettre.son => t.livresClasse.uneLettre.son,
+          EtapeLettre.seule => t.livresClasse.uneLettre.seule,
+          EtapeLettre.formes => t.livresClasse.uneLettre.formes,
+          EtapeLettre.ecrire => t.livresClasse.uneLettre.ecrire,
+          EtapeLettre.mots => t.livresClasse.uneLettre.mots,
+        };
+        expect(_dans(_prof, find.text(ici)), findsOneWidget);
+        expect(_dans(_eleve, find.text(ici)), findsOneWidget);
+      }
+    }
+    expect(prof(JeuLettres.rejouerKey), findsOneWidget);
+    expect(eleve(JeuLettres.rejouerKey), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('l eleve ne touche a rien ; le retour de l enseignant ferme chez '
       'tous', (WidgetTester tester) async {

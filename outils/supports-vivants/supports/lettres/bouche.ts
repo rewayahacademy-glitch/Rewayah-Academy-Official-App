@@ -15,7 +15,11 @@ const n1 = (v: number) => Math.round(v * 10) / 10;
 /** La langue : sa ligne centrale va de la racine au bout, son épaisseur s'affine, son bout est rond. */
 const langue = (x: number, y: number, loin: number) => {
   const p3 = { x: 505 + 0.12 * (x - 632), y: 556 + 0.2 * (y - 536) }, loinDuRepos = Math.min(1, Math.hypot(x - 632, y - 536) / 120), p4 = { x: (p3.x + x) / 2 + 4, y: (p3.y + y) / 2 - 5 - 20 * loinDuRepos };
-  const L = [{ x: 430, y: 1080, e: 116 }, { x: 424, y: 800, e: 114 }, { x: 436, y: 632, e: 108 }, { ...p3, e: 82 }, { ...p4, e: 52 }, { x, y, e: 27 - 5 * loin }], haut: Pt[] = [], bas: Pt[] = [], clair: Pt[] = [];
+  return langueDe([{ x: 430, y: 1080, e: 116 }, { x: 424, y: 800, e: 114 }, { x: 436, y: 632, e: 108 }, { ...p3, e: 82 }, { ...p4, e: 52 }, { x, y, e: 27 - 5 * loin }]);
+};
+/** La langue, par les points de sa ligne centrale ; `e` : la moitié de son épaisseur. */
+export const langueDe = (L: { x: number; y: number; e: number }[]) => {
+  const haut: Pt[] = [], bas: Pt[] = [], clair: Pt[] = [];
   const cr = (a: number, b: number, c: number, d: number, t: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
   const S: { x: number; y: number; e: number }[] = []; for (let i = 0; i < L.length - 1; i++) { const a = L[Math.max(0, i - 1)], b = L[i], c = L[i + 1], d = L[Math.min(L.length - 1, i + 2)]; for (let k = 0; k < 7; k++) { const t = k / 7; S.push({ x: cr(a.x, b.x, c.x, d.x, t), y: cr(a.y, b.y, c.y, d.y, t), e: cr(a.e, b.e, c.e, d.e, t) }); } } S.push(L[L.length - 1]);
   S.forEach((q, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], n = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = (b.y - a.y) / n, ny = -(b.x - a.x) / n; haut.push({ x: q.x + nx * q.e, y: q.y + ny * q.e }); bas.push({ x: q.x - nx * q.e, y: q.y - ny * q.e }); if (i > 12 && i < 31) clair.push({ x: q.x + nx * q.e * 0.66, y: q.y + ny * q.e * 0.66 }); });

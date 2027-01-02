@@ -11,6 +11,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import 'lettres_du_jeu.dart' show etapesDuJeu;
 import 'livre_classe.dart';
 
 /// Ce qu'a fait l'enseignant.
@@ -74,6 +75,7 @@ class PartieEnSalle {
     required this.age,
     required this.graine,
     this.manche = 0,
+    this.etape = 0,
     this.gestes = const <GesteDeJeu>[],
   });
 
@@ -100,6 +102,7 @@ class PartieEnSalle {
         age: age,
         graine: graine,
         manche: manche,
+        etape: json['etape'] is int ? json['etape']! as int : 0,
         gestes: lus.cast<GesteDeJeu>(),
       );
     }
@@ -124,6 +127,9 @@ class PartieEnSalle {
   /// Combien de fois l'enseignant a rejoue.
   final int manche;
 
+  /// L'etape du jeu, depuis zero ([etapesDuJeu]).
+  final int etape;
+
   /// Ses gestes, dans l'ordre.
   final List<GesteDeJeu> gestes;
 
@@ -139,21 +145,23 @@ class PartieEnSalle {
     age: age,
     graine: graine,
     manche: manche,
+    etape: etape,
     gestes: <GesteDeJeu>[...gestes, geste],
   );
 
-  /// Une autre partie de la meme lecon.
-  PartieEnSalle rejouee(int graine) => PartieEnSalle(
+  /// Une autre partie de la meme lecon ; [etape] : a une autre etape.
+  PartieEnSalle rejouee(int graine, {int? etape}) => PartieEnSalle(
     support: support,
     page: page,
     lecon: lecon,
     age: age,
     graine: graine,
     manche: manche + 1,
+    etape: etape ?? this.etape,
   );
 
   /// Ce qui distingue une partie d'une autre : un nouveau tirage repart de zero.
-  String get cle => '$support-$page-$lecon-${age.name}-$manche-$graine';
+  String get cle => '$support-$page-$lecon-${age.name}-$manche-$etape-$graine';
 
   /// Telle qu'elle voyage.
   Map<String, dynamic> get json => <String, dynamic>{
@@ -163,6 +171,7 @@ class PartieEnSalle {
     'age': age.name,
     'graine': graine,
     'manche': manche,
+    'etape': etape,
     'gestes': <List<int>>[for (final GesteDeJeu g in gestes) g.json],
   };
 }
@@ -171,7 +180,12 @@ class PartieEnSalle {
 @immutable
 class JeuDeLaSalle {
   /// Cree le lien.
-  const JeuDeLaSalle({required this.partie, this.mener});
+  const JeuDeLaSalle({
+    required this.partie,
+    this.mener,
+    this.professeurParle,
+    this.micOuvert,
+  });
 
   /// La partie ouverte ; `null` : aucune.
   final ValueListenable<PartieEnSalle?> partie;
@@ -179,6 +193,13 @@ class JeuDeLaSalle {
   /// Dit a la classe ou en est la partie, ou la ferme avec `null` ; absent chez
   /// qui regarde.
   final ValueChanged<PartieEnSalle?>? mener;
+
+  /// Vrai pendant que l'enseignant parle : les personnages se taisent.
+  final ValueListenable<bool>? professeurParle;
+
+  /// Chez l'enseignant, vrai quand son micro est ouvert : son appareil joue les
+  /// voix sans les faire entendre, sinon la classe les entendrait deux fois.
+  final ValueListenable<bool>? micOuvert;
 }
 
 /// Un tirage que tous les appareils font pareil : celui de Dart peut changer

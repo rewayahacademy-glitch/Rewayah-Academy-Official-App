@@ -51,11 +51,16 @@ class RepliquePoints {
     required this.pose,
     this.touche = false,
     this.lettre,
+    this.avant,
   });
 
+  /// Ce que dit la voix avant le nom de [lettre] (« Bravo ! »).
+  final String? avant;
+
   /// La meme, chez qui regarde : elle n'attend pas son toucher.
-  RepliquePoints get sansToucher =>
-      touche ? RepliquePoints(qui, texte, pose: pose, lettre: lettre) : this;
+  RepliquePoints get sansToucher => touche
+      ? RepliquePoints(qui, texte, pose: pose, lettre: lettre, avant: avant)
+      : this;
 
   /// La lettre qu'elle nomme : une vraie voix humaine en dit le nom, jamais une
   /// voix fabriquee.
@@ -95,6 +100,7 @@ class HistoirePoints extends ChangeNotifier {
     this.annoncer,
     this.voix,
     this.surGeste,
+    this.surFin,
     math.Random? hasard,
   }) : _hasard = hasard ?? math.Random();
 
@@ -112,6 +118,9 @@ class HistoirePoints extends ChangeNotifier {
 
   /// Chaque geste de la personne, quand la classe regarde ([refaire]).
   final ValueChanged<GesteDeJeu>? surGeste;
+
+  /// Toutes les lettres ont leurs points.
+  final VoidCallback? surFin;
 
   /// Combien de fois le recit a attendu : le meme nombre sur chaque appareil, au
   /// meme endroit du recit.
@@ -179,6 +188,53 @@ class HistoirePoints extends ChangeNotifier {
 
   Traductions$livresClasse$jeuPoints$fr get _t => t.livresClasse.jeuPoints;
 
+  /// Tout ce que cette histoire peut dire, pour le charger d'avance.
+  Iterable<String> get phrases => <String>[
+    _t.atchoum,
+    ...switch (age) {
+      AgeLivre.enfants => <String>[
+        _t.enfant.voir,
+        _t.enfant.envoles,
+        _t.enfant.pareilles,
+        _t.enfant.perdues,
+        _t.enfant.remettre,
+        _t.enfant.encore,
+        _t.enfant.consigne,
+        _t.enfant.bravo,
+        _t.enfant.exactement,
+        _t.enfant.oeil,
+        _t.enfant.place,
+        _t.enfant.sansPoint,
+        _t.enfant.autre,
+        for (final String l in moteur.partie.lettres)
+          if (formesDesLettres[l] case final FormeLettre f when f.nombre > 0)
+            _aPoser(l, f),
+      ],
+      AgeLivre.adolescents => <String>[
+        _t.adolescent.voir,
+        _t.adolescent.enlever,
+        _t.adolescent.pareilles,
+        _t.adolescent.perdues,
+        _t.adolescent.remettre,
+        _t.adolescent.consigne,
+        _t.adolescent.place,
+        _t.adolescent.sansPoint,
+        _t.adolescent.autre,
+      ],
+      AgeLivre.adultes => <String>[
+        _t.adulte.voir,
+        _t.adulte.enlever,
+        _t.adulte.pareilles,
+        _t.adulte.perdues,
+        _t.adulte.consigne,
+        _t.adulte.place,
+        _t.adulte.sansPoint,
+        _t.adulte.autre,
+      ],
+    },
+    for (int i = 0; i <= 3; i++) _bilan(i),
+  ];
+
   // ───────── Les gestes de l'eleve ─────────
 
   /// L'histoire commence ; [premiere] : l'eleve decouvre le jeu.
@@ -209,7 +265,33 @@ class HistoirePoints extends ChangeNotifier {
   void suite() {
     if (_aLui || _replique == null || _tropTot) return;
     if (_moment == MomentPoints.voir || _moment == MomentPoints.fin) return;
-    if (_attente == null) return;
+    final Completer<void>? c = _attente;
+    if (c == null) return;
+    if (_parole?.parle ?? false) {
+      // Une phrase commencee va au bout : un enfant touche l'ecran sans vouloir
+      // la couper. Un second toucher, un peu apres, la passe.
+      if (identical(_presse, c)) {
+        if (_insiste?.isActive ?? true) return;
+        _parole?.taire();
+      } else {
+        _presse = c;
+        _insiste = Timer(AppMouvement.jeuPasser, () {});
+        unawaited(
+          _dit?.whenComplete(() {
+            if (!_ferme && identical(_attente, c)) _passer();
+          }),
+        );
+        return;
+      }
+    }
+    _passer();
+  }
+
+  /// La phrase qu'un toucher a demande de passer, et le temps d'insister.
+  Completer<void>? _presse;
+  Timer? _insiste;
+
+  void _passer() {
     surGeste?.call(GesteDeJeu(NomDuGeste.suite, pas: _pas));
     _reprendre();
   }
@@ -416,6 +498,7 @@ class HistoirePoints extends ChangeNotifier {
           _t.sansPoint(nom: nom),
           pose: _calmeDe(qui),
           lettre: partie.lettres[i],
+          avant: _t.enfant.sansPoint,
         );
         continue;
       }
@@ -435,10 +518,14 @@ class HistoirePoints extends ChangeNotifier {
         ..nommer(lettre: i);
       await _dire(
         qui,
-        _t.cest(nom: nom),
+        _t.cest(
+          bravo: i.isEven ? _t.enfant.bravo : _t.enfant.exactement,
+          nom: nom,
+        ),
         pose: joie,
         seul: AppMouvement.jeuJuste,
         lettre: partie.lettres[i],
+        avant: i.isEven ? _t.enfant.bravo : _t.enfant.exactement,
       );
     }
     _moment = MomentPoints.histoire;
@@ -514,6 +601,7 @@ class HistoirePoints extends ChangeNotifier {
         (lettre: partie.lettres[i], sue: partie.sue(i)),
     ];
     _moment = MomentPoints.fin;
+    surFin?.call();
     if (age == AgeLivre.enfants) moteur.ranger(ArrangementPoints.parties);
     _bilal = DessinJeu.bilalBravo;
     _khadija = DessinJeu.khadijaBravo;
@@ -671,12 +759,23 @@ class HistoirePoints extends ChangeNotifier {
       _neuf?.cancel();
       _neuf = Timer(AppMouvement.jeuDoubleToucher, () {});
       _dit = switch (r.lettre) {
-        final String l => _parole?.nommer(l),
+        final String l => _nommerApres(r.qui, r.avant, l),
         null => _parole?.dire(r.qui, r.texte),
       };
     }
     _replique = r;
     notifyListeners();
+  }
+
+  /// « Bravo ! », puis le nom de la lettre, dit par une vraie voix.
+  Future<void>? _nommerApres(QuiPoints qui, String? avant, String lettre) {
+    final VoixDuJeu? v = _parole;
+    if (v == null || avant == null) return v?.nommer(lettre);
+    return v.dire(qui, avant).then((_) async {
+      // On est deja plus loin : la phrase d'apres garde son tour.
+      if (_ferme || _replique?.lettre != lettre) return;
+      await v.nommer(lettre);
+    });
   }
 
   /// Une reponse a un geste : elle n'arrete pas le jeu.
@@ -703,6 +802,7 @@ class HistoirePoints extends ChangeNotifier {
     required DessinJeu pose,
     Duration? seul,
     String? lettre,
+    String? avant,
   }) {
     _afficher(
       RepliquePoints(
@@ -711,6 +811,7 @@ class HistoirePoints extends ChangeNotifier {
         pose: pose,
         touche: seul == null,
         lettre: lettre,
+        avant: avant,
       ),
     );
     return _attendre(seul);
@@ -786,6 +887,7 @@ class HistoirePoints extends ChangeNotifier {
     _couper();
     _neuf?.cancel();
     _efface?.cancel();
+    _insiste?.cancel();
     super.dispose();
   }
 }

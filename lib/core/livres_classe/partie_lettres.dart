@@ -7,7 +7,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import 'lettres_du_jeu.dart' show JeuDuChapitre, jeuDeLaLecon;
+import 'lettres_du_jeu.dart' show JeuDuChapitre, etapesDuJeu, jeuDeLaLecon;
 
 /// La lecon « la lettre dans le mot » : on y remet les trois formes d'une lettre
 /// dans l'ordre, pas un mot.
@@ -63,18 +63,18 @@ List<String> lettresDuMot(String mot) =>
         .toList();
 
 /// Ce que chaque lecon met en jeu. Rien n'y est invente : tout est ecrit sur ses
-/// pages, un essai l'y cherche. Aucun verset, aucune invocation. Le ya seul ou en
-/// fin de mot n'y est pas : la police du Coran l'ecrit sans ses points, et l'eleve
-/// vient d'apprendre qu'il en a deux.
+/// pages, un essai l'y cherche ; la lecon 2 montre une lettre par dessin, le jeu
+/// y ajoute ses soeurs (ت et ث avec ب). Aucun verset, aucune invocation.
 const Map<String, String> contenuDuJeu = <String, String>{
   // Les noms des lettres.
-  'L1': 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و',
+  'L1': 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي',
   // Les memes, avec la voyelle de la lecon.
-  'L4': 'أَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ',
-  'L7': 'إِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ عِ ظِ فِ غِ قِ لِ كِ مِ نِ هِ وِ',
-  'L10': 'أُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ عُ ظُ فُ غُ قُ لُ كُ مُ نُ هُ وُ',
-  // Une lettre au debut, au milieu, a la fin.
-  'L2': 'ب‍ ‍ب‍ ‍ب|ج‍ ‍ج‍ ‍ج|س‍ ‍س‍ ‍س|ص‍ ‍ص‍ ‍ص|ط‍ ‍ط‍ ‍ط|ع‍ ‍ع‍ ‍ع|ف‍ ‍ف‍ ‍ف|ق‍ ‍ق‍ ‍ق|ك‍ ‍ك‍ ‍ك|ل‍ ‍ل‍ ‍ل|م‍ ‍م‍ ‍م|ن‍ ‍ن‍ ‍ن|ه‍ ‍ه‍ ‍ه',
+  'L4': 'أَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ',
+  'L7': 'إِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ عِ ظِ فِ غِ قِ لِ كِ مِ نِ هِ وِ يِ',
+  'L10': 'أُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ عُ ظُ فُ غُ قُ لُ كُ مُ نُ هُ وُ يُ',
+  // Une lettre au debut, au milieu, a la fin ; six ne s'attachent pas a la
+  // suivante : seule, puis attachee.
+  'L2': 'ا ‍ا|ب‍ ‍ب‍ ‍ب|ت‍ ‍ت‍ ‍ت|ث‍ ‍ث‍ ‍ث|ج‍ ‍ج‍ ‍ج|ح‍ ‍ح‍ ‍ح|خ‍ ‍خ‍ ‍خ|د ‍د|ذ ‍ذ|ر ‍ر|ز ‍ز|س‍ ‍س‍ ‍س|ش‍ ‍ش‍ ‍ش|ص‍ ‍ص‍ ‍ص|ض‍ ‍ض‍ ‍ض|ط‍ ‍ط‍ ‍ط|ظ‍ ‍ظ‍ ‍ظ|ع‍ ‍ع‍ ‍ع|غ‍ ‍غ‍ ‍غ|ف‍ ‍ف‍ ‍ف|ق‍ ‍ق‍ ‍ق|ك‍ ‍ك‍ ‍ك|ل‍ ‍ل‍ ‍ل|م‍ ‍م‍ ‍م|ن‍ ‍ن‍ ‍ن|ه‍ ‍ه‍ ‍ه|و ‍و|ي‍ ‍ي‍ ‍ي',
   // Des mots.
   'L5': 'فَتَحَ|جَمَعَ|خَلَقَ|جَعَلَ|ذَهَبَ|رَجَعَ|دَخَلَ|كَتَبَ|صَبَرَ|شَكَرَ|أَخَذَ|وَعَدَ|حَضَرَ|نَزَلَ|نَظَرَ|سَأَلَ',
   'L8': 'عَلِمَ|عَمِلَ|سَمِعَ|شَهِدَ|شَرِبَ|فَرِحَ|حَفِظَ',
@@ -90,6 +90,30 @@ const Map<String, String> contenuDuJeu = <String, String>{
 const List<String> _aLOeil = <String>['بتث', 'جحخ', 'دذر', 'سشص', 'طظض', 'فقغ'];
 const List<String> _aLOreille = <String>['حهخ', 'تطث', 'سصش', 'دضذ', 'قكغ'];
 
+/// Celles qui se ressemblent, et celles qui sonnent presque pareil, pour choisir
+/// de bonnes fausses reponses a une etape.
+const List<String> _soeurs = <String>[
+  'بتثن',
+  'نيبت',
+  'جحخ',
+  'دذرزو',
+  'سشصض',
+  'صضطظ',
+  'عغ',
+  'فقغو',
+  'كل',
+  'مه',
+];
+const List<String> _cousines = <String>[
+  'حهخع',
+  'تطدث',
+  'سصشث',
+  'دضذ',
+  'قكغ',
+  'ظذز',
+  'اع',
+];
+
 /// Combien de manches, et combien de questions dans chacune.
 const int manchesDuJeu = 3;
 
@@ -97,13 +121,41 @@ const int manchesDuJeu = 3;
 /// chacune. Une question manquee revient a la fin de sa manche. Ni chronometre,
 /// ni points : ce qui a demande de l'aide se note « A renforcer ».
 class PartieLettres {
-  /// Cree une partie de la lecon [lecon].
-  PartieLettres(this.lecon, {math.Random? hasard})
-    : jeu = jeuDeLaLecon(lecon),
-      _hasard = hasard ?? math.Random() {
-    _file.addAll(jeu == JeuDuChapitre.ecouter ? _aEcouter() : _aAssembler());
+  /// Cree une partie de la lecon [lecon], a cette [etape] ([etapesDuJeu]) ;
+  /// `null`, ou la derniere : tout se melange. [aRevoir] : les lettres qui
+  /// avaient demande de l'aide la fois d'avant ; elles reviennent.
+  PartieLettres(
+    this.lecon, {
+    math.Random? hasard,
+    this.etape,
+    Iterable<String> aRevoir = const <String>[],
+  }) : jeu = jeuDeLaLecon(lecon),
+       _hasard = hasard ?? math.Random() {
+    final List<String> etapes = etapesDuJeu(lecon);
+    final int e = etape ?? etapes.length;
+    final List<String> nouvelles = e >= 0 && e < etapes.length
+        ? etapes[e].split('')
+        : const <String>[];
+    final List<String> connues = <String>{
+      for (final String l in etapes.take(e)) ...l.split(''),
+    }.difference(nouvelles.toSet()).toList();
+    final List<String> revoir = <String>[
+      for (final String l in aRevoir)
+        if (!nouvelles.contains(l)) l,
+    ];
+    final bool ecoute = jeu == JeuDuChapitre.ecouter;
+    _file.addAll(
+      nouvelles.isEmpty
+          ? (ecoute ? _aEcouter(revoir) : _aAssembler(revoir))
+          : ecoute
+          ? _etapeAEcouter(nouvelles, connues, revoir)
+          : _etapeDesFormes(nouvelles, connues, revoir),
+    );
     total = _file.length;
   }
+
+  /// L'etape ; `null` : tout se melange.
+  final int? etape;
 
   /// Le code de la lecon.
   final String lecon;
@@ -117,6 +169,11 @@ class PartieLettres {
   late final int total;
 
   final List<QuestionLettres> _file = <QuestionLettres>[];
+
+  /// Tout ce que la partie demande, pour charger les voix d'avance.
+  List<QuestionLettres> get questions =>
+      List<QuestionLettres>.unmodifiable(_file);
+
   final Set<String> _manquees = <String>{};
   final Map<int, List<QuestionLettres>> _faites =
       <int, List<QuestionLettres>>{};
@@ -147,7 +204,7 @@ class PartieLettres {
     final QuestionLettres q = question!;
     if (q.morceaux[_place] != morceau) {
       _erreurs++;
-      _manquees.add(q.entier);
+      _manquees.add(_cle(q));
       return false;
     }
     _place++;
@@ -168,7 +225,7 @@ class PartieLettres {
       (QuestionLettres f) => f.entier == q.entier,
     );
     if (!revenue) faites.add(q);
-    if (!revenue && _manquees.contains(q.entier)) {
+    if (!revenue && _manquees.contains(_cle(q))) {
       int fin = _file.lastIndexWhere(
         (QuestionLettres x) => x.manche == q.manche,
       );
@@ -180,11 +237,25 @@ class PartieLettres {
     _erreurs = 0;
   }
 
+  /// Une lettre ratee puis reussie a la manche d'apres y est bien sue.
+  static String _cle(QuestionLettres q) => '${q.manche} ${q.entier}';
+
+  /// Les lettres qui ont demande de l'aide, sans voyelle : elles reviennent a la
+  /// partie d'apres. Vide pour des mots.
+  List<String> get lettresARevoir =>
+      jeu == JeuDuChapitre.ecouter || lecon == leconDesFormes
+      ? <String>{
+          for (final List<QuestionLettres> f in _faites.values)
+            for (final QuestionLettres q in f)
+              if (_manquees.contains(_cle(q))) q.lettre,
+        }.toList()
+      : const <String>[];
+
   /// Ce qui a demande de l'aide, dans l'ordre ou on l'a vu.
   List<String> get aRenforcer => <String>[
     for (int m = 0; m < manchesDuJeu; m++)
       for (final QuestionLettres q in _faites[m] ?? const <QuestionLettres>[])
-        if (_manquees.contains(q.entier)) q.entier,
+        if (_manquees.contains(_cle(q))) q.entier,
   ];
 
   /// Une ligne par manche : ce qu'on y montre, et si tout y etait su. Ce qui est
@@ -195,11 +266,11 @@ class PartieLettres {
         (
           montre: f
               .firstWhere(
-                (QuestionLettres q) => _manquees.contains(q.entier),
+                (QuestionLettres q) => _manquees.contains(_cle(q)),
                 orElse: () => f.last,
               )
               .entier,
-          sue: !f.any((QuestionLettres q) => _manquees.contains(q.entier)),
+          sue: !f.any((QuestionLettres q) => _manquees.contains(_cle(q))),
         ),
   ];
 
@@ -209,7 +280,7 @@ class PartieLettres {
 
   /// Trois fois trois lettres : loin l'une de l'autre, puis celles qu'on confond a
   /// l'oeil, puis a l'oreille. Chacune se demande une fois.
-  List<QuestionLettres> _aEcouter() {
+  List<QuestionLettres> _aEcouter(List<String> revoir) {
     final Map<String, String> signes = <String, String>{
       for (final String s in contenuDuJeu[lecon]!.split(' ')) sansVoyelle(s): s,
     };
@@ -237,11 +308,24 @@ class PartieLettres {
         );
     final List<QuestionLettres> file = <QuestionLettres>[];
     for (int m = manchesDuJeu - 1; m >= 0; m--) {
-      final List<String> trio = famille(switch (m) {
-        2 => _aLOreille,
-        1 => _aLOeil,
-        _ => const <String>[],
-      });
+      // Ce qui etait a revoir ouvre la partie.
+      final List<String> dAvant = m == 0
+          ? revoir.where((String l) => !vues.contains(l)).take(3).toList()
+          : const <String>[];
+      final List<String> trio = dAvant.isEmpty
+          ? famille(switch (m) {
+              2 => _aLOreille,
+              1 => _aLOeil,
+              _ => const <String>[],
+            })
+          : <String>[
+              ...dAvant,
+              ..._melange(
+                signes.keys.where(
+                  (String l) => !vues.contains(l) && !dAvant.contains(l),
+                ),
+              ).take(3 - dAvant.length),
+            ];
       vues.addAll(trio);
       file.insertAll(0, <QuestionLettres>[
         for (final String l in _melange(trio))
@@ -255,15 +339,129 @@ class PartieLettres {
     return file;
   }
 
+  /// Une etape a l'oreille. D'abord les lettres nouvelles ; puis chacune au
+  /// milieu de celles qui lui ressemblent ; puis celles d'avant, qui sonnent
+  /// presque pareil. Quand une etape porte deux lignes (les voyelles), chaque
+  /// lettre ne se demande qu'une fois.
+  List<QuestionLettres> _etapeAEcouter(
+    List<String> nouvelles,
+    List<String> connues,
+    List<String> revoir,
+  ) {
+    final Map<String, String> signes = <String, String>{
+      for (final String s in contenuDuJeu[lecon]!.split(' ')) sansVoyelle(s): s,
+    };
+    // Avec une voyelle, toutes les lettres sont deja connues.
+    final bool voyelle = lecon != 'L1';
+    final List<String> tout = voyelle
+        ? signes.keys.toList()
+        : <String>[...connues, ...nouvelles];
+    QuestionLettres demande(int manche, String l, List<String> familles) {
+      bool proche(String x) =>
+          familles.any((String f) => f.contains(l) && f.contains(x));
+      final List<String> parmi = manche == 0 && !voyelle ? nouvelles : tout;
+      final List<String> autres = _melange(parmi.where((String x) => x != l))
+        ..sort(
+          (String a, String b) => (proche(b) ? 1 : 0) - (proche(a) ? 1 : 0),
+        );
+      return QuestionLettres(
+        manche: manche,
+        morceaux: <String>[signes[l]!],
+        choix: _melange(
+          <String>[l, ...autres.take(2)].map((String x) => signes[x]!),
+        ),
+      );
+    }
+
+    final List<String> dAvant = <String>[
+      ..._melange(revoir),
+      ..._melange(connues.where((String l) => !revoir.contains(l))),
+    ];
+    final List<List<String>> manches;
+    if (voyelle) {
+      final List<String> file = <String>[
+        ..._melange(nouvelles),
+        ...dAvant,
+      ].take(math.max(9, nouvelles.length)).toList();
+      manches = <List<String>>[
+        for (int m = 0; m < manchesDuJeu; m++)
+          <String>[for (int i = m; i < file.length; i += manchesDuJeu) file[i]],
+      ];
+    } else {
+      manches = <List<String>>[
+        _melange(nouvelles),
+        _melange(nouvelles).take(3).toList(),
+        <String>{...dAvant, ..._melange(nouvelles)}.take(3).toList(),
+      ];
+    }
+    return <QuestionLettres>[
+      for (final (int m, List<String> ls) in manches.indexed)
+        for (final String l in ls)
+          demande(m, l, switch (m) {
+            0 => const <String>[],
+            1 => _soeurs,
+            _ => _cousines,
+          }),
+    ];
+  }
+
+  /// Une etape des formes : les lettres nouvelles d'abord, celles d'avant
+  /// ensuite, et la derniere manche de memoire.
+  List<QuestionLettres> _etapeDesFormes(
+    List<String> nouvelles,
+    List<String> connues,
+    List<String> revoir,
+  ) {
+    final Map<String, List<String>> formes = <String, List<String>>{
+      for (final String m in contenuDuJeu[lecon]!.split('|'))
+        sansVoyelle(m.split(' ').first): m.split(' '),
+    };
+    final List<String> reprises = <String>[
+      ..._melange(revoir),
+      ..._melange(connues.where((String l) => !revoir.contains(l))),
+      ..._melange(nouvelles),
+    ].take(2).toList();
+    return <QuestionLettres>[
+      for (final (int i, String l) in <String>[
+        ...nouvelles,
+        ...reprises,
+      ].indexed)
+        () {
+          final List<String> morceaux = formes[l]!;
+          // Deux formes seulement : une lettre voisine s'y mele.
+          final List<String> autres = morceaux.length > 2
+              ? const <String>[]
+              : _melange(<String>[...nouvelles, ...connues])
+                    .where((String x) => x != l)
+                    .take(1)
+                    .map((String x) => formes[x]!.last)
+                    .toList();
+          List<String> choix = _melange(<String>[...morceaux, ...autres]);
+          for (int k = 0; k < 9 && listEquals(choix, morceaux); k++) {
+            choix = _melange(choix);
+          }
+          return QuestionLettres(
+            manche: i ~/ 2,
+            morceaux: morceaux,
+            choix: choix,
+            modele: i < 4,
+            lie: ' ',
+          );
+        }(),
+    ];
+  }
+
   /// Deux mots par manche. A la derniere, le mot se lit, puis s'en va ; une phrase
   /// aussi, et deux mots d'une autre s'y melent.
-  List<QuestionLettres> _aAssembler() {
+  List<QuestionLettres> _aAssembler(List<String> revoir) {
     final List<String> tout = contenuDuJeu[lecon]!.split('|');
     final bool formes = lecon == leconDesFormes;
     final bool phrases = !formes && tout.first.contains(' ');
-    final List<String> pris = _melange(tout)
-        .take(math.min(tout.length, 2 * manchesDuJeu))
-        .toList();
+    final List<String> pris = <String>{
+      for (final String m in tout)
+        if (formes && revoir.contains(sansVoyelle(m.split(' ').first))) m,
+      ..._melange(tout),
+    }.take(math.min(tout.length, 2 * manchesDuJeu)).toList();
     // Les plus courts d'abord.
     if (!formes) {
       pris.sort((String a, String b) => a.length.compareTo(b.length));

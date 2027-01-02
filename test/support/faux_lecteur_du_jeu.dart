@@ -20,13 +20,35 @@ class FauxLecteurDuJeu implements LecteurDuJeu {
   /// Combien de fois il s'est tu.
   int silences = 0;
 
+  /// Les sons charges d'avance.
+  final Set<String> prets = <String>{};
+
+  /// Vrai quand ce qui se joue ne s'entend pas.
+  bool muet = false;
+
   @override
   void reveiller() {}
 
   @override
-  Future<FinDuSon> jouer(Uri son) async {
+  Future<void> preparer(Iterable<Uri> sons) async =>
+      prets.addAll(sons.map(_court));
+
+  @override
+  void assourdir({required bool muet}) => this.muet = muet;
+
+  static String _court(Uri son) => son.path.replaceFirst('/supports/voix/', '');
+
+  /// Le son en cours s'est entendu jusqu'au bout.
+  void finir() {
+    _enCours?.complete(FinDuSon.entendu);
+    _enCours = null;
+  }
+
+  @override
+  Future<FinDuSon> jouer(Uri son, {bool muet = false}) async {
     _couper();
-    joues.add(son.path.replaceFirst('/supports/voix/', ''));
+    this.muet = muet;
+    joues.add(_court(son));
     if (dure) return (_enCours = Completer<FinDuSon>()).future;
     return entend ? FinDuSon.entendu : FinDuSon.absent;
   }
