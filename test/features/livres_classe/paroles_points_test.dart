@@ -88,7 +88,7 @@ List<(_Quand, String, bool)> _phrases() {
     ])
       (_Quand.recit, s, true),
     (_Quand.lettreSeule, j.sansPoint(nom: nom), true),
-    (_Quand.lettreSeule, j.cest(nom: nom), false),
+    (_Quand.lettreSeule, j.cest(bravo: j.enfant.exactement, nom: nom), false),
     for (final String s in <String>[
       j.enfant.bravo,
       j.enfant.exactement,
@@ -291,10 +291,13 @@ void main() {
               final double avant = normale[e.phrase]!;
               expect(
                 taille,
-                // Une reponse d'un mot est deja aussi large que sa colonne ;
+                // Une reponse, ou « Exactement ! hamza ! », est deja aussi large que sa colonne ;
                 // une fenetre basse, ou un tres grand ecran, ecrit deja gros
                 // d'un seul trait.
-                e.quand == _Quand.reponse || h < 700 || avant > 36
+                e.quand == _Quand.reponse ||
+                        e.quand == _Quand.lettreSeule ||
+                        h < 700 ||
+                        avant > 36
                     ? greaterThan(avant - 1)
                     : greaterThan(avant * 1.05),
                 reason: quoi,

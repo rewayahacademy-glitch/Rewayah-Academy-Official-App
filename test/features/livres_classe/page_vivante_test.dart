@@ -175,6 +175,20 @@ void main() {
     }
   });
 
+  testWidgets('la page s ouvre dans la langue de l application ; en francais, '
+      'elle ne demande rien de plus', (WidgetTester tester) async {
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+    for (final AppLocale langue in AppLocale.values) {
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      await tester.pumpWidget(const SizedBox.shrink());
+      final FauxCadrePageVivante cadre = await _ouvrir(tester);
+      expect(
+        cadre.pages.single.queryParameters['langue'],
+        langue == AppLocale.fr ? isNull : langue.languageCode,
+      );
+    }
+  });
+
   testWidgets('un theme qui change pendant l ecoute ne la recharge pas', (
     WidgetTester tester,
   ) async {

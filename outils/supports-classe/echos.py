@@ -31,6 +31,7 @@ RELUS = {
     "إِلَى الْجَبَلِ": "« jusqu'a la montagne » : deux mots de tous les jours",
     "تَحْتَ شَجَرَةٍ": "« sous un grand arbre » : deux mots de tous les jours",
     "أَبِي الشَّايَ": "« mon pere, le the » : deux autres mots, les alifs otes",
+    "لَامْ رَا": "les noms des lettres lam et ra, qui ouvrent des sourates : deux autres mots, les alifs otes",
 }
 
 

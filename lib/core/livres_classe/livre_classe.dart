@@ -58,12 +58,9 @@ enum PartieLivre {
   /// Etape 2 des bases : les voyelles, jusqu'a la chadda.
   voyelles,
 
-  /// Etape 3 des bases : lire dans le Coran.
+  /// Etape 3 des bases : lire dans le Coran. Les sourates courtes, l'etape 4,
+  /// se lisent dans « Juz 'Amma en grands mots » (directeur, 02/01/2027).
   lecture,
-
-  /// Etape 4 des bases : les sourates courtes, d'Al-Masad a Az-Zalzalah. La page
-  /// d'une sourate est celle du Coran en grands mots, ligne pour ligne.
-  sourates,
 
   /// Un geste par page.
   ablutions,
@@ -87,7 +84,6 @@ enum LivreClasse {
     PartieLivre.lettres,
     PartieLivre.voyelles,
     PartieLivre.lecture,
-    PartieLivre.sourates,
   ]),
 
   /// Les ablutions.
@@ -106,11 +102,29 @@ enum LivreClasse {
     dessine: true,
     pageVivante: 'priere.html',
     sansJeu: <String>{
-      'Partie 3\u00a0: Le tachahhoud',
+      "Partie 1\u00a0: L'appel à la prière",
+      "L'adhân",
+      "L'adhân en entier",
+      "Quand on l'entend",
+      'Quand il est fini',
+      "L'iqâma",
+      "L'iqâma en entier",
+      'Révision 1',
+      'Partie 4\u00a0: Le tachahhoud',
       'Le tachahhoud',
-      'Révision 3',
-      'La dernière assise',
       'Révision 4',
+      'La dernière assise',
+      'Révision 5',
+      'Partie 6\u00a0: Après la prière',
+      'Après la prière',
+      'Révision 6',
+      'Partie 7\u00a0: La prosternation de récitation',
+      'La prosternation de récitation',
+      'Révision 7',
+      "Partie 8\u00a0: Le qunût et l'istikhâra",
+      'Le qunût',
+      "L'istikhâra",
+      'Révision 8',
       'Les cinq prières',
     },
   ),
@@ -136,8 +150,7 @@ enum LivreClasse {
   final List<PartieLivre> parties;
 
   /// Vrai pour un livre dessine : ses dessins existent pour un garcon et une
-  /// fille, un homme et une femme. Ses phrases sont en francais ; l'anglais
-  /// attend une relecture (pilote, 23/12/2026).
+  /// fille, un homme et une femme.
   final bool dessine;
 
   /// Le fichier de sa page vivante, sous `web/supports/`
@@ -145,8 +158,9 @@ enum LivreClasse {
   /// joue ; `null` : il n'en a pas encore.
   final String? pageVivante;
 
-  /// Les chapitres que sa lecon jouee ne fait pas, tels que le livre les ecrit :
-  /// « Jouer » ne s'y montre pas.
+  /// Les chapitres que sa lecon jouee ne fait pas, tels que le livre les ecrit en
+  /// francais (`momentsDesPages`), dans toutes les langues : « Jouer » ne s'y
+  /// montre pas.
   final Set<String> sansJeu;
 
   /// Sa page vivante s'ecoute, se repete et se recite de memoire.

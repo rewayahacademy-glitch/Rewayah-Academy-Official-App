@@ -104,21 +104,23 @@ class _FeuilleReglagesLivreEtat extends State<FeuilleReglagesLivre> {
         if (widget.livre.dessine) ...<Widget>[
           Ecart.vLg,
           ChoixDessins(reglage: _reglage, onChange: _changer),
-          Ecart.vLg,
-          CarteLignes(
-            lignes: <Widget>[
-              SettingRow(
-                title: t.livresClasse.lectureEtSens,
-                description: t.livresClasse.lectureEtSensDetail,
-                controle: Switch(
-                  key: FeuilleReglagesLivre.lectureKey,
-                  value: _reglage.lecture,
-                  onChanged: (bool oui) =>
-                      _changer(_reglage.avec(lecture: oui)),
+          if (proposeLectureEtSens(_reglage)) ...<Widget>[
+            Ecart.vLg,
+            CarteLignes(
+              lignes: <Widget>[
+                SettingRow(
+                  title: t.livresClasse.lectureEtSens,
+                  description: t.livresClasse.lectureEtSensDetail,
+                  controle: Switch(
+                    key: FeuilleReglagesLivre.lectureKey,
+                    value: _reglage.lecture,
+                    onChanged: (bool oui) =>
+                        _changer(_reglage.avec(lecture: oui)),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+          ],
         ],
       ],
     );

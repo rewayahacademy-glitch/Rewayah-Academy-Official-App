@@ -2,7 +2,7 @@
 
 État : **en ligne** depuis le 26/12/2026, 6 h 37 (#1201). C'est le premier vrai jeu de l'application. Il s'ouvre depuis le livre « Apprendre à lire » (#1115).
 
-**Ce qui n'est pas prouvé** : personne n'y a joué sur un vrai téléphone ni une vraie tablette ; sa fluidité sur un appareil modeste est inconnue ; aucun enseignant n'a relu ses phrases ni les noms des lettres.
+**Ce qui n'est pas prouvé** : personne n'y a joué sur un vrai téléphone ni une vraie tablette ; sa fluidité sur un appareil modeste est inconnue ; ses phrases et les noms des lettres ont été relus par l'agent le 02/01/2027, pas par un enseignant.
 
 Directeur, 24/12/2026 : chaque support « en texte et en version jouée » ; « pour chaque appareil, les éléments doivent être dessinés pour cet appareil, pas adaptés […] surtout pour les tablettes […] rien ne doit déborder ». Pilote, 24/12/2026 : « UN premier jeu, vrai, dans l'application, sur « Apprendre à lire » (les lettres), repris de la maquette que le directeur a vue, pas inventé. »
 
@@ -32,7 +32,7 @@ Trois lettres de la leçon, avec leurs points. Les points s'en vont. On les reme
 - **Dans le phare, chaque lettre est entière, ses points compris** : la plus haute des trois donne sa taille aux deux autres. Ghayn y perdait son point et se lisait « 'ayn » (vu par le pilote le 26/12/2026) ; un essai mesure maintenant les 28 lettres sur l'image, fenêtre allumée et fenêtre éteinte.
 - **Une erreur pendant qu'on lui montre ne compte pas.**
 - **Ni chronomètre, ni points gagnés, ni classement, ni musique.**
-- **Aucune invocation, aucun nom d'Allah dans le jeu** (pilote, 24/12/2026, 11 h 33 UTC : pas dans un jeu sans les mots datés du directeur ; l'éternuement suffit à l'histoire). Un essai relit toutes les phrases des trois langues. La question est sur la page que relit le directeur ; s'il le veut, les paroles reviennent.
+- **Aucune invocation, aucun nom d'Allah dans le jeu** (pilote, 24/12/2026, 11 h 33 UTC : pas dans un jeu sans les mots datés du directeur ; l'éternuement suffit à l'histoire). Un essai relit toutes les phrases des cinq langues. La question est sur la page que relit le directeur ; s'il le veut, les paroles reviennent.
 - **Le son, depuis le 31/12/2026** : Bilal et Khadija disent leurs phrases françaises ; le nom des lettres est dit par une vraie voix humaine (Rima Bitar). « Couper le son » est en haut à droite.
 - **Rien n'est gardé** de la partie, ni sur l'appareil ni sur le serveur : la progression est un lot à part, et l'écran n'en parle pas.
 

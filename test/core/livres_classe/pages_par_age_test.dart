@@ -106,7 +106,7 @@ void main() {
     // sont celles du 23/12, presque les memes a tout age. La demande qui le
     // refait apporte sa table, et les deux essais le prennent alors.
     final ({Set<String> empreintes, List<int> pages})? table =
-        pagesDAvant[partie];
+        pagesDAvant[partie]?.first;
     for (final bool femme in <bool>[false, true]) {
       final String nom = '${livre.name}${femme ? ', dessins de femme' : ''}';
       List<LivreLu> lire() => <LivreLu>[
@@ -149,6 +149,7 @@ void main() {
               }
             }
             ({double arabe, double titre, double phrase})? avant;
+            bool reduite = false;
             for (final LivreLu lu in ages) {
               final PageLue page = lu.page(version, p);
               if (lu != ages.first) {
@@ -183,9 +184,13 @@ void main() {
                 // L'ouverture porte son titre plus bas, sous l'arche : c'est
                 // alors la plus grande phrase.
                 if (avant.titre > 0 || table.pages.contains(p)) {
+                  // Une consigne sur deux lignes est deja reduite pour tenir :
+                  // elle peut garder la meme taille, jamais grandir.
                   expect(
                     ici.titre,
-                    lessThan(avant.titre),
+                    reduite
+                        ? lessThanOrEqualTo(avant.titre)
+                        : lessThan(avant.titre),
                     reason: '$ou, titre',
                   );
                 }
@@ -197,14 +202,25 @@ void main() {
                   );
                 }
                 if (avant.phrase > 0) {
+                  // Le nom du livre, en tete de sa premiere page, est deja aussi
+                  // large qu'elle quand il est long.
                   expect(
                     ici.phrase,
-                    lessThan(avant.phrase),
+                    p == 1
+                        ? lessThanOrEqualTo(avant.phrase)
+                        : lessThan(avant.phrase),
                     reason: '$ou, phrase',
                   );
                 }
               }
               avant = ici;
+              reduite =
+                  T
+                      .where(
+                        (x) => !x.arabe && x.y < 160 && x.taille == ici.titre,
+                      )
+                      .length >
+                  1;
             }
           }
         }

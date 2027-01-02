@@ -127,6 +127,7 @@ import '../fiche_groupe/preparation_seance.dart';
 import '../journee/avant_de_rentrer.dart';
 import '../livres_classe/feuille_a_dire.dart';
 import '../livres_classe/feuilles_livre_classe.dart';
+import '../livres_classe/jeu_en_salle.dart';
 import '../livres_classe/livres_en_salle.dart';
 import '../ma_classe_adulte/ma_classe_adulte_page.dart'
     show ParticipantClasseAdulte, maClasseAdulteProvider;
@@ -146,6 +147,7 @@ import '../salle_seance/ecriture_seance.dart'
     show
         diffusionEcritureProvider,
         diffusionPointeurProvider,
+        jeuDeLaSalleProvider,
         pointeurDistantProvider;
 import '../salle_seance/lecteur_support.dart';
 import '../salle_seance/marque_chrono.dart';
@@ -3147,6 +3149,7 @@ class _SallePageEtat extends ConsumerState<SallePage> {
           ? gestesDuLivre(
               supportOuvert,
               onTaille: () => unawaited(_ouvrirReglagesLivre(supportOuvert)),
+              onJouer: _montrerLeJeu(supportOuvert, page),
               onADire: page == null
                   ? null
                   : () => unawaited(
@@ -4306,6 +4309,45 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       );
     }
     return ici;
+  }
+
+  /// « Montrer le jeu » : celui de la page ouverte, quand elle en a un que la
+  /// classe peut suivre.
+  VoidCallback? _montrerLeJeu(SupportLivreClasse ouvert, int? page) {
+    final SynchroSalle? synchro = _synchro;
+    if (synchro == null || page == null) return null;
+    final String? lecon = jeuDeLaPage(
+      ouvert.livre,
+      ouvert.reglage,
+      page,
+      (String fichier) => ref.watch(livreLuProvider(fichier)).value,
+    );
+    return lecon == null
+        ? null
+        : () {
+            synchro.diffuserJeu(
+              nouvellePartie(
+                ouvert.livre,
+                ouvert.reglage,
+                page: page,
+                lecon: lecon,
+              ),
+            );
+            // Au telephone, le tiroir se referme : il couvrait le jeu.
+            if (_panneau == PanneauOuvert.commandes) {
+              setState(() => _panneau = PanneauOuvert.aucun);
+            }
+            if (synchro.monMicro.value) {
+              _annoncer(
+                AnnonceGeste(
+                  cle: const ValueKey<String>('salle-classe-entend-le-jeu'),
+                  titre: t.livresClasse.jeuLettres.classeEntend,
+                  message: t.livresClasse.jeuLettres.classeEntendPourquoi,
+                  ton: TonEtat.accent,
+                ),
+              );
+            }
+          };
   }
 
   Future<ReglageLivre> _appliquerReglage(
@@ -5696,6 +5738,7 @@ class _AvecSynchro extends StatelessWidget {
         diffusionEcritureProvider.overrideWithValue(s.diffuser),
         diffusionPointeurProvider.overrideWithValue(s.diffuserPointeur),
         pointeurDistantProvider.overrideWithValue(s.pointeurDistant),
+        jeuDeLaSalleProvider.overrideWithValue(s.jeuDeLaSalle),
       ],
       child: child,
     );

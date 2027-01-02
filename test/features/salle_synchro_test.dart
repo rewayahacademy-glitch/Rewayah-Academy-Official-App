@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/livres_classe/partie_en_salle.dart';
 import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_classe/port_rappel_discret.dart';
@@ -450,6 +452,68 @@ void main() {
     await relayer();
     expect(eleve.parole.value, isNull);
 
+    // Le jeu de l'enseignant : chaque geste, le rejeu, la fermeture.
+    const PartieEnSalle jeu = PartieEnSalle(
+      support: 'livre',
+      page: 3,
+      lecon: 'L1',
+      age: AgeLivre.enfants,
+      graine: 7,
+    );
+    expect(eleve.jeuDeLaSalle.mener, isNull);
+    enseignant.jeuDeLaSalle.mener!(jeu);
+    await relayer();
+    expect(eleve.jeu.value?.cle, jeu.cle);
+    enseignant.diffuserJeu(jeu.avec(const GesteDeJeu(NomDuGeste.avancer)));
+    await relayer();
+    expect(eleve.jeu.value?.gestes, hasLength(1));
+    // Il a recharge sa page : son jeu n'est plus la, la classe quitte le sien.
+    enseignant.jeu.value = null;
+    moteurEnseignant.donneesPubliees.clear();
+    enseignant.rejouer();
+    await relayer();
+    expect(eleve.jeu.value, isNull);
+
+    // L'enseignant parle : les personnages du jeu se taisent, chez tous. Un
+    // eleve qui parle ne les arrete pas ; un micro ferme ne parle pas.
+    ParticipantSalle qui(
+      String role, {
+      bool local = false,
+      bool micro = true,
+      bool parle = false,
+    }) => ParticipantSalle(
+      identite: role,
+      nom: role,
+      role: role,
+      estLocal: local,
+      micro: micro,
+      camera: false,
+      parle: parle,
+      qualite: QualiteLien.excellente,
+    );
+    moteurEleve.publier(<ParticipantSalle>[
+      qui('teacher'),
+      qui('student', local: true, parle: true),
+    ]);
+    await pumpEventQueue();
+    expect(eleve.jeuDeLaSalle.professeurParle!.value, isFalse);
+    moteurEleve.publier(<ParticipantSalle>[qui('teacher', parle: true)]);
+    await pumpEventQueue();
+    expect(eleve.jeuDeLaSalle.professeurParle!.value, isTrue);
+    expect(eleve.jeuDeLaSalle.micOuvert, isNull);
+    moteurEnseignant.publier(<ParticipantSalle>[
+      qui('teacher', local: true, parle: true),
+    ]);
+    await pumpEventQueue();
+    expect(enseignant.jeuDeLaSalle.professeurParle!.value, isTrue);
+    expect(enseignant.jeuDeLaSalle.micOuvert!.value, isTrue);
+    moteurEnseignant.publier(<ParticipantSalle>[
+      qui('teacher', local: true, micro: false, parle: true),
+    ]);
+    await pumpEventQueue();
+    expect(enseignant.jeuDeLaSalle.professeurParle!.value, isFalse);
+    expect(enseignant.jeuDeLaSalle.micOuvert!.value, isFalse);
+
     // L'eleve ne donne pas la parole : son jeton n'a pas le canal.
     final int avant = moteurEleve.donneesPubliees.length;
     eleve.diffuserParole(yusuf);
@@ -763,7 +827,6 @@ class _MoteurEnErreur extends FauxMoteurSalle {
   Stream<List<ParticipantSalle>> get participants =>
       Stream<List<ParticipantSalle>>.error(StateError('flux coupe'));
 }
-
 
 AccesSalle _accesSession({required bool enseignant}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',

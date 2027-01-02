@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/tc_bibliotheque/content_position.dart';
 import '../../core/tc_outils/annotation_layer.dart';
 import '../../core/tc_outils/couleur_intention.dart';
@@ -72,6 +73,12 @@ final Provider<void Function(Offset? point)?> diffusionPointeurProvider =
 /// sans transport.
 final Provider<ValueListenable<Offset?>?> pointeurDistantProvider =
     Provider<ValueListenable<Offset?>?>((Ref _) => null);
+
+/// Le jeu que l'enseignant montre a la classe, a la place de la page ; `null`
+/// sans transport.
+final Provider<JeuDeLaSalle?> jeuDeLaSalleProvider = Provider<JeuDeLaSalle?>(
+  (Ref _) => null,
+);
 
 /// TB-RC (M6) : le seul rappel des evenements d'ecriture de la salle, celui de
 /// la couche de la surface ET des boutons Annuler. Il tient la marque des

@@ -16,6 +16,7 @@ import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
 import '../../core/livres_classe/place_livre.dart';
 import '../../core/mouvement/feuilletage.dart';
+import '../../core/passage/reperes_livres.g.dart' show momentsDesPages;
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/tc_bibliotheque/ma_lecture.dart';
@@ -354,9 +355,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     return age == AgeEleve.adulte ? AgeLivre.adultes : AgeLivre.enfants;
   }
 
-  /// Un fichier du livre est arrive, ou manque.
+  /// Un fichier du livre est arrive, ou manque. La page qui se ferme le regarde
+  /// une derniere fois ([_prendre]) : il ne la redessine plus.
   void _avancer() {
-    if (mounted) _changer(_ici!.avancer);
+    if (mounted && context.mounted) _changer(_ici!.avancer);
   }
 
   /// Applique [geste]. La page tournee qui se montre dans une autre taille s'y
@@ -458,7 +460,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
       );
     }
     if (_livre.seJoue) {
-      final String geste = lu.chapitres(version)[lieu.chapitre].titre;
+      // Le nom du geste en francais, dans toutes les langues : c'est lui que la
+      // lecon jouee connait.
+      final String geste =
+          momentsDesPages[volet.partie]![page - volet.etat.premier];
       if (_livre.sansJeu.contains(geste)) return null;
       return _Geste(
         cle: LecteurLivrePage.jouerKey,
@@ -467,7 +472,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         onPress: () => jouer!(geste, age),
       );
     }
-    final int rang = _rangDans(
+    final int rang = rangDuChapitre(
       lu.chapitres(version),
       page - volet.etat.premier,
     );
@@ -493,15 +498,6 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
               ? t.livresClasse.jeuLettres.titreEcouterVous
               : t.livresClasse.jeuLettres.titreEcouter,
       };
-
-  /// Le rang du chapitre qui porte la page [rangPage] (depuis zero) du fichier :
-  /// l'ouverture du livre et l'annonce d'un chapitre en sont aussi.
-  static int _rangDans(List<ChapitreLivre> chapitres, int rangPage) {
-    final int i = chapitres.lastIndexWhere(
-      (ChapitreLivre c) => c.page <= rangPage + 1,
-    );
-    return i < 0 ? 0 : i;
-  }
 
   /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
   /// quitte le livre : pas celles qu'on ne fait que passer. Une page pas encore
@@ -573,10 +569,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
           final PlaceLivre place => _enMots(place),
         },
         onRevenir: _revenir,
-        onADire:
-            page != null &&
-                aUneFeuilleADire(_livre) &&
-                ref.read(feuilleEnseignantPermiseProvider)
+        onADire: page != null && ref.read(feuilleEnseignantPermiseProvider)
             ? () => unawaited(
                 FeuilleADire.ouvrir(
                   context,
@@ -918,6 +911,7 @@ class _Entete extends ConsumerWidget {
             lu,
             version,
             lu.page(version, page! - volet.etat.premier + 1),
+            etroit: true,
           );
     // Telephone couche : aucune rangee sous la page, son numero se dit ici.
     final String? numero =

@@ -8,6 +8,7 @@ import '../../core/livres_classe/feuille_enseignant.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/passage/reperes_livres.g.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/theme/app_palette.dart';
@@ -36,26 +37,50 @@ final Provider<bool> feuilleEnseignantPermiseProvider = Provider<bool>((
   }
 });
 
-/// Les livres qui ont une feuille : ceux que l'on lit. Un livre dessine dit deja
-/// tout sur sa page.
-bool aUneFeuilleADire(LivreClasse livre) => !livre.dessine;
+/// Ce que la feuille dit du chapitre (« Apprendre a lire ») ou de la partie
+/// (un livre dessine) de ce numero.
+String _chapitre(String numero) => 'C$numero';
 
-/// L'endroit de la page [numero], tel que la feuille le nomme : le code de la
-/// seance (`L3`), ou le numero de la sourate ; `null` tant que la partie n'est
-/// pas lue.
+/// Les dernieres pages d'un livre dessine : ses gestes ensemble, la pratique.
+const String _ensemble = 'E';
+
+/// L'endroit de la page [numero], tel que la feuille le nomme, le meme dans
+/// toutes les langues : le code de la seance (`L3`), le numero de la sourate ;
+/// pour l'annonce et la fin d'un chapitre, et pour chaque page d'un livre
+/// dessine, le chapitre ou la partie (`C2`). `null` : la partie n'est pas lue,
+/// ou cette page n'a pas d'endroit (l'ouverture du livre).
 String? endroitDeLaPage(
   LivreLu? lu,
   ReglageLivre reglage,
   LivreClasse livre,
   int numero,
 ) {
-  if (lu == null) return null;
-  final String version = reglage.version(livre);
   final VoletLivre volet = reglage.plan(livre).voletDe(numero);
-  final LieuLivre lieu = lu.page(version, numero - volet.etat.premier + 1).lieu;
-  return lu.coran
-      ? '${lieu.chapitre}'
-      : lu.chapitres(version).elementAtOrNull(lieu.chapitre - 1)?.code;
+  final int rang = numero - volet.etat.premier;
+  if (livre.dessine) return _partieDessinee(volet.partie, rang);
+  if (lu == null) return null;
+  final LieuLivre lieu = lu.page(reglage.version(livre), rang + 1).lieu;
+  if (lu.coran) return '${lieu.chapitre}';
+  final String? code = codesDesLecons[volet.partie]!.elementAtOrNull(
+    lieu.chapitre - 1,
+  );
+  return code != null && code.startsWith('F')
+      ? _chapitre(code.substring(1))
+      : code;
+}
+
+final RegExp _annonce = RegExp(r'^Partie (\d+)');
+final RegExp _revision = RegExp(r'^Révision \d+$');
+
+/// La partie d'un livre dessine ou est la page de rang [rang].
+String? _partieDessinee(PartieLivre partie, int rang) {
+  final List<String> moments = momentsDesPages[partie]!;
+  for (int i = rang; i >= 0; i--) {
+    if (i < rang && _revision.hasMatch(moments[i])) return _ensemble;
+    final RegExpMatch? m = _annonce.firstMatch(moments[i]);
+    if (m != null) return _chapitre(m[1]!);
+  }
+  return null;
 }
 
 /// « A dire » : les remarques de la page ouverte, puis celles qui valent pour
@@ -192,12 +217,11 @@ class _Remarque extends StatelessWidget {
                   textes.titleMedium ?? const TextStyle(),
                 ),
               ),
-              textDirection: TextDirection.ltr,
             ),
           ),
           for (final String note in remarque.notes) ...<Widget>[
             Ecart.vSm,
-            Text.rich(_mixte(note, corps), textDirection: TextDirection.ltr),
+            Text.rich(_mixte(note, corps)),
           ],
         ],
       ),
@@ -220,11 +244,15 @@ String signesSurUneLettre(String texte) => texte.replaceAllMapped(
   (Match m) => '${m[1]}${m[2]!.startsWith('\u0653') ? 'ا' : 'ب'}${m[2]}',
 );
 
-/// L'arabe d'une phrase francaise : la police du Mushaf, un peu plus grande que
-/// le texte qui l'entoure.
+/// L'arabe d'une phrase francaise ou anglaise : la police du Mushaf, un peu plus
+/// grande que le texte qui l'entoure.
 final RegExp _arabe = RegExp(
   r'[\u0600-\u06FF\u08A0-\u08FF][\u0600-\u06FF\u08A0-\u08FF ]*',
 );
+
+/// Dans une phrase arabe, ce qui vient du livre : `a-dire.py` le met entre deux
+/// signes invisibles. Le reste a la police des phrases.
+final RegExp _encadre = RegExp(r'\u2068([^\u2069]*)\u2069');
 
 /// Le soukoun de tous les jours, sur une consonne : le nom d'une regle n'est pas
 /// du Coran, son ya final garde ses deux points. Dans un mot du Mushaf, ce signe
@@ -238,9 +266,12 @@ TextSpan _mixte(String brut, TextStyle style) {
     interligne: 1.4,
   );
   final List<InlineSpan> suite = <InlineSpan>[];
+  final bool phraseArabe = LocaleSettings.currentLocale == AppLocale.ar;
   int ici = 0;
-  for (final RegExpMatch m in _arabe.allMatches(texte)) {
-    final String mot = m[0]!.trimRight();
+  for (final RegExpMatch m in (phraseArabe ? _encadre : _arabe).allMatches(
+    texte,
+  )) {
+    final String mot = phraseArabe ? m[1]! : m[0]!.trimRight();
     if (m.start > ici) {
       suite.add(TextSpan(text: texte.substring(ici, m.start)));
     }
@@ -254,7 +285,7 @@ TextSpan _mixte(String brut, TextStyle style) {
                 .copyWith(color: style.color),
       ),
     );
-    ici = m.start + mot.length;
+    ici = phraseArabe ? m.end : m.start + mot.length;
   }
   suite.add(TextSpan(text: texte.substring(ici)));
   return TextSpan(style: style, children: suite);

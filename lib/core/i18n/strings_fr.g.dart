@@ -7692,8 +7692,8 @@ class Traductions$livresClasse$fr {
 	/// fr: 'À dire par l'enseignant'
 	String get aDireTitre => 'À dire par l\'enseignant';
 
-	/// fr: 'La classe ne voit pas cette feuille à l'écran. Un enseignant doit encore la relire.'
-	String get aDireStatut => 'La classe ne voit pas cette feuille à l\'écran. Un enseignant doit encore la relire.';
+	/// fr: 'La classe ne voit pas cette feuille à l'écran.'
+	String get aDireStatut => 'La classe ne voit pas cette feuille à l\'écran.';
 
 	/// fr: 'Rien de particulier à dire sur cette page.'
 	String get aDireRien => 'Rien de particulier à dire sur cette page.';
@@ -7743,11 +7743,14 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jeu'
 	String get jeu => 'Jeu';
 
+	/// fr: 'Montrer le jeu'
+	String get montrerLeJeu => 'Montrer le jeu';
+
 	/// fr: 'Jouer : {jeu}'
 	String jouerDetail({required Object jeu}) => 'Jouer : ${jeu}';
 
-	/// fr: 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).'
-	String get creditVoix => 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).';
+	/// fr: 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS (1.6B, Pocket ; kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).'
+	String get creditVoix => 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS (1.6B, Pocket ; kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).';
 
 	/// fr: 'Jouer avec Bilal et Khadija : {livre}'
 	String jouerLivre({required Object livre}) => 'Jouer avec Bilal et Khadija : ${livre}';
@@ -7759,6 +7762,7 @@ class Traductions$livresClasse$fr {
 	String ecouterDetail({required Object livre}) => 'Écouter et répéter : ${livre}';
 
 	late final Traductions$livresClasse$jeuLettres$fr jeuLettres = Traductions$livresClasse$jeuLettres$fr.internal(_root);
+	late final Traductions$livresClasse$uneLettre$fr uneLettre = Traductions$livresClasse$uneLettre$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$fr jeuPoints = Traductions$livresClasse$jeuPoints$fr.internal(_root);
 }
 
@@ -40221,9 +40225,6 @@ class Traductions$livresClasse$parties$fr {
 
 	/// fr: 'Les règles de récitation et l'écriture du Mushaf'
 	String get lecture => 'Les règles de récitation et l\'écriture du Mushaf';
-
-	/// fr: 'Les sourates courtes'
-	String get sourates => 'Les sourates courtes';
 }
 
 // Path: livresClasse.tailles
@@ -40273,6 +40274,12 @@ class Traductions$livresClasse$jeuLettres$fr {
 	/// fr: 'Remettre le son'
 	String get remettreSon => 'Remettre le son';
 
+	/// fr: 'La classe entend Bilal et Khadija'
+	String get classeEntend => 'La classe entend Bilal et Khadija';
+
+	/// fr: 'Votre micro est ouvert : ici, leurs voix se taisent, sinon tout le monde les entendrait deux fois.'
+	String get classeEntendPourquoi => 'Votre micro est ouvert : ici, leurs voix se taisent, sinon tout le monde les entendrait deux fois.';
+
 	/// fr: 'C'est parti'
 	String get jeSuisPret => 'C\'est parti';
 
@@ -40285,6 +40292,21 @@ class Traductions$livresClasse$jeuLettres$fr {
 	/// fr: 'On reprend là où on en était.'
 	String get reprise => 'On reprend là où on en était.';
 
+	/// fr: 'Étape {rang}'
+	String etape({required Object rang}) => 'Étape ${rang}';
+
+	/// fr: 'Choisir les lettres'
+	String get choisirEtape => 'Choisir les lettres';
+
+	/// fr: 'Les lettres suivantes'
+	String get etapeSuivante => 'Les lettres suivantes';
+
+	/// fr: 'Toutes les lettres'
+	String get toutesLesLettres => 'Toutes les lettres';
+
+	/// fr: 'Vos élèves entendent Bilal et Khadija. Ils se taisent dès que vous parlez. Micro ouvert, vous ne les entendez pas.'
+	String get avisSalle => 'Vos élèves entendent Bilal et Khadija. Ils se taisent dès que vous parlez. Micro ouvert, vous ne les entendez pas.';
+
 	/// fr: 'Attention : celles-ci se ressemblent.'
 	String get ressemblent => 'Attention : celles-ci se ressemblent.';
 
@@ -40293,6 +40315,207 @@ class Traductions$livresClasse$jeuLettres$fr {
 
 	late final Traductions$livresClasse$jeuLettres$tu$fr tu = Traductions$livresClasse$jeuLettres$tu$fr.internal(_root);
 	late final Traductions$livresClasse$jeuLettres$vous$fr vous = Traductions$livresClasse$jeuLettres$vous$fr.internal(_root);
+}
+
+// Path: livresClasse.uneLettre
+class Traductions$livresClasse$uneLettre$fr {
+	Traductions$livresClasse$uneLettre$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une lettre'
+	String get titre => 'Une lettre';
+
+	/// fr: 'Ses points'
+	String get points => 'Ses points';
+
+	/// fr: 'Son nom et son son'
+	String get son => 'Son nom et son son';
+
+	/// fr: 'Toute seule'
+	String get seule => 'Toute seule';
+
+	/// fr: 'Dans un mot'
+	String get formes => 'Dans un mot';
+
+	/// fr: 'On l'écrit'
+	String get ecrire => 'On l\'écrit';
+
+	/// fr: 'De vrais mots'
+	String get mots => 'De vrais mots';
+
+	/// fr: 'Étape {rang} sur 6'
+	String etapeDe({required Object rang}) => 'Étape ${rang} sur 6';
+
+	/// fr: 'Aucun point'
+	String get aucun => 'Aucun point';
+
+	/// fr: 'Au-dessus'
+	String get dessus => 'Au-dessus';
+
+	/// fr: 'Au-dessous'
+	String get dessous => 'Au-dessous';
+
+	/// fr: 'Oui'
+	String get oui => 'Oui';
+
+	/// fr: 'Non'
+	String get non => 'Non';
+
+	/// fr: 'Au début'
+	String get debut => 'Au début';
+
+	/// fr: 'Au milieu'
+	String get milieu => 'Au milieu';
+
+	/// fr: 'À la fin'
+	String get fin => 'À la fin';
+
+	/// fr: 'Attachée'
+	String get attachee => 'Attachée';
+
+	/// fr: 'Seule'
+	String get isolee => 'Seule';
+
+	/// fr: 'Voir le tracé'
+	String get montrer => 'Voir le tracé';
+
+	/// fr: 'Tracer'
+	String get tracer => 'Tracer';
+
+	/// fr: 'La lettre suivante'
+	String get suivante => 'La lettre suivante';
+
+	/// fr: 'Apprise'
+	String get connue => 'Apprise';
+
+	/// fr: 'Écouter et toucher ces quatre lettres'
+	String get ecouterLigne => 'Écouter et toucher ces quatre lettres';
+
+	/// fr: 'Combien de points a-t-elle ?'
+	String get combien => 'Combien de points a-t-elle ?';
+
+	/// fr: 'Au-dessus, ou au-dessous ?'
+	String get ou => 'Au-dessus, ou au-dessous ?';
+
+	/// fr: 'Dans un mot, elle change de forme.'
+	String get change => 'Dans un mot, elle change de forme.';
+
+	/// fr: 'Elle ne donne pas la main à la lettre d'après.'
+	String get sansSuite => 'Elle ne donne pas la main à la lettre d\'après.';
+
+	/// fr: 'Comment s'écrit-elle au début d'un mot ?'
+	String get auDebut => 'Comment s\'écrit-elle au début d\'un mot ?';
+
+	/// fr: 'Comment s'écrit-elle au milieu d'un mot ?'
+	String get auMilieu => 'Comment s\'écrit-elle au milieu d\'un mot ?';
+
+	/// fr: 'Comment s'écrit-elle à la fin d'un mot ?'
+	String get aLaFin => 'Comment s\'écrit-elle à la fin d\'un mot ?';
+
+	/// fr: 'Comment s'écrit-elle toute seule ?'
+	String get touteSeule => 'Comment s\'écrit-elle toute seule ?';
+
+	/// fr: 'Comment s'écrit-elle attachée à la lettre d'avant ?'
+	String get estAttachee => 'Comment s\'écrit-elle attachée à la lettre d\'avant ?';
+
+	late final Traductions$livresClasse$uneLettre$tu$fr tu = Traductions$livresClasse$uneLettre$tu$fr.internal(_root);
+	late final Traductions$livresClasse$uneLettre$vous$fr vous = Traductions$livresClasse$uneLettre$vous$fr.internal(_root);
+	Map<String, String> get lieux => {
+		'vide': 'La bouche est ouverte, rien ne touche. Le son est long.',
+		'gorgeBas': 'Elle sort du fond de la gorge, tout en bas.',
+		'gorgeMilieu': 'Elle sort du milieu de la gorge.',
+		'gorgeHaut': 'Elle sort du haut de la gorge, près de la bouche.',
+		'langueFond': 'Le fond de la langue monte et touche le palais, tout au fond.',
+		'langueFondAvant': 'Le fond de la langue touche le palais, un peu plus en avant.',
+		'langueMilieu': 'Le milieu de la langue monte vers le palais.',
+		'langueBord': 'Le côté de la langue touche les dents du fond, en haut.',
+		'langueGencive': 'Le bout de la langue touche la gencive, derrière les dents du haut.',
+		'langueGenciveNez': 'Le bout de la langue touche la gencive, et le son passe par le nez.',
+		'langueGenciveArriere': 'Le bout de la langue touche à peine la gencive, et il roule.',
+		'langueRacine': 'Le bout de la langue touche le pied des dents du haut.',
+		'langueSifflet': 'La langue est tout près des dents, et l\'air siffle.',
+		'langueBordDents': 'Le bout de la langue passe entre les dents.',
+		'levreDents': 'Les dents du haut touchent la lèvre du bas.',
+		'levres': 'Les deux lèvres se ferment.',
+		'levresRondes': 'Les lèvres s\'arrondissent, sans se fermer.',
+	};
+	Map<String, String> get sens => {
+		'اِسْم': 'un nom',
+		'بَاب': 'une porte',
+		'عَصَا': 'un bâton',
+		'بَيْت': 'une maison',
+		'حَبْل': 'une corde',
+		'قَلْب': 'un cœur',
+		'تَمْر': 'des dattes',
+		'كِتَاب': 'un livre',
+		'ثَلْج': 'de la neige',
+		'كَثِير': 'beaucoup',
+		'مُثَلَّث': 'un triangle',
+		'جَمَل': 'un chameau',
+		'شَجَرَة': 'un arbre',
+		'حَلِيب': 'du lait',
+		'بَحْر': 'la mer',
+		'مِلْح': 'du sel',
+		'خُبْز': 'du pain',
+		'نَخْلَة': 'un palmier',
+		'مَطْبَخ': 'une cuisine',
+		'دَرْس': 'une leçon',
+		'مَدْرَسَة': 'une école',
+		'يَد': 'une main',
+		'ذَهَب': 'de l\'or',
+		'حِذَاء': 'une chaussure',
+		'تِلْمِيذ': 'un élève',
+		'رَمْل': 'du sable',
+		'كُرَة': 'un ballon',
+		'قَمَر': 'la lune',
+		'زَيْت': 'de l\'huile',
+		'خِزَانَة': 'une armoire',
+		'سَمَاء': 'le ciel',
+		'مَسْجِد': 'une mosquée',
+		'شَمْس': 'le soleil',
+		'عُشْب': 'de l\'herbe',
+		'عُشّ': 'un nid',
+		'صَابُون': 'du savon',
+		'عَصِير': 'du jus',
+		'قَمِيص': 'une chemise',
+		'ضَوْء': 'de la lumière',
+		'خُضَار': 'des légumes',
+		'بَيْض': 'des œufs',
+		'طَرِيق': 'un chemin',
+		'مَطَر': 'la pluie',
+		'خَيْط': 'un fil',
+		'ظِلّ': 'de l\'ombre',
+		'نَظَّارَة': 'des lunettes',
+		'حِفْظ': 'apprendre par cœur',
+		'عَسَل': 'du miel',
+		'لُعْبَة': 'un jouet',
+		'إِصْبَع': 'un doigt',
+		'غُرْفَة': 'une chambre',
+		'مَغْرِب': 'le coucher du soleil',
+		'صَمْغ': 'de la colle',
+		'فَم': 'une bouche',
+		'سَفِينَة': 'un bateau',
+		'صَيْف': 'l\'été',
+		'قَلَم': 'un crayon',
+		'بَقَرَة': 'une vache',
+		'سُكَّر': 'du sucre',
+		'سَمَك': 'un poisson',
+		'لَوْن': 'une couleur',
+		'مَاء': 'de l\'eau',
+		'نَار': 'du feu',
+		'عِنَب': 'du raisin',
+		'عَيْن': 'un œil',
+		'هِلَال': 'un croissant de lune',
+		'نَهْر': 'une rivière',
+		'وَجْه': 'un visage',
+		'وَرَق': 'des feuilles',
+		'مَوْز': 'des bananes',
+		'دَلْو': 'un seau',
+		'كُرْسِيّ': 'une chaise',
+	};
 }
 
 // Path: livresClasse.jeuPoints
@@ -40312,6 +40535,12 @@ class Traductions$livresClasse$jeuPoints$fr {
 	/// fr: 'Rejouer'
 	String get rejouer => 'Rejouer';
 
+	/// fr: 'Regarde'
+	String get regarde => 'Regarde';
+
+	/// fr: 'Regardez'
+	String get regardez => 'Regardez';
+
 	/// fr: 'À toi'
 	String get aToi => 'À toi';
 
@@ -40327,11 +40556,11 @@ class Traductions$livresClasse$jeuPoints$fr {
 	late final Traductions$livresClasse$jeuPoints$poser$fr poser = Traductions$livresClasse$jeuPoints$poser$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$lus$fr lus = Traductions$livresClasse$jeuPoints$lus$fr.internal(_root);
 
-	/// fr: 'C'est {nom} !'
-	String cest({required Object nom}) => 'C\'est ${nom} !';
+	/// fr: '{bravo} {nom} !'
+	String cest({required Object bravo, required Object nom}) => '${bravo} ${nom} !';
 
-	/// fr: 'Celle-ci n'a pas de point : c'est {nom}.'
-	String sansPoint({required Object nom}) => 'Celle-ci n\'a pas de point : c\'est ${nom}.';
+	/// fr: 'Celle-ci n'a pas de point : {nom}.'
+	String sansPoint({required Object nom}) => 'Celle-ci n\'a pas de point : ${nom}.';
 
 	/// fr: 'Au-dessus de la lettre {rang}, {nom}'
 	String zoneDessus({required Object rang, required Object nom}) => 'Au-dessus de la lettre ${rang}, ${nom}';
@@ -70543,6 +70772,108 @@ class Traductions$livresClasse$jeuLettres$vous$fr {
 
 	/// fr: 'Pas encore sans aide. Rejouez : ça viendra.'
 	String get finAucune => 'Pas encore sans aide. Rejouez : ça viendra.';
+}
+
+// Path: livresClasse.uneLettre.tu
+class Traductions$livresClasse$uneLettre$tu$fr {
+	Traductions$livresClasse$uneLettre$tu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Regarde bien cette lettre. A-t-elle des points ?'
+	String get regarde => 'Regarde bien cette lettre. A-t-elle des points ?';
+
+	/// fr: 'Écoute son nom.'
+	String get ecoute => 'Écoute son nom.';
+
+	/// fr: 'Écoute bien. Est-ce elle ?'
+	String get estCe => 'Écoute bien. Est-ce elle ?';
+
+	/// fr: 'Cette lettre s'appelle-t-elle {nom} ?'
+	String estCeSansSon({required Object nom}) => 'Cette lettre s\'appelle-t-elle ${nom} ?';
+
+	/// fr: 'Trouve-la trois fois.'
+	String get trouve => 'Trouve-la trois fois.';
+
+	/// fr: 'Trouve-la trois fois, au milieu d'un mot.'
+	String get trouveMilieu => 'Trouve-la trois fois, au milieu d\'un mot.';
+
+	/// fr: 'Trouve-la trois fois, attachée.'
+	String get trouveAttachee => 'Trouve-la trois fois, attachée.';
+
+	/// fr: 'Regarde comment on l'écrit.'
+	String get voirTrait => 'Regarde comment on l\'écrit.';
+
+	/// fr: 'Suis le trait avec ton doigt.'
+	String get trace => 'Suis le trait avec ton doigt.';
+
+	/// fr: 'Encore un trait. Suis-le avec ton doigt.'
+	String get traceDEncore => 'Encore un trait. Suis-le avec ton doigt.';
+
+	/// fr: 'Et maintenant, ses points. Touche leur place.'
+	String get poserPoints => 'Et maintenant, ses points. Touche leur place.';
+
+	/// fr: 'Où est-elle dans ce mot ? Touche-la.'
+	String get dansLeMot => 'Où est-elle dans ce mot ? Touche-la.';
+
+	/// fr: 'Pas tout à fait. Regarde encore.'
+	String get pasCa => 'Pas tout à fait. Regarde encore.';
+
+	/// fr: 'Tu connais cette lettre, seule et dans un mot.'
+	String get fini => 'Tu connais cette lettre, seule et dans un mot.';
+}
+
+// Path: livresClasse.uneLettre.vous
+class Traductions$livresClasse$uneLettre$vous$fr {
+	Traductions$livresClasse$uneLettre$vous$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Regardez bien cette lettre. A-t-elle des points ?'
+	String get regarde => 'Regardez bien cette lettre. A-t-elle des points ?';
+
+	/// fr: 'Écoutez son nom.'
+	String get ecoute => 'Écoutez son nom.';
+
+	/// fr: 'Écoutez bien. Est-ce elle ?'
+	String get estCe => 'Écoutez bien. Est-ce elle ?';
+
+	/// fr: 'Cette lettre s'appelle-t-elle {nom} ?'
+	String estCeSansSon({required Object nom}) => 'Cette lettre s\'appelle-t-elle ${nom} ?';
+
+	/// fr: 'Trouvez-la trois fois.'
+	String get trouve => 'Trouvez-la trois fois.';
+
+	/// fr: 'Trouvez-la trois fois, au milieu d'un mot.'
+	String get trouveMilieu => 'Trouvez-la trois fois, au milieu d\'un mot.';
+
+	/// fr: 'Trouvez-la trois fois, attachée.'
+	String get trouveAttachee => 'Trouvez-la trois fois, attachée.';
+
+	/// fr: 'Regardez comment on l'écrit.'
+	String get voirTrait => 'Regardez comment on l\'écrit.';
+
+	/// fr: 'Suivez le trait avec votre doigt.'
+	String get trace => 'Suivez le trait avec votre doigt.';
+
+	/// fr: 'Encore un trait. Suivez-le avec votre doigt.'
+	String get traceDEncore => 'Encore un trait. Suivez-le avec votre doigt.';
+
+	/// fr: 'Et maintenant, ses points. Touchez leur place.'
+	String get poserPoints => 'Et maintenant, ses points. Touchez leur place.';
+
+	/// fr: 'Où est-elle dans ce mot ? Touchez-la.'
+	String get dansLeMot => 'Où est-elle dans ce mot ? Touchez-la.';
+
+	/// fr: 'Pas tout à fait. Regardez encore.'
+	String get pasCa => 'Pas tout à fait. Regardez encore.';
+
+	/// fr: 'Vous la connaissez, seule et dans un mot.'
+	String get fini => 'Vous la connaissez, seule et dans un mot.';
 }
 
 // Path: livresClasse.jeuPoints.enfant

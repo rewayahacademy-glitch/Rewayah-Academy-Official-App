@@ -565,88 +565,107 @@ void main() {
   // Un livre dessine dont le plan a change : les vraies tables, le jour ou un
   // livre en a une (les regles, sur une table inventee, sont dans
   // `place_livre_test.dart`).
-  for (final MapEntry<PartieLivre, ({Set<String> empreintes, List<int> pages})>
-      e
-      in pagesDAvant.entries) {
+  for (final (
+        PartieLivre partie,
+        int n,
+        ({Set<String> empreintes, List<int> pages}) avant,
+      )
+      in <(PartieLivre, int, ({Set<String> empreintes, List<int> pages}))>[
+        for (final MapEntry<
+              PartieLivre,
+              List<({Set<String> empreintes, List<int> pages})>
+            >
+            e
+            in pagesDAvant.entries)
+          for (final (int i, ({Set<String> empreintes, List<int> pages}) x)
+              in e.value.indexed)
+            (e.key, i + 1, x),
+      ]) {
     final LivreClasse livre = LivreClasse.values.singleWhere(
-      (LivreClasse l) => l.parties.contains(e.key),
+      (LivreClasse l) => l.parties.contains(partie),
     );
-    final int derniere = e.value.pages.length;
+    final int derniere = avant.pages.length;
     for (final (String quand, String? empreinte, int page)
         in <(String, String?, int)>[
-          ('hier', e.value.empreintes.first, derniere ~/ 2),
-          ('hier, tout a la fin', e.value.empreintes.last, derniere),
-          ('avant les empreintes', null, derniere ~/ 3),
+          ('hier', avant.empreintes.first, derniere ~/ 2),
+          ('hier, tout a la fin', avant.empreintes.last, derniere),
+          if (n == 1) ('avant les empreintes', null, derniere ~/ 3),
         ]) {
-      testWidgets('${livre.name}, arrete $quand page $page : il se rouvre a la '
-          'meme page, a son nouveau numero', (WidgetTester tester) async {
-        final int ici = e.value.pages[page - 1];
-        final PlaceLecture garde = PlaceLecture(
-          ressource: livre.ressourceId,
-          le: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
-          endroit: PlaceLivre(
-            partie: e.key,
-            pages: <String>['${e.key.name}-enfants-h', ?empreinte].join('@'),
-            page: page,
-            // Son moment d'avant n'a plus le meme rang : seule la page compte.
-            lieu: const LieuLivre(2),
-          ).garde,
-        );
+      testWidgets(
+        '${livre.name}, edition $n, arrete $quand page $page : il se rouvre a la '
+        'meme page, a son nouveau numero',
+        (WidgetTester tester) async {
+          final int ici = avant.pages[page - 1];
+          final PlaceLecture garde = PlaceLecture(
+            ressource: livre.ressourceId,
+            le: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
+            endroit: PlaceLivre(
+              partie: partie,
+              pages: <String>['${partie.name}-enfants-h', ?empreinte].join('@'),
+              page: page,
+              // Son moment d'avant n'a plus le meme rang : seule la page compte.
+              lieu: const LieuLivre(2),
+            ).garde,
+          );
+          final FauxMaLecture compte = FauxMaLecture(
+            moi: LectureDe(
+              mode: const ReglageLivre().garde,
+              places: placesDe(<PlaceLecture>[garde]),
+            ),
+          );
+          await _ouvrir(tester, livre, compte);
+          expect(_page(tester).numero, ici);
+
+          // Ce que dit la carte : la page d'aujourd'hui, et le meme endroit que
+          // pour une place d'aujourd'hui.
+          final List<(String?, String?)> dits = await _cartes(
+            tester,
+            compte,
+            <PlaceLecture>[garde, _arrete(livre, ici)],
+          );
+          expect(
+            dits.first.$1,
+            t.commun.formats.pageSur(
+              page: ici,
+              total: const ReglageLivre().plan(livre).dernier,
+            ),
+          );
+          expect(dits.first.$2, isNotEmpty);
+          expect(dits.first, dits.last);
+        },
+      );
+    }
+
+    testWidgets(
+      '${livre.name}, edition $n : relue, la place se garde dans l edition '
+      'd aujourd hui',
+      (WidgetTester tester) async {
         final FauxMaLecture compte = FauxMaLecture(
           moi: LectureDe(
             mode: const ReglageLivre().garde,
-            places: placesDe(<PlaceLecture>[garde]),
+            places: placesDe(<PlaceLecture>[
+              PlaceLecture(
+                ressource: livre.ressourceId,
+                le: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
+                endroit:
+                    '${partie.name}|${partie.name}-enfants-h@'
+                    '${avant.empreintes.first}|2|1|0|0',
+              ),
+            ]),
           ),
         );
         await _ouvrir(tester, livre, compte);
-        expect(_page(tester).numero, ici);
-
-        // Ce que dit la carte : la page d'aujourd'hui, et le meme endroit que
-        // pour une place d'aujourd'hui.
-        final List<(String?, String?)> dits = await _cartes(
-          tester,
-          compte,
-          <PlaceLecture>[garde, _arrete(livre, ici)],
-        );
-        expect(
-          dits.first.$1,
-          t.commun.formats.pageSur(
-            page: ici,
-            total: const ReglageLivre().plan(livre).dernier,
-          ),
-        );
-        expect(dits.first.$2, isNotEmpty);
-        expect(dits.first, dits.last);
-      });
-    }
-
-    testWidgets('${livre.name} : relue, la place se garde dans l edition '
-        'd aujourd hui', (WidgetTester tester) async {
-      final FauxMaLecture compte = FauxMaLecture(
-        moi: LectureDe(
-          mode: const ReglageLivre().garde,
-          places: placesDe(<PlaceLecture>[
-            PlaceLecture(
-              ressource: livre.ressourceId,
-              le: DateTime.now().toUtc().subtract(const Duration(hours: 1)),
-              endroit:
-                  '${e.key.name}|${e.key.name}-enfants-h@'
-                  '${e.value.empreintes.first}|2|1|0|0',
-            ),
-          ]),
-        ),
-      );
-      await _ouvrir(tester, livre, compte);
-      await _suivante(tester);
-      await tester.pump(AppDelais.pageLue);
-      await tester.pump(AppDelais.envoiDeLaPlace);
-      await tester.pumpAndSettle();
-      final PlaceLivre neuve = PlaceLivre.depuis(
-        compte.moi.places[livre.ressourceId]!.endroit,
-      )!;
-      expect(neuve.page, e.value.pages[1] + 1);
-      expect(neuve.numero(livre)?.page, e.value.pages[1] + 1);
-      expect(neuve.pages, isNot(contains(e.value.empreintes.first)));
-    });
+        await _suivante(tester);
+        await tester.pump(AppDelais.pageLue);
+        await tester.pump(AppDelais.envoiDeLaPlace);
+        await tester.pumpAndSettle();
+        final PlaceLivre neuve = PlaceLivre.depuis(
+          compte.moi.places[livre.ressourceId]!.endroit,
+        )!;
+        expect(neuve.page, avant.pages[1] + 1);
+        expect(neuve.numero(livre)?.page, avant.pages[1] + 1);
+        expect(neuve.pages, isNot(contains(avant.empreintes.first)));
+      },
+    );
   }
 }

@@ -160,7 +160,7 @@ void main() {
           volet.etat.premier +
           lu
               .chapitres('')
-              .firstWhere((ChapitreLivre c) => c.code == 'L4')
+              .firstWhere((ChapitreLivre c) => c.code == 'L38')
               .page -
           1;
       await _ouvrir(tester, LivreClasse.apprendre, _ecrans[390]!, page: page);

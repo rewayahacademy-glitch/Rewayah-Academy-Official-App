@@ -33,15 +33,18 @@ class BoutonDuSon extends StatelessWidget {
     child: Center(
       child: ListenableBuilder(
         listenable: voix,
-        builder: (BuildContext context, Widget? _) => BoutonIcone(
-          key: cle,
-          icone: voix.coupe ? AppIcons.sonCoupe : AppIcons.audio,
-          libelle: voix.coupe
-              ? t.livresClasse.jeuLettres.remettreSon
-              : t.livresClasse.jeuLettres.couperSon,
-          forme: FormeBoutonIcone.disque,
-          onPress: voix.basculer,
-        ),
+        builder: (BuildContext context, Widget? _) => voix.sansBruit
+            // Chez l'enseignant, micro ouvert : la classe entend, pas lui.
+            ? const SizedBox.shrink()
+            : BoutonIcone(
+                key: cle,
+                icone: voix.coupe ? AppIcons.sonCoupe : AppIcons.audio,
+                libelle: voix.coupe
+                    ? t.livresClasse.jeuLettres.remettreSon
+                    : t.livresClasse.jeuLettres.couperSon,
+                forme: FormeBoutonIcone.disque,
+                onPress: voix.basculer,
+              ),
       ),
     ),
   );

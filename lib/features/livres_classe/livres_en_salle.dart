@@ -18,18 +18,23 @@ import '../../core/capacites/port_enseignants_classe.dart' show GenreClasse;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/catalogue_classe.g.dart'
-    show empreintesDuPlanDAvant, pagesDAvant;
+    show PlanDAvant, pagesDAvant;
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
 import '../../core/livres_classe/place_livre.dart'
-    show EditionsDAvant, EndroitLivre, dansLePlanDuJour, pageDAvant;
+    show
+        EditionsDAvant,
+        EndroitLivre,
+        dansLePlanDuJour,
+        pageDAvant,
+        partieNommee,
+        planDAvant;
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
 import '../../core/tc_bibliotheque/library_resource.dart' show TypeRessource;
 import '../salle_seance/actions_seance.dart' show GesteDocument;
 import '../salle_seance/lecteur_support.dart' show SupportDeSalle;
 import 'acces_livres_classe.dart';
-import 'feuille_a_dire.dart' show aUneFeuilleADire;
 import 'libelles_livre_classe.dart';
 import 'memoire_livres_classe.dart';
 import 'page_livre_classe.dart';
@@ -142,30 +147,29 @@ class SupportLivreClasse extends SupportDeSalle {
   /// qui enseigne aujourd'hui la meme chose.
   static EndroitLivre? endroitDe(String garde) {
     final List<String> p = garde.split('@').last.split('.');
-    final PartieLivre? partie = PartieLivre.values
-        .where((PartieLivre x) => x.name == p.first)
-        .firstOrNull;
     final List<int> n = <int>[
       for (final String x in p.skip(1)) ?int.tryParse(x),
     ];
-    if (partie == null || n.length != 3) return null;
+    if (n.length != 3) return null;
     final LieuLivre lieu = LieuLivre(n[0], n[1], n[2]);
-    return _planDAvant(garde)
-        ? dansLePlanDuJour(partie, lieu)
-        : (partie: partie, lieu: lieu);
+    final PlanDAvant? plan = _planDAvant(garde);
+    final EndroitLivre? la = plan == null
+        ? null
+        : dansLePlanDuJour(plan, p.first, lieu);
+    if (la != null) return la;
+    final PartieLivre? partie = partieNommee(p.first);
+    return partie == null ? null : (partie: partie, lieu: lieu);
   }
 
-  /// Vrai quand [garde] vient d'un livre de l'ancien plan : sa version finit
-  /// par le debut de l'empreinte de chacun de ses fichiers ([versionDe]).
-  static bool _planDAvant(String garde) {
+  /// L'ancien plan d'ou vient [garde] : sa version finit par le debut de
+  /// l'empreinte de chacun de ses fichiers ([versionDe]) ; `null` : elle est
+  /// d'aujourd'hui.
+  static PlanDAvant? _planDAvant(String garde) {
     final String debuts = garde.split('@').first.split('-').last;
-    return <String>[
+    return planDAvant(<String>[
       for (int i = 0; i + 4 <= debuts.length; i += 4)
         debuts.substring(i, i + 4),
-    ].any(
-      <String>{for (final String e in empreintesDuPlanDAvant) e.substring(0, 4)}
-          .contains,
-    );
+    ]);
   }
 
   @override
@@ -264,13 +268,25 @@ const Key cleTailleLivre = ValueKey<String>('livre-salle-taille');
 /// La cle de « A dire » dans la salle.
 const Key cleADireLivre = ValueKey<String>('livre-salle-a-dire');
 
+/// La cle de « Montrer le jeu » dans la salle.
+const Key cleJouerLivre = ValueKey<String>('livre-salle-jouer');
+
 /// Les gestes propres au livre ouvert, dans la salle de l'enseignant : la taille
-/// des mots, et ce qu'il a a dire (la classe ne voit pas cette feuille).
+/// des mots, ce qu'il a a dire (la classe ne voit pas cette feuille), et le jeu de
+/// la page, qu'il montre a la classe.
 List<GesteDocument> gestesDuLivre(
   SupportLivreClasse ouvert, {
   required VoidCallback onTaille,
   required VoidCallback? onADire,
+  VoidCallback? onJouer,
 }) => <GesteDocument>[
+  if (onJouer != null)
+    (
+      cle: cleJouerLivre,
+      icone: AppIcons.reciter,
+      libelle: t.livresClasse.montrerLeJeu,
+      onPress: onJouer,
+    ),
   (
     cle: cleTailleLivre,
     icone: AppIcons.ajusterEcran,
@@ -279,7 +295,7 @@ List<GesteDocument> gestesDuLivre(
         : t.livresClasse.tailleDesMots,
     onPress: onTaille,
   ),
-  if (onADire != null && aUneFeuilleADire(ouvert.livre))
+  if (onADire != null)
     (
       cle: cleADireLivre,
       icone: AppIcons.bulle,

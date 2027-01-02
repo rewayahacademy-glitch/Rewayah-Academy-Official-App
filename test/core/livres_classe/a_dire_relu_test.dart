@@ -23,12 +23,7 @@ Map<String, Object?> _lire(String fichier) =>
 /// Les lignes de chaque lecon, revision et regle du livre, par leur code : un
 /// code n'est qu'a un endroit du livre.
 Map<String, List<String>> _livre() => <String, List<String>>{
-  for (final String partie in <String>[
-    'lettres',
-    'voyelles',
-    'lecture',
-    'sourates',
-  ])
+  for (final String partie in <String>['lettres', 'voyelles', 'lecture'])
     for (final Object? u
         in _lire('$_dossier/$partie.json')['unites']! as List<Object?>)
       if (u
@@ -36,7 +31,7 @@ Map<String, List<String>> _livre() => <String, List<String>>{
             'code': final String code,
             'lignes': final List<Object?> lignes,
           }
-          when RegExp(r'^[LRN]\d+$').hasMatch(code))
+          when RegExp(r'^[LR]\d+$').hasMatch(code))
         code: lignes.cast<String>(),
 };
 
@@ -57,7 +52,7 @@ Set<String> _dites() {
           in (blocs! as List<Object?>)
               .cast<Map<String, Object?>>()) ...<String>{
         for (final Object? ou in bloc['ou']! as List<Object?>)
-          if (RegExp(r'^[LRN]\d+$').hasMatch(ou! as String)) ou as String,
+          if (RegExp(r'^[LR]\d+$').hasMatch(ou! as String)) ou as String,
         for (final Object? note in bloc['notes']! as List<Object?>)
           for (final RegExpMatch m in nommee.allMatches(note! as String))
             '${m[1]!.toLowerCase() == 'leçon' ? 'L' : 'R'}${m[2]}',

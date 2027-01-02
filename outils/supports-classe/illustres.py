@@ -111,55 +111,168 @@ INVOCATIONS = {
     11: ("porte-fermee", "Avant d'entrer aux toilettes, on dit :"), 12: ("porte-ouverte", "En sortant des toilettes, on dit :"), 13: ("maison-sortie", "En sortant de la maison, on dit :"), 14: ("maison-entree", "En rentrant à la maison, on dit :"),
     15: ("mosquee-entree", "En entrant à la mosquée, on dit :"), 16: ("mosquee-sortie", "En sortant de la mosquée, on dit :"),
     17: ("colere", "Quand la colère monte, on dit :"), 18: ("parents", "Pour ses parents, on dit :"), 19: ("livre", "Pour demander le savoir, on dit :"),
+    20: ("iftar", "Quand on rompt le jeûne, on dit :"), 21: ("malade", "Quand on visite un malade, on lui dit :"), 22: ("assemblee", "Avant de se quitter, on dit :"),
+    23: ("matin", "Le matin, on dit :"), 24: ("soir", "Le soir, on dit :"), 25: ("compte", "Le matin et le soir, on dit :"), 26: ("lecteur", "Le matin et le soir, on récite Al-Ikhlâs, Al-Falaq et An-Nâs."), 27: ("matin", "Le matin et le soir, on dit :"), 28: ("soir", "Le soir, on dit :"), 29: ("matin", "Après la prière de l'aube, on dit :"),
+    30: ("matin", "Le matin et le soir, on demande pardon :"), 31: ("matin", "Puis on dit :"), 32: ("soir", "Et l'on termine :"),
+    33: ("pluie", "Quand il pleut, on dit :"), 34: ("voiture", "Puis on dit :"), 35: ("voiture", "Et l'on continue :"), 36: ("malheur", "Quand un malheur arrive, on dit :"),
+    37: ("table-finie", "Après le repas, on peut dire aussi :"),
+    38: ("invites", "Quand on a mangé chez quelqu'un, on dit :"),
+    39: ("colere", "Quand on jeûne et que quelqu'un nous insulte, on dit :"),
+    40: ("amitie", "Quelqu'un nous dit : « Je t'aime pour Allah. » On lui répond :"),
+    41: ("maries", "À quelqu'un qui vient de se marier, on dit :"),
+    42: ("malade", "Pour qu'Allah guérisse un malade, on dit :"),
+    43: ("malade", "Et l'on continue :"),
+    44: ("consoler", "À quelqu'un qui a perdu un proche, on dit :"),
+    45: ("nuit", "On peut dire aussi, une fois couché :"),
+    46: ("nuit", "Et l'on continue :"),
+    47: ("compte", "Avant de dormir, on compte sur ses doigts, et on dit :"),
+    48: ("compte", "Puis on dit :"),
+    49: ("compte", "Et l'on termine :"),
+    50: ("lecteur", "Avant de dormir, on récite Âyat al-Kursî : sourate Al-Baqara, verset 255."),
+    51: ("reve", "Après un mauvais rêve, on crachote trois fois à sa gauche, on change de côté, et on dit :"),
+    52: ("habit", "Quand on s'habille, on dit :"),
+    53: ("habit-neuf", "Quand on met un habit neuf, on dit :"),
+    54: ("habit-neuf", "Et l'on continue :"),
+    55: ("enfants", "Pour qu'Allah protège les enfants, on dit :"),
+    56: ("apres-pluie", "Après la pluie, on dit :"),
+    57: ("vent", "Quand le vent souffle fort, on dit :"),
+    58: ("vent", "Et l'on continue :"),
+    59: ("orage", "Quand il y a du tonnerre, on dit :"),
+    60: ("lune", "Quand on voit la nouvelle lune, on dit :"),
+    61: ("marche", "En entrant au marché, on dit :"),
+    62: ("marche", "Et l'on continue :"),
+    63: ("monter", "En montant dans une voiture, un bus, un avion, on dit :"),
+    64: ("voiture", "Une fois assis, on dit :"),
+    65: ("voiture", "Puis on dit :"),
+    66: ("voiture", "Puis on dit :"),
+    67: ("voiture", "Et l'on termine :"),
+    68: ("valise", "En partant en voyage, on dit trois fois « Allâhu akbar », la parole du véhicule, puis :"),
+    69: ("valise", "Et l'on continue :"),
+    70: ("valise", "Et l'on continue :"),
+    71: ("valise", "Et l'on termine :"),
+    72: ("adieu", "Celui qui part dit à celui qui reste :"),
+    73: ("adieu-reste", "Celui qui reste dit à celui qui part :"),
+    74: ("montee", "En voyage, quand la route monte, on dit :"),
+    75: ("descente", "Quand la route descend, on dit :"),
+    76: ("halte", "Quand on s'installe quelque part, on dit :"),
+    77: ("retour", "Au retour, on redit les paroles du départ. Et l'on ajoute :"),
+    78: ("bonne-nouvelle", "Quand quelque chose nous réjouit, on dit :"),
+    79: ("mauvaise-nouvelle", "Quand quelque chose nous déplaît, on dit :"),
+    80: ("malheur", "Et l'on continue :"),
+    81: ("angoisse", "Quand on est très inquiet, on dit :"),
+    82: ("angoisse", "Puis on dit :"),
+    83: ("angoisse", "Et l'on termine :"),
+    84: ("douleur", "Quand on a mal, on pose la main à l'endroit qui fait mal, et on dit :"),
+    85: ("douleur", "Puis on dit :"),
+    86: ("eprouve", "Quand on voit quelqu'un d'éprouvé, on dit tout bas, sans qu'il l'entende :"),
+    87: ("cimetiere", "Quand on visite un cimetière, on dit :"),
+    88: ("cimetiere", "Et l'on continue :"),
+    89: ("sourire", "On sourit aux gens. Le Prophète ﷺ a dit :"),
+    90: ("bonne-parole", "On parle bien aux gens. Le Prophète ﷺ a dit :"),
+    91: ("verite", "On dit la vérité, même quand on a fait une bêtise. Le Prophète ﷺ a dit :"),
+    92: ("copie", "On ne triche pas, ni à l'école ni au jeu. Le Prophète ﷺ a dit :"),
+    93: ("parents", "On écoute son père et sa mère, et on les aide. Le Prophète ﷺ a dit :"),
+    94: ("petits-grands", "On est doux avec les petits, et on respecte les grands. Le Prophète ﷺ a dit :"),
+    95: ("voisin", "On est bon avec ses voisins, tous ses voisins. Le Prophète ﷺ a dit :"),
+    96: ("partager", "On partage, et on veut le bien des autres. Le Prophète ﷺ a dit :"),
+    97: ("serrer", "On ne se moque pas, on n'insulte pas, on ne frappe pas. Le Prophète ﷺ a dit :"),
+    98: ("douceur", "On est doux avec les gens et avec les animaux. Le Prophète ﷺ a dit :"),
+    99: ("colere", "On retient sa colère. À un homme qui lui demandait un conseil, le Prophète ﷺ a dit :"),
+    100: ("cadeau", "On dit merci à ceux qui nous aident. Le Prophète ﷺ a dit :"),
+    101: ("chemin", "On garde la rue propre, et on enlève ce qui peut faire mal. Le Prophète ﷺ a dit :"),
+    102: ("proprete", "On reste propre : son corps, ses habits, sa chambre. Le Prophète ﷺ a dit :"),
+    103: ("pudeur", "On a de la pudeur : dans ses mots, ses habits, ses gestes. Le Prophète ﷺ a dit :"),
+    104: ("table", "On mange de la main droite, et devant soi. À un enfant, le Prophète ﷺ a dit :"),
+    105: ("lune", "Et l'on termine :"),
 }
+# Combien de fois, et la page qui n'a pas de parole : ses trois sourates sont dans le Mushaf.
+FOIS, SANS_PAROLE = {25: 100, 26: 3, 27: 3, 28: 3, 39: 2, 47: 33, 48: 33, 49: 34, 51: 3, 65: 3, 66: 3, 84: 3, 85: 7}, {26, 50}
 # Trois lectures portent une precision, a dire a part. Aux deux premieres, la forme dite a une femme : son arabe est dans la liste, sous l'autre (« <br>À une femme : »).
 FEMME = "À une femme, on dit :"
 NOTES = {6: (" (à une femme : yarhamuki-llâh)", FEMME), 8: (" (à une femme : jazâki-llâhu khayran)", FEMME), 14: (", puis on salue ceux qui sont là", "Puis on salue ceux qui sont là.")}
 
-# ───────── En attente : l'adhan, l'iqama, la prosternation de recitation ; apres la priere ─────────
-# Demandes par le directeur le 23/12/2026, ecrits dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md`, avec la source de chaque page. RIEN N'ENTRE DANS UN LIVRE AVANT SA RELECTURE :
-# ces pages sont a part (`attente` dans le fichier), et seule sa page de relecture les montre. Relues, elles iront a la fin du livre « La priere », et les pages deja ouvertes garderont leur numero.
-# Les femmes et les filles ne font ni l'adhan ni l'iqama (cheikh Ibn Baz, reponse 3933) ; elles repondent au muezzin : le dernier element d'une page dit ce qui change pour elles.
-DIT = dict(dessin="minaret")
-APPEL = [
-    ("L'adhân", "appel", "L'adhân annonce l'heure de la prière. Debout, face à la qibla, un doigt dans chaque oreille, on appelle à voix haute. On s'arrête après chaque phrase.", None, 0, "Loin d'une mosquée, on le fait chez soi, même seul.", dict(dessin="minaret", geste="L'adhân annonce l'heure de la prière. Ce sont les hommes qui le font. Quand on l'entend, on s'arrête, et on répète chaque phrase.", note="")),
-    ("L'adhân", "appel", "On dit :", "takbir", 4, None, dict(dessin="minaret", geste="Le muezzin dit, et l'on répète :")),
-    ("L'adhân", "appel", "Puis :", "chahada-1", 2, None, DIT),
-    ("L'adhân", "appel", "Puis :", "chahada-2", 2, None, DIT),
-    ("L'adhân", "appel-droite", "On tourne la tête à droite, sans bouger le corps, et on dit :", "hayya-1", 2, None, dict(dessin="minaret", geste="Puis il dit :")),
-    ("L'adhân", "appel-gauche", "Puis la tête à gauche, et on dit :", "hayya-2", 2, None, dict(dessin="minaret", geste="Puis :")),
-    ("L'adhân", "appel", "À l'aube seulement, on ajoute :", "aube", 2, None, dict(dessin="minaret", geste="À l'aube seulement, il ajoute, et l'on répète :")),
-    ("L'adhân", "appel", "De nouveau :", "takbir", 2, None, DIT),
-    ("L'adhân", "appel", "Et l'on termine :", "tahlil", 1, None, dict(dessin="minaret", geste="Et il termine :")),
-    ("Quand on l'entend", "ecoute", "On s'arrête, et on répète chaque phrase après le muezzin. Mais après « Hayya 'ala-s-salâh » et « Hayya 'ala-l-falâh », on dit :", "hawla", 0),
-    ("Quand il est fini", "ecoute", "On prie sur le Prophète ﷺ, comme à la dernière assise de la prière. Puis on dit :", "apres-1", 0),
-    ("Quand il est fini", "ecoute", "Et l'on continue :", "apres-2", 0, "Al-wasîla et al-fadîla : un très haut degré, au Paradis."),
-    ("L'iqâma", "debout", "L'iqâma annonce que la prière va commencer. On la dit debout, plus vite que l'adhân, en s'arrêtant après chaque phrase.", None, 0, None, dict(geste="L'iqâma annonce que la prière va commencer. Ce sont les hommes qui la font. Une femme, une fille, commence sa prière sans adhân ni iqâma.")),
-    ("L'iqâma", "debout", "Une seule phrase est nouvelle :", "iqama", 2, "Quand on l'entend, on la répète."),
-]
-PROSTERNATION = [
-    ("La prosternation de récitation", "lecteur", "Dans quinze versets du Coran, on se prosterne. Dans le Mushaf, ce signe les montre : ۩. Quand on lit un de ces versets, on se prosterne. Quand on écoute quelqu'un le lire, on se prosterne avec lui.", None, 0),
-    ("La prosternation de récitation", "prosterne", "Là où l'on est, assis ou debout, on dit :", "takbir", 0, "Et l'on se prosterne, une seule fois."),
-    ("La prosternation de récitation", "prosterne", "En prosternation, on dit :", "sujud", 3, "Une fois suffit."),
-    ("La prosternation de récitation", "lecteur", "On se relève sans rien dire, et on continue sa lecture.", None, 0, "Pendant la prière, on dit « Allâhu akbar » en se prosternant et en se relevant."),
-    ("La prosternation de récitation", "lecteur", "C'est une sunna : on est récompensé si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, et face à la qibla.", None, 0, None, dict(geste="C'est une sunna : on est récompensée si on la fait, et ne pas la faire n'est pas un péché. C'est mieux avec ses ablutions, face à la qibla, et avec son voile.")),
-]
-# Apres la priere : demande par le pilote le 24/12/2026, ecrit dans `docs/current/SUPPORTS-BIBLIOTHEQUE/APRES-LA-PRIERE.md`. Les paroles les plus courtes de la liste du cheikh Ibn Baz, dans son ordre ; les memes pages pour tous.
-APRES = [
-    ("Après la prière", "assis", "Après le salut de chacune des cinq prières, il est mieux de rester assis, face à la Kaaba. On dit :", "astaghfir", 3, "C'est recommandé, pas obligatoire. La prière est valable sans ces paroles ; avec elles, elle est plus complète."),
-    ("Après la prière", "assis", "Puis :", "paix-1", 0, "« La Paix », As-Salâm, est un nom d'Allah : Il donne la paix, et Il n'a aucun défaut."),
-    ("Après la prière", "assis", "Et l'on continue :", "paix-2", 0),
-    ("Après la prière", "compte", "On compte sur ses doigts, de préférence ceux de la main droite. On dit :", "trente-trois", 33, "Trois paroles, dites 33 fois : cela fait 99."),
-    ("Après la prière", "assis", "Et une fois, pour faire 100 :", "cent-1", 0),
-    ("Après la prière", "assis", "Et l'on continue :", "cent-2", 0),
-    ("Après la prière", "assis", "On récite Al-Ikhlâs, Al-Falaq et An-Nâs, une fois chacune. Après la prière de l'aube et celle du coucher du soleil, trois fois : c'est mieux.", None, 0),
-]
+# ───────── L'adhan, l'iqama, ce qu'on dit apres la priere, la prosternation de recitation ─────────
+# Demandes par le directeur le 23/12/2026, puis le 02/01/2027 (« sujud at-tilawa et l'azan et l'iqama pour la priere doivent etre ajoutes »). Les textes et leurs sources : `APPEL-ET-PROSTERNATION.md`, `APRES-LA-PRIERE.md`.
+# L'appel ouvre le livre, parce qu'on l'entend avant la priere ; ce qu'on dit apres, puis la prosternation de recitation, suivent le salut. Les memes pages pour tous : la premiere dit que ce sont les hommes et les garcons qui appellent
+# (cheikh Ibn Baz, reponse 3933), et toutes parlent de celui qui appelle.
 # L'adhan et l'iqama en entier, dans l'ordre : (la parole, combien de fois). Quinze phrases, onze phrases (reponses 12155 et 13687).
 ADHAN_ENTIER = [("takbir", 4), ("chahada-1", 2), ("chahada-2", 2), ("hayya-1", 2), ("hayya-2", 2), ("takbir", 2), ("tahlil", 1)]
 IQAMA_ENTIERE = [("takbir", 2), ("chahada-1", 1), ("chahada-2", 1), ("hayya-1", 1), ("hayya-2", 1), ("iqama", 2), ("takbir", 2), ("tahlil", 1)]
+LISTES = {"adhan": ADHAN_ENTIER, "iqama": IQAMA_ENTIERE}
+APPEL = [
+    ("L'adhân", "minaret", "L'adhân annonce l'heure de la prière. Quand on l'entend, on s'arrête, et on répète chaque phrase.", None, 0, None, "Un homme ou un garçon appelle, debout, face à la qibla, un doigt dans chaque oreille, à voix haute. Les femmes et les filles n'appellent pas ; elles répètent, comme tous ceux qui entendent."),
+    ("L'adhân", "appel", "Il dit :", "takbir", 4),
+    ("L'adhân", "appel", "Puis il dit :", "chahada-1", 2),
+    ("L'adhân", "appel", "Puis il dit :", "chahada-2", 2),
+    ("L'adhân", "appel-droite", "Il tourne la tête à droite, sans bouger le corps, et dit :", "hayya-1", 2),
+    ("L'adhân", "appel-gauche", "Puis la tête à gauche, et il dit :", "hayya-2", 2),
+    ("L'adhân", "appel", "À l'aube seulement, il ajoute :", "aube", 2),
+    ("L'adhân", "appel", "De nouveau :", "takbir", 2),
+    ("L'adhân", "appel", "Et il termine :", "tahlil", 1),
+    ("L'adhân en entier", "adhan", "Quinze phrases, dans cet ordre.", None, 0),
+    ("Quand on l'entend", "ecoute", "On répète chaque phrase. Mais après « Hayya 'ala-s-salâh » et « Hayya 'ala-l-falâh », on dit :", "hawla", 0),
+    ("Quand il est fini", "ecoute", "On prie sur le Prophète ﷺ, comme à la dernière assise de la prière. Puis on dit :", "apres-1", 0),
+    ("Quand il est fini", "ecoute", "Et l'on continue :", "apres-2", 0, None, "Al-wasîla et al-fadîla : un très haut degré, au Paradis."),
+    ("L'iqâma", "debout", "L'iqâma annonce que la prière va commencer. On la dit debout, plus vite que l'adhân.", None, 0, None, "Une femme, une fille, commence sa prière sans adhân ni iqâma."),
+    ("L'iqâma", "debout", "Une seule phrase est nouvelle :", "iqama", 2),
+    ("L'iqâma en entier", "iqama", "Onze phrases, dans cet ordre.", None, 0),
+]
+# Les paroles les plus courtes de la liste du cheikh Ibn Baz, dans son ordre.
+APRES = [
+    ("Après la prière", "assis", "Après le salut, on reste assis, face à la Kaaba. On dit :", "astaghfir", 3),
+    ("Après la prière", "assis", "Puis :", "paix-1", 0, None, "« La Paix », As-Salâm, est un nom d'Allah."),
+    ("Après la prière", "assis", "Et l'on continue :", "paix-2", 0),
+    ("Après la prière", "compte", "On compte sur ses doigts. On dit :", "trente-trois", 33),
+    ("Après la prière", "assis", "Et une fois, pour faire cent :", "cent-1", 0),
+    ("Après la prière", "assis", "Et l'on continue :", "cent-2", 0),
+    ("Après la prière", "assis", "On récite Al-Ikhlâs, Al-Falaq et An-Nâs, une fois chacune.", None, 0, None, "Après la prière de l'aube et celle du coucher du soleil, trois fois : c'est mieux."),
+]
+PROSTERNATION = [
+    ("La prosternation de récitation", "lecteur", "Dans quinze versets du Coran, on se prosterne. Le Mushaf les montre par ce signe : ۩. Celui qui lit se prosterne, et celui qui l'écoute aussi.", None, 0),
+    ("La prosternation de récitation", "prosterne", "Là où l'on est, assis ou debout, on dit :", "takbir", 0, None, "Et l'on se prosterne, une seule fois."),
+    ("La prosternation de récitation", "prosterne", "En prosternation, on dit :", "sujud", 3, None, "Une fois suffit."),
+    ("La prosternation de récitation", "lecteur", "On se relève sans rien dire, et on continue sa lecture.", None, 0, None, "Pendant la prière, on dit « Allâhu akbar » en se prosternant et en se relevant."),
+    ("La prosternation de récitation", "lecteur", "C'est une sunna : celui qui la fait est récompensé, celui qui la laisse n'a pas de péché. C'est mieux avec ses ablutions, et face à la qibla.", None, 0),
+]
+# Le qunut et l'istikhara (02/01/2027) : `QUNUT-ET-ISTIKHARA.md`. Deux longues paroles, apprises en morceaux.
+QUNUT = [
+    ("Le qunût", "qunut", "Au witr, la dernière prière de la nuit, après la dernière inclinaison, on lève les mains et on dit :", "qunut-1", 0, None, "Recommandé, pas obligatoire."),
+    ("Le qunût", "qunut", "Et l'on continue :", "qunut-2", 0),
+    ("Le qunût", "qunut", "Et l'on continue :", "qunut-3", 0),
+    ("Le qunût", "qunut", "Et l'on continue :", "qunut-4", 0),
+    ("Le qunût", "qunut", "Et l'on termine :", "qunut-5", 0),
+    ("L'istikhâra", "choix", "Quand on hésite devant un choix important, on prie deux unités, en plus des cinq prières. Puis on demande à Allah de choisir pour nous.", None, 0),
+    ("L'istikhâra", "assis", "Après les deux unités, on dit :", "istikhara-1", 0),
+    ("L'istikhâra", "assis", "Et l'on continue :", "istikhara-2", 0),
+    ("L'istikhâra", "assis", "Et l'on continue :", "istikhara-3", 0),
+    ("L'istikhâra", "assis", "Puis :", "istikhara-4", 0, None, "À la place de « hâdha-l-amr », on dit ce qu'on veut faire."),
+    ("L'istikhâra", "assis", "Et l'on continue :", "istikhara-5", 0),
+    ("L'istikhâra", "assis", "Et l'on continue :", "istikhara-6", 0),
+    ("L'istikhâra", "assis", "Puis, en disant encore ce qu'on veut faire :", "istikhara-7", 0),
+    ("L'istikhâra", "assis", "Et, si c'est un mal, on redit :", "istikhara-8", 0),
+    ("L'istikhâra", "assis", "Et l'on continue :", "istikhara-9", 0),
+    ("L'istikhâra", "assis", "Et l'on termine :", "istikhara-10", 0),
+]
+PAROLES_QUNUT = {
+    "qunut-1": ("اللهم اهدني فيمن هديت", [0, 1], "Allâhumma-hdinî fîman hadayt, wa 'âfinî fîman 'âfayt", "Ô Allah, guide-moi parmi ceux que Tu as guidés, préserve-moi parmi ceux que Tu as préservés"),
+    "qunut-2": ("اللهم اهدني فيمن هديت", [2, 3], "wa tawallanî fîman tawallayt, wa bârik lî fîmâ a'tayt", "prends-moi sous Ta garde parmi ceux que Tu as pris sous Ta garde, bénis ce que Tu m'as donné"),
+    "qunut-3": ("اللهم اهدني فيمن هديت", [4, 5], "wa qinî sharra mâ qadayt, innaka taqdî wa lâ yuqdâ 'alayk", "et protège-moi du mal de ce que Tu as décrété. C'est Toi qui décides, et personne ne décide contre Toi"),
+    "qunut-4": ("اللهم اهدني فيمن هديت", [6, 7], "wa innahu lâ yadhillu man wâlayt, wa lâ ya'izzu man 'âdayt", "Celui que Tu protèges n'est jamais humilié, et celui dont Tu es l'ennemi n'est jamais puissant"),
+    "qunut-5": ("اللهم اهدني فيمن هديت", [8], "tabârakta rabbanâ wa ta'âlayt.", "Béni sois-Tu, notre Seigneur, et élevé."),
+    "istikhara-1": ("اللهم اني استخيرك بعلمك", [0, 1], "Allâhumma innî astakhîruka bi'ilmik, wa astaqdiruka biqudratik", "Ô Allah, je Te demande de choisir pour moi, par Ta science ; je Te demande de me donner la force, par Ta puissance"),
+    "istikhara-2": ("اللهم اني استخيرك بعلمك", [2, 3], "wa as-aluka min fadlika-l-'azhîm, fa-innaka taqdiru wa lâ aqdir", "et je Te demande de Ton immense grâce, car Tu peux et je ne peux pas"),
+    "istikhara-3": ("اللهم اني استخيرك بعلمك", [4, 5], "wa ta'lamu wa lâ a'lam, wa anta 'allâmu-l-ghuyûb", "Tu sais et je ne sais pas, et c'est Toi qui connais tout ce qui est caché"),
+    "istikhara-4": ("اللهم اني استخيرك بعلمك", [6], "Allâhumma in kunta ta'lamu anna hâdha-l-amra khayrun lî", "Ô Allah, si Tu sais que cette affaire est un bien pour moi"),
+    "istikhara-5": ("اللهم اني استخيرك بعلمك", [7], "fî dînî wa ma'âshî wa 'âqibati amrî", "dans ma religion, dans ma vie et dans ce qu'elle deviendra"),
+    "istikhara-6": ("اللهم اني استخيرك بعلمك", [8, 9], "fa-qdurhu lî wa yassirhu lî, thumma bârik lî fîh", "alors donne-la-moi, rends-la-moi facile, puis bénis-la pour moi"),
+    "istikhara-7": ("اللهم اني استخيرك بعلمك", [10], "wa in kunta ta'lamu anna hâdha-l-amra sharrun lî", "Et si Tu sais que cette affaire est un mal pour moi"),
+    "istikhara-8": ("اللهم اني استخيرك بعلمك", [11], "fî dînî wa ma'âshî wa 'âqibati amrî", "dans ma religion, dans ma vie et dans ce qu'elle deviendra"),
+    "istikhara-9": ("اللهم اني استخيرك بعلمك", [12], "fa-srifhu 'annî wa-srifnî 'anh", "alors éloigne-la de moi et éloigne-moi d'elle"),
+    "istikhara-10": ("اللهم اني استخيرك بعلمك", [13, 14], "wa-qdur liya-l-khayra haythu kân, thumma ardinî bih.", "donne-moi le bien où qu'il soit, puis fais que j'en sois content."),
+}
 # Les quinze versets : leur place vient du Mushaf de l'application (le signe), comparee ici a la liste de la reponse 19855.
 SOURATES_19855 = [7, 13, 16, 17, 19, 22, 22, 25, 27, 32, 38, 41, 53, 84, 96]
-PAROLES_ATTENTE = {
+PAROLES_APPEL = {
     "chahada-1": ("اشهد ان لا اله الا الله", None), "chahada-2": ("اشهد ان محمدا رسول الله", None), "hayya-1": ("حي علي الصلاه", None), "hayya-2": ("حي علي الفلاح", None), "aube": ("الصلاه خير من النوم", None), "tahlil": ("لا اله الا الله", None),
     "hawla": ("لا حول ولا قوه الا بالله", None), "iqama": ("قد قامت الصلاه", None),
     "apres-1": ("اللهم رب هذه الدعوه التامه", [0], "Allâhumma rabba hâdhihi-d-da'wati-t-tâmmah, wa-s-salâti-l-qâ'imah", "Ô Allah, Seigneur de cet appel parfait et de la prière qui va s'accomplir"),
@@ -254,6 +367,10 @@ def invocations(depot):
         if not m:
             continue
         n, (_, quand, ar, lit, fr, source) = int(m[1]), [x.strip() for x in l.strip().strip("|").split(" | ")]
+        if n in SANS_PAROLE:
+            if ar != "—":
+                raise SystemExit(f"invocation {n} : une parole est arrivee")
+            P.append(dict(moment=moment, dessin=INVOCATIONS[n][0], geste=INVOCATIONS[n][1], **({"fois": FOIS[n]} if n in FOIS else {}))); continue
         ar, _, femme = ar.partition("<br>À une femme : "); (dessin, geste), plus = INVOCATIONS[n], {}
         if n in NOTES:
             entre, note = NOTES[n]
@@ -273,9 +390,9 @@ def invocations(depot):
             if not any(seul(W[i]) == seul(M[0]) and W[i + 1:i + len(M)] == M[1:] for i in range(len(W))):
                 raise SystemExit(f"invocation {n} : ces mots ne sont plus ceux du verset {v[1]}:{v[2]}")
             R[f"inv-{n}"]["coran"] = f"{v[1]}:{v[2]}"
-        P.append(dict(moment=moment, dessin=dessin, geste=geste, parole=f"inv-{n}", **plus))
-    if [p["parole"] for p in P] != [f"inv-{n}" for n in range(1, 20)]:
-        raise SystemExit("la liste des invocations n'a pas ses dix-neuf paroles, dans l'ordre")
+        P.append(dict(moment=moment, dessin=dessin, geste=geste, parole=f"inv-{n}", **({"fois": FOIS[n]} if n in FOIS else {}), **plus))
+    if sorted(int(p["parole"][4:]) for p in P if "parole" in p) != sorted(INVOCATIONS.keys() - SANS_PAROLE) or len(P) != len(INVOCATIONS):
+        raise SystemExit("la liste des invocations n'a pas toutes ses paroles, chacune une fois")
     return R, P
 
 
@@ -295,28 +412,20 @@ def versets_du_signe(depot):
 def main(depot, sortie):
     police = ImageFont.truetype(os.path.join(depot, "assets/fonts/UthmanicHafs-v-3.0.ttf"), 100, layout_engine=ImageFont.Layout.RAQM)
     R = paroles(depot); I, P = invocations(depot); R.update(I)
+    for document, liste, coupees in (("APPEL-ET-PROSTERNATION.md", PAROLES_APPEL, {"apres": 2}), ("APRES-LA-PRIERE.md", PAROLES_APRES, {"paix": 2, "cent": 2}), ("QUNUT-ET-ISTIKHARA.md", PAROLES_QUNUT, {"qunut": 5, "istikhara": 10})):
+        X = paroles(depot, f"docs/current/SUPPORTS-BIBLIOTHEQUE/{document}", liste, coupees); assert not X.keys() & R.keys(); R |= X
     for nom, r in R.items():
         r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()), MOITIES.get(nom, ()))
         for age, (_, X) in r["lignes"].items():
             assert " ".join(" ".join(X).split()) == r["ar"].replace("،", ""), (age, r["ar"])
-    page = lambda T: [dict(moment=m, dessin=d, geste=g, groupe=GROUPES[p.split("-")[0]] if p else 1, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x and x[0] else {}), **({"note": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]
-    livres = dict(ablutions=dict(titre="Les ablutions", pages=page(ABLUTIONS)), priere=dict(titre="La prière", pages=page(PRIERE)), invocations=dict(titre="Les invocations", pages=P))
+    page = lambda T: [dict(moment=m, dessin=d, geste=g, groupe=GROUPES.get(p.split("-")[0], 6) if p else 1, **({"liste": LISTES[d]} if d in LISTES else {}), **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"passage": x[0]} if x and x[0] else {}), **({"note": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]
+    livres = dict(ablutions=dict(titre="Les ablutions", pages=page(ABLUTIONS)), priere=dict(titre="La prière", pages=page([*APPEL, *PRIERE[:-1], *APRES, *PROSTERNATION, *QUNUT, PRIERE[-1]])), invocations=dict(titre="Les invocations", pages=P))
     for L_ in livres.values():
         for x in L_["pages"]:
             assert "parole" not in x or x["parole"] in R, x
-    # En attente de sa relecture : a part, jamais dans un livre.
-    RA = paroles(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/APPEL-ET-PROSTERNATION.md", PAROLES_ATTENTE, {"apres": 2})
-    RB = paroles(depot, "docs/current/SUPPORTS-BIBLIOTHEQUE/APRES-LA-PRIERE.md", PAROLES_APRES, {"paix": 2, "cent": 2}); assert not RB.keys() & (RA.keys() | R.keys()); RA |= RB
-    for nom, r in RA.items():
-        r["lignes"] = composer(r["ar"], police, PAUSES.get(nom, ()), MOITIES.get(nom, ()))
-    pages = lambda T: [dict(moment=m, dessin=d, geste=g, **({"parole": p} if p else {}), **({"fois": f} if f else {}), **({"note": x[0]} if x and x[0] else {}), **({"femme": x[1]} if len(x) > 1 else {})) for m, d, g, p, f, *x in T]
-    P_, PB = pages(APPEL + PROSTERNATION), pages(APRES)
-    for x in P_ + PB:
-        assert "parole" not in x or x["parole"] in RA or x["parole"] in R, x
     signes = [s for s in versets_du_signe(depot)]
     if [s for s, _ in signes] != SOURATES_19855:
         raise SystemExit("les versets de prosternation ne sont plus ceux de la reponse 19855")
-    attente = dict(paroles=RA, pages=P_, adhan=ADHAN_ENTIER, iqama=IQAMA_ENTIERE, versets=signes, apres=PB)
     # En francais, un signe double ne passe jamais seul a la ligne.
     colle = lambda x: re.sub(r" ([:;?!»%])", "\u00a0\\1", x).replace("« ", "«\u00a0")
     for r in R.values():
@@ -328,15 +437,8 @@ def main(depot, sortie):
                 x["passage"] = colle(x["passage"])
             if "note" in x:
                 x["note"] = colle(x["note"])
-    for r in RA.values():
-        r["fr"] = colle(r["fr"])
-    for x in P_ + PB:
-        for z in (x, x.get("femme", {})):
-            for k in ("geste", "note"):
-                if z.get(k):
-                    z[k] = colle(z[k])
-    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, attente=attente, unites=UNITES, en=anglais.ecrire(livres, R, UNITES)), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()), f"; en attente de sa relecture : {len(P_)} et {len(PB)} pages")
+    json.dump(dict(quoi="Les pages illustrees, ecrites par illustres.py : ne pas modifier a la main. Rien n'est juste avant la relecture d'un enseignant.", paroles=R, livres=livres, unites=UNITES, en=anglais.ecrire(livres, R, UNITES)), open(sortie, "w", encoding="utf8"), ensure_ascii=False, indent=1)
+    print(len(R), "paroles ;", " ; ".join(f"{L_['titre']} : {len(L_['pages'])} pages" for L_ in livres.values()))
     if "--voir" in sys.argv:
         for n, r in R.items():
             print(n, *[f"\n   {a} {t} : " + " / ".join(X) for a, (t, X) in r["lignes"].items()])

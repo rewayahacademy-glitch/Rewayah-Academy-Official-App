@@ -742,6 +742,13 @@ SELECT pg_temp.vrai((public.seance_eleves_a_savoir(pg_temp.u('s4')) #>> '{repris
   AND (public.seance_eleves_a_savoir(pg_temp.u('s4')) #>> '{reprise,sourate_ar}') = (SELECT nom_arabe FROM public.sourate WHERE numero = 94),
   '13.2 page 597 : la sourate qu''on y voit en haut');
 RESET ROLE;
+-- L'édition 2 (27100300) s'ajoute : un passage de l'édition 1 se lit toujours, un repère n'existe que dans la sienne.
+SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.passage_reperes WHERE edition = 2 AND famille = 'priere') = 55
+  AND (SELECT pg_catalog.count(*) FROM public.passage_reperes WHERE edition = 2 AND famille = 'invocations') = 36
+  AND NOT EXISTS (SELECT 1 FROM public.passage_reperes WHERE edition = 2 AND famille = 'ablutions')
+  AND EXISTS (SELECT 1 FROM public.passage_reperes WHERE edition = 2 AND famille = 'priere' AND ou = 'adhan')
+  AND NOT EXISTS (SELECT 1 FROM public.passage_reperes WHERE edition = 1 AND famille = 'priere' AND ou = 'adhan'),
+  '13.3 l''édition 2 est là, l''édition 1 n''a pas bougé');
 
 -- ------------------------------------------------------------------
 -- 14. « J'ai révisé », « J'ai rattrapé ce cours »

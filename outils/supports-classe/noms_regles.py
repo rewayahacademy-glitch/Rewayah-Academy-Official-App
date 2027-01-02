@@ -12,7 +12,7 @@ import hashlib, json, os, re, subprocess, sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 FEUILLE = os.path.join(ICI, "../../docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md")
-LIVRES, COMMIT, COMBIEN = ("lettres", "voyelles", "lecture", "sourates"), "4960b6270", 9
+LIVRES, COMMIT, COMBIEN = ("lettres", "voyelles", "lecture"), "4960b6270", 9
 JOURS = re.compile("[^\u0627\u0648]\u0652")  # le soukoun de tous les jours ; dans le Mushaf, ce signe n'est que sur un alif ou un waw qu'on ne dit pas
 
 
@@ -82,7 +82,7 @@ def controler(L):
     F += [f"{livre}, {code}, ligne {ligne} : {nom} n'est pas dans la liste, ou pas a cette place" for livre, code, ligne, nom in sorted(a - veut)]
 
     # Dans la feuille « A dire » : le meme nom, au meme endroit, juste apres son nom francais ; et aucun autre mot dans l'ecriture de tous les jours.
-    parties = {"Les lettres et les voyelles brèves": "lettres", "De l'allongement à la chadda": "voyelles", "Les règles de récitation et l'écriture du Mushaf": "lecture", "Les sourates courtes": "sourates"}
+    parties = {"Les lettres et les voyelles brèves": "lettres", "De l'allongement à la chadda": "voyelles", "Les règles de récitation et l'écriture du Mushaf": "lecture"}
     partie, titre, blocs = None, "", {}
     for l in open(FEUILLE, encoding="utf8"):
         if l.startswith("## "):

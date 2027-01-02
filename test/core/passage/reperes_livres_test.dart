@@ -57,9 +57,8 @@ void main() {
       );
       for (final (String ou, int rangs) in reperes) {
         if (rangs == 1 && vues[ou]!.length > 1) {
-          // Il se prend entier : le tableau des lettres, celui des sourates, un
-          // petit texte.
-          expect(ou, matches(r'^(A|S|T\d+)$'));
+          // Il se prend entier : le tableau des lettres, un petit texte.
+          expect(ou, matches(r'^(A|T\d+)$'));
           continue;
         }
         expect(vues[ou], <int>{for (int i = 1; i <= rangs; i++) i}, reason: ou);
@@ -81,9 +80,15 @@ void main() {
       // parmi les gestes : un travail deja donne s'ouvre sur la page d'avant,
       // la ou elle est aujourd'hui.
       expect(codes.where((String c) => c != sansGeste), gestes);
-      expect(<int>[
-        for (final String ou in gestes) codes.indexOf(ou) + 1,
-      ], pagesDAvant[partie]!.pages);
+      final List<Repere> premiers = reperesDesLivres[livre]!.values.first;
+      final List<int> pagesDAlors = pagesDAvant[partie]!.first.pages;
+      expect(premiers, hasLength(pagesDAlors.length));
+      for (final (int i, (String ou, _)) in premiers.indexed) {
+        expect(codes[pagesDAlors[i] - 1], isNot(sansGeste), reason: ou);
+        if (codes.contains(ou)) {
+          expect(codes.indexOf(ou) + 1, pagesDAlors[i], reason: ou);
+        }
+      }
       expect(moments, hasLength(codes.length));
       expect(detailsDesPages[partie], hasLength(codes.length));
       for (final AgeLivre age in AgeLivre.values) {

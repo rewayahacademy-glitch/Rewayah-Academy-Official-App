@@ -11,6 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/livres_classe/jeu_points_donnees.g.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_lettres.dart';
 import 'package:rewayah_academy/core/livres_classe/voix_du_jeu.g.dart';
+import 'package:rewayah_academy/core/livres_classe/voix_du_jeu_en.g.dart' as en;
+import 'package:rewayah_academy/core/livres_classe/voix_du_jeu_es.g.dart' as es;
+import 'package:rewayah_academy/core/livres_classe/voix_du_jeu_pt.g.dart' as pt;
 
 const String _voix = 'web/supports/voix';
 
@@ -72,6 +75,31 @@ void main() {
       fichiers.add(e.value);
     }
     fichiers.addAll(lettresDites.values);
+    // Les autres langues : leurs phrases se relisent dans
+    // langues_des_pages_test ; ici, leurs fichiers.
+    for (final Map<String, String> v in <Map<String, String>>[
+      en.phrases,
+      es.phrases,
+      pt.phrases,
+    ]) {
+      fichiers.addAll(v.values);
+    }
+    for (final String s in <String>['ablutions', 'priere', 'lettres']) {
+      for (final String l in <String>['en', 'es', 'pt']) {
+        final Object? voix = (jsonDecode(
+          File('web/supports/langues/$s-$l.json').readAsStringSync(),
+        ) as Map<String, Object?>)['voix'];
+        for (final Object? v
+            in ((voix as Map<String, Object?>?) ?? const <String, Object?>{})
+                .values) {
+          final Object? piste = (v! as Map<String, Object?>)['piste'];
+          fichiers.add(
+            ((piste! as Map<String, Object?>)['fichier']! as String)
+                .replaceFirst('voix/', ''),
+          );
+        }
+      }
+    }
   });
 
   test('aucune voix fabriquee ne dit une parole sacree', () {
@@ -87,7 +115,7 @@ void main() {
       expect(lettresDites, contains(l));
     }
     for (final MapEntry<String, String> e in contenuDuJeu.entries) {
-      if (!<String>['L1', 'L2', 'L7', 'L10'].contains(e.key)) continue;
+      if (!<String>['L1', 'L4', 'L7', 'L10'].contains(e.key)) continue;
       for (final String s in e.value.split(' ')) {
         expect(lettresDites, contains(sansVoyelle(s)), reason: '${e.key} $s');
       }

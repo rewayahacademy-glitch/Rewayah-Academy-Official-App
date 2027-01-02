@@ -8,8 +8,8 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 
 | Fichier | Ce que c'est |
 | :--- | :--- |
-| `lettres.json`, `voyelles.json`, `lecture.json`, `sourates.json` | **Les lignes du livre « Apprendre à lire »**, une partie par fichier : 147, 334, 146 et 162. Les trois premiers sont écrits à la main ; le dernier est copié du Mushaf par `sourates.py`. Les mêmes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
-| `illustres.json` (`illustres.py`, `anglais.py`) | **Les trois livres illustrés** : 14 pages pour les ablutions, 27 pour la prière, 19 pour les invocations. La prière et les invocations sont relues par le directeur (23/12/2026) ; les ablutions, pas encore. À part, sous `attente` : 19 pages pour l'adhân, l'iqâma et la prosternation de récitation, dans aucun livre avant sa relecture |
+| `lettres.json`, `voyelles.json`, `lecture.json` | **Les lignes du livre « Apprendre à lire »**, une partie par fichier : 147, 334 et 160, écrites à la main. Les mêmes pour tous les âges, avec le même numéro. **À relire par un enseignant** |
+| `illustres.json` (`illustres.py`, `anglais.py`) | **Les trois livres illustrés** : 14 pages pour les ablutions, 55 pour la prière (adhân, iqâma et prosternation de récitation comprises, directeur, 02/01/2027), 36 pour les invocations. Ce qui date du 23/12/2026 dans la prière et les invocations est relu par le directeur ; les ablutions, et tout ce qui est ajouté le 02/01/2027, pas encore |
 | `passages.json` | **Les passages qu'une page de Juz 'Amma ne coupe jamais** (61), les deux qui peuvent prendre deux pages, ceux laissés tels quels, et une page laissée où elle finit en ligne (`en_ligne`) ; chacun avec sa raison. Le directeur les relit. `rappel` : le verset montré en gris après une coupe ; `false` l'enlève, et aucun mot ne bouge ailleurs |
 | `ouvertures.json` | Les mots de la page qui ouvre Juz 'Amma : ses parts, les consignes à l'élève et à l'enseignant |
 | `structure-<livre>.json`, `pages-davant.js` | **Le plan d'un livre illustré** (24/12/2026) : l'ouverture, l'annonce de chaque partie, sa révision, la pratique complète. Écrit à la main. Le second dit à l'application où se lit maintenant chaque page d'avant |
@@ -20,9 +20,9 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | `progression.py` | **La règle de fer d'« Apprendre à lire »** : aucune page ne montre un signe avant la leçon qui l'apprend. À lancer en premier |
 | `noms-des-regles.json`, `noms_regles.py` | **Les neuf noms arabes des règles**, validés par le directeur le 23/12/2026 : une liste fermée, copiée par programme. `noms_regles.py source` la compare à sa source, signe pour signe, puis vérifie que chaque nom est à sa place, dans les livres et dans la feuille « À dire », et nulle part ailleurs |
 | `echos.py` | Nos phrases et nos petits textes, mot à mot contre le Mushaf : aucune ne reprend une tournure du Coran |
-| `grands_mots.py`, `lettres.py`, `voyelles.py`, `lecture.py`, `sourates.py`, `versets.py`, `regles.py` | **Les autres contrôles.** Chacun relit un livre et s'arrête s'il manque à une règle |
+| `grands_mots.py`, `lettres.py`, `voyelles.py`, `lecture.py`, `versets.py`, `regles.py` | **Les autres contrôles.** Chacun relit un livre et s'arrête s'il manque à une règle |
 | `places.json` | Où retrouver, dans le nouveau plan, une place gardée dans l'ancien. Écrit dans l'application avec le catalogue |
-| `sens.json`, `a_relire.py` | Le sens en français de ce que le nouveau livre ajoute, et la liste que relit le directeur. Un exemple sans sens l'arrête |
+| `sens.json`, `a_relire.py` | **Hors de la chaîne depuis le 02/01/2027** : la liste à relire du 24/12, écrite sur l'ancien plan |
 | `plages.py` | **Hors de la chaîne depuis le 24/12/2026** : il suivait l'ancien plan. À reprendre avec le programme (« Quelle page, à quelle séance », plus bas) |
 | `points.py`, `points.json` | La place des points ronds de chaque lettre et de chaque syllabe, mesurée sur une image. La police n'est ni ouverte ni modifiée |
 | `livres-application.js`, `decrire.js`, `redessiner.js` | **Les livres pour l'application** : chaque page en quelques milliers d'ordres simples (un mot, un trait, un fond), sans image. Le dernier la redessine et la compare à l'original |
@@ -33,10 +33,12 @@ Le cap et l'ordre : `docs/current/SUPPORTS-BIBLIOTHEQUE/LIRE-D-ABORD.md`. **Ce q
 | Pages | 6 à 13 ans | 14 à 17 ans | Adultes |
 | :--- | ---: | ---: | ---: |
 | Juz 'Amma en grands mots, page d'ouverture comprise | 139 | 113 | 75 |
-| Les lettres et les voyelles brèves (chapitre 1) | 32 | 28 | 27 |
-| De l'allongement à la chadda (chapitres 2 à 5) | 79 | 73 | 67 |
-| Les règles de récitation et l'écriture du Mushaf (chapitres 6 et 7) | 42 | 38 | 34 |
-| Les sourates courtes (chapitre 8) | 41 | 37 | 30 |
+| Les lettres et les voyelles brèves (chapitres 1 et 2) | 33 | 29 | 29 |
+| De l'allongement à la chadda (chapitres 3 à 6) | 79 | 73 | 67 |
+| Les règles de récitation et l'écriture du Mushaf (chapitres 7 et 8) | 45 | 40 | 36 |
+| Les ablutions | 22 | 22 | 22 |
+| La prière | 71 | 71 | 71 |
+| Les invocations | 50 | 50 | 50 |
 
 ## Refaire les livres
 
@@ -45,24 +47,22 @@ Dans cet ordre, après toute correction d'une ligne, d'une parole ou d'une règl
 ```
 cd outils/supports-classe
 python3 progression.py && python3 noms_regles.py source && python3 echos.py && python3 versets.py controler      # d'abord le contenu
-python3 sourates.py ecrire
 python3 couts.py ../.. couts.json
-python3 sourates.py marques livres/marques.json
 cd ../supports-vivants && node page/composer.mjs                  # npm ci d'abord ; écrit ../supports-classe/livres
 cd ../supports-classe
 <python avec fontTools> rappels.py ecrire ../.. livres             # le verset montré en gris après une coupe ; puis `controler`
-<python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json lecture.json sourates.json      # la place des points, et chaque rangée d'un verset
+<python avec Pillow, numpy et scipy> points.py ../../assets/fonts/UthmanicHafs-v-3.0.ttf points.json lettres.json voyelles.json lecture.json      # la place des points, et chaque rangée d'un verset
 python3 grands_mots.py ../.. livres && python3 lettres.py controler lettres.json points.json && python3 voyelles.py controler voyelles.json points.json
-python3 lecture.py controler lecture.json points.json && python3 sourates.py controler points.json && python3 versets.py controler
+python3 lecture.py controler lecture.json points.json && python3 versets.py controler
 cd ../supports-vivants && node essais/traits.mjs                  # chaque mot du Mushaf entier : aucun trait n'est possible ailleurs qu'entre deux lettres
 node page/construire.mjs …                                        # la page d'essai (LISEZ-MOI.md de ce dossier)
 node essais/classe.js <adresse de la page>                        # relit chaque page telle qu'elle est dessinée
 node essais/structure.js <adresse de la page>                    # les pages ajoutées aux livres illustrés : rien de plus que ce qui est relu
 cd ../supports-classe
-node livres-application.js <adresse de la page> <application>/web/livres --livre lettres,voyelles,lecture,sourates --catalogue <application>/lib/core/livres_classe/catalogue_classe.g.dart      # sans --livre : tous
+node livres-application.js <adresse de la page> <application>/web/livres --livre lettres,voyelles,lecture --catalogue <application>/lib/core/livres_classe/catalogue_classe.g.dart      # sans --livre : tous
 node pages-davant.js <application>/lib/core/livres_classe/catalogue_classe.g.dart      # où se lit maintenant chaque page d'avant d'un livre illustré
 python3 -I a-dire.py ../../docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md <application>
-python3 -I a_relire.py <application> ../../docs/current/SUPPORTS-BIBLIOTHEQUE/A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md
+node reperes.js <adresse de la page> <application>      # `--nouvelle-edition "pourquoi"` quand une leçon ou un geste change de place
 cd <application> && dart format lib/core/livres_classe/catalogue_classe.g.dart lib/core/livres_classe/feuille_enseignant_donnees.g.dart
 flutter test test/core/livres_classe test/features/livres_classe
 ```
@@ -159,10 +159,17 @@ python3 versets.py controler                              # après toute correct
 d'arrêt (la fin de 12:76, la fin de 33:56) ont laissé la place à deux versets courts, 96:5 et 33:41 (pilote, 25/12/2026) ; `lecture.py` refuse maintenant un verset qui n'est pas entier. La règle a servi avant cela : elle avait trouvé « yakûnu lî », dont le verset dit « comment serait-il pour moi ? » (3:40) ; « iyyâhu ta'budûn », dont le verset dit « si c'est Lui que vous adorez »
 (2:172) ; « na'budu nasta'în », qui sautait « wa iyyâka » (1:5).
 
-## « Apprendre à lire » : les sept premiers chapitres, dans trois fichiers
+## « Apprendre à lire » : huit chapitres, dans trois fichiers
 
 Refait le 24/12/2026 (directeur : « Je veux exactement la même structure que Nourul Bayan »). **L'ordre et ses sources** : `docs/current/SUPPORTS-BIBLIOTHEQUE/STRUCTURE-METHODE-LECTURE-2026-12-24.md`. **Le plan** : `PLAN-APPRENDRE-A-LIRE-2026-12-24.md`, même dossier.
-47 leçons, 11 révisions, 10 petits textes. `lettres.json` : le chapitre 1. `voyelles.json` : les chapitres 2 à 5. `lecture.json` : les chapitres 6 et 7. Les noms des fichiers n'ont pas changé, parce que l'application les connaît.
+**Revu le 02/01/2027** (directeur : « il faut supprimer toute la partie des sourates courtes qu'on va retrouver dans le juz amma dans l'autre livre », « être sûr que les chapitres et les leçons sont classés au bon ordre »). Les sourates courtes ne sont plus dans ce livre : elles se lisent dans « Juz 'Amma en grands mots ». Ce qui a bougé :
+
+- les lettres et les voyelles brèves font deux chapitres, plus un seul ;
+- **la lettre dans le mot est la leçon 2** : l'élève voit les formes d'une lettre avant de lire son premier mot ; les lettres qui se ressemblent viennent après ;
+- les deux pages de règle (allongements longs, noun sans voyelle et tanwin) sont les leçons 38 et 39, à leur place dans les règles de la récitation ;
+- le livre finit sur les lettres qui ouvrent des sourates (leçon 48), puis trois révisions.
+
+48 leçons, 11 révisions, 10 petits textes. `lettres.json` : les chapitres 1 et 2. `voyelles.json` : les chapitres 3 à 6. `lecture.json` : les chapitres 7 et 8. Les noms des fichiers n'ont pas changé, parce que l'application les connaît.
 
 ```
 python3 progression.py                                        # à lancer après toute correction, avant tout le reste
@@ -187,8 +194,8 @@ Une unité, dans le fichier : `seance` (son rang, unique dans la partie), `code`
 - **Un petit texte** : trois à sept phrases, écrites par nous, en arabe simple ; sa page dit « ce n'est pas du Coran ». Aucune tournure du Coran (`echos.py`), aucune invocation, aucun nom d'Allah, aucun prophète, ange ni compagnon.
 - **Avant la leçon 39, un tanwin est toujours lu clair** : les deux signes empilés. Avant la leçon 43, le nom d'Allah n'est pas dans le livre : son lam s'y apprend.
 - **Aucune suite ne sonne mal**, à l'œil ou à l'oreille, en arabe, en français, en anglais ou en wolof, dans une ligne ou d'une ligne à la suivante (`voyelles.py`). Un francophone dit le ghayn comme un « r ».
-- **Les neuf règles du tajwid des bases** (`EVALUATIONS.md`, 4.1 bis) n'ont plus de page à elles dans ces trois fichiers : la méthode n'en a pas. Elles se lisent dans le titre ou le petit titre d'une leçon ; « Les sourates courtes » gardent leurs deux pages de règle.
-- **Leurs neuf noms arabes** (directeur, 23/12/2026 : « Oui, tous ») ont leur champ, `regle`, dans une leçon ou dans un petit titre (`groupes`) : au-dessus du titre de la leçon (37, 38 et 39, et les deux pages de règle), ou à côté d'un petit titre (4, 38, 41 et 43). Toujours dans l'écriture de tous les jours, jamais dans une ligne
+- **Les neuf règles du tajwid des bases** (`EVALUATIONS.md`, 4.1 bis) se lisent dans le titre ou le petit titre d'une leçon du chapitre 7.
+- **Leurs neuf noms arabes** (directeur, 23/12/2026 : « Oui, tous ») ont leur champ, `regle`, dans une leçon ou dans un petit titre (`groupes`) : au-dessus du titre de la leçon (37, 38 et 39), ou à côté d'un petit titre (4, 38, 41 et 43). Toujours dans l'écriture de tous les jours, jamais dans une ligne
   numérotée, une révision ni un petit texte. Un nom est un titre, pas une lecture ; il suit pourtant la règle de fer, comme tous les titres. **Une seule exception, nommée dans `progression.py` et dans l'essai de l'application** : « makhârij al-hurûf », à la leçon 4, porte trois signes que l'élève n'a pas encore appris. Il y est pour l'enseignant.
 - **Un long verset prend plusieurs rangées, et garde un seul numéro de ligne.** Une fin de rangée n'est pas un arrêt, mais un enfant y reprend son souffle : ce qu'il vient de lire, et ce qu'il va lire, ne disent pas autre chose que le Coran. Les endroits sont choisis à la main
   (`COUPES`, dans `lecture.py`), et le programme refuse les mauvais (`mal_coupe`) : sur un « ne … pas », un « si », un petit mot qui attend ; devant un « sauf » ; devant « mâ » ; devant le nom d'Allah (son lam changerait) ; devant un verbe en ٱ ; devant un « la » qui affirme.
@@ -196,45 +203,9 @@ Une unité, dans le fichier : `seance` (son rang, unique dans la partie), `code`
 
 **Ce qu'aucun contrôle ne voit : le sens.** Avant d'ajouter un verset, lire celui d'avant et celui d'après. Avant d'ajouter une phrase, la lire à voix haute.
 
-**Relu ?** L'ancien livre avait été relu par trois agents, ligne par ligne ; ce qu'il en reste ici l'est encore. Ce qui est nouveau est dans la liste du directeur (`A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`). **Un enseignant doit encore tout relire**, et une oreille wolof, poular et hassanophone.
+**Relu ?** L'ancien livre avait été relu par trois agents, ligne par ligne ; ce qu'il en reste ici l'est encore. Ce qui est nouveau est dans la liste du directeur (`A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`). **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »), et une oreille wolof, poular et hassanophone.
 
 Ce que l'enseignant dit, sans rien changer aux pages : `docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md`.
-
-## « Les sourates courtes »
-
-```
-python3 sourates.py ecrire                                   # écrit sourates.json : chaque verset copié du Mushaf ; les deux pages de règle restent comme elles sont
-python3 sourates.py marques livres/marques.json              # ce que les pages surlignent, dans cette partie et dans « Lire dans le Coran »
-python3 sourates.py controler points.json                    # relit les règles ci-dessous, sans rien savoir de la façon dont la partie est écrite
-```
-
-La quatrième et dernière partie d'« Apprendre à lire » : l'étape 4 du programme. L'élève sait lire ; il apprend par cœur les treize sourates d'Al-Masad (111) à Az-Zalzalah (99), en quatorze leçons et sept révisions, dans l'ordre de
-`PROGRAMME-SEANCE-PAR-SEANCE.md`. **Aucun mot n'est tapé ici.** Dans les deux pages de règles, trois lignes ne sont que la fin d'un long verset (11:90, 22:75, 38:30) : la page l'écrit sous le numéro du verset, « la fin du verset » (pilote, 25/12/2026). Leurs numéros continuent ceux du livre : leçons 48 à 61, révisions 12 à 18 (pilote, 25/12/2026) ; la leçon 1 de l'étape 4 du programme est donc la leçon 48 du livre.
-
-- **La page d'une sourate est celle de « Juz 'Amma en grands mots », ligne pour ligne.** On apprend par cœur avec ses yeux aussi : un verset est à la même place dans les deux livres. Al-'Âdiyât s'apprend en deux leçons ; son verset 7 ouvre donc
-  une page, dans les deux livres (`OUVRE`, dans `moteur/composer.ts`).
-- **L'annonce du chapitre** (`annonce`, dans `sourates.json`), comme aux sept autres. Son mot arabe, « سُورَةٌ », est copié du Mushaf (24:1) : `donnees.mjs` refuse un mot qui n'y est pas.
-- **La page d'après montre les dix-sept sourates** des bases, dans l'ordre où on les apprend : l'enseignant en montre une, l'élève la récite. On y revient à la dernière séance.
-- **Un fond de couleur, derrière les lettres, montre où s'entendent les deux dernières règles** : le noun sans voyelle et le tanwin, l'allongement long. Une couleur chacune, dite au bas de la page. Les 42 et 18 endroits que relève `regles.py`,
-  ni plus ni moins. Rien d'autre n'est en couleur.
-- **Une révision par semaine** : des versets entiers, les sourates mélangées. L'élève lit le verset, puis récite la suite. Deux versets d'une même sourate gardent l'ordre du Mushaf (`versets.py`, règle 6). Le programme refuse un verset qui se lirait à deux endroits des dix-sept sourates, un verset qui finit sa sourate, une sourate pas
-  encore apprise, et une page où la suite serait écrite. Un verset ne porte jamais le numéro juste après celui de la ligne d'avant : on croirait une suite. Deux lignes qui se suivent ne sont jamais de la même sourate. La dernière révision a une ligne par sourate.
-- **« Malheur à ceux qui prient » (107:4)** : c'est la fin d'un verset, on peut s'y arrêter ; mais on continue toujours, parce que le verset 5 dit de qui l'on parle ([le cheikh Ibn 'Uthaymîn](https://al-fatawa.com/fatwa/41082) ; les avis des savants
-  sur l'arrêt à cet endroit : [islamweb, 114662](https://islamweb.net/ar/fatwa/114662)). Aucune page ne finit là, et la feuille de l'enseignant le dit.
-
-### Les deux pages de règle (pilote, 23/12/2026, 19 h 51)
-
-L'étape 4 nomme les deux dernières règles des bases : les allongements longs, le jour d'Al-Kâfirûn (`N9`, 11 lignes) ; le noun sans voyelle et le tanwin, le jour d'Al-Fîl (`N8`, 15 lignes). La page de la première suit Al-Kâfirûn, celle de
-la seconde suit Al-Fîl.
-
-- **D'abord les signes, seuls, en colonnes** ; puis chaque cas, sous son petit titre, avec des versets entiers, des fins de verset après un signe d'arrêt, ou deux mots seuls. Tout est pris dans le Mushaf.
-- **L'endroit où la règle s'entend est coloré, derrière les lettres.** Aucun signe n'est ajouté à l'écriture du Coran. Le programme mesure la place dans la police ; un verset ne va jamais à la ligne à cet endroit.
-- **Un verset peut y être plus petit** (jusqu'à trois quarts), s'il ne se coupe nulle part ailleurs : c'est une page de règle, pas une page de lecture.
-- `python3 regles.py` relève les deux règles dans les 17 sourates. Il retrouve la liste du programme (`EVALUATIONS.md`, 4.1 bis), à un mot près : « yamna'oûna » (107:7) y est compté comme un noun sans voyelle, mais ce noun
-  porte une fatha. Le total est de 52, dont 12 « clair », et non de 53 et 13. **Dit au pilote ; ce document n'est pas à nous.**
-
-**Relu le 23/12 par un quatrième agent** : tous les cas étaient justes ; vingt-quatre remarques, suivies. La plus grave : la rangée « un égal, quelqu'un » d'Al-Ikhlâs. Les autres : trois lignes de mots qui faisaient une phrase par hasard ; aucun
-exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait ; quatre phrases des notes de l'enseignant.
 
 ## Les livres illustrés
 
@@ -252,7 +223,7 @@ exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait
 - **Selon l'âge** : la parole est plus ou moins grande, l'homme devient un garçon (sans barbe), la femme une fille ; la lecture en lettres latines et le sens sont cachés aux enfants et aux adolescents, visibles pour les adultes. Le reste est le même.
 - **La formule ﷺ** vient de `UthmanTahaNaskh`, comme les paroles : la police du français ne l'a pas.
 - **Relus le 23/12 par un second agent** : 36 remarques sur les gestes, les dessins et les phrases, corrigées le même jour (les mains sur la poitrine, les pieds dans l'assise, l'index seul, la main droite pour l'eau, les
-  pieds couverts d'une femme…). **Un enseignant doit encore les relire.**
+  pieds couverts d'une femme…). **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »).
 - **Les phrases sont en français et en anglais ; le poular attend** (pilote, 23/12). L'anglais est écrit directement en anglais, à partir du geste et de la source, jamais traduit (`anglais.py`). Les pages, les dessins, les paroles et leur
   lecture en lettres latines ne changent pas ; les deux mots écrits dans un dessin (« gauche », « droit ») changent, eux. Le sens de chaque parole a sa source : la traduction anglaise officielle du livret du cheikh Ibn Baz, celle de « Hisn
   al-Muslim », HadeethEnc, le Coran traduit par le centre Rowwad. `illustres.py` vérifie que les deux langues se suivent page à page ; l'essai refuse un mot français sur une page anglaise.
@@ -267,10 +238,22 @@ exemple devant ي, devant ر, ni de « ou » long ; un surlignage qui débordait
 - **Un dessin peut être montré dans le désordre ; une parole, jamais.** Elle est entière et à sa place, ou cachée (« ? »), et l'élève la dit. Elle est nommée dans le fichier, jamais écrite : la page la prend dans `illustres.json`. Un verset n'entre
   dans aucune révision.
 - **Aucune phrase ajoutée ne dit une règle nouvelle** : seulement ce qu'une page du livre dit déjà. Ce qui manque de fond attend le directeur : `docs/current/SUPPORTS-BIBLIOTHEQUE/`.
+- **Une page annonce une seule chose** (directeur, 02/01/2027 : « moches visuellement trop chargées, je veux d'autres styles ») : le nom de la partie, un dessin ou un mot, une phrase. Les conseils et les questions sont dans la feuille « À dire ».
 - **Tout se fait à voix haute ou avec les mains** : ni case à cocher, ni rond vide, rien qui ressemble à un bouton.
-- **L'anglais est écrit, il n'est pas servi** : il attend sa relecture, comme celui des autres pages (`--langues fr`).
+- **L'anglais est servi depuis le 01/01/2027**, avec l'arabe (« Les cinq langues », plus bas).
 - **Les places gardées** : `avant` dit combien de pages le livre avait, et l'empreinte de ses fichiers d'alors. `pages-davant.js` en tire `pagesDAvant`, à la fin du catalogue : pour chaque ancienne page, la page d'aujourd'hui. `test/core/livres_classe/pages_d_avant_test.dart` la relit sur les fichiers servis.
-- `essais/structure.js` relit chaque page ajoutée, aux trois tailles, dans les deux dessins, avec et sans la lecture, dans les deux langues.
+- `essais/structure.js` relit chaque page ajoutée, aux trois tailles, dans les deux dessins, avec et sans la lecture, dans les cinq langues.
+
+## Les cinq langues (directeur, 01/01 et 02/01/2027)
+
+« La traduction effective des supports : actuellement tout est en français, et rien ne suit la langue de l'app. »
+
+- **Une page se met en place une fois, en français.** Les quatre autres langues écrivent leurs phrases aux mêmes places : même numéro de page, même ligne, même mot du Coran, même dessin. En salle, chacun lit sa langue et le pointeur montre le même endroit. Le détail : `../supports-vivants/moteur/langue.ts`.
+- **Les phrases** : `mots-en.json`, `mots-ar.json`, `mots-es.json`, `mots-pt.json` (pour ces deux dernières, le sens des paroles aussi, sous `sens` ; et, pour l'anglais des livres dessinés, `illustres.json` et `structure-<livre>.json`), rangées sous la phrase française. « À dire » : `a-dire-langues.json`. Elles sont écrites dans la langue, pas traduites. **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »).
+- **Une phrase française ajoutée ou changée** arrête les programmes tant qu'une des quatre autres langues manque, ou ne tient pas à leur place.
+- **Un fichier par langue** (`…-en`, `…-ar`, `…-es`, `…-pt`) : un appareil ne télécharge que la sienne. Ses tables aussi sont à part (`catalogue_<langue>.g.dart`, `reperes_<langue>.g.dart`), lues à la demande par `mots_des_livres.dart` : une langue de plus n'alourdit pas l'application des autres (directeur, 02/01/2027).
+- **En arabe**, la lecture en lettres latines et le sens ne s'écrivent pas : leur place reste vide.
+- **Le piège** : `livres-application.js --catalogue` enlève la table `pagesDAvant` du catalogue. Relancer `pages-davant.js` ensuite, comme dans « Refaire les livres ».
 
 ## Quelle page, à quelle séance
 
@@ -279,7 +262,7 @@ La nouvelle répartition est proposée dans `PLAN-APPRENDRE-A-LIRE-2026-12-24.md
 
 Une page se compte ici depuis le début de sa partie. Dans l'application, les pages d'« Apprendre à lire » se comptent du début à la fin du livre.
 
-**À l'étape des sourates**, rien ne change : la classe ouvre « Les sourates courtes », à la page de la leçon ; à la consolidation, la page de la révision ; et, le jour où une règle reçoit son nom, sa page. Les mêmes versets sont à la même place dans « Juz 'Amma en grands mots ».
+**À l'étape des sourates**, la classe ouvre « Juz 'Amma en grands mots », à la page de la sourate.
 
 ## Des pages en images
 
@@ -289,11 +272,11 @@ NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <do
 
 1200 sur 2040, en webp : pour une vidéo, un document, une relecture. L'application, elle, ne reçoit pas d'image.
 
-**La page de garde**, sur la page d'essai seulement, dit en une phrase ce qui est relu, ou ce qu'aucun enseignant n'a encore relu (pilote, 23/12). Quand c'est relu, la phrase se change dans `outils/supports-vivants/moteur/garde.ts`, et nulle part ailleurs.
+**La page de garde**, sur la page d'essai seulement, dit en une phrase quand le livre a été relu. Quand c'est relu, la phrase se change dans `outils/supports-vivants/moteur/garde.ts`, et nulle part ailleurs.
 
 ## Contrôler
 
 `node outils/supports-vivants/essais/classe.js <adresse de la page>` relit chaque page telle qu'elle est dessinée : chaque mot du Coran, dans l'ordre et au signe près ; chaque verset fermé par son numéro ; des lignes d'un bord à l'autre, sans trait
-trop long ; aucun ي final sans points hors du Coran ; rien qui se touche ; chaque page des livres illustrés, dans les deux langues, avec un dessin assez grand.
+trop long ; aucun ي final sans points hors du Coran ; rien qui se touche ; chaque page des livres, dans les cinq langues, avec un dessin assez grand.
 
 **Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.

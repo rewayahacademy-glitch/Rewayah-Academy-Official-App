@@ -1,0 +1,10 @@
+/* Les autres langues. En arabe, la vraie écriture (Taha) pour tout ce qui se lit, de droite à gauche ; les voyelles ont besoin d'air au-dessus et au-dessous. */
+[data-langue=ar]{--titre:TahaPage,Taha,"DM Sans",serif;--texte:TahaPage,Taha,"Plus Jakarta Sans",serif}
+[data-langue=ar] :is(.bulle .dit,.consigne,.murmure,.depart,.buts,.invoc,.cloture,.attend,.tiroir-m){direction:rtl}
+[data-langue=ar] :is(.latin,h1,b){letter-spacing:0}
+/* La parole est déjà en arabe, et le nom de la sourate aussi : rien à lire une seconde fois. */
+[data-langue=ar] :is(.invoc .tr,.invoc .fr,.liste-m .ar){display:none}
+[data-langue=ar] :is(.bulle .dit,.consigne,.murmure,.depart p,.depart h1,.buts li,.cloture,.attend,.quand-i,.tiroir-m button,.choix){line-height:1.62}
+[data-langue=ar] .liste-m .nb{justify-self:start;margin:0;text-align:right}
+/* Les trois quais : le nom de la lettre et son mot tiennent dans l'arche. */
+[data-langue=ar] .quais .t{font-size:calc(var(--u)*8.5)}[data-langue=ar] .quais .sous{font-size:calc(var(--u)*4)}

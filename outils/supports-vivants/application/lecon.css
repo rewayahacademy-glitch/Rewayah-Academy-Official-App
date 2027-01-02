@@ -6,3 +6,6 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--toile);color:var(--encre);font:500 17px/1.5 var(--texte);-webkit-text-size-adjust:100%}body[data-ton=enfant]{background:var(--violet)}body[data-ton=adolescent]{background:#1C1130}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #fff;outline-offset:3px}[data-ton=adulte] :focus-visible{outline-color:var(--accent)}
 [lang=ar],.ar,.invoc .ar,.invoc [lang=ar]{font-family:Taha,serif;font-weight:400}
+
+/* La consigne se touche : Khadija la redit. */
+.consigne{pointer-events:auto;cursor:pointer}

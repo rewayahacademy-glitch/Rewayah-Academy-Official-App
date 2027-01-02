@@ -15,10 +15,13 @@ import 'package:rewayah_academy/core/livres_classe/feuille_enseignant.dart';
 import 'package:rewayah_academy/core/livres_classe/feuille_enseignant_donnees.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
+import 'package:rewayah_academy/core/passage/reperes_livres.g.dart'
+    show codesDesLecons, momentsDesPages;
 import 'package:rewayah_academy/core/tc_coran/layout_madina_15.dart';
 import 'package:rewayah_academy/core/tc_coran/port_layout_mushaf.dart';
 
-import '../../support/livres_du_site.dart' show fichiersDAvant;
+import '../../support/livres_du_site.dart'
+    show fichiersDAvant, livresAutresLangues;
 import '../../support/mushaf_15l.dart' show layoutMadina15DesTests;
 
 String _chemin(RessourceLivre r) => 'web/${(r.source as SourceWeb).chemin}';
@@ -30,23 +33,6 @@ LivreLu _lire(String nom) => LivreLu.depuisJson(
     ),
   ) as Map<String, Object?>,
 );
-
-/// « Les sourates courtes » avant leur annonce, apres la page des dix-sept
-/// sourates : l'ordre de la table, tel que l'appareil a pu le garder.
-final List<String> _souratesDAvant =
-    'L1 L2 R1 L3 N9 L4 R2 L5 L6 R3 L7 N8 L8 R4 L9 L10 R5 L11 L12 R6 L13 L14 R7'
-        .split(' ');
-
-/// Le meme endroit, avec son numero d'aujourd'hui : les lecons et les revisions
-/// continuent la suite du livre (pilote, 25/12/2026).
-String _numeroDAujourdHui(String code) {
-  final int n = int.parse(code.substring(1));
-  return switch (code[0]) {
-    'L' => 'L${n + 47}',
-    'R' => 'R${n + 11}',
-    _ => code,
-  };
-}
 
 /// Les dix-sept sourates des bases, telles que le vocabulaire de l'academie les
 /// ecrit : « An-Nâs (114) 6 ».
@@ -130,6 +116,7 @@ void main() {
         <String>{
           for (final FichierLivre f in fichiersLivresClasse.values)
             if (f.ressource != null) _chemin(f.ressource!),
+          for (final RessourceLivre r in livresAutresLangues) _chemin(r),
           for (final String f in fichiersDAvant)
             if (f.startsWith('web/livres/classe-')) f,
         },
@@ -211,7 +198,7 @@ void main() {
           for (final (int i, (String titre, _, _)) in table.indexed)
             if (titre.startsWith('Chapitre ')) i,
         ];
-        expect(table.first.$1, 'Avant de commencer');
+        expect(table.first.$1, 'Le livre');
         expect(annonces.first, 1, reason: 'le chapitre 1, puis sa lecon 1');
         expect(annonces, hasLength(8), reason: a.name);
         for (final (int n, int i) in annonces.indexed) {
@@ -243,8 +230,8 @@ void main() {
                 if (c.code case final String code when code.length > 1) code,
           ];
           for (final (String lettre, int combien) in const <(String, int)>[
-            ('L', 61),
-            ('R', 18),
+            ('L', 48),
+            ('R', 11),
           ]) {
             expect(
               <String>[
@@ -259,38 +246,48 @@ void main() {
       },
     );
 
-    // Une place gardee avant le 24/12/2026 dit un rang de l'ancien plan. La
-    // table la mene a la lecon qui enseigne la meme chose ; sans elle, le
-    // lecteur rouvrirait une autre lecon, celle du meme rang.
-    test('une place gardee dans l ancien plan a sa lecon dans le nouveau', () {
-      List<String?> codes(PartieLivre avant) => <String?>[
-        for (final (PartieLivre p, int rang)
-            in placesDuPlanDAvant[avant]!.values)
-          _lire('${p.name}-enfants').chapitres('')[rang - 1].code,
+    // Une place gardee avant dit un rang de l'ancien plan. La table la mene a la
+    // lecon qui enseigne la meme chose ; sans elle, le lecteur rouvrirait une
+    // autre lecon, celle du meme rang.
+    test('une place gardee dans un ancien plan a sa lecon dans le nouveau', () {
+      List<String> ou(PlanDAvant plan, String avant) => <String>[
+        for (final (PartieLivre p, int rang, _) in plan.places[avant]!.values)
+          codesDesLecons[p]![rang - 1],
       ];
-
-      expect(placesDuPlanDAvant.keys, <PartieLivre>[
-        PartieLivre.lettres,
-        PartieLivre.lecture,
-      ]);
       // Tous les rangs que l'ancien livre pouvait garder, sans un oubli.
-      expect(placesDuPlanDAvant[PartieLivre.lettres]!.keys, <int>[
-        for (int n = 1; n <= 25; n++) n,
-      ]);
-      expect(placesDuPlanDAvant[PartieLivre.lecture]!.keys, <int>[
-        for (int n = 1; n <= 15; n++) n,
-      ]);
-      // Tout l'alphabet ; les lettres par leur nom ; la lettre dans le mot ;
-      // celles qui se ressemblent, puis toute l'etape.
-      expect(codes(PartieLivre.lettres), <String>[
+      const List<Map<String, int>> rangs = <Map<String, int>>[
+        <String, int>{'lettres': 25, 'lecture': 17, 'sourates': 24},
+        <String, int>{
+          'lettres': 16,
+          'voyelles': 48,
+          'lecture': 20,
+          'sourates': 25,
+        },
+      ];
+      expect(plansDAvant, hasLength(2));
+      for (final (int i, PlanDAvant plan) in plansDAvant.indexed) {
+        expect(plan.places.keys, rangs[i].keys);
+        for (final MapEntry<String, int> r in rangs[i].entries) {
+          expect(plan.places[r.key]!.keys, <int>[
+            for (int n = 1; n <= r.value; n++) n,
+          ]);
+        }
+        // « Les sourates courtes » ne sont plus dans ce livre : la derniere page
+        // dit ou elles se lisent.
+        expect(ou(plan, 'sourates').toSet(), <String>{'F8'});
+      }
+
+      // Jusqu'au 24/12/2026. Tout l'alphabet ; les lettres par leur nom ; la
+      // lettre dans le mot ; celles qui se ressemblent, puis toute l'etape.
+      expect(ou(plansDAvant.first, 'lettres'), <String>[
         'A',
         for (int n = 2; n <= 22; n++) 'L1',
-        'L3',
-        for (int n = 24; n <= 25; n++) 'L4',
+        'L2',
+        for (int n = 24; n <= 25; n++) 'L3',
       ]);
       // L'article ; les petites lettres ; les signes ; l'arret ; le lam du nom
-      // d'Allah ; les phrases ; les passages.
-      expect(codes(PartieLivre.lecture), <String>[
+      // d'Allah ; les phrases ; les passages ; les deux regles.
+      expect(ou(plansDAvant.first, 'lecture'), <String>[
         for (int n = 1; n <= 3; n++) 'L26',
         'L15',
         for (int n = 5; n <= 6; n++) 'L45',
@@ -298,24 +295,30 @@ void main() {
         for (int n = 10; n <= 12; n++) 'L43',
         'R10',
         for (int n = 14; n <= 15; n++) 'R8',
+        'L38',
+        'L39',
       ]);
-      // « Les sourates courtes » ont gagne leur annonce, en tete, et rien
-      // d'autre : chaque lecon d'avant est au rang d'apres (`dansLePlanDuJour`).
-      expect(
-        <String?>[
-          for (final ChapitreLivre c in _lire('sourates-enfants').chapitres(''))
-            c.code,
-        ],
-        <String?>[null, 'S', ..._souratesDAvant.map(_numeroDAujourdHui)],
-      );
+
+      // Jusqu'au 01/01/2027. La lettre dans le mot est passee devant la fatha :
+      // qui lisait la fatha relit d'abord cette lecon-la, jamais plus loin.
+      expect(ou(plansDAvant.last, 'lettres').take(8), <String>[
+        'O', 'C1', 'L1', 'L2', 'A', 'L2', 'L3', 'L5', //
+      ]);
+      expect(ou(plansDAvant.last, 'voyelles'), <String>[
+        ...codesDesLecons[PartieLivre.voyelles]!,
+      ]);
+
       // Une place gardee par le livre d'aujourd'hui n'est jamais deplacee.
-      expect(
-        empreintesDuPlanDAvant.intersection(<String>{
-          for (final FichierLivre f in fichiersLivresClasse.values)
-            if (f.ressource != null) f.ressource!.empreinte.substring(0, 8),
-        }),
-        isEmpty,
-      );
+      for (final PlanDAvant plan in plansDAvant) {
+        expect(plan.empreintes, hasLength(12));
+        expect(
+          plan.empreintes.intersection(<String>{
+            for (final FichierLivre f in fichiersLivresClasse.values)
+              if (f.ressource != null) f.ressource!.empreinte.substring(0, 8),
+          }),
+          isEmpty,
+        );
+      }
     });
   });
 
@@ -337,15 +340,21 @@ void main() {
     test('chaque endroit existe dans son livre, chaque remarque dit quelque '
         'chose ; rien sur une partie pas encore ouverte', () {
       for (final PartieLivre p in PartieLivre.values) {
-        final FichierLivre? f = fichiersLivresClasse['${p.name}-enfants'];
-        if (feuille.de(p).isEmpty) continue;
-        expect(f?.ressource, isNotNull, reason: p.name);
+        expect(feuille.de(p), isNotEmpty, reason: p.name);
+        final List<String>? moments = momentsDesPages[p];
         final Set<String> endroits = <String>{
           RemarqueEnseignant.partout,
-          for (final ChapitreLivre c in _lire(
-            '${p.name}-enfants',
-          ).chapitres(''))
-            c.code ?? '${c.numero}',
+          // Un chapitre, ou une partie ; la fin d'un livre dessine.
+          for (final String c in codesDesLecons[p] ?? const <String>[]) c,
+          for (int n = 1; n <= 8; n++)
+            if (moments?.any((String m) => m.startsWith('Partie $n')) ?? false)
+              'C$n',
+          if (moments != null) 'E',
+          if (p == PartieLivre.coran)
+            for (final ChapitreLivre c in _lire(
+              '${p.name}-enfants',
+            ).chapitres(''))
+              '${c.numero}',
         };
         for (final RemarqueEnseignant r in feuille.de(p)) {
           expect(endroits, containsAll(r.endroits), reason: r.titre);

@@ -39,13 +39,18 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart'
     show livreLuProvider;
 import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
+import 'package:rewayah_academy/core/passage/reperes_livres.g.dart'
+    show codesDesLecons;
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/reseau/service_reseau.dart'
+    show horsLigneProvider;
 import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
+import 'package:rewayah_academy/core/son_du_jeu/lecteur_du_jeu.dart';
 import 'package:rewayah_academy/core/tc_observation/port_annonce_observation.dart';
 import 'package:rewayah_academy/core/theme/app_delais.dart';
 import 'package:rewayah_academy/core/theme/app_mouvement.dart';
@@ -56,6 +61,8 @@ import 'package:rewayah_academy/core/video/video_session_provider.dart';
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/feuilles_livre_classe.dart';
+import 'package:rewayah_academy/features/livres_classe/jeu_en_salle.dart';
+import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/livres_en_salle.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/mode_du_livre.dart'
@@ -70,6 +77,7 @@ import 'package:rewayah_academy/features/salle_seance/telephone_plein_ecran.dart
 
 import '../../capture/outil_capture.dart';
 import '../../support/captures_livres.dart';
+import '../../support/faux_lecteur_du_jeu.dart';
 import '../../support/harnais.dart';
 import '../../support/livre_partie_fermee.dart';
 import '../../support/livres_du_site.dart';
@@ -215,6 +223,8 @@ Future<FauxMoteurSalle> _monter(
           FauxServiceVideo(acces0: _acces(role)),
         ),
         moteurSalleProvider.overrideWithValue(moteur),
+        horsLigneProvider.overrideWith((Ref _) => Stream<bool>.value(false)),
+        lecteurDuJeuProvider.overrideWithValue(FauxLecteurDuJeu.new),
         servicePresenceProvider.overrideWithValue(
           FauxServicePresence(
             lignes: <PresenceParticipant>[
@@ -296,6 +306,25 @@ Finder _couverture(LivreClasse livre) =>
 Finder _reprendre(LivreClasse livre) =>
     find.byKey(ValueKey<String>('bibliotheque-ouvrir-${livre.ressourceId}'));
 
+/// Le temps passe, image par image : un jeu ne s'arrete pas de bouger.
+Future<void> _images(WidgetTester tester, int ms) async {
+  for (int t = 0; t < ms; t += 50) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// La premiere page de la lecon [code], dans la taille des enfants.
+Future<int> _pageDuJeu(String code) async {
+  const ReglageLivre r = ReglageLivre();
+  final VoletLivre volet = r.plan(LivreClasse.apprendre).volets.first;
+  return (await _lire(volet.fichier))
+          .chapitres(r.version(LivreClasse.apprendre))
+          .firstWhere((ChapitreLivre c) => c.code == code)
+          .page +
+      volet.etat.premier -
+      1;
+}
+
 /// La page du livre a l'ecran.
 PageLivreClasse _page(WidgetTester tester) =>
     tester.widget<PageLivreClasse>(find.byType(PageLivreClasse));
@@ -308,6 +337,7 @@ void main() {
     servirLeTexteDuCoran();
     await chargerPolicesDuDepot();
     await chargerPoliceMadina15();
+    await prechargerLesJeux();
     vraiesCouverturesPourCapturer();
   });
 
@@ -1127,39 +1157,42 @@ void main() {
     // elle s'etait arretee, a son nouveau numero.
     for (final MapEntry<
           PartieLivre,
-          ({Set<String> empreintes, List<int> pages})
+          List<({Set<String> empreintes, List<int> pages})>
         >
         e
         in pagesDAvant.entries) {
-      testWidgets(
-        '${e.key.name} : la Classe rouvre la meme page, a son nouveau '
-        'numero',
-        (WidgetTester tester) async {
-          final LivreClasse livre = LivreClasse.values.singleWhere(
-            (LivreClasse l) => l.parties.contains(e.key),
-          );
-          final int page = e.value.pages.length ~/ 2;
-          final int attendue = e.value.pages[page - 1];
-          final String avant =
-              'enfants-h-${e.value.empreintes.first.substring(0, 4)}';
-          final _Reprise reprise = _Reprise(<String, PageRetenue>{
-            livre.ressourceId: (page: page, version: avant),
-          });
-          final FauxMoteurSalle moteur = await _monter(
-            tester,
-            role: 'teacher',
-            taille: _ordinateur,
-            reprise: reprise,
-          );
-          expect(
-            find.text(t.salle.etagere.reprise(page: attendue)),
-            findsWidgets,
-          );
-          await _toucher(tester, _reprendre(livre));
-          expect(moteur.contenusPresentesDemandes.last.page, attendue);
-          expect(reprise.ecrites.last.page, attendue);
-        },
-      );
+      for (final (int n, ({Set<String> empreintes, List<int> pages}) avant)
+          in e.value.indexed) {
+        testWidgets(
+          '${e.key.name}, edition ${n + 1} : la Classe rouvre la meme page, a son nouveau '
+          'numero',
+          (WidgetTester tester) async {
+            final LivreClasse livre = LivreClasse.values.singleWhere(
+              (LivreClasse l) => l.parties.contains(e.key),
+            );
+            final int page = avant.pages.length ~/ 2;
+            final int attendue = avant.pages[page - 1];
+            final String version =
+                'enfants-h-${avant.empreintes.first.substring(0, 4)}';
+            final _Reprise reprise = _Reprise(<String, PageRetenue>{
+              livre.ressourceId: (page: page, version: version),
+            });
+            final FauxMoteurSalle moteur = await _monter(
+              tester,
+              role: 'teacher',
+              taille: _ordinateur,
+              reprise: reprise,
+            );
+            expect(
+              find.text(t.salle.etagere.reprise(page: attendue)),
+              findsWidgets,
+            );
+            await _toucher(tester, _reprendre(livre));
+            expect(moteur.contenusPresentesDemandes.last.page, attendue);
+            expect(reprise.ecrites.last.page, attendue);
+          },
+        );
+      }
     }
 
     test('une page retenue dans l ancien plan se rouvre a la lecon qui '
@@ -1187,19 +1220,27 @@ void main() {
         expect(lu.chapitres('')[ici.chapitre - 1].code, 'L15');
         expect(ici.debut, 1);
       }
-      // Les sourates courtes ont avance d'un rang, avec les memes versets ; un
-      // livre d'aujourd'hui ne bouge pas.
+      // « Les sourates courtes », de l'un ou l'autre plan, rouvrent la derniere
+      // page du livre, qui dit ou elles se lisent ; un livre d'aujourd'hui ne
+      // bouge pas.
+      final int fin = codesDesLecons[PartieLivre.lecture]!.length;
+      expect(codesDesLecons[PartieLivre.lecture]!.last, 'F8');
       for (final (String garde, PartieLivre partie, List<int> ou)
           in <(String, PartieLivre, List<int>)>[
             (
               'enfants-2dbb488901c5@sourates.6.5.8',
-              PartieLivre.sourates,
-              <int>[7, 5, 8],
+              PartieLivre.lecture,
+              <int>[fin, 1, 1],
             ),
             (
-              '${livre.version}@sourates.6.5.8',
-              PartieLivre.sourates,
-              <int>[6, 5, 8],
+              'enfants-e0be@sourates.6.5.8',
+              PartieLivre.lecture,
+              <int>[fin, 1, 1],
+            ),
+            (
+              'enfants-e0be@voyelles.4.3.6',
+              PartieLivre.voyelles,
+              <int>[4, 3, 6],
             ),
             (
               '${livre.version}@lecture.4.3.6',
@@ -1217,7 +1258,8 @@ void main() {
       }
       // Aucun fichier d'aujourd'hui ne commence comme un fichier d'avant.
       final Set<String> avant = <String>{
-        for (final String e in empreintesDuPlanDAvant) e.substring(0, 4),
+        for (final PlanDAvant p in plansDAvant)
+          for (final String e in p.empreintes) e.substring(0, 4),
       };
       for (final FichierLivre f in fichiersLivresClasse.values) {
         expect(avant, isNot(contains(f.ressource?.empreinte.substring(0, 4))));
@@ -1398,5 +1440,154 @@ void main() {
       );
       expect(tester.takeException(), isNull);
     });
+
+    // Directeur, 02/01/2027 : « L'enseignant aussi doit avoir acces aux jeux
+    // pour montrer aux eleves comment faire ».
+    for (final (String nom, Size taille) in const <(String, Size)>[
+      ('1440', _ordinateur),
+      ('820', Size(820, 1180)),
+      ('390', _telephone),
+    ]) {
+      testWidgets(
+        '« Montrer le jeu », $nom : l enseignant joue a la place de la '
+        'page, la classe le voit ; une autre page le ferme',
+        (WidgetTester tester) async {
+          // Sans la colonne de l'ordinateur, les gestes sont dans le tiroir.
+          final bool telephone = taille != _ordinateur;
+          final FauxMoteurSalle moteur = await _monter(
+            tester,
+            role: 'teacher',
+            taille: taille,
+          );
+          Future<void> tiroir() async {
+            if (!telephone) return;
+            final Finder plus = find.byKey(
+              TelephonePleinEcran.cleCommandesToucher,
+            );
+            if (plus.hitTestable().evaluate().isEmpty) {
+              await tester.tapAt(const Offset(10, 120));
+              await tester.pumpAndSettle();
+            }
+            await tester.tap(plus);
+            await tester.pumpAndSettle();
+          }
+
+          await tiroir();
+          await _toucher(tester, _couverture(LivreClasse.apprendre));
+          // La page qui ouvre le livre : une lecon jouee, qui ne se suit pas.
+          await tiroir();
+          expect(find.byKey(cleJouerLivre), findsNothing);
+          final int page = await _pageDuJeu('L3');
+          await _toucher(
+            tester,
+            find.byKey(
+              telephone
+                  ? const ValueKey<String>('bibliotheque-aller-a')
+                  : TiroirCommandesTelephone.cleAllerA,
+            ),
+          );
+          await _toucher(
+            tester,
+            find.byKey(FeuilleAllerALivre.cleEntree(page)),
+          );
+          ContenuPresente envoye() => moteur.contenusPresentesDemandes.last;
+          expect(envoye().page, page);
+          if (find.byKey(cleJouerLivre).evaluate().isEmpty) await tiroir();
+          await capturerLivre(
+            tester,
+            'salle_${nom}_enseignant_jeu_geste_light',
+          );
+          moteur.donneesPubliees.clear();
+          final Finder jouer = find.byKey(cleJouerLivre);
+          await tester.ensureVisible(jouer);
+          await tester.pumpAndSettle();
+          await tester.tap(jouer);
+          // La police du Coran se lit sur le disque.
+          await tester.pump();
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 200)),
+          );
+          await _images(tester, 1500);
+          expect(find.byKey(cleJeuEnSalle), findsOneWidget);
+          expect(find.byType(PageLivreClasse), findsNothing);
+          // Le tiroir s'est range : on voit le jeu, et son bouton se touche.
+          final Finder vu = find.byKey(JeuPointsPage.vuKey);
+          expect(vu.hitTestable(), findsOneWidget);
+          await capturerLivre(tester, 'salle_${nom}_enseignant_jeu_light');
+          await tester.tap(vu);
+          await _images(tester, 6000);
+          await capturerLivre(
+            tester,
+            'salle_${nom}_enseignant_jeu_suite_light',
+          );
+          expect(tester.takeException(), isNull);
+          final List<PaquetDonnees> paquets = <PaquetDonnees>[
+            ...moteur.donneesPubliees,
+          ];
+          expect(paquets.length, greaterThanOrEqualTo(2));
+          final ContenuPresente montree = envoye();
+
+          // Une autre page : le jeu se ferme, et la classe l'apprend.
+          moteur.donneesPubliees.clear();
+          if (!telephone) {
+            await tester.tap(
+              find.bySemanticsLabel(t.salle.seance.pageSuivante).last,
+            );
+            await _images(tester, 1500);
+            expect(find.byKey(cleJeuEnSalle), findsNothing);
+            expect(_page(tester).numero, page + 1);
+            expect(moteur.donneesPubliees, isNotEmpty);
+          } else {
+            // Glisser un point ne tourne pas la page du livre.
+            await tester.dragFrom(
+              const Offset(300, 420),
+              const Offset(-250, 0),
+            );
+            await _images(tester, 800);
+            expect(envoye().page, page);
+            expect(find.byKey(cleJeuEnSalle), findsOneWidget);
+          }
+
+          // L'eleve : la page, puis le jeu a sa place.
+          final FauxMoteurSalle eleve = await _monter(
+            tester,
+            role: 'student',
+            taille: taille,
+          );
+          eleve.publierContenu(_parLeReseau(montree));
+          await tester.pumpAndSettle();
+          final Rect place = tester.getRect(
+            find.byKey(PageLivreClasse.contenuKey),
+          );
+          for (final PaquetDonnees p in paquets) {
+            eleve.recevoirDonnees(
+              PaquetDonnees(
+                sujet: p.sujet,
+                charge: p.charge,
+                fiable: p.fiable,
+                emetteurIdentite: 't1',
+              ),
+            );
+          }
+          // La police du Coran se lit sur le disque.
+          await tester.pump();
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 200)),
+          );
+          await _images(tester, 3500);
+          expect(find.byKey(cleJeuEnSalle), findsOneWidget);
+          expect(find.byKey(JeuPointsPage.vuKey), findsNothing);
+          expect(find.byKey(JeuPointsPage.retourKey), findsNothing);
+          final Finder video = find.byKey(VignetteAimantee.cle);
+          // Elle s'efface avec les commandes ; visible, elle est hors du jeu.
+          if (video.hitTestable().evaluate().isNotEmpty) {
+            expect(tester.getRect(video).overlaps(place.deflate(4)), isFalse);
+          }
+          await capturerLivre(tester, 'salle_${nom}_eleve_jeu_light');
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox.shrink());
+        },
+      );
+    }
   });
 }

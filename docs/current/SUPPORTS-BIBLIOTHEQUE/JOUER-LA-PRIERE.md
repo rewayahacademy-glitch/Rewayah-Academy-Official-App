@@ -2,7 +2,7 @@
 
 État au 26/12/2026 : écrit et essayé, **pas en ligne**. C'est la leçon de la page « Du cours à la maison ». Elle marche comme celle des ablutions (`JOUER-LES-ABLUTIONS.md`) : même bouton, même écran, mêmes droits. Ici, seulement ce qui lui est propre.
 
-**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; Bilal et Khadija parlent depuis le 31/12/2026 (`JOUER-LE-CHAPITRE-1.md`), sauf les phrases qui portent une parole de la prière ou son sens : elles se lisent ; **le salut final n'a pas de lecteur** : la carte le dit, et l'élève le lit.
+**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases existent en cinq langues depuis le 02/01/2027, relues par l'agent ; Bilal et Khadija parlent depuis le 31/12/2026 (`JOUER-LE-CHAPITRE-1.md`), sauf les phrases qui portent une parole de la prière ou son sens : elles se lisent ; **le salut final n'a pas de lecteur** : la carte le dit, et l'élève le lit.
 
 **Pas encore de version pour les filles et les femmes** : dans le livre, les dessins changent ; ici, c'est toujours Bilal que l'élève mène.
 

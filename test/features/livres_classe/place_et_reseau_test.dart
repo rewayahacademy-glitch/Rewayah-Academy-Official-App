@@ -678,7 +678,7 @@ void main() {
         await _lisait(livre, 5);
         final PlanLivre plan = _enfants.plan(livre);
         final VoletLivre la = plan.volets.firstWhere(
-          (VoletLivre v) => v.partie == PartieLivre.sourates,
+          (VoletLivre v) => v.partie == PartieLivre.lecture,
         );
         // Une page du milieu d'une autre partie.
         final int choisie = (la.etat.premier + la.etat.dernier) ~/ 2;
@@ -1088,7 +1088,7 @@ void main() {
           await tester.pumpWidget(const SizedBox.shrink());
           ouvert.dispose();
         }
-        expect(montrees, greaterThan(80));
+        expect(montrees, greaterThan(70));
         expect(choisies, greaterThan(15));
         expect(rouverts, greaterThan(3));
         expect(sautees, greaterThan(3));

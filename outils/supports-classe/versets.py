@@ -23,7 +23,7 @@ Le programme note de chaque morceau ou il commence et ou il finit. Tous les « m
 import glob, json, os, re, sys, unicodedata
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-LIVRES = ("lettres", "voyelles", "lecture", "sourates")  # les quatre parties du livre de lecture
+LIVRES = ("lettres", "voyelles", "lecture")  # les trois parties du livre de lecture
 ARRETS = set("\u06da\u06d6\u06d7\u06d8")  # jim, sala, qala, mim : la ou le Mushaf de l'application permet, prefere ou demande l'arret. Les trois points vont par deux : on ne s'en sert pas.
 # Les petits mots qui changent le sens de ce qui les suit, compares sans leur signe d'arret, sans madda et sans la chadda d'une liaison (« lla » est « la »). « * » : avec ou sans « et », « alors », « est-ce que » devant.
 DEVANT = ["", "وَ", "فَ", "أَ", "أَفَ", "أَوَ"]

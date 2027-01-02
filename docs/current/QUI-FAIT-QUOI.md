@@ -30,7 +30,7 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | Déplacer un élève d'une classe à l'autre depuis la classe | Projet, « Simplifier l'application » | à ouvrir | Après #1235 |
 | Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Même PR que l'absence côté famille |
 | Téléphone qui ne répond plus en salle ; relire les cours du 2 janvier | Projet, « Tester les séances » | #1241 | Brouillon ; relecture ce soir à 23 h 30 UTC |
-| Supports dans la langue de l'application | Projet | #1237 | Brouillon |
+| Livres et jeux refaits en cinq langues (espagnol et portugais compris), adhân et iqâma, jeux de l'enseignant en salle | Projet | #1237 | Brouillon, à relire par le directeur. `salle_page.dart` : trois petits ajouts (`_montrerLeJeu`, `onJouer`, `jeuDeLaSalleProvider`) |
 
 En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (`402200` et `402300`, installées le 2 janvier à
 7 h 33 UTC et relues conformes).
@@ -40,6 +40,7 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
 | Numéro | Sujet | État |
 | :-- | :-- | :-- |
 | `20261226402500` | Absence annoncée : la famille et l'élève (#1235) | Écrite, essayée, pas installée |
+| `20261227100300` | Repères des livres, édition 2 (#1237) | À installer AVANT la mise en ligne de #1237 |
 | `20261226402600` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
 
 ## Mots entre sessions

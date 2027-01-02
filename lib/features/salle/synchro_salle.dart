@@ -13,6 +13,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Offset;
 
+import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/observabilite/journal_dev.dart';
 import '../../core/observabilite/supervision.dart';
 import '../../core/tc_classe/port_rappel_discret.dart';
@@ -25,6 +26,7 @@ import '../../core/tc_realtime/port_realtime_pedagogique.dart';
 import '../../core/tc_realtime/service_realtime_pedagogique.dart';
 import '../../core/tc_realtime/types_message.dart';
 import '../../core/theme/app_mouvement.dart';
+import '../../core/video/publication_differee.dart' show roleQuiConduit;
 import '../../core/video/video_session_provider.dart';
 import '../salle_seance/relais_salle.dart';
 
@@ -41,6 +43,11 @@ const String typeTableauSalle = 'tc.salle.tableau';
 /// reprend (canal fiable). La charge porte le profil de l'eleve, qui est son
 /// identite dans la salle, et son prenom.
 const String typeParoleSalle = 'tc.salle.parole';
+
+/// Le type du message qui montre un jeu a la classe, a la place de la page du
+/// livre (canal fiable). La charge porte toute la partie depuis son debut, ou
+/// rien : le jeu est ferme.
+const String typeJeuSalle = 'tc.salle.jeu';
 
 /// Ce que fait la synchronisation d'une erreur de l'un de ses flux ([flux] :
 /// pointeur, fiable, page, participants).
@@ -148,23 +155,31 @@ class SynchroSalle {
       _recevoirPointeur(m);
       _recevoirTableau(m);
       _recevoirParole(m);
+      _recevoirJeu(m);
       _recevoirRappel(m);
     }, onError: erreurDe('fiable'));
     if (_peutDiffuser) {
-      _abonnementPage = moteur.contenusPresentes.listen(
-        (ContenuPresente page) => _pagePresentee = page.estRetire ? null : page,
-        onError: erreurDe('page'),
-      );
+      _abonnementPage = moteur.contenusPresentes.listen((ContenuPresente page) {
+        _pagePresentee = page.estRetire ? null : page;
+        // Le livre range, son jeu aussi.
+        if (page.estRetire && jeu.value != null) diffuserJeu(null);
+      }, onError: erreurDe('page'));
       _abonnementArrivees = moteur.participants.listen(
         _accueillir,
         onError: erreurDe('participants'),
       );
     }
+    _abonnementVoix = moteur.participants.listen(
+      _ecouterLesMicros,
+      // Dite une fois : l'enseignant ecoute deja ce flux.
+      onError: _peutDiffuser ? (Object _) {} : erreurDe('participants'),
+    );
   }
 
   final VideoSessionProvider _moteur;
   StreamSubscription<ContenuPresente>? _abonnementPage;
   StreamSubscription<List<ParticipantSalle>>? _abonnementArrivees;
+  late final StreamSubscription<List<ParticipantSalle>> _abonnementVoix;
 
   /// La page que l'enseignant presente (il la lit par le meme flux que la
   /// classe), ou `null`.
@@ -211,6 +226,9 @@ class SynchroSalle {
     }
     if (_tableauDiffuse) diffuserTableau(ouvert: true);
     if (parole.value case final ParoleSalle p) diffuserParole(p);
+    // Ferme aussi : l'enseignant qui a recharge sa page n'a plus de jeu, et la
+    // classe ne doit pas rester sur le sien.
+    diffuserJeu(jeu.value);
     for (final AnnotationLayer couche in depot.couches.toList()) {
       for (final TraitVectoriel trait in couche.traits) {
         diffuser!(
@@ -302,6 +320,62 @@ class SynchroSalle {
           .catchError((Object e) => journalDev('parole non diffusee : $e')),
     );
   }
+
+  /// Le jeu que l'enseignant montre, chez tous, ou `null`.
+  final ValueNotifier<PartieEnSalle?> jeu = ValueNotifier<PartieEnSalle?>(null);
+
+  void _recevoirJeu(MessagePedagogique message) {
+    if (message.type != typeJeuSalle ||
+        message.emetteurProfilId == profilLocalId) {
+      return;
+    }
+    jeu.value = PartieEnSalle.depuisJson(message.charge);
+  }
+
+  /// Montre une partie a la classe, dit ou elle en est, ou la ferme avec `null`
+  /// (enseignant).
+  void diffuserJeu(PartieEnSalle? partie) {
+    if (!_peutDiffuser) return;
+    jeu.value = partie;
+    unawaited(
+      _realtime
+          .emettre(
+            MessagePedagogique(
+              type: typeJeuSalle,
+              sessionId: sessionId,
+              emetteurProfilId: profilLocalId,
+              charge: partie?.json ?? const <String, dynamic>{},
+              emisLeUtc: DateTime.now().toUtc(),
+            ),
+            canal: CanalFiabilite.fiable,
+          )
+          .catchError((Object e) => journalDev('jeu non diffuse : $e')),
+    );
+  }
+
+  /// Vrai pendant que celui qui conduit la seance parle (directeur, 02/01/2027 :
+  /// « le chevauchement entre les paroles des 2 personnages [...] et la parole du
+  /// prof ») : les personnages du jeu se taisent sur chaque appareil.
+  final ValueNotifier<bool> professeurParle = ValueNotifier<bool>(false);
+
+  /// Vrai quand le micro de cet appareil est ouvert.
+  final ValueNotifier<bool> monMicro = ValueNotifier<bool>(false);
+
+  void _ecouterLesMicros(List<ParticipantSalle> liste) {
+    professeurParle.value = liste.any(
+      (ParticipantSalle p) => p.role == roleQuiConduit && p.micro && p.parle,
+    );
+    monMicro.value = liste.any((ParticipantSalle p) => p.estLocal && p.micro);
+  }
+
+  /// Ce que la salle donne au jeu : la partie, le droit de la mener, et qui
+  /// parle.
+  late final JeuDeLaSalle jeuDeLaSalle = JeuDeLaSalle(
+    partie: jeu,
+    mener: _peutDiffuser ? diffuserJeu : null,
+    professeurParle: professeurParle,
+    micOuvert: _peutDiffuser ? monMicro : null,
+  );
 
   /// Le rappel discret : le nombre de rappels recus par cet appareil. Le paquet
   /// est adresse au seul eleve vise (`emettreCible`) : le recevoir, c'est etre
@@ -488,11 +562,15 @@ class SynchroSalle {
       _abonnementTableau.cancel(),
       ?_abonnementPage?.cancel(),
       ?_abonnementArrivees?.cancel(),
+      _abonnementVoix.cancel(),
       _reception.liberer(),
     ];
     pointeurDistant.dispose();
     tableauOuvert.dispose();
     parole.dispose();
+    jeu.dispose();
+    professeurParle.dispose();
+    monMicro.dispose();
     rappelsRecus.dispose();
     await Future.wait(fins);
     await _transport.liberer();

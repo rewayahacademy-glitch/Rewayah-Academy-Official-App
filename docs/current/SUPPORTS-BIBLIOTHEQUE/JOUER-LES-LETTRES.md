@@ -2,7 +2,7 @@
 
 État au 26/12/2026 : écrite et essayée, **elle a son bouton depuis le 31/12/2026** (avant : aucun). C'est la leçon de la page « Du cours à la maison » (directeur, 22/12/2026 : « J'adore, il faut juste pousser à fond cette gamification »). Elle marche comme celle des ablutions (`JOUER-LES-ABLUTIONS.md`) : même écran, mêmes règles du son. Ici, seulement ce qui lui est propre.
 
-**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases sont en français seulement ; Bilal et Khadija parlent depuis le 31/12/2026 (`JOUER-LE-CHAPITRE-1.md`) ; **ses six mots n'ont pas de lecteur** (باب، تمر، ثلج…) : la leçon le dit, et l'enseignant peut les lire.
+**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant ne l'a jouée d'un bout à l'autre ; les phrases existent en cinq langues depuis le 02/01/2027, relues par l'agent ; Bilal et Khadija parlent depuis le 31/12/2026 (`JOUER-LE-CHAPITRE-1.md`) ; **ses six mots n'ont pas de lecteur** (باب، تمر، ثلج…) : la leçon le dit, et l'enseignant peut les lire.
 
 ## Où elle s'ouvre
 
@@ -50,6 +50,6 @@ Cette leçon a pris le plus de temps parce que tout y était à dessiner. Pour c
 2. **une histoire** : trois scénarios, un par âge (trois cents phrases pour cette leçon), relus phrase à phrase ;
 3. **des voix** : les vingt-huit lettres ont déjà Rima Bitar ; les mots attendent une voix humaine, et le mot du Coran se choisit dans le Moushaf, avec le passage du cheikh al-Minshâwî.
 
-Aucune autre n'est commencée : le directeur décide (pilote, 26/12/2026).
+Les vingt-huit lettres ont leur jeu dans l'application depuis le 02/01/2027 : `LES-28-LETTRES.md`.
 
 Les images : `docs/current/captures/E2E/JOUER-LES-LETTRES/`.

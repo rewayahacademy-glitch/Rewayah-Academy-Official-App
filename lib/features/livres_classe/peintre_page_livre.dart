@@ -17,7 +17,12 @@ class PeintrePageLivre extends CustomPainter {
     required this.page,
     required this.textes,
     this.sombre = false,
+    this.polices = 0,
   });
+
+  /// Combien de polices sont arrivees depuis que la page est a l'ecran : une de
+  /// plus, elle se repeint.
+  final int polices;
 
   /// Vrai sur un ecran sombre ([LivreLu.sombres]).
   final bool sombre;
@@ -45,7 +50,8 @@ class PeintrePageLivre extends CustomPainter {
   bool shouldRepaint(PeintrePageLivre ancien) =>
       !identical(ancien.page, page) ||
       !identical(ancien.livre, livre) ||
-      ancien.sombre != sombre;
+      ancien.sombre != sombre ||
+      ancien.polices != polices;
 
   late final List<Color> _couleurs = livre.couleursDe(sombre: sombre);
 
@@ -202,6 +208,7 @@ class TextesPageLivre {
     'Taha' => AppFontFamily.arabeDocument,
     'DM Sans' => AppFontFamily.titre,
     'Plus Jakarta Sans' => AppFontFamily.corps,
+    'Noto Sans Arabic' => AppFontFamily.arabeInterface,
     _ => throw FormatException('police inconnue : $police'),
   };
 
@@ -238,7 +245,8 @@ class TextesPageLivre {
     final String police = famille(livre.polices[s.police]);
     final bool arabe =
         police == AppFontFamily.arabeMushaf ||
-        police == AppFontFamily.arabeDocument;
+        police == AppFontFamily.arabeDocument ||
+        police == AppFontFamily.arabeInterface;
     return TextPainter(
       text: TextSpan(
         text: texte,

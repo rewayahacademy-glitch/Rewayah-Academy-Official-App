@@ -3,9 +3,11 @@
  * seule parole à dire. Le déroulé est celui du cheikh Ibn Baz (livret « La description de la prière du Prophète ﷺ »). Pendant les positions, personne ne plaisante.
  */
 import { chaque, el, promesse, Pt, Ressort, svg } from "../../moteur/base";
-import type { NomParole } from "../../moteur/paroles";
+import { arabeEcrit } from "../../moteur/invocation";
+import { NomParole, PAROLES } from "../../moteur/paroles";
 import { Corps, Monde } from "../../moteur/scene";
 import { arche, But, Support } from "../../moteur/support";
+import { lecteur } from "../../moteur/sons";
 import { bruit, souffle } from "../../moteur/voix";
 import { Mushaf } from "../coran/mushaf";
 import { dessinCorps, enChemin, NomPosition, points, Position, POSITIONS } from "./corps";
@@ -53,20 +55,27 @@ export class Priere extends Support {
   protected async scene(i: number) { return [this.debout, this.incline, this.redresse, this.prosterne, this.assis, this.salut, this.ordre][i].call(this); }
 
   /** L'élève prend la tête (ou les mains) et la mène d'une position à l'autre. S'il lâche trop tôt, on l'attend, sans le presser. */
-  private async mener(L: NomPosition[], quoi: "tete" | "main", o: { tu: string; vous: string; trop?: () => void; duree?: number }) {
+  private async mener(L: NomPosition[], quoi: "tete" | "main", o: { tu: string; vous: string; trop?: () => void; duree?: number; /** Cette position se prend en disant le takbir. */ takbir?: boolean }) {
     const m = this.monde, F = this.F, N = 90; F.va(L); F.c.vers({ k: 1, x: 500, y: 500 }); const pt = (s: number): Pt => { const q = points(enChemin(L, s))[quoi]; return quoi === "main" ? { x: q.x + 16, y: q.y } : q; };
     // Le doigt avance sur la distance, pas sur le temps : là où la tête ne bouge presque pas (les mains se lèvent), le corps continue tout seul.
     const fin0 = Array.from({ length: 361 }, (_, i) => pt(i / 360)), long = [0]; for (let i = 1; i <= 360; i++) long.push(long[i - 1] + Math.hypot(fin0[i].x - fin0[i - 1].x, fin0[i].y - fin0[i - 1].y) + 0.02); const S = Array.from({ length: N + 1 }, (_, i) => { const d = (long[360] * i) / N; let j = 0; while (j < 360 && long[j] < d) j++; return j / 360; }), P = S.map(pt);
     const g = svg("g", { class: "apparait" }, m.devant), fil = svg("path", { d: "M" + P.map((q) => `${q.x.toFixed(0)} ${q.y.toFixed(0)}`).join(" L "), fill: "none", stroke: m.theme.accent, "stroke-width": 9, "stroke-dasharray": "2 25", "stroke-linecap": "round", class: "marche" }, g), but = svg("circle", { cx: P[N].x, cy: P[N].y, r: 34, fill: "none", stroke: m.theme.accent, "stroke-width": 8, "stroke-dasharray": "5 14", "stroke-linecap": "round", class: "cible" }, g), rond = svg("g", {}, g); svg("circle", { r: 62, fill: m.theme.accent, opacity: 0.24 }, rond); svg("circle", { r: 22, fill: "#fff", stroke: m.theme.accent, "stroke-width": 9 }, rond); void fil; void but;
     const suit = chaque((t) => { const q = pt(F.s.x); rond.setAttribute("transform", `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${(1 + 0.06 * Math.sin(t * 5)).toFixed(3)})`); }); this.e.apres(() => { suit(); g.remove(); });
     this.consigne(o.tu, o.vous); this.guide(() => ["glisser", P.filter((_, i) => i % 15 === 0)], 1.4);
-    const { p, ok } = promesse(); let tient = false, s = 0, dit = 0;
+    const { p, ok } = promesse(), pris = promesse(), tak = o.takbir ? this.takbir(pris.p) : Promise.resolve(); tak.catch(() => {}); let tient = false, s = 0, dit = 0;
     const lache = m.prise(this.e, {
-      bas: (q) => { const c = pt(F.s.x); if (Math.hypot(q.x - c.x, q.y - c.y) > 190) return; tient = true; s = S.findIndex((v) => v >= F.s.x - 0.002); if (s < 0) s = 0; F.s.w = 20; bruit("appui-1", 0.7); return true; },
+      bas: (q) => { const c = pt(F.s.x); if (Math.hypot(q.x - c.x, q.y - c.y) > 190) return; tient = true; pris.ok(); s = S.findIndex((v) => v >= F.s.x - 0.002); if (s < 0) s = 0; F.s.w = 20; bruit("appui-1", 0.7); return true; },
       bouge: (q) => { if (!tient) return; let best = s, dm = 210; for (let i = Math.max(0, s - 14); i <= Math.min(N, s + 16); i++) { const d = Math.hypot(P[i].x - q.x, P[i].y - q.y); if (d < dm) { dm = d; best = i; } } s = best; F.s.c = S[s]; if (s >= N - 4) { tient = false; lache(); F.s.w = 14; F.s.c = 1; ok(); } },
       haut: () => { if (!tient) return; tient = false; F.s.w = 6; F.s.c = 0; if (s > N * 0.25) { this.presses++; if (dit++ < 2) o.trop?.(); } },
     });
     await this.e.attend(p); this.guide(null); this.consigne(null); suit(); g.remove(); souffle(0.05, 0.5, 400, 700); bruit("pose-3", 0.8); await this.e.pause(0.3);
+    // Son geste est fait ; l'explication, elle, va au bout avant que la carte d'après n'arrive.
+    await tak; await this.T.silence(this.e, 9);
+  }
+  /** Le takbir d'un changement de position : le récitateur le dit quand le corps bouge, dès que l'explication est finie ; il s'écrit en même temps. */
+  private async takbir(pris: Promise<void>) {
+    await this.e.attend(pris); await this.T.silence(this.e, 9); const s = lecteur.dire("p-takbir", 0, 1, PAROLES.takbir.ar.split(" ")); if (!s) return;
+    const t = el("p", "but-dit appui"); t.append(arabeEcrit(PAROLES.takbir.ar)); this.mains.append(t); this.e.apres(() => t.remove()); await this.e.pause(s.d + 0.25); t.remove();
   }
   /** Les paroles arrivent : la carte prend la place, avec la position dessinée dans un coin ; l'élève la garde aussi longtemps qu'il veut. */
   private async dire(nom: NomParole, fois?: number, image: string | undefined = dessinCorps(this.F.position(), this.F.face.x)) { this.F.c.vers({ o: 0 }); await this.e.pause(0.14); await this.parole(nom, { fois, ...(image ? { image } : {}) }); this.F.c.vers({ o: 1, k: 1, y: 500 }); await this.e.pause(0.15); }
@@ -84,7 +93,7 @@ export class Priere extends Support {
   }
 
   // ═════════ 1. L'inclinaison ═════════
-  private async incline() { this.lance("pe10", "pa04", "pd04"); await this.mener(["poitrine", "mains", "incline"], "tete", { tu: "Glisse, et incline-le jusqu'au bout.", vous: "Glissez, et inclinez-le jusqu'au bout.", trop: () => void this.reagit("pe12", "pa16", "pd17", this.enfant ? {} : { seg: this.vous ? 1 : 0 }) }); this.monde.rond(points(this.F.position(1)).epaule, this.monde.theme.accent, 60, 200); this.lance("pe11", null, null); await this.dire("ruku"); }
+  private async incline() { this.lance("pe10", "pa04", "pd04"); await this.mener(["poitrine", "mains", "incline"], "tete", { takbir: true, tu: "Glisse, et incline-le jusqu'au bout.", vous: "Glissez, et inclinez-le jusqu'au bout.", trop: () => void this.reagit("pe12", "pa16", "pd17", this.enfant ? {} : { seg: this.vous ? 1 : 0 }) }); this.monde.rond(points(this.F.position(1)).epaule, this.monde.theme.accent, 60, 200); this.lance("pe11", null, null); await this.dire("ruku"); }
 
   // ═════════ 2. Le redressement ═════════
   private async redresse() {
@@ -95,7 +104,7 @@ export class Priere extends Support {
 
   // ═════════ 3. La prosternation : sept appuis ═════════
   private async prosterne() {
-    const m = this.monde, F = this.F; this.lance("pe20", "pa06", "pd06"); await this.mener(["accroupi", "genoux", "prosterne"], "tete", { tu: "Accompagne-le jusqu'au sol.", vous: "Accompagnez-le jusqu'au sol.", trop: () => void this.reagit("pe37", "pa16", "pd17", { seg: this.enfant ? 2 : 3 }) });
+    const m = this.monde, F = this.F; this.lance("pe20", "pa06", "pd06"); await this.mener(["accroupi", "genoux", "prosterne"], "tete", { takbir: true, tu: "Accompagne-le jusqu'au sol.", vous: "Accompagnez-le jusqu'au sol.", trop: () => void this.reagit("pe37", "pa16", "pd17", { seg: this.enfant ? 2 : 3 }) });
     // Le front avec le nez, les deux mains, les deux genoux, le bout des deux pieds.
     const Z = [{ x: 846, y: 836, r: 74, n: 1, t: "le front, avec le nez" }, { x: 742, y: 850, r: 56, n: 2, t: "les deux mains" }, { x: 590, y: 834, r: 64, n: 2, t: "les deux genoux" }, { x: 446, y: 846, r: 60, n: 2, t: "le bout des deux pieds" }], g = svg("g", {}, m.devant), pastilles = Array.from({ length: 7 }, (_, i) => svg("circle", { cx: 800 - i * 100, cy: 210, r: 30, fill: "none", stroke: m.theme.accent, "stroke-width": 8, class: "perle" }, g)); this.e.apres(() => g.remove()); const nom = el("p", "but-dit appui", ""); this.mains.append(nom); this.e.apres(() => nom.remove());
     this.consigne("Trouve les sept appuis : touche-les.", "Touchez les sept appuis."); this.guide(() => { const z = Z.find((q) => !(q as { f?: boolean }).f); return z ? ["toucher", [z]] : null; }, 4); let n = 0, k = 0;
@@ -105,8 +114,8 @@ export class Priere extends Support {
 
   // ═════════ 4. L'assise, puis la seconde prosternation ═════════
   private async assis() {
-    this.lance("pe24", "pa07", "pd07"); await this.mener(["prosterne", "assis"], "tete", { tu: "Fais-le asseoir.", vous: "Faites-le asseoir." }); await this.dire("pardon");
-    this.lance("pe25", null, null); await this.mener(["assis", "prosterne"], "tete", { tu: "Et une deuxième prosternation.", vous: "Et une seconde prosternation." }); await this.dire("sujud"); await this.but(1, this.presses < 7); this.F.va(["prosterne", "assis"]); this.F.c.vers({ o: 1 }); this.F.s.w = 6; this.F.s.c = 1; await this.e.pause(0.9);
+    this.lance("pe24", "pa07", "pd07"); await this.mener(["prosterne", "assis"], "tete", { takbir: true, tu: "Fais-le asseoir.", vous: "Faites-le asseoir." }); await this.dire("pardon");
+    this.lance("pe25", null, null); await this.mener(["assis", "prosterne"], "tete", { takbir: true, tu: "Et une deuxième prosternation.", vous: "Et une seconde prosternation." }); await this.dire("sujud"); await this.but(1, this.presses < 7); this.F.va(["prosterne", "assis"]); this.F.c.vers({ o: 1 }); this.F.s.w = 6; this.F.s.c = 1; await this.e.pause(0.9);
   }
 
   // ═════════ 5. Le salut ═════════
@@ -137,7 +146,7 @@ export class Priere extends Support {
         // Les deux prosternations se ressemblent : l'une vaut l'autre.
         if (x.g !== n && L[x.g].d === L[n].d) { la().g = x.g; x.g = n; }
         if (x.g !== n) { faux++; this.ordreFaux++; x.c.refuse(); this.reagit(faux % 2 ? "pe35" : "pe36", "pa14", "pd15"); if (faux > 1) la().c.bondit(1); return true; }
-        const p = places[n]; x.mise = true; x.c.vers({ x: p.x.c, y: p.y.c, k: 0.52 }, 15, 0.75); m.corps.appendChild(x.c.g); bruit("pose-1", 1.2); m.eclat({ x: p.x.c, y: 130 }, 5, undefined, 0.6); const dit = L[n++].n; this.consigne(n === N ? null : n === N - 1 ? `${dit}. Et à la fin, après le tachahhoud\u00a0?` : `${dit}. Et\u00a0après\u00a0?`); if (n === N) { lache(); ok(); } return true;
+        const p = places[n]; x.mise = true; x.c.vers({ x: p.x.c, y: p.y.c, k: 0.52 }, 15, 0.75); m.corps.appendChild(x.c.g); bruit("pose-1", 1.2); m.eclat({ x: p.x.c, y: 130 }, 5, undefined, 0.6); const dit = L[n++].n; this.consigne(n === N ? null : n === N - 1 ? `${dit}. Et tout à la fin de la prière\u00a0?` : `${dit}. Et\u00a0après\u00a0?`); if (n === N) { lache(); ok(); } return true;
       } });
     }));
     this.guide(null); this.consigne(null); await this.e.pause(0.4); cartes.forEach((k) => k.c.vers({ o: 0 })); places.forEach((p) => p.vers({ o: 0 })); await this.e.pause(0.2); await this.but(3, this.ordreFaux < 4); await this.dit("pe38", "pa15", "pd16"); await this.dit("pe39", null, null);

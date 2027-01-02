@@ -281,6 +281,9 @@ abstract final class AppTypography {
           FontVariation('opsz', opszPour(taille)),
         ],
         AppFontFamily.corps => <FontVariation>[_wghtCorps(poids)],
+        AppFontFamily.arabeInterface => <FontVariation>[
+          FontVariation('wght', graisse.toDouble()),
+        ],
         _ => null,
       },
     );

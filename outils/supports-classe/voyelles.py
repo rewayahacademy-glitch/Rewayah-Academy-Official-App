@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Les chapitres 2 a 5 d'« Apprendre a lire » : les allongements, le soukoun, le tanwin, la chadda (vingt-cinq lecons, cinq revisions, dix petits textes), et les regles que suivent toutes les lignes de syllabes et de mots.
+"""Les chapitres 3 a 6 d'« Apprendre a lire » : les allongements, le soukoun, le tanwin, la chadda (vingt-cinq lecons, cinq revisions, dix petits textes), et les regles que suivent toutes les lignes de syllabes et de mots.
 
 Les lignes sont dans `voyelles.json`, qui fait foi ; on les corrige la, a la main. Ou finissent les pages : moteur/composer.ts. Une fois le livre en service, une ligne ne change plus jamais de numero.
 
@@ -10,7 +10,7 @@ Ce qu'une page a le droit de montrer (rien avant sa lecon) : `progression.py`, p
  1. le plan : `PLAN`, dans l'ordre de docs/current/SUPPORTS-BIBLIOTHEQUE/STRUCTURE-METHODE-LECTURE-2026-12-24.md ;
  2. les trois lecons qui ouvrent un allongement le montrent sur vingt lettres au moins ; 3. jamais deux fois la meme ligne dans une lecon ;
  4. des mots cote a cote ne se suivent pas dans le Mushaf : ce sont des mots, chacun dans sa case et lu seul, ou un verset entier, jamais un morceau (versets.py) ;
- 5. aucune suite genante, a l'oeil ou a l'oreille, dans une ligne ou d'une ligne a la suivante ; ni le nom d'Allah (le chapitre 6 apprend son lam), ni un nom de prophete ;
+ 5. aucune suite genante, a l'oeil ou a l'oreille, dans une ligne ou d'une ligne a la suivante ; ni le nom d'Allah (le chapitre 7 apprend son lam), ni un nom de prophete ;
  6. un petit texte n'a que nos phrases, de trois a sept, un titre, et chacune finit par son point.
 Ce que la page dessinee montre (chaque mot a sa place, assez grand, rien qui deborde) se relit dans le navigateur : outils/supports-vivants/essais/classe.js.
 """
@@ -23,8 +23,8 @@ from versets import Versets
 A, I, U, S, C = "\u064e", "\u0650", "\u064f", "\u06e1", "\u0651"  # fatha, kasra, damma, soukoun, chadda
 AN, IN, UN = "\u064b", "\u064d", "\u064c"
 DEBUT, FIN = "ءبتثجحخدذرزسش", "صضطظعغفقكلمنهوي"
-PLAN = ("C2 L12 L13 L14 L15 L16 L17 L18 L19 L20 L21 L22 L23 R2 T1 T2 F2 C3 L24 L25 L26 L27 L28 R3 T3 T4 F3 C4 L29 L30 L31 R4 T5 T6 F4 "
-        "C5 L32 L33 L34 T7 T8 L35 R5 T9 T10 L36 R6 F5").split()
+PLAN = ("C3 L12 L13 L14 L15 L16 L17 L18 L19 L20 L21 L22 L23 R2 T1 T2 F3 C4 L24 L25 L26 L27 L28 R3 T3 T4 F4 "
+        "C5 L29 L30 L31 R4 T5 T6 F5 C6 L32 L33 L34 T7 T8 L35 R5 T9 T10 L36 R6 F6").split()
 # Deux mots tres courts, ecrits ailleurs dans le Mushaf avec une petite lettre ou un autre signe : relus, ils ne trompent personne.
 RELUS = {("إِنَّا", "إِلَّا"), ("عَلِمَ", "عَلِيمٌ")}
 SANS = "ٱللَّه لِلَّه نُوح هُود لُوط شُعَيۡب صَالِح يُوسُف يُونُس ءَادَم مُحَمَّد أَيُّوب يَعۡقُوب مُوسَ عِيسَ إِبۡلِيس فِرۡعَوۡن جَهَنَّم سَقَر عَذَاب ثَمُود لَعۡن قَتَل قُتِل كَفَر رَفَث".split()

@@ -170,8 +170,13 @@ void main() {
           );
         }
       }
-      for (final String code in lettresDuJeu.keys) {
-        final List<String> jeu = lettresDeLaLecon(code);
+      for (final (String code, List<String> jeu) in <(String, List<String>)>[
+        for (final String code in lettresDuJeu.keys)
+          (code, lettresDeLaLecon(code)),
+        for (final String code in <String>['L3', 'A'])
+          for (int e = 0; e < etapesDuJeu(code).length; e++)
+            (code, lettresDeLaLecon(code, e)),
+      ]) {
         expect(jeu.toSet(), hasLength(3), reason: code);
         expect(ecrites[code], containsAll(jeu), reason: '${age.name}, $code');
         // Il y a au moins un point a remettre.

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import '../../core/livres_classe/jeu_points_donnees.g.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
+import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/livres_classe/partie_points.dart';
 import '../../core/son_du_jeu/lecteur_du_jeu.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -29,9 +31,11 @@ import '../../core/widgets/pressable.dart';
 import '../tc_mushaf/police_mushaf.dart';
 import 'acces_livres_classe.dart';
 import 'bouton_du_son.dart';
+import 'choix_etape.dart';
 import 'etats_livre_classe.dart';
 import 'histoire_points.dart';
 import 'jeu_lettres.dart';
+import 'jeu_une_lettre.dart';
 import 'libelles_livre_classe.dart';
 import 'memoire_livres_classe.dart';
 import 'moteur_points.dart';
@@ -39,6 +43,7 @@ import 'personnages_points.dart';
 import 'phare_points.dart';
 import 'plan_points.dart';
 import 'scene_points.dart';
+import 'suivi_du_jeu.dart';
 import 'voix_du_jeu.dart';
 
 /// Le premier jeu de l'application : remettre les points des lettres d'une
@@ -57,7 +62,12 @@ class JeuPointsPage extends ConsumerStatefulWidget {
     this.jeu,
     this.onRetour,
     this.hasard,
+    this.salle,
   });
+
+  /// Dans la salle : l'enseignant joue, et la classe regarde la meme partie.
+  /// `null` : la personne joue pour elle.
+  final JeuDeLaSalle? salle;
 
   /// L'age choisi dans le livre : il change l'histoire, pas les lettres.
   final AgeLivre age;
@@ -94,6 +104,95 @@ class JeuPointsPage extends ConsumerStatefulWidget {
 class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
   bool _dejaOuvert = false;
 
+  /// L'etape ou l'on en etait, et ce qui etait a revoir ; `null` : pas encore lu.
+  ({int etape, List<String> aRevoir})? _garde;
+
+  /// Ses etapes ; un autre jeu que le sien ([JeuPointsPage.jeu]) n'en a pas.
+  int get _nombre => widget.jeu == null ? etapesDuJeu(widget.lecon).length : 0;
+
+  /// L'etape de cette partie ; en seance, celle que l'enseignant a ouverte.
+  int get _rang => (widget.salle?.partie.value?.etape ?? _garde?.etape ?? 0)
+      .clamp(0, math.max(0, _nombre - 1));
+
+  EtapeDuJeu? get _etape => _nombre == 0
+      ? null
+      : EtapeDuJeu(
+          lecon: widget.lecon!,
+          rang: _rang,
+          apprises: _apprises,
+          aRevoir: widget.salle == null
+              ? _garde?.aRevoir ?? const <String>[]
+              : const <String>[],
+          onChoisir: widget.salle != null && widget.salle!.mener == null
+              ? null
+              : _choisirEtape,
+          onFin: widget.salle == null ? _finirEtape : null,
+        );
+
+  void _choisirEtape(int etape) {
+    final JeuDeLaSalle? salle = widget.salle;
+    unawaited(
+      ref
+          .read(memoireLivresClasseProvider)
+          .garderEtapeDuJeu(widget.lecon!, etape),
+    );
+    if (salle == null) {
+      return setState(() => _garde = (etape: etape, aRevoir: _aRevoir));
+    }
+    final PartieEnSalle? partie = salle.partie.value;
+    if (partie != null) {
+      salle.mener?.call(
+        partie.rejouee(SuiviDuJeu.nouvelleGraine(), etape: etape),
+      );
+    }
+  }
+
+  /// Ce qui a demande de l'aide a la derniere partie : l'etape d'apres le
+  /// reprend.
+  List<String> _aRevoir = const <String>[];
+
+  /// Les lettres finies une par une, pour les reconnaitre dans le choix.
+  Set<String> _apprises = const <String>{};
+
+  /// La lettre de cette etape, quand elle est seule.
+  String? get _lettreSeule {
+    if (_nombre == 0) return null;
+    final String e = etapesDuJeu(widget.lecon)[_rang];
+    return e.length == 1 ? e : null;
+  }
+
+  void _finirEtape(List<String> recues) {
+    final String? lettre = _lettreSeule;
+    // D'une lettre a l'autre, ce qui reste a revoir s'ajoute : « Ecoute et
+    // touche », au bout de la ligne, le reprend.
+    final List<String> aRevoir = lettre == null
+        ? recues
+        : <String>{
+            ...?_garde?.aRevoir.where((String l) => l != lettre),
+            ...recues,
+          }.toList();
+    _aRevoir = aRevoir;
+    if (lettre != null) {
+      setState(() => _apprises = <String>{..._apprises, lettre});
+      unawaited(
+        ref.read(memoireLivresClasseProvider).garderLettreApprise(lettre),
+      );
+    }
+    unawaited(
+      ref
+          .read(memoireLivresClasseProvider)
+          .garderEtapeDuJeu(
+            widget.lecon!,
+            // Apres la derniere, les familles recommencent ; l'alphabet, lui,
+            // finit sur toutes les lettres.
+            etapesDuJeu(widget.lecon).last.isEmpty
+                ? math.min(_rang + 1, _nombre - 1)
+                : (_rang + 1) % _nombre,
+            aRevoir,
+          ),
+    );
+  }
+
   static const LivreClasse _livre = LivreClasse.apprendre;
 
   AppPaletteJeu get _palette => switch (widget.age) {
@@ -112,19 +211,47 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
     final bool ouvert = await ref
         .read(memoireLivresClasseProvider)
         .dejaOuvert(_livre);
-    if (mounted) setState(() => _dejaOuvert = ouvert);
+    if (!mounted) return;
+    setState(() => _dejaOuvert = ouvert);
+    final ({int etape, List<String> aRevoir}) garde = _nombre == 0
+        ? (etape: 0, aRevoir: const <String>[])
+        : await ref.read(memoireLivresClasseProvider).etapeDuJeu(widget.lecon!);
+    final Set<String> apprises = await ref
+        .read(memoireLivresClasseProvider)
+        .lettresApprises();
+    if (!mounted) return;
+    setState(() {
+      _garde = garde;
+      _apprises = apprises;
+    });
+    // L'enseignant rouvre le jeu la ou il l'avait laisse : la classe suit.
+    final JeuDeLaSalle? salle = widget.salle;
+    final PartieEnSalle? partie = salle?.partie.value;
+    if (salle?.mener == null || partie == null) return;
+    if (partie.manche == 0 &&
+        partie.gestes.isEmpty &&
+        garde.etape > 0 &&
+        garde.etape < _nombre) {
+      _choisirEtape(garde.etape);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final AsyncValue<bool> acces = ref.watch(accesLivreClasseProvider(_livre));
     final AsyncValue<bool> police = ref.watch(policeMushafDisponibleProvider);
-    final bool refuse = acces.value == false;
+    // Dans la salle, l'eleve voit ce que l'enseignant montre : le droit est celui
+    // de l'enseignant, comme pour la page du livre.
+    final bool enSalle = widget.salle != null;
+    final bool refuse = !enSalle && acces.value == false;
     final bool panne =
-        (acces.hasError && !acces.isLoading && !_dejaOuvert) ||
+        (!enSalle && acces.hasError && !acces.isLoading && !_dejaOuvert) ||
         police.hasError ||
         police.value == false;
-    final bool ouvert = (acces.value ?? _dejaOuvert) && police.value == true;
+    final bool ouvert =
+        (enSalle || (acces.value ?? _dejaOuvert)) &&
+        police.value == true &&
+        (enSalle || _garde != null);
     final AppPaletteJeu palette = _palette;
     final AppColorPair surface = refuse || panne
         ? AppPalette.of(context).surfaceCanvas
@@ -164,28 +291,56 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
             )
           : (widget.jeu ?? jeuDeLaLecon(widget.lecon)) != JeuDuChapitre.points
           ? Builder(
-              builder: (BuildContext context) => JeuLettres(
-                key: ValueKey<String>('${widget.lecon}-${widget.age.name}'),
-                age: widget.age,
-                lecon: widget.lecon!,
-                palette: palette,
-                marges: marges,
-                dessins: _dessins,
-                entete: (PlanPoints plan, String titre) => _EnteteDuJeu(
+              builder: (BuildContext context) {
+                final ValueKey<String> cle = ValueKey<String>(
+                  '${widget.lecon}-${widget.age.name}-$_rang',
+                );
+                Widget entete(PlanPoints plan, String titre) => _EnteteDuJeu(
                   plan: plan,
                   titre: titre,
                   lecon: widget.lecon,
+                  etape: _etape != null,
                   palette: palette,
                   retour: _retour(),
-                ),
-                boutons: (PlanPoints plan, List<ActionPrincipale> b) =>
-                    _BoutonsDuJeu(plan: plan, boutons: b),
-                onRetour: widget.onRetour,
-                hasard: widget.hasard,
-              ),
+                );
+                Widget boutons(PlanPoints plan, List<ActionPrincipale> b) =>
+                    _BoutonsDuJeu(plan: plan, boutons: b);
+                if (_lettreSeule case final String lettre) {
+                  return JeuUneLettre(
+                    key: cle,
+                    lettre: lettre,
+                    etape: _etape!,
+                    age: widget.age,
+                    palette: palette,
+                    marges: marges,
+                    dessins: _dessins,
+                    entete: entete,
+                    boutons: boutons,
+                    hasard: widget.hasard,
+                    salle: widget.salle,
+                  );
+                }
+                return JeuLettres(
+                  key: cle,
+                  etape: _etape,
+                  age: widget.age,
+                  lecon: widget.lecon!,
+                  palette: palette,
+                  marges: marges,
+                  dessins: _dessins,
+                  entete: entete,
+                  boutons: boutons,
+                  onRetour: widget.onRetour,
+                  hasard: widget.hasard,
+                  salle: widget.salle,
+                );
+              },
             )
           : _Jeu(
-              key: ValueKey<String>('${widget.lecon}-${widget.age.name}'),
+              key: ValueKey<String>(
+                '${widget.lecon}-${widget.age.name}-$_rang',
+              ),
+              etape: _etape,
               age: widget.age,
               lecon: widget.lecon,
               palette: palette,
@@ -193,21 +348,23 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
               retour: _retour(),
               onRetour: widget.onRetour,
               hasard: widget.hasard,
+              salle: widget.salle,
             ),
     );
     if (refuse || panne) return page;
+    final Widget joue = Theme(
+      data: AppTheme.pour(
+        InterfaceMode.standard,
+        palette == AppPaletteJeu.nuit ? Brightness.dark : Brightness.light,
+      ),
+      child: page,
+    );
+    // La salle n'a pas la barre de l'application.
+    if (enSalle) return joue;
     // La scene a ses couleurs, claires ou sombres : les boutons les suivent. Et
     // ses tailles : elles viennent de l'ecran, la meme chose pour tous. Khadija
     // et Bilal sont au bord du bas : la barre de l'application les couvrirait.
-    return SansBarreBasse(
-      child: Theme(
-        data: AppTheme.pour(
-          InterfaceMode.standard,
-          palette == AppPaletteJeu.nuit ? Brightness.dark : Brightness.light,
-        ),
-        child: page,
-      ),
-    );
+    return SansBarreBasse(child: joue);
   }
 
   Widget _retour() => widget.onRetour == null
@@ -233,6 +390,8 @@ class _Jeu extends ConsumerStatefulWidget {
     required this.retour,
     required this.onRetour,
     required this.hasard,
+    required this.salle,
+    required this.etape,
     super.key,
   });
 
@@ -243,17 +402,28 @@ class _Jeu extends ConsumerStatefulWidget {
   final Widget retour;
   final VoidCallback? onRetour;
   final math.Random? hasard;
+  final JeuDeLaSalle? salle;
+  final EtapeDuJeu? etape;
 
   @override
   ConsumerState<_Jeu> createState() => _JeuEtat();
 }
 
 class _JeuEtat extends ConsumerState<_Jeu> {
-  late final VoixDuJeu _voix = VoixDuJeu(ref.read(lecteurDuJeuProvider)());
+  late final VoixDuJeu _voix = VoixDuJeu(
+    ref.read(lecteurDuJeuProvider)(),
+    salle: widget.salle,
+  );
 
   MoteurPoints? _moteur;
   HistoirePoints? _histoire;
   PlanPoints? _plan;
+
+  /// Le lien avec la classe, dans la salle.
+  SuiviDuJeu? _suivi;
+
+  /// Vrai chez l'eleve, qui regarde l'enseignant jouer.
+  bool get _regarde => _suivi?.regarde ?? false;
 
   /// La taille de texte pour laquelle il est fait.
   double _texte = 1;
@@ -273,6 +443,7 @@ class _JeuEtat extends ConsumerState<_Jeu> {
   @override
   void dispose() {
     PaintingBinding.instance.systemFonts.removeListener(_policeArrivee);
+    _suivi?.fermer();
     _histoire?.dispose();
     _voix.dispose();
     _moteur?.dispose();
@@ -291,7 +462,10 @@ class _JeuEtat extends ConsumerState<_Jeu> {
       return avant;
     }
     _texte = texte;
-    final List<String> lettres = lettresDeLaLecon(widget.lecon);
+    final List<String> lettres = lettresDeLaLecon(
+      widget.lecon,
+      widget.etape?.rang,
+    );
     final PlanPoints plan = _plan = PlanPoints(
       taille,
       formes: PartiePoints(lettres).formes,
@@ -302,8 +476,10 @@ class _JeuEtat extends ConsumerState<_Jeu> {
       m.plan = plan;
       return plan;
     }
+    final PartieEnSalle? partie = widget.salle?.partie.value;
+    final bool rejouee = partie != null && partie.manche > 0;
     final MoteurPoints moteur = _moteur = MoteurPoints(
-      lettres,
+      rejouee ? _ordre(lettres, partie.graine) : lettres,
       plan,
       berce: widget.age == AgeLivre.enfants,
       calme: AppMouvement.mouvementReduit(context),
@@ -318,12 +494,43 @@ class _JeuEtat extends ConsumerState<_Jeu> {
         Directionality.of(context),
       ),
       voix: _voix,
+      surGeste: (GesteDeJeu g) => _suivi?.dire(g),
+      surFin: () => widget.etape?.onFin?.call(const <String>[]),
       hasard: widget.hasard,
     );
+    if (widget.salle case final JeuDeLaSalle salle) {
+      _suivi = SuiviDuJeu(
+        salle,
+        refaire: histoire.refaire,
+        presser: histoire.presser,
+        rattraper: ({required bool enCours}) => histoire.rattrape = enCours,
+      );
+    }
+    _voix.preparer(histoire.phrases, lettres);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) histoire.commencer();
+      if (!mounted) return;
+      _suivi?.preparer();
+      histoire.commencer(premiere: !rejouee);
+      _suivi?.suivre();
     });
     return plan;
+  }
+
+  static List<String> _ordre(List<String> lettres, int graine) =>
+      <String>[...lettres]..shuffle(HasardPartage(graine));
+
+  /// « Rejouer » : dans la salle, la classe recommence avec l'enseignant.
+  void _rejouer() {
+    final SuiviDuJeu? suivi = _suivi;
+    if (suivi == null) return _histoire!.rejouer();
+    final List<String> lettres = lettresDeLaLecon(
+      widget.lecon,
+      widget.etape?.rang,
+    );
+    final List<String> avant = _moteur!.partie.lettres;
+    suivi.rejouer(
+      accepte: (int graine) => !listEquals(_ordre(lettres, graine), avant),
+    );
   }
 
   @override
@@ -357,7 +564,8 @@ class _JeuEtat extends ConsumerState<_Jeu> {
     final bool enfant = widget.age == AgeLivre.enfants;
     final bool fin = h.moment == MomentPoints.fin;
     final bool phare = fin && enfant;
-    final RepliquePoints? r = h.replique;
+    final bool regarde = _regarde;
+    final RepliquePoints? r = regarde ? h.replique?.sansToucher : h.replique;
     final bool telephoneCouche = plan.forme == FormePoints.telephoneCouche;
     final Map<int, String> mentions = fin && !enfant
         ? _mentions(h)
@@ -460,9 +668,12 @@ class _JeuEtat extends ConsumerState<_Jeu> {
         Positioned.fromRect(
           rect: plan.texte,
           child: ConsignePoints(
-            etiquette: widget.age == AgeLivre.adultes
-                ? textes.aVous
-                : textes.aToi,
+            etiquette: switch ((regarde, widget.age)) {
+              (true, AgeLivre.adultes) => textes.regardez,
+              (true, _) => textes.regarde,
+              (false, AgeLivre.adultes) => textes.aVous,
+              (false, _) => textes.aToi,
+            },
             texte: h.consigne!,
             palette: palette,
             encre: sousLeCiel ? palette.ciel : palette.sol,
@@ -482,9 +693,9 @@ class _JeuEtat extends ConsumerState<_Jeu> {
             palette: palette,
             dessins: _dessins,
             nom: nomDe,
-            actif: h.actif,
+            actif: h.actif && !regarde,
             onDepose: h.deposer,
-            onToucher: h.suite,
+            onToucher: regarde ? null : h.suite,
             mentions: mentions,
             polices: _polices,
           ),
@@ -493,8 +704,8 @@ class _JeuEtat extends ConsumerState<_Jeu> {
       // Quand la scene joue toute seule, les mots passent devant : les points de
       // l'eternuement s'envolent derriere la bulle.
       if (!motsDerriere) ?bulle,
-      if (h.actif) ..._touches(plan, h, moteur, textes),
-      if (h.moment == MomentPoints.voir)
+      if (h.actif && !regarde) ..._touches(plan, h, moteur, textes),
+      if (h.moment == MomentPoints.voir && !regarde)
         _BoutonsDuJeu(
           plan: plan,
           boutons: <ActionPrincipale>[
@@ -505,17 +716,35 @@ class _JeuEtat extends ConsumerState<_Jeu> {
             }, h.vu),
           ],
         ),
-      if (fin)
+      if (fin && !regarde)
         _BoutonsDuJeu(
           plan: plan,
           boutons: <ActionPrincipale>[
-            _principal(
-              plan,
-              JeuPointsPage.rejouerKey,
-              textes.rejouer,
-              h.rejouer,
-            ),
-            if (widget.onRetour != null)
+            if (widget.etape?.suivante
+                case final int apres) ...<ActionPrincipale>[
+              _principal(
+                plan,
+                JeuLettres.suivanteKey,
+                t.livresClasse.jeuLettres.etapeSuivante,
+                () => widget.etape?.onChoisir?.call(apres),
+              ),
+              ActionPrincipale(
+                key: JeuPointsPage.rejouerKey,
+                libelle: textes.rejouer,
+                niveau: NiveauAction.secondaire,
+                pilule: true,
+                pleineLargeur: plan.boutonsEnColonne,
+                margeHorizontaleReduite: plan.boutonsEnColonne,
+                onPress: _rejouer,
+              ),
+            ] else
+              _principal(
+                plan,
+                JeuPointsPage.rejouerKey,
+                textes.rejouer,
+                _rejouer,
+              ),
+            if (widget.onRetour != null && widget.etape?.suivante == null)
               ActionPrincipale(
                 key: JeuPointsPage.fermerKey,
                 libelle: textes.fermer,
@@ -531,9 +760,12 @@ class _JeuEtat extends ConsumerState<_Jeu> {
         plan: plan,
         titre: textes.titre,
         lecon: widget.lecon,
+        etape: widget.etape != null && !regarde,
         palette: widget.palette,
         retour: widget.retour,
       ),
+      if (widget.etape case final EtapeDuJeu e when !regarde)
+        BoutonEtape(etape: e, plan: plan),
       BoutonDuSon(voix: _voix, plan: plan),
     ];
   }
@@ -727,6 +959,7 @@ class _EnteteDuJeu extends StatelessWidget {
     required this.plan,
     required this.titre,
     required this.lecon,
+    required this.etape,
     required this.palette,
     required this.retour,
   });
@@ -734,6 +967,9 @@ class _EnteteDuJeu extends StatelessWidget {
   final PlanPoints plan;
   final String titre;
   final String? lecon;
+
+  /// Vrai quand le choix des lettres est en face, a cote du son.
+  final bool etape;
   final AppPaletteJeu palette;
   final Widget retour;
 
@@ -759,7 +995,7 @@ class _EnteteDuJeu extends StatelessWidget {
     // En face, « Couper le son ».
     final double large = math.min(
       plan.titre,
-      plan.taille.width - BoutonDuSon.place,
+      plan.taille.width - BoutonDuSon.place - (etape ? BoutonEtape.place : 0),
     );
     return Positioned.fromRect(
       // Le milieu du haut est a la consigne, sur un ecran large.

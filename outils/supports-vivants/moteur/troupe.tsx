@@ -4,12 +4,13 @@
  */
 import { h, render } from "preact";
 import { borne, C, chaque, el, Etape, jetons, maintenant, mix, nu, promesse, Pt, Ressort } from "./base";
+import { enArabe, trad } from "./mots";
 import { Presentateur } from "./Presentateur";
 import { Bouche, EXPRESSIONS, NomExpression, NomGeste, Qui, Visage } from "./visages";
-import { Lecture, ecouterLecteur, lecteurReste, lire, Mesure, Piste } from "./voix";
+import { avouerMuette, Lecture, ecouterLecteur, lecteurReste, lire, Mesure, Piste } from "./voix";
 
 /** `vif` : la réplique part sur les talons de la précédente (une repartie). */
-export type Replique = { id: string; qui: Qui; texte: string; dit?: string; s?: string; e?: string; g?: string; ge?: string; ar?: string; vif?: number };
+export type Replique = { id: string; qui: Qui; texte: string; /** La phrase française, quand la leçon se dit dans une autre langue : les gestes et les évènements de la leçon sont calés sur ses mots. */ fr?: string; dit?: string; s?: string; e?: string; g?: string; ge?: string; ar?: string; vif?: number };
 export type Cadre = "bas" | "gros-b" | "gros-k" | "sortis" | "bas-loin" | "k-seule";
 /** Ce que la page laisse de place : la scène (carrée), la bulle, les personnages. */
 export type Plan = { l: number; h: number; large: boolean; scene: { x: number; y: number; c: number }; bulle: { y: number; h: number; l: number }; /** Une carte ouverte : sa largeur et sa hauteur. */ carte?: { l: number; h: number }; /** Plus de place pour les personnages. */ sans?: boolean };
@@ -87,16 +88,19 @@ export class Acteur {
   }
 }
 
+/** Une phrase va jusqu'à son point, tant qu'il est à moins de ces secondes. */
+const PHRASE = 4;
 type Cle = [number, () => void];
 /** Le fil : ce que dit la leçon. La réaction : la réponse à un geste de l'élève. L'aparté : un petit mot de celui qui écoute, plus bas. */
 export type Genre = "fil" | "reaction" | "aparte";
 export type Dire = { /** Au-delà de ce délai (en secondes), la phrase n'a plus de sens : on ne la dit pas. */ tard?: number; seg?: number; surMot?: Record<string, () => void>; vers?: Vers; ecouteVers?: Vers; garde?: boolean; genre?: Genre };
-type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; /** Les mots après lesquels la phrase reprend son souffle. */ souffles: Set<number>; bouts: HTMLElement[]; de: number; finMots: number; rendue: boolean; /** Ce qui se montre à l'instant où la voix part. */ entre: (() => void) | null; ok: () => void; h: ReturnType<typeof setTimeout>[]; /** Combien de fois le lecteur l'a fait taire. */ coupee?: number };
+type Parole = { id: string; qui: Qui; genre: Genre; l: Lecture; m: Mesure; cles: Cle[]; mots: [number, number][]; /** Les mots après lesquels la phrase reprend son souffle ; ceux où elle finit. */ souffles: Set<number>; points: Set<number>; bouts: HTMLElement[]; de: number; finMots: number; rendue: boolean; /** Ce qui se montre à l'instant où la voix part. */ entre: (() => void) | null; ok: () => void; h: ReturnType<typeof setTimeout>[]; /** Combien de fois le lecteur l'a fait taire. */ coupee?: number };
 
 /**
  * La régie. Quatre règles, pour que la voix n'empêche jamais l'élève d'agir, et que rien ne se coupe net :
  *  1. Jamais deux voix à la fois (directeur, 22/12/2026 : « le chevauchement entre les paroles. C'est un peu bizarre »). Un geste de l'élève
- *     a sa réponse tout de suite sous son doigt ; la voix en cours, elle, va jusqu'à sa virgule ou finit son mot, puis l'autre répond.
+ *     a sa réponse tout de suite sous son doigt ; la voix en cours, elle, finit sa phrase, puis l'autre répond (directeur, 02/01/2027 :
+ *     « ils disent quelques mots au début et c'est bon, ils s'arrêtent »). Seule une phrase trop longue s'arrête à sa virgule.
  *  2. La leçon attend que la réponse soit dite avant de reprendre.
  *  3. La lettre passe avant tout (directeur, 22/12/2026) : quand le lecteur dit un son, celui qui parlait se tait aussitôt, attend la fin, puis
  *     reprend au début du mot où il en était. Personne ne commence une phrase par-dessus une lettre.
@@ -112,15 +116,15 @@ export class Troupe {
   constructor(hote: HTMLElement) {
     this.a = { k: new Acteur("k", this), b: new Acteur("b", this) }; this.calque.append(this.a.k.racine, this.a.b.racine);
     this.bulle.type = "button"; this.bulle.hidden = true; this.bulle.setAttribute("aria-live", "polite"); this.arabe.lang = "ar"; this.bulle.append(this.corpsBulle, this.arabe, this.pointe); this.bulle.title = "Toucher pour passer"; this.afaire.hidden = true; this.afaire.setAttribute("aria-live", "polite");
-    this.bulle.addEventListener("click", () => this.taire()); hote.append(this.calque, this.afaire, this.bulle);
+    this.bulle.addEventListener("click", () => this.taire()); this.afaire.addEventListener("click", () => this.direConsigne()); hote.append(this.calque, this.afaire, this.bulle);
     const arret = chaque((t, dt) => this.pas(t, dt)), sourd = ecouterLecteur((reste) => this.laisser(reste)); this.fermer = () => { arret(); sourd(); clearTimeout(this.reprise); clearTimeout(this.finBulle); };
   }
   /** La leçon se ferme : plus rien ne tourne derrière. */
   fermer: () => void;
-  private reprise: ReturnType<typeof setTimeout> | undefined; /** Les fins de phrase qui sonnent encore quand la suivante du même personnage est déjà lancée : la lettre les fait taire aussi. */ private queues = new Set<Lecture>();
+  private reprise: ReturnType<typeof setTimeout> | undefined; /** Les fins de phrase qui sonnent encore quand la suivante du même personnage est déjà lancée : la lettre les fait taire aussi. */ private queues = new Set<Lecture>(); /** Quand la dernière d'entre elles aura dit son dernier mot : la suite l'attend, même si une phrase prévue entre les deux ne s'est jamais dite. */ private finQueues = 0;
   /** Le lecteur dit une lettre, un mot, une parole : on se tait, et on reprend quand il a fini. */
   private laisser(reste: number) {
-    clearTimeout(this.reprise); this.queues.forEach((l) => l.arreter(0, 0.05)); (['k', 'b'] as Qui[]).forEach((q) => {
+    clearTimeout(this.reprise); this.queues.forEach((l) => l.arreter(0, 0.05)); this.finQueues = 0; (['k', 'b'] as Qui[]).forEach((q) => {
       const P = this.voix[q]; if (!P) return; /* Un élève qui touche des lettres sans arrêt : au quatrième son, la phrase en attente est abandonnée, sinon l'histoire ne repartirait jamais. */ const assez = (P.coupee = (P.coupee ?? 0) + 1) > 3; if (P.l.attend && !assez) return; const t = P.l.temps(); if (P.genre === "aparte" || P.rendue || P.finMots - t < 0.3 || assez) { P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(0, 0.05); return; }
       const mot = P.mots.reduce((a, [d]) => (d <= t + 0.02 ? d : a), P.de); P.l.suspendre(t < P.de ? P.de : Math.max(P.de, mot - 0.04)); this.a[q].parole = null; this.a[q].vers = "scene";
     });
@@ -166,7 +170,20 @@ export class Troupe {
   recueillir(oui: boolean) { this.recueilli = oui; (["k", "b"] as Qui[]).forEach((q) => { const a = this.a[q]; a.visage(oui ? "serein" : "tendre"); a.hocher(0); a.vers = oui ? "scene" : "toi"; }); }
 
   /** Ce que l'élève doit faire maintenant, écrit à la place de la bulle dès que personne ne parle. `etiquette` : « À toi », sauf si on lui demande d'écouter. */
-  consigne(t: string | null, etiquette = document.body.dataset.ton === "adulte" ? "À vous" : "À toi") { this.quoi = t ?? ""; this.afaire.dataset.etiquette = etiquette; this.afaire.textContent = ""; if (t) this.afaire.append(...jetons(t).flatMap((m) => [el("span", "", m), " "])); this.voir(); }
+  consigne(t: string | null, etiquette = document.body.dataset.ton === "adulte" ? "À vous" : "À toi") { if (t !== this.quoi) { this.quoiA = maintenant(); this.quoiDite = false; } this.quoi = t ?? ""; if (t && !this.recueilli && !this.idConsigne(t)) avouerMuette(t); this.afaire.dataset.etiquette = etiquette; this.afaire.textContent = ""; if (enArabe()) this.afaire.dir = "rtl"; if (t) this.afaire.append(...jetons(this.phrase(t)).flatMap((m) => [el("span", "", m), " "])); this.voir(); }
+  private quoiA = 0; private quoiDite = false; private calmeA = 0;
+  private idConsigne(t: string) { return Object.values(this.repliques).find((r) => /^.c[tv]\d/.test(r.id) && (r.fr ?? r.texte) === t)?.id; }
+  /** Une consigne dans la langue de la personne : celle que Khadija dit, sinon celle des boutons. */
+  private phrase(t: string) { const id = this.idConsigne(t); return id ? this.repliques[id].texte : trad(t); }
+  /**
+   * Un enfant de six ans ne lit pas encore : quand personne ne parle et qu'il ne fait rien, Khadija dit la consigne qui est écrite, une fois. Elle
+   * attend son tour comme toute voix : rien par-dessus une phrase, une lettre, une parole de la prière. Il la touche : elle la redit.
+   */
+  direConsigne() {
+    const id = this.quoi && this.idConsigne(this.quoi), m = id ? this.piste.repliques[id] : undefined; if (!id || !m || this.voix.k || this.voix.b || this.reaction || this.auRepos || this.recueilli || lecteurReste()) return; this.quoiDite = true;
+    const A = this.a.k, l = lire(this.piste.fichier, id, m.a, 0, m.d, 1, 0, [m.m[0][0], m.m[m.m.length - 1][1]]), { ok } = promesse(), P: Parole = { id, qui: "k", genre: "aparte", l, m, cles: [], mots: m.m, souffles: new Set(), points: new Set(), bouts: [], de: 0, finMots: m.m[m.m.length - 1][1], rendue: false, entre: null, ok, h: [] };
+    this.voix.k = P; A.parole = { m, l }; A.vers = "toi"; void l.fin.then(() => { if (this.voix.k === P) this.voix.k = null; if (A.parole?.l === l) A.parole = null; });
+  }
   private voir() { const c = !this.montree && this.bulle.hidden; this.afaire.hidden = !this.quoi || !c || this.cadre.startsWith("gros"); }
 
   /** Dit une réplique (ou un de ses morceaux). La promesse se tient juste avant la fin du dernier mot : la suite s'enchaîne comme dans la vie. */
@@ -183,13 +200,13 @@ export class Troupe {
     if (genre === "aparte" && (this.voix[q] || this.reaction || lecteurReste())) return Promise.resolve();
     // Une réplique qui s'achève va jusqu'au bout ; celle qu'on interrompt s'arrête à son prochain souffle ; et la suivante attend son dernier mot.
     for (const x of ["k", "b"] as Qui[]) { const P = this.voix[x]; if (!P) continue; const attend = P.rendue || P.genre === "aparte" || genre === "aparte"; if (!attend && o.tard !== undefined && this.coupure(P, 0.95) > o.tard) return Promise.resolve(); retard = Math.max(retard, (attend ? P.finMots - P.l.temps() : this.finirMot(x, genre === "reaction" ? 0.95 : 0.6)) + (r.vif ? 0.05 : genre === "reaction" ? 0.08 : 0.16) - tete); }
-    retard = Math.max(0, retard, lecteurReste()); if (o.tard !== undefined && retard > o.tard) return Promise.resolve();
+    retard = Math.max(0, retard, this.finQueues - maintenant() + 0.08 - tete, lecteurReste()); if (o.tard !== undefined && retard > o.tard) return Promise.resolve();
     const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard, [me.m[i0]?.[0] ?? debut, finMots]), { p, ok } = promesse();
-    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], souffles: new Set(), bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const vieux = this.voix[q]?.l; if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
-    for (let i = i0; i < i1; i++) if (js[i] !== "|") { if (/[.,;:!?…»]$/.test(js[i])) P.souffles.add(P.mots.length); P.mots.push(me.m[i] ?? [0, 0]); }
+    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], souffles: new Set(), points: new Set(), bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const avant = this.voix[q], vieux = avant?.l; if (avant && vieux && !vieux.attend && vieux.temps() >= avant.de) this.finQueues = Math.max(this.finQueues, maintenant() + avant.finMots - vieux.temps()); if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
+    for (let i = i0; i < i1; i++) if (js[i] !== "|") { if (/[.,;:!?…»،؛؟]$/.test(js[i])) P.souffles.add(P.mots.length); if (/[.!?…؟](\u00a0?[»”])?$/.test(js[i])) P.points.add(P.mots.length); P.mots.push(me.m[i] ?? [0, 0]); }
     const quandEllePart = (f: () => void) => { if (retard < 0.05) f(); else P.entre = f; };
     // Le jeu : visages, mains, regards, calés sur les mots.
-    const quand = (mot: string, n = 0) => { const c = nu(mot); let k = 0; for (let i = i0; i < i1; i++) if (nu(js[i]).startsWith(c) && k++ === n) return Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); return debut; };
+    const quand = (mot: string, n = 0) => { const c = nu(mot); let k = 0; if (r.fr) { const i = enFrancais(r.fr, js, c, n, o.seg, i0, i1); return i < 0 ? debut : Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); } for (let i = i0; i < i1; i++) if (nu(js[i]).startsWith(c) && k++ === n) return Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); return debut; };
     const cles: Cle[] = [], lis = (x: string, f: (v: string) => void) => x.split(" ").forEach((y) => { const i = y.lastIndexOf(":"); if (i < 0) cles.push([debut - 0.02, () => f(y)]); else cles.push([quand(y.slice(0, i)), () => f(y.slice(i + 1))]); });
     lis(r.s ?? "tendre", (v) => A.visage(v)); if (r.g) lis(r.g, (v) => A.mains(v === "rien" ? null : (v as NomGeste)));
     if (genre === "aparte") {
@@ -205,9 +222,11 @@ export class Troupe {
     // La bulle : tous les mots, celui qui est dit sur une puce. Elle arrive avec la voix, pas avant.
     quandEllePart(() => {
       this.montree = P; this.courant = -1; this.placer(); A.parole = { m: me, l }; if (!r.g) A.mains(null); if (!r.ge) B.mains(null); A.ecouter(false); B.ecouter(true); A.vers = o.vers ?? "toi"; B.vers = o.ecouteVers ?? "autre"; A.pencher(0.2); B.pencher(0.5);
-      this.corpsBulle.textContent = ""; for (let i = i0; i < i1; i++) { if (js[i] === "|") continue; const s = el("span", "mot", js[i]); this.corpsBulle.append(s, " "); P.bouts.push(s); }
+      this.corpsBulle.textContent = ""; if (enArabe()) this.corpsBulle.dir = "rtl"; for (let i = i0; i < i1; i++) { if (js[i] === "|") continue; const s = el("span", "mot", js[i]); this.corpsBulle.append(s, " "); P.bouts.push(s); }
       this.arabe.textContent = r.ar ?? ""; this.arabe.hidden = !r.ar; this.arabe.classList.toggle("courant", /\s/.test(r.ar ?? "") && !/[\u0671\u06e1]/.test(r.ar ?? "")); // une parole qui n'est pas du Coran : l'écriture courante
-      this.bulle.hidden = false; this.bulle.dataset.qui = q; this.bulle.classList.remove("entre"); void this.bulle.offsetWidth; this.bulle.classList.add("entre"); this.voir();
+      this.bulle.hidden = false; this.bulle.style.fontSize = ""; this.bulle.dataset.qui = q;
+      // Une phrase plus longue que sa place (une autre langue, l'arabe dessous) : un peu plus petite, jamais coupée.
+      if (this.bulle.style.height !== "auto") { const f = parseFloat(getComputedStyle(this.bulle).fontSize); for (const k of [0.94, 0.88, 0.82, 0.76]) { if (this.corpsBulle.offsetHeight + (this.arabe.hidden ? 0 : this.arabe.offsetHeight + 2) <= this.bulle.clientHeight - 6) break; this.bulle.style.fontSize = `${(f * k).toFixed(1)}px`; } } this.bulle.classList.remove("entre"); void this.bulle.offsetWidth; this.bulle.classList.add("entre"); this.voir();
     });
     // La suite peut commencer un souffle avant la fin du dernier mot (voir `pas`) ; la voix, elle, finit tranquillement.
     void l.fin.then(() => { this.finir(P); });
@@ -220,20 +239,23 @@ export class Troupe {
     if (this.montree === P) { P.bouts.forEach((m) => m.classList.remove("dit", "avant")); this.montree = null; clearTimeout(this.finBulle); this.finBulle = setTimeout(() => { if (!this.montree) { this.bulle.hidden = true; this.voir(); } }, this.quoi ? 520 : 900); }
   }
   /** Dans combien de temps cette voix peut se taire sans casser sa phrase : à la prochaine virgule si elle vient avant `max` secondes, sinon à la fin du mot. */
-  private coupure(P: Parole, max: number): number {
+  private coupure(P: Parole, max: number, entiere = true): number {
     const t = P.l.temps(), k = P.mots.findIndex(([, b]) => b > t - 0.02); if (P.l.attend || t < P.de || k < 0) return 0;
+    if (entiere) for (let i = k; i < P.mots.length && P.mots[i][1] - t <= PHRASE; i++) if (P.points.has(i) || i === P.mots.length - 1) return Math.max(0, P.mots[i][1] - t) + 0.02;
     for (let i = k; i < P.mots.length && P.mots[i][1] - t <= max; i++) if (P.souffles.has(i) || i === P.mots.length - 1) return Math.max(0, P.mots[i][1] - t) + 0.02;
     const [a, b] = P.mots[k]; return t >= a - 0.03 && b - t <= 0.45 ? Math.max(0, b - t) + 0.02 : 0;
   }
   /** Fait taire une voix en douceur. Rend le temps qui reste avant le silence. */
-  private finirMot(q: Qui, max: number): number {
-    const P = this.voix[q]; if (!P) return 0; const reste = this.coupure(P, max), fondu = reste ? 0.05 : 0.11;
+  private finirMot(q: Qui, max: number, entiere = true): number {
+    const P = this.voix[q]; if (!P) return 0; const reste = this.coupure(P, max, entiere), fondu = reste ? 0.05 : 0.11;
     P.h.forEach(clearTimeout); P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.finMots = Math.min(P.finMots, P.l.temps() + reste); P.l.arreter(reste, fondu); return reste + fondu;
   }
   /** L'étape se ferme : la voix s'arrête avec elle, sans attendre. */
   private lacher(P: Parole) { if (this.voix[P.qui] === P && !P.rendue) { P.h.forEach(clearTimeout); P.cles = []; P.l.arreter(0, 0.07); this.finir(P); } }
   /** Coupe la parole (l'élève a déjà répondu, ou il passe). Les évènements attendus sur un mot ont lieu quand même. */
-  taire() { (["k", "b"] as Qui[]).forEach((q) => this.finirMot(q, 0.45)); }
+  taire() { (["k", "b"] as Qui[]).forEach((q) => this.finirMot(q, 0.45, false)); }
+  /** Celui qui parle finit sa phrase ; la leçon, elle, n'attend plus. */
+  conclure() { (["k", "b"] as Qui[]).forEach((q) => this.finirMot(q, 0.95)); }
   /** Attend que personne ne parle. Faux si cela dure plus de `max` secondes : ce qu'on voulait dire n'a plus de sens. */
   async silence(e: Etape, max = 3): Promise<boolean> { const t0 = maintenant(); while (this.parle || this.reaction || lecteurReste() > 0) { if (maintenant() - t0 > max) return false; await e.pause(0.07); } return true; }
   get parle() { return (["k", "b"] as Qui[]).some((q) => this.voix[q] && !this.voix[q]!.rendue && this.voix[q]!.genre !== "aparte"); }
@@ -244,6 +266,7 @@ export class Troupe {
   repos(oui: boolean) { this.auRepos = oui; if (!oui) return; (["k", "b"] as Qui[]).forEach((q) => { if (this.voix[q]?.entre) this.finirMot(q, 0); }); this.cacher(); }
 
   private pas(t: number, dt: number) {
+    if (this.parle || this.reaction || lecteurReste() || this.afaire.hidden) this.calmeA = t; else if (this.quoi && !this.quoiDite && t - Math.max(this.calmeA, this.quoiA, this.doigtA) > (document.body.dataset.ton === "enfant" ? 2.2 : 6)) this.direConsigne();
     (["k", "b"] as Qui[]).forEach((q) => { const P = this.voix[q]; if (!P || P.l.attend) return; const tp = P.l.temps(); if (P.entre && tp >= P.de - 0.02) { const f = P.entre; P.entre = null; f(); } while (P.cles.length && P.cles[0][0] <= tp) P.cles.shift()![1](); if (!P.rendue && P.genre !== "aparte" && tp >= P.finMots - 0.14) { this.joueCles(P); P.rendue = true; P.ok(); } });
     const M = this.montree; if (M && M.bouts.length) { const tp = M.l.temps(); let i = -1; for (let k = 0; k < M.mots.length; k++) if (M.mots[k][0] - 0.05 <= tp) i = k; if (i !== this.courant) { this.courant = i; M.bouts.forEach((m, k) => { m.classList.toggle("dit", k === i); m.classList.toggle("avant", k > i); }); } }
     // La pointe de la bulle vise celui qui parle.
@@ -253,8 +276,17 @@ export class Troupe {
     this.a.k.pas(t, dt); this.a.b.pas(t, dt);
   }
 }
+/**
+ * Le mot sur lequel un geste est calé est un mot français. Dans une autre langue, le geste arrive au même moment de la phrase : même part des lettres déjà dites.
+ * Rend la place du mot dans `js`, ou -1 quand le mot français n'y est pas.
+ */
+const enFrancais = (fr: string, js: string[], c: string, n: number, seg: number | undefined, i0: number, i1: number): number => {
+  const F = fr.split("|").map((x) => jetons(x.trim())), T = seg != null ? F[Math.min(seg, F.length - 1)] : F.flat(), long = (x: string) => x.replace(/[\u064b-\u0652\u0670.,;:!?…«»،؛؟\u00a0]/g, "").length + 1; let k = 0; const i = T.findIndex((m) => nu(m).startsWith(c) && k++ === n); if (i < 0) return -1;
+  const part = T.slice(0, i).reduce((a, x) => a + long(x), 0) / T.reduce((a, x) => a + long(x), 0), J = js.slice(i0, i1).map((x) => (x === "|" ? 0 : long(x))), tout = J.reduce((a, b) => a + b, 0); let fait = 0;
+  for (let j = 0; j < J.length; j++) { if (J[j] && fait + J[j] / 2 >= part * tout) return i0 + j; fait += J[j]; } return i1 - 1;
+};
 /** Sans mesure (voix pas encore prêtes) : un rythme estimé, pour que la leçon marche en silence. */
 const estime = (r: Replique, seLit = false): Mesure => {
-  const js = jetons(r.texte), k = seLit ? { enfant: 1.7, adolescent: 1.25, adulte: 1.1 }[document.body.dataset.ton ?? ""] ?? 1.25 : 1; let t = 0.05; const m: [number, number][] = js.map((x) => { const d = x === "|" ? 0 : (0.16 + x.length * 0.045) * k, a = t; t += d; return [a, t]; }); if (seLit) t += 0.5;
+  const js = jetons(r.texte), k = seLit ? { enfant: 1.7, adolescent: 1.25, adulte: 1.1 }[document.body.dataset.ton ?? ""] ?? 1.25 : 1; let t = 0.05; const m: [number, number][] = js.map((x) => { const d = x === "|" ? 0 : (0.16 + x.replace(/[\u064b-\u0652\u0670]/g, "").length * 0.045) * k, a = t; t += d; return [a, t]; }); if (seLit) t += 0.5;
   const n = Math.ceil(t * 30) + 4; return { a: 0, d: t + 0.15, m, l: seLit ? "X".repeat(n) : Array.from({ length: n }, (_, i) => "XEASO"[i % 5]).join(""), f: (seLit ? "0" : "6").repeat(n) };
 };

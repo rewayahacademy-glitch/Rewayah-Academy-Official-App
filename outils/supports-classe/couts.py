@@ -10,7 +10,7 @@ Dans le Coran, un petit mot qui attend la suite (« de », « que », « comment
 """
 import json, os, sys
 
-import lecture, regles, sourates
+import lecture, regles
 from grands_mots import EN_LIGNE, FIN_DE_PAGE, RAPPELS, colles, lien, liee, lire
 from versets import ATTEND, coupes, nu, separe, sujet
 
@@ -45,9 +45,9 @@ def couts(depot):
             fin = liee(s, k, versets)
             p.append([min((c_ for signe, c_ in FIN_DE_PAGE.items() if signe in m), default=-1) if i > 1 and not lien(s, k, True) else -1 for i, m in enumerate(v[:-1])] + [-1 if fin >= 1e6 else fin])  # jamais sur le premier ou le deuxieme mot d'un verset (« Non ! », 89:21)
         coran[s] = {"l": l, "p": p, **({"r": RAPPELS[s]} if s in RAPPELS else {}), **({"c": c} if (c := {age: v for (q, age), v in EN_LIGNE.items() if q == s}) else {})}
-    # Les livres de lecture : dans les voyelles, un verset tient presque toujours d'un trait ; ensuite, ou il va a la ligne est choisi a la main (lecture.py, sourates.py).
+    # Les livres de lecture : dans les voyelles, un verset tient presque toujours d'un trait ; ensuite, ou il va a la ligne est choisi a la main (lecture.py).
     phrases = {"voyelles": {f"{u['seance']}:{i}": lignes([x[1:] for x in t.split(" ")]) for u in json.load(open(os.path.join(ICI, "voyelles.json"), encoding="utf8"))["unites"] for i, t in enumerate(u["lignes"], 1) if all(x[0] == "=" for x in t.split(" "))},
-               "lecture": lecture.couts(os.path.join(ICI, "lecture.json")), "sourates": sourates.couts()}
+               "lecture": lecture.couts(os.path.join(ICI, "lecture.json"))}
     return {"coran": coran, "phrases": phrases, "paroles": {n: parole(p["ar"]) for n, p in json.load(open(os.path.join(ICI, "illustres.json"), encoding="utf8"))["paroles"].items()}}
 
 

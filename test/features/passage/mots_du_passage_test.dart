@@ -9,8 +9,8 @@ import 'package:rewayah_academy/core/passage/reperes_livres.g.dart';
 import 'package:rewayah_academy/core/passage/suite_reperes.dart';
 import 'package:rewayah_academy/features/passage/mots_du_passage.dart';
 
-Passage _p(String support, Borne debut, [Borne? fin]) =>
-    Passage(support: support, debut: debut, fin: fin);
+Passage _p(String support, Borne debut, [Borne? fin, int? edition]) =>
+    Passage(support: support, edition: edition, debut: debut, fin: fin);
 
 Borne _b(String ou, int rang) => Borne(rang, ou: ou);
 
@@ -25,56 +25,56 @@ void main() {
   tearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
 
   test('en francais', () {
-    final Map<Passage, (String, String, String)> dits =
-        <Passage, (String, String, String)>{
-          _p(supportCoran, _b('78', 6), _b('78', 16)): (
-            "Sourate An-Naba', versets 6 à 16",
-            "Sourate An-Naba'",
-            'versets 6 à 16',
-          ),
-          _p(supportCoran, _b('112', 1), _b('112', 1)): (
-            'Sourate Al-Ikhlâs, verset 1',
-            'Sourate Al-Ikhlâs',
-            'verset 1',
-          ),
-          _p(lire, _b('L12', 3), _b('L12', 6)): (
-            'Leçon 12, lignes 3 à 6',
-            'Leçon 12',
-            'lignes 3 à 6',
-          ),
-          _p(lire, _b('R3', 2), _b('R3', 2)): (
-            'Révision 3, ligne 2',
-            'Révision 3',
-            'ligne 2',
-          ),
-          // Une lecon qui apprend une sourate compte ses versets : la lecon 60
-          // commence au septieme.
-          _p(lire, _b('L60', 1), _b('L60', 5)): (
-            "Sourate Al-'Âdiyât, versets 7 à 11",
-            "Sourate Al-'Âdiyât",
-            'versets 7 à 11',
-          ),
-          _p(lire, _b('T1', 1), _b('T1', 1)): (
-            'Texte à lire : Notre maison',
-            'Texte à lire : Notre maison',
-            '',
-          ),
-          _p(lire, _b('A', 1), _b('A', 1)): (
-            "Tout l'alphabet",
-            "Tout l'alphabet",
-            '',
-          ),
-          _p(ablutions, _b('mains', 1), _b('mains', 1)): (
-            'Les mains',
-            'Les mains',
-            '',
-          ),
-          _p('un-document', const Borne(2), const Borne(5)): (
-            'Pages 2 à 5',
-            '',
-            'pages 2 à 5',
-          ),
-        };
+    final Map<Passage, (String, String, String)>
+    dits = <Passage, (String, String, String)>{
+      _p(supportCoran, _b('78', 6), _b('78', 16)): (
+        "Sourate An-Naba', versets 6 à 16",
+        "Sourate An-Naba'",
+        'versets 6 à 16',
+      ),
+      _p(supportCoran, _b('112', 1), _b('112', 1)): (
+        'Sourate Al-Ikhlâs, verset 1',
+        'Sourate Al-Ikhlâs',
+        'verset 1',
+      ),
+      _p(lire, _b('L12', 3), _b('L12', 6)): (
+        'Leçon 12, lignes 3 à 6',
+        'Leçon 12',
+        'lignes 3 à 6',
+      ),
+      _p(lire, _b('R3', 2), _b('R3', 2)): (
+        'Révision 3, ligne 2',
+        'Révision 3',
+        'ligne 2',
+      ),
+      // Dans la premiere edition du livre, une lecon apprenait une sourate et
+      // comptait ses versets : la lecon 60 commence au septieme.
+      _p(lire, _b('L60', 1), _b('L60', 5), 1): (
+        "Sourate Al-'Âdiyât, versets 7 à 11",
+        "Sourate Al-'Âdiyât",
+        'versets 7 à 11',
+      ),
+      _p(lire, _b('T1', 1), _b('T1', 1)): (
+        'Texte à lire : Notre maison',
+        'Texte à lire : Notre maison',
+        '',
+      ),
+      _p(lire, _b('A', 1), _b('A', 1)): (
+        "Tout l'alphabet",
+        "Tout l'alphabet",
+        '',
+      ),
+      _p(ablutions, _b('mains', 1), _b('mains', 1)): (
+        'Les mains',
+        'Les mains',
+        '',
+      ),
+      _p('un-document', const Borne(2), const Borne(5)): (
+        'Pages 2 à 5',
+        '',
+        'pages 2 à 5',
+      ),
+    };
     dits.forEach((Passage p, (String, String, String) attendu) {
       expect(_nu(p.enMots).replaceAll('\u00a0', ' '), attendu.$1);
       expect(_nu(p.lieuEnMots).replaceAll('\u00a0', ' '), attendu.$2);
@@ -109,7 +109,11 @@ void main() {
     final Passage l = _p(lire, _b('L12', 3), _b('L12', 6));
     expect(l.borneEnMots(_b('L12', 6)), 'ligne 6');
     expect(l.enVersets, isFalse);
-    expect(l.borneEnMots(_b('L60', 1)), 'verset 7');
+    // La lecon 60 n'apprenait une sourate que dans la premiere edition.
+    expect(l.borneEnMots(_b('L60', 1)), 'ligne 1');
+    final Passage avant = _p(lire, _b('L60', 1), _b('L60', 5), 1);
+    expect(avant.borneEnMots(_b('L60', 1)), 'verset 7');
+    expect(avant.enVersets, isTrue);
   });
 
   test('en anglais et en arabe, aucun code et aucun mot francais', () async {

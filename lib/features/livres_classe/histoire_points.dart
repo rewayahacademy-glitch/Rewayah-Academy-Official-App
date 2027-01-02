@@ -7,6 +7,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/jeu_points_donnees.g.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
+import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/livres_classe/partie_points.dart';
 import '../../core/tc_bibliotheque/contenu_arabe.dart' show contientArabe;
 import '../../core/theme/app_mouvement.dart';
@@ -50,7 +51,16 @@ class RepliquePoints {
     required this.pose,
     this.touche = false,
     this.lettre,
+    this.avant,
   });
+
+  /// Ce que dit la voix avant le nom de [lettre] (« Bravo ! »).
+  final String? avant;
+
+  /// La meme, chez qui regarde : elle n'attend pas son toucher.
+  RepliquePoints get sansToucher => touche
+      ? RepliquePoints(qui, texte, pose: pose, lettre: lettre, avant: avant)
+      : this;
 
   /// La lettre qu'elle nomme : une vraie voix humaine en dit le nom, jamais une
   /// voix fabriquee.
@@ -89,6 +99,8 @@ class HistoirePoints extends ChangeNotifier {
     required this.moteur,
     this.annoncer,
     this.voix,
+    this.surGeste,
+    this.surFin,
     math.Random? hasard,
   }) : _hasard = hasard ?? math.Random();
 
@@ -103,6 +115,23 @@ class HistoirePoints extends ChangeNotifier {
 
   /// Dit les phrases, et le nom des lettres ; `null` : tout se lit.
   final VoixDuJeu? voix;
+
+  /// Chaque geste de la personne, quand la classe regarde ([refaire]).
+  final ValueChanged<GesteDeJeu>? surGeste;
+
+  /// Toutes les lettres ont leurs points.
+  final VoidCallback? surFin;
+
+  /// Combien de fois le recit a attendu : le meme nombre sur chaque appareil, au
+  /// meme endroit du recit.
+  int _pas = 0;
+
+  /// Vrai pendant qu'on rattrape une partie commencee : rien ne se dit, rien ne
+  /// dure.
+  bool rattrape = false;
+
+  /// La voix, sauf pendant qu'on rattrape.
+  VoixDuJeu? get _parole => rattrape ? null : voix;
 
   /// Ce qui se dit en ce moment.
   Future<void>? _dit;
@@ -134,6 +163,9 @@ class HistoirePoints extends ChangeNotifier {
   final Map<int, int> _refus = <int, int>{};
 
   Completer<void>? _attente;
+
+  /// Vrai quand ce qu'on attend passera sans toucher.
+  bool _passeSeul = false;
   Timer? _neuf;
   Timer? _minuteur;
   Timer? _rappel;
@@ -156,10 +188,58 @@ class HistoirePoints extends ChangeNotifier {
 
   Traductions$livresClasse$jeuPoints$fr get _t => t.livresClasse.jeuPoints;
 
+  /// Tout ce que cette histoire peut dire, pour le charger d'avance.
+  Iterable<String> get phrases => <String>[
+    _t.atchoum,
+    ...switch (age) {
+      AgeLivre.enfants => <String>[
+        _t.enfant.voir,
+        _t.enfant.envoles,
+        _t.enfant.pareilles,
+        _t.enfant.perdues,
+        _t.enfant.remettre,
+        _t.enfant.encore,
+        _t.enfant.consigne,
+        _t.enfant.bravo,
+        _t.enfant.exactement,
+        _t.enfant.oeil,
+        _t.enfant.place,
+        _t.enfant.sansPoint,
+        _t.enfant.autre,
+        for (final String l in moteur.partie.lettres)
+          if (formesDesLettres[l] case final FormeLettre f when f.nombre > 0)
+            _aPoser(l, f),
+      ],
+      AgeLivre.adolescents => <String>[
+        _t.adolescent.voir,
+        _t.adolescent.enlever,
+        _t.adolescent.pareilles,
+        _t.adolescent.perdues,
+        _t.adolescent.remettre,
+        _t.adolescent.consigne,
+        _t.adolescent.place,
+        _t.adolescent.sansPoint,
+        _t.adolescent.autre,
+      ],
+      AgeLivre.adultes => <String>[
+        _t.adulte.voir,
+        _t.adulte.enlever,
+        _t.adulte.pareilles,
+        _t.adulte.perdues,
+        _t.adulte.consigne,
+        _t.adulte.place,
+        _t.adulte.sansPoint,
+        _t.adulte.autre,
+      ],
+    },
+    for (int i = 0; i <= 3; i++) _bilan(i),
+  ];
+
   // ───────── Les gestes de l'eleve ─────────
 
-  /// L'histoire commence.
-  void commencer() => unawaited(_jouer(() => _raconter(premiere: true)));
+  /// L'histoire commence ; [premiere] : l'eleve decouvre le jeu.
+  void commencer({bool premiere = true}) =>
+      unawaited(_jouer(() => _raconter(premiere: premiere)));
 
   /// Une autre partie, les memes lettres dans un autre ordre.
   void rejouer() {
@@ -176,14 +256,77 @@ class HistoirePoints extends ChangeNotifier {
 
   /// « J'ai bien regarde. »
   void vu() {
-    if (_moment == MomentPoints.voir && !_tropTot) _reprendre();
+    if (_moment != MomentPoints.voir || _tropTot || _attente == null) return;
+    surGeste?.call(GesteDeJeu(NomDuGeste.avancer, pas: _pas));
+    _reprendre();
   }
 
   /// Un toucher passe la phrase, quand ce n'est pas a l'eleve de jouer.
   void suite() {
     if (_aLui || _replique == null || _tropTot) return;
     if (_moment == MomentPoints.voir || _moment == MomentPoints.fin) return;
+    final Completer<void>? c = _attente;
+    if (c == null) return;
+    if (_parole?.parle ?? false) {
+      // Une phrase commencee va au bout : un enfant touche l'ecran sans vouloir
+      // la couper. Un second toucher, un peu apres, la passe.
+      if (identical(_presse, c)) {
+        if (_insiste?.isActive ?? true) return;
+        _parole?.taire();
+      } else {
+        _presse = c;
+        _insiste = Timer(AppMouvement.jeuPasser, () {});
+        unawaited(
+          _dit?.whenComplete(() {
+            if (!_ferme && identical(_attente, c)) _passer();
+          }),
+        );
+        return;
+      }
+    }
+    _passer();
+  }
+
+  /// La phrase qu'un toucher a demande de passer, et le temps d'insister.
+  Completer<void>? _presse;
+  Timer? _insiste;
+
+  void _passer() {
+    surGeste?.call(GesteDeJeu(NomDuGeste.suite, pas: _pas));
     _reprendre();
+  }
+
+  /// Refait le geste [g] de l'enseignant. Faux : le recit n'en est pas encore
+  /// la.
+  bool refaire(GesteDeJeu g) {
+    final bool pose = g.nom == NomDuGeste.poser;
+    // La phrase qu'il a passee est deja passee d'elle-meme ici.
+    if (g.pas < _pas && !pose) return true;
+    if (g.pas > _pas) return false;
+    if (pose) {
+      if (!_aLui) return false;
+      if (g.valeurs case <int>[final int point, ...final List<int> ou]
+          when point >= 0 && point < moteur.partie.total) {
+        deposer(point, switch (ou) {
+          <int>[final int lettre, final int zone]
+              when lettre >= 0 &&
+                  lettre < moteur.partie.lettres.length &&
+                  zone >= 0 &&
+                  zone < ZonePoints.values.length =>
+            (lettre: lettre, zone: ZonePoints.values[zone]),
+          _ => null,
+        });
+      }
+      return true;
+    }
+    if (_attente == null || _aLui) return false;
+    _reprendre();
+    return true;
+  }
+
+  /// Ce qui passait tout seul passe tout de suite : l'enseignant est plus loin.
+  void presser() {
+    if (_passeSeul) _reprendre();
   }
 
   /// Un point est lache : sur une lettre, ou a cote (`null`).
@@ -196,6 +339,16 @@ class HistoirePoints extends ChangeNotifier {
     moteur.cacherMain();
     if (_moment == MomentPoints.guide) _remontrerPlusTard();
     final PartiePoints partie = moteur.partie;
+    surGeste?.call(
+      GesteDeJeu(
+        NomDuGeste.poser,
+        pas: _pas,
+        valeurs: <int>[
+          point,
+          if (ou != null) ...<int>[ou.lettre, ou.zone.index],
+        ],
+      ),
+    );
     if (ou == null) {
       partie.rendre(point);
       moteur.suivrePartie();
@@ -345,12 +498,13 @@ class HistoirePoints extends ChangeNotifier {
           _t.sansPoint(nom: nom),
           pose: _calmeDe(qui),
           lettre: partie.lettres[i],
+          avant: _t.enfant.sansPoint,
         );
         continue;
       }
       _taire();
       _consigne = _aPoser(partie.lettres[i], f);
-      unawaited(voix?.dire(qui, _consigne!));
+      unawaited(_parole?.dire(qui, _consigne!));
       _aLui = true;
       notifyListeners();
       moteur.montrer(i);
@@ -364,10 +518,14 @@ class HistoirePoints extends ChangeNotifier {
         ..nommer(lettre: i);
       await _dire(
         qui,
-        _t.cest(nom: nom),
+        _t.cest(
+          bravo: i.isEven ? _t.enfant.bravo : _t.enfant.exactement,
+          nom: nom,
+        ),
         pose: joie,
         seul: AppMouvement.jeuJuste,
         lettre: partie.lettres[i],
+        avant: i.isEven ? _t.enfant.bravo : _t.enfant.exactement,
       );
     }
     _moment = MomentPoints.histoire;
@@ -424,7 +582,7 @@ class HistoirePoints extends ChangeNotifier {
       AgeLivre.adolescents => _t.adolescent.consigne,
       AgeLivre.adultes => _t.adulte.consigne,
     };
-    unawaited(voix?.dire(QuiPoints.khadija, _consigne!));
+    unawaited(_parole?.dire(QuiPoints.khadija, _consigne!));
     _aLui = true;
     notifyListeners();
   }
@@ -443,6 +601,7 @@ class HistoirePoints extends ChangeNotifier {
         (lettre: partie.lettres[i], sue: partie.sue(i)),
     ];
     _moment = MomentPoints.fin;
+    surFin?.call();
     if (age == AgeLivre.enfants) moteur.ranger(ArrangementPoints.parties);
     _bilal = DessinJeu.bilalBravo;
     _khadija = DessinJeu.khadijaBravo;
@@ -505,13 +664,13 @@ class HistoirePoints extends ChangeNotifier {
       unawaited(
         bravo?.whenComplete(() {
           if (_aLui && !_ferme && identical(bravo, _dit)) {
-            unawaited(voix?.nommer(moteur.partie.lettres[lettre]));
+            unawaited(_parole?.nommer(moteur.partie.lettres[lettre]));
           }
         }),
       );
     } else {
       _taire();
-      unawaited(voix?.nommer(moteur.partie.lettres[lettre]));
+      unawaited(_parole?.nommer(moteur.partie.lettres[lettre]));
       // Personne ne parle : a l'ecran, les points changent de couleur ; le
       // lecteur d'ecran, lui, le dit.
       annoncer?.call(
@@ -600,12 +759,23 @@ class HistoirePoints extends ChangeNotifier {
       _neuf?.cancel();
       _neuf = Timer(AppMouvement.jeuDoubleToucher, () {});
       _dit = switch (r.lettre) {
-        final String l => voix?.nommer(l),
-        null => voix?.dire(r.qui, r.texte),
+        final String l => _nommerApres(r.qui, r.avant, l),
+        null => _parole?.dire(r.qui, r.texte),
       };
     }
     _replique = r;
     notifyListeners();
+  }
+
+  /// « Bravo ! », puis le nom de la lettre, dit par une vraie voix.
+  Future<void>? _nommerApres(QuiPoints qui, String? avant, String lettre) {
+    final VoixDuJeu? v = _parole;
+    if (v == null || avant == null) return v?.nommer(lettre);
+    return v.dire(qui, avant).then((_) async {
+      // On est deja plus loin : la phrase d'apres garde son tour.
+      if (_ferme || _replique?.lettre != lettre) return;
+      await v.nommer(lettre);
+    });
   }
 
   /// Une reponse a un geste : elle n'arrete pas le jeu.
@@ -632,6 +802,7 @@ class HistoirePoints extends ChangeNotifier {
     required DessinJeu pose,
     Duration? seul,
     String? lettre,
+    String? avant,
   }) {
     _afficher(
       RepliquePoints(
@@ -640,13 +811,16 @@ class HistoirePoints extends ChangeNotifier {
         pose: pose,
         touche: seul == null,
         lettre: lettre,
+        avant: avant,
       ),
     );
     return _attendre(seul);
   }
 
   Future<void> _attendre([Duration? duree]) {
+    _pas++;
     final Completer<void> c = _attente = Completer<void>();
+    _passeSeul = duree != null;
     if (duree != null) {
       _minuteur = Timer(duree, () {
         // Une phrase qui se dit va jusqu'au bout.
@@ -664,6 +838,7 @@ class HistoirePoints extends ChangeNotifier {
 
   void _reprendre() {
     _minuteur?.cancel();
+    _passeSeul = false;
     final Completer<void>? c = _attente;
     _attente = null;
     c?.complete();
@@ -672,6 +847,7 @@ class HistoirePoints extends ChangeNotifier {
   /// Joue un recit ; le precedent, s'il attendait encore, s'arrete la.
   Future<void> _jouer(Future<void> Function() recit) async {
     _couper();
+    _pas = 0;
     final int tour = ++_tour;
     try {
       await recit();
@@ -711,6 +887,7 @@ class HistoirePoints extends ChangeNotifier {
     _couper();
     _neuf?.cancel();
     _efface?.cancel();
+    _insiste?.cancel();
     super.dispose();
   }
 }
