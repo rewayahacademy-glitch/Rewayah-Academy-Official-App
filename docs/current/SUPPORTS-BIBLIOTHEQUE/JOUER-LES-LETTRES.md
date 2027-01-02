@@ -50,6 +50,6 @@ Cette leçon a pris le plus de temps parce que tout y était à dessiner. Pour c
 2. **une histoire** : trois scénarios, un par âge (trois cents phrases pour cette leçon), relus phrase à phrase ;
 3. **des voix** : les vingt-huit lettres ont déjà Rima Bitar ; les mots attendent une voix humaine, et le mot du Coran se choisit dans le Moushaf, avec le passage du cheikh al-Minshâwî.
 
-Aucune autre n'est commencée : le directeur décide (pilote, 26/12/2026).
+Les vingt-huit lettres ont leur jeu dans l'application depuis le 02/01/2027 : `LES-28-LETTRES.md`.
 
 Les images : `docs/current/captures/E2E/JOUER-LES-LETTRES/`.

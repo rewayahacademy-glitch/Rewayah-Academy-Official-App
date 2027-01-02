@@ -10,7 +10,7 @@ Directeur, 31/12/2026 : « une vraie stratégie de jeu ; on ne va pas rendre tou
 - Elle apprend **un nom ou une voyelle** (leçons 1, 2, 7, 10) : on **écoute** une vraie voix, et on touche la lettre.
 - Elle apprend **à lire des mots ou des phrases** (leçons 3, 5, 6, 8, 9, 11, révision 1) : on les remet **dans l'ordre**.
 
-Avant elles, la leçon ب ت ث avec Bilal et Khadija ouvre le chapitre (`JOUER-LES-LETTRES.md`). Après, plus de jeu : l'élève lit.
+Avant elles, la leçon ب ت ث avec Bilal et Khadija ouvre le chapitre (`JOUER-LES-LETTRES.md`). Le jeu des vingt-huit lettres : `LES-28-LETTRES.md`. Après, plus de jeu : l'élève lit.
 
 ## Écoute et touche
 
@@ -30,7 +30,7 @@ Même décor, mêmes personnages, même début (« C'est parti »), même fin : 
 
 ## Les voix de Bilal et de Khadija
 
-- **Où** : la leçon des lettres, les ablutions, la prière, et les trois jeux. En français. En anglais et en arabe, tout se lit.
+- **Où** : la leçon des lettres, les ablutions, la prière, et les trois jeux. En français. En anglais, en arabe, en espagnol et en portugais, tout se lit, et aucune voix ne se télécharge.
 - **Ce sont celles que le directeur a gardées** le 22/12/2026 (« les voix sont bien, sont bonnes ») : Kyutai TTS 1.6B, par Kyutai (licence CC-BY 4.0, auteur cité dans l'application, « À propos de cette édition » du Coran, là où elle cite ses sources, dans le code de chaque page et ici), sur deux enregistrements libres (CC0). Les phrases qui avaient changé depuis ont été redites.
 - **Interdit à une voix fabriquée** : le Coran, sa traduction, une invocation, le nom d'Allah, une parole de la prière. Ces phrases se lisent en silence, et le récitateur parle. Le programme les refuse (`voix/dites.py`), et `test/core/pages_vivantes/voix_dites_test.dart` les cherche une seconde fois, autrement.
 - **Toutes les phrases dites, et celles qui se taisent** : `PHRASES-DITES.md`.

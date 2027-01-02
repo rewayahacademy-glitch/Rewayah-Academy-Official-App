@@ -240,17 +240,17 @@ Ce que l'enseignant dit, sans rien changer aux pages : `docs/current/SUPPORTS-BI
 - **Aucune phrase ajoutée ne dit une règle nouvelle** : seulement ce qu'une page du livre dit déjà. Ce qui manque de fond attend le directeur : `docs/current/SUPPORTS-BIBLIOTHEQUE/`.
 - **Une page annonce une seule chose** (directeur, 02/01/2027 : « moches visuellement trop chargées, je veux d'autres styles ») : le nom de la partie, un dessin ou un mot, une phrase. Les conseils et les questions sont dans la feuille « À dire ».
 - **Tout se fait à voix haute ou avec les mains** : ni case à cocher, ni rond vide, rien qui ressemble à un bouton.
-- **L'anglais est servi depuis le 01/01/2027**, avec l'arabe (« Les trois langues », plus bas).
+- **L'anglais est servi depuis le 01/01/2027**, avec l'arabe (« Les cinq langues », plus bas).
 - **Les places gardées** : `avant` dit combien de pages le livre avait, et l'empreinte de ses fichiers d'alors. `pages-davant.js` en tire `pagesDAvant`, à la fin du catalogue : pour chaque ancienne page, la page d'aujourd'hui. `test/core/livres_classe/pages_d_avant_test.dart` la relit sur les fichiers servis.
-- `essais/structure.js` relit chaque page ajoutée, aux trois tailles, dans les deux dessins, avec et sans la lecture, dans les deux langues.
+- `essais/structure.js` relit chaque page ajoutée, aux trois tailles, dans les deux dessins, avec et sans la lecture, dans les cinq langues.
 
-## Les trois langues (directeur, 01/01/2027)
+## Les cinq langues (directeur, 01/01 et 02/01/2027)
 
 « La traduction effective des supports : actuellement tout est en français, et rien ne suit la langue de l'app. »
 
-- **Une page se met en place une fois, en français.** L'anglais et l'arabe écrivent leurs phrases aux mêmes places : même numéro de page, même ligne, même mot du Coran, même dessin. En salle, chacun lit sa langue et le pointeur montre le même endroit. Le détail : `../supports-vivants/moteur/langue.ts`.
+- **Une page se met en place une fois, en français.** Les quatre autres langues écrivent leurs phrases aux mêmes places : même numéro de page, même ligne, même mot du Coran, même dessin. En salle, chacun lit sa langue et le pointeur montre le même endroit. Le détail : `../supports-vivants/moteur/langue.ts`.
 - **Les phrases** : `mots-en.json`, `mots-ar.json`, `mots-es.json`, `mots-pt.json` (pour ces deux dernières, le sens des paroles aussi, sous `sens` ; et, pour l'anglais des livres dessinés, `illustres.json` et `structure-<livre>.json`), rangées sous la phrase française. « À dire » : `a-dire-langues.json`. Elles sont écrites dans la langue, pas traduites. **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »).
-- **Une phrase française ajoutée ou changée** arrête les programmes tant que l'anglais et l'arabe manquent, ou ne tiennent pas à leur place.
+- **Une phrase française ajoutée ou changée** arrête les programmes tant qu'une des quatre autres langues manque, ou ne tient pas à leur place.
 - **Un fichier par langue** (`…-en`, `…-ar`, `…-es`, `…-pt`) : un appareil ne télécharge que la sienne. Ses tables aussi sont à part (`catalogue_<langue>.g.dart`, `reperes_<langue>.g.dart`), lues à la demande par `mots_des_livres.dart` : une langue de plus n'alourdit pas l'application des autres (directeur, 02/01/2027).
 - **En arabe**, la lecture en lettres latines et le sens ne s'écrivent pas : leur place reste vide.
 - **Le piège** : `livres-application.js --catalogue` enlève la table `pagesDAvant` du catalogue. Relancer `pages-davant.js` ensuite, comme dans « Refaire les livres ».
@@ -277,6 +277,6 @@ NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <do
 ## Contrôler
 
 `node outils/supports-vivants/essais/classe.js <adresse de la page>` relit chaque page telle qu'elle est dessinée : chaque mot du Coran, dans l'ordre et au signe près ; chaque verset fermé par son numéro ; des lignes d'un bord à l'autre, sans trait
-trop long ; aucun ي final sans points hors du Coran ; rien qui se touche ; chaque page des livres illustrés, dans les deux langues, avec un dessin assez grand.
+trop long ; aucun ي final sans points hors du Coran ; rien qui se touche ; chaque page des livres, dans les cinq langues, avec un dessin assez grand.
 
 **Ce que cela ne prouve pas** : qu'un enfant de six ans lit bien à cette taille, sur son téléphone ; qu'il comprend un dessin du premier coup ; que les lignes et les gestes sont justes. Cela, c'est un enfant et un enseignant qui le diront.

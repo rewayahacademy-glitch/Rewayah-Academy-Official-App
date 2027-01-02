@@ -29,7 +29,7 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | Absence annoncée, côté famille et élève ; déplacer un élève | Projet, « Simplifier l'application » | à ouvrir | Commencé |
 | Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Brouillon |
 | Téléphone qui ne répond plus en salle ; relire les cours du 2 janvier | Projet, « Tester les séances » | #1241 | Brouillon ; relecture ce soir à 23 h 30 UTC |
-| Livres refaits en trois langues, adhân et iqâma, jeux de l'enseignant en salle | Projet | #1237 | Brouillon, à relire par le directeur. `salle_page.dart` : trois petits ajouts (`_montrerLeJeu`, `onJouer`, `jeuDeLaSalleProvider`) |
+| Livres et jeux refaits en cinq langues (espagnol et portugais compris), adhân et iqâma, jeux de l'enseignant en salle | Projet | #1237 | Brouillon, à relire par le directeur. `salle_page.dart` : trois petits ajouts (`_montrerLeJeu`, `onJouer`, `jeuDeLaSalleProvider`) |
 
 En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (`402200` et `402300`, installées le 2 janvier à
 7 h 33 UTC et relues conformes).
