@@ -17,7 +17,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/i18n/villes_fuseau.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
@@ -84,7 +83,6 @@ List<Override> _surcharges({
   referentielLanguesProvider.overrideWith(
     (Ref _) async => const <LangueCours>[],
   ),
-  serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
   serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
   servicePriereProvider.overrideWithValue(FauxServicePriere()),
   profilEnseignantProvider.overrideWith(

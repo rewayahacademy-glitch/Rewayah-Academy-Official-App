@@ -12,15 +12,6 @@ class VitrineDirectionSupabase implements PortVitrineDirection {
   final SupabaseClient _client;
 
   @override
-  Future<FileChoixClasse> file({int decalage = 0, int taille = 50}) async =>
-      FileChoixClasse.depuisJson(
-        await _client.rpc<Object?>(
-          'choix_classe_vitrine',
-          params: <String, Object?>{'p_decalage': decalage, 'p_taille': taille},
-        ),
-      );
-
-  @override
   Future<ReponseGeste> placer(
     String demande, {
     required String motif,

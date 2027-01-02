@@ -264,7 +264,6 @@ abstract class Traductions with BaseTranslations<AppLocale, Traductions> {
 	Traductions$foyer$fr get foyer;
 	Traductions$ficheEleve$fr get ficheEleve;
 	Traductions$disponibilites$fr get disponibilites;
-	Traductions$creneaux$fr get creneaux;
 	Traductions$priere$fr get priere;
 	Traductions$eleveConnexion$fr get eleveConnexion;
 	Traductions$recrutement$fr get recrutement;
@@ -372,6 +371,7 @@ abstract class Traductions with BaseTranslations<AppLocale, Traductions> {
 	Traductions$passage$fr get passage;
 	Traductions$coursDirect$fr get coursDirect;
 	Traductions$absenceEleve$fr get absenceEleve;
+	Traductions$semaine$fr get semaine;
 }
 
 abstract class Traductions$commun$fr {
@@ -1924,76 +1924,6 @@ abstract class Traductions$disponibilites$fr {
 	String posees({required num nombre});
 }
 
-abstract class Traductions$creneaux$fr {
-	Traductions$creneaux$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-
-	/// fr: 'Créneaux'
-	String get titre;
-
-	/// fr: 'Mes heures'
-	String get ongletHeures;
-
-	/// fr: 'Élèves en attente'
-	String get ongletEleves;
-
-	/// fr: 'Aucun élève en attente sur vos heures'
-	String get aucunEleve;
-
-	/// fr: 'Proposez d'autres heures pour voir plus de familles.'
-	String get aucunEleveDetail;
-
-	/// fr: 'Attend depuis 1 jour'
-	String get attendUnJour;
-
-	/// fr: 'Demande déposée aujourd'hui'
-	String get attendAujourdhui;
-
-	/// fr: 'Niveau {niveau}'
-	String niveau({required Object niveau});
-
-	/// fr: 'Prendre {jour} à {heure} h'
-	String prendre({required Object jour, required Object heure});
-
-	/// fr: 'Enregistrement'
-	String get priseEnCours;
-
-	/// fr: 'Demander à suivre plus d'élèves'
-	String get plafondDemander;
-
-	/// fr: 'Combien d'élèves pouvez-vous suivre ?'
-	String get demandeTitre;
-
-	/// fr: 'Pourquoi ce changement ?'
-	String get demandeMotif;
-
-	/// fr: 'Un motif est nécessaire : c'est lui qui permet de trancher.'
-	String get demandeMotifRequis;
-
-	/// fr: 'Envoyer la demande'
-	String get demandeEnvoyer;
-
-	/// fr: 'Demande envoyée. La direction la tranchera.'
-	String get demandeEnvoyee;
-
-	/// fr: 'L'opération n'a pas abouti : {message}'
-	String erreur({required Object message});
-
-	/// fr: '(one) {Vous suivez {nombre} élève sur {plafond} possibles.} (other) {Vous suivez {nombre} élèves sur {plafond} possibles.}'
-	String mesEleves({required num nombre, required Object plafond});
-
-	/// fr: '(one) {Attend depuis {jours} jour} (other) {Attend depuis {jours} jours}'
-	String attendDepuis({required num jours});
-
-	/// fr: '(one) {Vous suivez déjà {nombre} élève, votre maximum. Un élève pris est un engagement durable, pas une réservation.} (other) {Vous suivez déjà {nombre} élèves, votre maximum. Un élève pris est un engagement durable, pas une réservation.}'
-	String plafondAtteint({required num nombre});
-
-	/// fr: '(one) {{nombre} élève} (other) {{nombre} élèves}'
-	String eleves({required num nombre});
-}
-
 abstract class Traductions$priere$fr {
 	Traductions$priere$fr.internal(this._root);
 
@@ -3304,9 +3234,6 @@ abstract class Traductions$classe$fr {
 	Traductions$classe$enseignantEnClasse$fr get enseignantEnClasse;
 	Traductions$classe$entree$fr get entree;
 
-	/// fr: 'Planning'
-	String get planning;
-
 	/// fr: 'Avant le prochain cours'
 	String get travail;
 
@@ -3345,7 +3272,6 @@ abstract class Traductions$classe$fr {
 
 	Traductions$classe$seance$fr get seance;
 	Traductions$classe$observation$fr get observation;
-	Traductions$classe$pagePlanning$fr get pagePlanning;
 	Traductions$classe$pageTravail$fr get pageTravail;
 	Traductions$classe$pageRessources$fr get pageRessources;
 	Traductions$classe$pageProgression$fr get pageProgression;
@@ -7874,6 +7800,135 @@ abstract class Traductions$absenceEleve$fr {
 
 	/// fr: 'Si l'élève vient quand même, nous vous préviendrons.'
 	String get viendra;
+}
+
+abstract class Traductions$semaine$fr {
+	Traductions$semaine$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+
+	/// fr: 'La semaine'
+	String get titre;
+
+	/// fr: 'Ma semaine'
+	String get mienne;
+
+	/// fr: 'Heure de chez vous, {aVille}'
+	String chezVous({required Object aVille});
+
+	/// fr: 'Cette semaine'
+	String get cetteSemaine;
+
+	/// fr: 'La semaine prochaine'
+	String get suivante;
+
+	/// fr: 'Plus tard'
+	String get plusTard;
+
+	/// fr: 'Une partie des informations n'a pas pu être lue.'
+	String get partielle;
+
+	/// fr: 'Plus aucun cours cette semaine.'
+	String get rienCetteSemaine;
+
+	/// fr: 'Aucun cours pour l'instant.'
+	String get rienSuivante;
+
+	/// fr: 'Aujourd'hui, {jour}'
+	String aujourdhui({required Object jour});
+
+	/// fr: '{heure} {aVille}'
+	String ailleurs({required Object heure, required Object aVille});
+
+	/// fr: '{jour}, {heure} {aVille}'
+	String ailleursJour({required Object jour, required Object heure, required Object aVille});
+
+	/// fr: '{heure} chez {prenom}'
+	String chez({required Object heure, required Object prenom});
+
+	/// fr: '{jour}, {heure} chez {prenom}'
+	String chezJour({required Object jour, required Object heure, required Object prenom});
+
+	/// fr: 'Avec {nomme}'
+	String avec({required Object nomme});
+
+	/// fr: 'Avec {nomme}, en remplacement'
+	String avecRemplacant({required Object nomme});
+
+	/// fr: 'Premier cours'
+	String get premierCours;
+
+	/// fr: 'Premier cours de {prenoms}'
+	String premierCoursDe({required Object prenoms});
+
+	/// fr: 'Remplace votre enseignant'
+	String get remplaceLeVotre;
+
+	/// fr: 'Vous remplacez l'enseignant de cette classe'
+	String get remplacement;
+
+	/// fr: 'Absence prévenue : {prenoms}'
+	String absents({required Object prenoms});
+
+	/// fr: 'Votre absence est notée'
+	String get votreAbsence;
+
+	/// fr: 'Absence notée, un remplaçant fera cours'
+	String get remplacantConfirme;
+
+	/// fr: 'Séance annulée'
+	String get annulee;
+
+	/// fr: 'Séance reportée. Nouvelle date à venir.'
+	String get reportee;
+
+	/// fr: 'Séance reportée au {quand}'
+	String reporteeAu({required Object quand});
+
+	/// fr: 'Séance terminée'
+	String get terminee;
+
+	/// fr: 'Séance interrompue'
+	String get interrompue;
+
+	/// fr: 'L'élève n'est pas venu'
+	String get eleveAbsent;
+
+	/// fr: 'Libre {plages}'
+	String libre({required Object plages});
+
+	/// fr: 'de {de} à {a}'
+	String plage({required Object de, required Object a});
+
+	/// fr: '{premieres} et {derniere}'
+	String plagesEt({required Object premieres, required Object derniere});
+
+	/// fr: 'minuit'
+	String get minuit;
+
+	/// fr: 'Changer mes heures libres'
+	String get changerHeures;
+
+	/// fr: 'Aucun cours cette semaine ni la suivante'
+	String get videTitre;
+
+	/// fr: 'Vos cours s'écriront ici, jour par jour. Vérifiez que vos heures libres sont à jour.'
+	String get videEnseignant;
+
+	/// fr: 'Les cours de vos enfants s'écriront ici, jour par jour, dès qu'ils seront fixés.'
+	String get videFamille;
+
+	/// fr: 'Vos cours s'écriront ici, jour par jour, dès qu'ils seront fixés.'
+	String get videAdulte;
+
+	/// fr: 'La semaine n'a pas pu être lue. Réessayez dans un instant.'
+	String get erreur;
+
+	/// fr: 'à {ville}'
+	String dansLaVille({required Object ville});
+
+	Map<String, String> get villes;
 }
 
 abstract class Traductions$commun$langue$fr {
@@ -16137,78 +16192,6 @@ abstract class Traductions$admin$demandes$fr {
 	final Traductions _root; // ignore: unused_field
 
 
-	/// fr: 'Demandes et règles'
-	String get titre;
-
-	/// fr: '1 demande en attente'
-	String get restanteUne;
-
-	/// fr: '(one) {{n} demande en attente} (other) {{n} demandes en attente}'
-	String restantes({required num n});
-
-	/// fr: 'Aucune demande en attente'
-	String get aucune;
-
-	/// fr: 'Les demandes des familles, des élèves autonomes et des enseignants arrivent ici, la plus ancienne en premier.'
-	String get aucuneDetail;
-
-	/// fr: 'Demandée le {date}, par {role}'
-	String faitePar({required Object date, required Object role});
-
-	/// fr: 'un tuteur'
-	String get roleGuardian;
-
-	/// fr: 'un enseignant'
-	String get roleTeacher;
-
-	/// fr: 'un élève autonome'
-	String get roleStudent;
-
-	/// fr: 'l'administration'
-	String get roleAdmin;
-
-	/// fr: 'un contrôleur'
-	String get roleController;
-
-	/// fr: 'une partie au dossier'
-	String get roleInconnu;
-
-	/// fr: 'Ce qui est demandé'
-	String get reclame;
-
-	/// fr: 'Changer l'enseignant {dePrenom}'
-	String reclameReaffectation({required Object dePrenom});
-
-	/// fr: 'Porter {regle} à {valeur} min'
-	String reclameRegle({required Object regle, required Object valeur});
-
-	/// fr: 'Revoir {regle}'
-	String reclameRegleSansValeur({required Object regle});
-
-	/// fr: 'Motif invoqué'
-	String get motifDemande;
-
-	/// fr: 'Décision'
-	String get verdict;
-
-	/// fr: 'Accorder'
-	String get accorder;
-
-	/// fr: 'Refuser'
-	String get refuser;
-
-	/// fr: 'Ce qui motive ce refus, en une phrase'
-	String get motif;
-
-	/// fr: 'Un refus doit dire pourquoi : c'est la seule phrase que la partie recevra.'
-	String get motifRequis;
-
-	/// fr: 'Accorder applique l'effet en base : l'affectation se clôt, ou la règle se pose. Cet écran ne fait que rendre le verdict.'
-	String get effet;
-
-	/// fr: 'Chaque décision et chaque règle posée sont inscrites au journal d'audit, avec votre nom.'
-	String get journalisation;
-
 	/// fr: 'Les règles {dePrenom}'
 	String feuille({required Object dePrenom});
 
@@ -16280,12 +16263,6 @@ abstract class Traductions$admin$demandes$fr {
 
 	/// fr: 'Clore la surcharge'
 	String get cloreEnvoyer;
-
-	/// fr: 'La file des demandes n'a pas pu se charger. Réessayez dans un instant.'
-	String get erreurFile;
-
-	/// fr: '(one) {Porter le plafond à {valeur} élève} (other) {Porter le plafond à {valeur} élèves}'
-	String reclamePlafond({required num valeur});
 
 	/// fr: '(one) {{valeur} élève} (other) {{valeur} élèves}'
 	String eleves({required num valeur});
@@ -16660,204 +16637,11 @@ abstract class Traductions$admin$regroupements$fr {
 	final Traductions _root; // ignore: unused_field
 
 
-	/// fr: 'Classes à ouvrir'
-	String get titre;
-
-	/// fr: 'Les demandes des familles qui se ressemblent sont réunies : mêmes jours, même heure, même fuseau, même public, même langue.'
-	String get sousTitre;
-
-	/// fr: 'Les demandes prêtes à ouvrir une classe d'abord, puis les plus nombreuses.'
-	String get tri;
-
-	/// fr: 'Pas encore disponible'
-	String get indisponibleTitre;
-
-	/// fr: 'Les demandes réunies ne sont pas encore disponibles.'
-	String get indisponiblePhrase;
-
-	/// fr: 'Les demandes réunies n'ont pas pu être affichées : il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
-	String get erreur;
-
-	/// fr: 'Les demandes réunies n'ont pas pu être chargées'
-	String get sansDonnees;
-
-	/// fr: 'Aucune demande en attente'
-	String get vide;
-
-	/// fr: 'Les nouvelles demandes des familles apparaîtront ici, réunies quand elles se ressemblent.'
-	String get videDetail;
-
-	/// fr: 'Enseignant à confirmer'
-	String get sectionAFinir;
-
-	/// fr: 'Demandes réunies'
-	String get sectionDemandes;
-
-	/// fr: 'Jours'
-	String get cleJours;
-
-	/// fr: 'Heure de référence'
-	String get cleHeure;
-
-	/// fr: 'Ailleurs'
-	String get cleAilleurs;
-
-	/// fr: 'Public'
-	String get clePublic;
-
-	/// fr: 'Langue'
-	String get cleLangue;
-
-	/// fr: 'Demandes'
-	String get cleEleves;
-
 	/// fr: '{heure} h'
 	String heure({required Object heure});
 
 	/// fr: '{heure} h {minutes}'
 	String heureMinutes({required Object heure, required Object minutes});
-
-	/// fr: '{heure}, heure {deVille}'
-	String heureFuseau({required Object heure, required Object deVille});
-
-	/// fr: '{heure} à {ville}'
-	String ailleursMemeJour({required Object heure, required Object ville});
-
-	/// fr: '{heure} la veille à {ville}'
-	String ailleursVeille({required Object heure, required Object ville});
-
-	/// fr: '{heure} le lendemain à {ville}'
-	String ailleursLendemain({required Object heure, required Object ville});
-
-	/// fr: 'Jours et heures'
-	String get cleJoursHeures;
-
-	/// fr: 'Fuseau de référence'
-	String get cleFuseau;
-
-	/// fr: 'Heure {deVille}'
-	String fuseauValeur({required Object deVille});
-
-	/// fr: '{jour} {heure}'
-	String jourHeure({required Object jour, required Object heure});
-
-	/// fr: '{jour} : {ailleurs}'
-	String ailleursJour({required Object jour, required Object ailleurs});
-
-	/// fr: '(one) {{n} demande} (other) {{n} demandes}'
-	String demandes({required num n});
-
-	/// fr: '(zero) {aucune classe possible} (one) {{n} classe possible} (other) {{n} classes possibles}'
-	String classesPossibles({required num n});
-
-	/// fr: '{demandes} → {classes}'
-	String demandesVersClasses({required Object demandes, required Object classes});
-
-	/// fr: 'Prête'
-	String get pret;
-
-	/// fr: 'Incomplète'
-	String get incomplete;
-
-	/// fr: 'Le quota est atteint : la classe peut ouvrir complète.'
-	String get pretDetail;
-
-	/// fr: '(one) {Il manque {n} demande pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.} (other) {Il manque {n} demandes pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.}'
-	String manquent({required num n});
-
-	/// fr: 'La création de cette classe ne vous est pas ouverte : un membre de la direction qui en a le droit peut la faire.'
-	String get nonOuvert;
-
-	/// fr: 'La confirmation de l'enseignant ne vous est pas ouverte : un membre de la direction qui en a le droit peut la faire.'
-	String get affectationNonOuverte;
-
-	/// fr: 'Classe {libelle} créée : son enseignant reste à confirmer.'
-	String classeAttend({required Object libelle});
-
-	/// fr: 'Créer la classe'
-	String get creer;
-
-	/// fr: 'Choisir l'enseignant'
-	String get choisirEnseignant;
-
-	/// fr: 'Voir la classe'
-	String get voirClasse;
-
-	/// fr: '(one) {Il manque {n} demande.} (other) {Il manque {n} demandes.}'
-	String manquentCourt({required num n});
-
-	/// fr: '(one) {L'élève de ces demandes sera intégré à la classe dès sa création. Vous confirmerez ensuite l'enseignant proposé.} (other) {Les {n} élèves de ces demandes seront intégrés à la classe dès sa création. Vous confirmerez ensuite l'enseignant proposé.}'
-	String contexte({required num n});
-
-	/// fr: 'Déduit du genre, du public, des jours et de l'heure.'
-	String get nomDetail;
-
-	/// fr: 'Un autre membre de la direction vient de créer cette classe : rien n'a été créé en double. Fermez cette feuille pour retrouver la liste à jour.'
-	String get dejaCreee;
-
-	/// fr: 'La classe n'a pas été créée : {motif}. Vérifiez les demandes, puis pressez de nouveau.'
-	String refusee({required Object motif});
-
-	/// fr: 'deux enfants d'un même foyer se trouvent dans ce regroupement, et ils ne suivent jamais la même classe'
-	String get fratrieMotif;
-
-	/// fr: 'La création n'est pas confirmée : la réponse n'est pas arrivée. Pressez de nouveau : la même demande sera reprise, sans classe en double.'
-	String get nonConfirmee;
-
-	/// fr: '(one) {Classe {libelle} créée : {n} élève intégré.} (other) {Classe {libelle} créée : {n} élèves intégrés.}'
-	String creee({required num n, required Object libelle});
-
-	/// fr: 'Enseignant proposé'
-	String get enseignantTitre;
-
-	/// fr: 'Le premier choix tient compte du genre de la classe, de ses créneaux libres aux mêmes jours et à la même heure, puis du nombre de ses classes. Ces heures sont comparées telles quelles, sans conversion de fuseau : si l'enseignant vit dans un autre fuseau, vérifiez avec lui avant de confirmer. Confirmez-le ou choisissez une autre personne.'
-	String get enseignantContexte;
-
-	/// fr: 'Confirmer l'enseignant'
-	String get confirmerEnseignant;
-
-	/// fr: 'L'enseignant pourra être confirmé quand la connexion sera revenue. Votre choix reste affiché.'
-	String get enseignantHorsLigne;
-
-	/// fr: 'L'enseignant n'est pas confirmé : la réponse n'est pas arrivée. Pressez de nouveau.'
-	String get affectationNonConfirmee;
-
-	Traductions$admin$regroupements$refusAffectation$fr get refusAffectation;
-
-	/// fr: 'Un autre membre de la direction a déjà confirmé l'enseignant de cette classe : votre choix ne remplace pas le sien.'
-	String get dejaAffecte;
-
-	/// fr: 'Les familles ont été prévenues.'
-	String get famillesPrevenues;
-
-	/// fr: 'Les familles ont été prévenues que leur classe est validée.'
-	String get famillesClasseValidee;
-
-	/// fr: 'Classe {libelle} : {enseignant} en est l'enseignant.'
-	String termineDetail({required Object libelle, required Object enseignant});
-
-	/// fr: '(one) {{n} classe de {taille}} (other) {{n} classes de {taille}}'
-	String decoupagePleines({required num n, required Object taille});
-
-	/// fr: 'aucune classe'
-	String get decoupageAucuneClasse;
-
-	/// fr: 'une dernière classe de {n}'
-	String decoupageDerniere({required Object n});
-
-	/// fr: '(one) {{n} élève en attente} (other) {{n} élèves en attente}'
-	String decoupageAttente({required num n});
-
-	/// fr: 'Découpage prévu : {detail}.'
-	String decoupage({required Object detail});
-
-	/// fr: 'Les élèves de ces demandes seront répartis selon le découpage ci-dessous. Vous confirmerez ensuite l'enseignant proposé.'
-	String get contexteReparti;
-
-	/// fr: '(one) {{n} classe est déjà ouverte sur ce créneau : la nouvelle s'ajoute, aucune n'est modifiée.} (other) {{n} classes sont déjà ouvertes sur ce créneau : la nouvelle s'ajoute, aucune n'est modifiée.}'
-	String classesExistantes({required num n});
-
-	Traductions$admin$regroupements$liste$fr get liste;
 }
 
 abstract class Traductions$admin$diagnostics$fr {
@@ -19657,131 +19441,20 @@ abstract class Traductions$admin$pilotage$fr {
 	final Traductions _root; // ignore: unused_field
 
 
-	/// fr: 'Pilotage des horaires'
-	String get titre;
-
-	/// fr: 'Pour chaque horaire et chaque public : les classes, leur remplissage, les demandes en attente, et les enseignants libres ou manquants.'
-	String get sousTitre;
-
-	/// fr: 'Le tableau de pilotage n'a pas pu être chargé'
-	String get sansDonnees;
-
-	/// fr: 'Le tableau de pilotage n'a pas pu être lu : il est possible que la lecture ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
-	String get erreur;
-
-	/// fr: 'Pas encore disponible'
-	String get indisponibleTitre;
-
-	/// fr: 'Le pilotage par horaire n'est pas encore disponible.'
-	String get indisponiblePhrase;
-
-	/// fr: 'Aucun horaire à piloter'
-	String get vide;
-
-	/// fr: 'Les horaires apparaîtront ici dès qu'une classe ou une demande existera.'
-	String get videDetail;
-
-	/// fr: 'Aucun horaire avec ce filtre'
-	String get aucunAvecCeFiltre;
-
-	/// fr: 'Changez de filtre pour voir les autres horaires.'
-	String get aucunAvecCeFiltreDetail;
-
-	/// fr: 'Vue d'ensemble'
-	String get vueEnsemble;
-
 	/// fr: 'Classes'
 	String get cleClasses;
-
-	/// fr: 'En attente d'enseignant'
-	String get cleAttente;
 
 	/// fr: 'Sous le minimum'
 	String get cleSousMinimum;
 
-	/// fr: 'Demandes en attente'
-	String get cleDemandes;
-
-	/// fr: 'Enseignants libres'
-	String get cleLibres;
-
-	/// fr: 'Enseignants manquants'
-	String get cleManquants;
-
-	/// fr: 'Classes en attente d'enseignant'
-	String get attenteTitre;
-
-	/// fr: 'Confirmez un enseignant pour chacune : la famille est prévenue dès que c'est fait.'
-	String get attenteDetail;
-
-	/// fr: 'Horaire : {horaire}'
-	String attenteHoraire({required Object horaire});
-
-	/// fr: 'Voir toutes les classes en attente'
-	String get voirToutes;
-
-	/// fr: 'Horaires'
-	String get horairesTitre;
-
 	/// fr: '{jour} · {heure} · {ville}'
 	String horaire({required Object jour, required Object heure, required Object ville});
-
-	/// fr: 'Horaire'
-	String get colonneHoraire;
-
-	/// fr: 'Public'
-	String get colonnePublic;
-
-	/// fr: 'Classes'
-	String get colonneClasses;
-
-	/// fr: 'Remplissage'
-	String get colonneRemplissage;
-
-	/// fr: 'Demandes en attente'
-	String get colonneDemandes;
-
-	/// fr: 'Enseignants libres'
-	String get colonneLibres;
-
-	/// fr: 'Enseignants manquants'
-	String get colonneManquants;
 
 	/// fr: 'À signaler'
 	String get colonneEtat;
 
-	/// fr: '{taux} % ({effectif} sur {capacite})'
-	String remplissage({required Object taux, required Object effectif, required Object capacite});
-
-	/// fr: 'Aucune place ouverte'
-	String get remplissageInconnu;
-
-	/// fr: 'Aucun'
-	String get aucun;
-
-	/// fr: '{n} ({genres})'
-	String nombreEtGenres({required Object n, required Object genres});
-
-	/// fr: '(one) {{n} enseignant} (other) {{n} enseignants}'
-	String genreHommes({required num n});
-
-	/// fr: '(one) {{n} enseignante} (other) {{n} enseignantes}'
-	String genreFemmes({required num n});
-
-	/// fr: '(one) {{n} enseignant, genre à confirmer} (other) {{n} enseignants, genre à confirmer}'
-	String genreIndetermine({required num n});
-
 	/// fr: 'Pénurie d'enseignants'
 	String get etatPenurie;
-
-	/// fr: '(one) {{n} classe sous le minimum} (other) {{n} classes sous le minimum}'
-	String etatSousMinimum({required num n});
-
-	/// fr: '(one) {{n} classe en attente d'enseignant} (other) {{n} classes en attente d'enseignant}'
-	String etatAttente({required num n});
-
-	/// fr: 'Couvert'
-	String get etatCouvert;
 
 	/// fr: 'Tous les horaires'
 	String get filtreTous;
@@ -19794,24 +19467,6 @@ abstract class Traductions$admin$pilotage$fr {
 
 	/// fr: 'En attente d'enseignant'
 	String get filtreAttente;
-
-	/// fr: 'Public'
-	String get filtrePublic;
-
-	/// fr: 'Tous les publics'
-	String get filtreTousPublics;
-
-	/// fr: 'Page {page} sur {total} du tableau de pilotage'
-	String positionSemantique({required Object page, required Object total});
-
-	/// fr: 'Page précédente du tableau de pilotage'
-	String get precedente;
-
-	/// fr: 'Page suivante du tableau de pilotage'
-	String get suivante;
-
-	/// fr: 'Horaires {debut} à {fin} sur {total}'
-	String resume({required Object debut, required Object fin, required Object total});
 }
 
 abstract class Traductions$admin$fusion$fr {
@@ -22414,31 +22069,6 @@ abstract class Traductions$classe$observation$fr {
 	String restantes({required num nombre});
 }
 
-abstract class Traductions$classe$pagePlanning$fr {
-	Traductions$classe$pagePlanning$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-
-	/// fr: 'Prochaines séances'
-	String get prochaines;
-
-	/// fr: '{heure} · {duree}'
-	String ligne({required Object heure, required Object duree});
-
-	/// fr: '{heure} ({fuseau}) · {duree}'
-	String ligneFuseau({required Object heure, required Object fuseau, required Object duree});
-
-	/// fr: 'Aucune séance à venir pour l'instant'
-	String get aucune;
-
-	/// fr: 'Les prochaines séances {dePrenom} apparaîtront ici dès qu'elles seront programmées.'
-	String aucuneDetail({required Object dePrenom});
-
-	/// fr: 'Le planning de la classe n'est pas encore relié à cet espace.'
-	String get indisponible;
-}
-
 abstract class Traductions$classe$pageTravail$fr {
 	Traductions$classe$pageTravail$fr.internal(this._root);
 
@@ -23644,12 +23274,6 @@ abstract class Traductions$enseignant$creneaux$fr {
 	/// fr: '{heure} enregistré'
 	String heureEnregistree({required Object heure});
 
-	/// fr: '{heure} retiré'
-	String heureRetiree({required Object heure});
-
-	/// fr: '{heure} retiré. La séance déjà attribuée sur cette heure continue : demandez une réaffectation pour l'arrêter.'
-	String retraitEngage({required Object heure});
-
 	/// fr: 'Vos heures n'ont pas pu être lues'
 	String get grilleErreur;
 
@@ -23668,104 +23292,20 @@ abstract class Traductions$enseignant$creneaux$fr {
 	/// fr: 'Ces plages sont à l'heure de {villes}.'
 	String plagesDansFuseau({required Object villes});
 
-	/// fr: 'Vous avez déjà une classe sur {heures}. Retirer cette heure ne met pas fin à la séance : il faut une réaffectation.'
-	String heureEngagee({required Object heures});
-
-	/// fr: 'Vous avez déjà une classe sur {heures}. Retirer ces heures ne met pas fin aux séances : il faut une réaffectation.'
-	String heuresEngagees({required Object heures});
-
-	/// fr: 'Les familles en attente n'ont pas pu être lues'
-	String get feedErreur;
-
-	/// fr: 'Rien n'est perdu : personne n'a été pris, et vos heures restent posées.'
-	String get feedErreurDetail;
-
-	/// fr: 'Vous pourrez prendre un élève quand la connexion reviendra. Les demandes ci-dessous restent consultables.'
-	String get horsLignePrise;
-
-	/// fr: 'Cette demande pourra être envoyée quand la connexion reviendra.'
-	String get horsLigneDemande;
-
-	/// fr: 'Cet élève vient d'être pris par un autre enseignant. La liste ci-dessous est à jour.'
-	String get refusDejaPris;
-
-	/// fr: 'Cet élève a déjà un enseignant. La liste ci-dessous est à jour.'
-	String get refusDejaSuivi;
-
-	/// fr: 'Cette famille ne propose plus ce créneau. La liste ci-dessous est à jour.'
-	String get refusCreneauRetire;
-
-	/// fr: 'Ce créneau ne figure plus dans vos heures. Reposez-le dans Mes heures pour pouvoir le prendre.'
-	String get refusHorsMesHeures;
-
-	/// fr: 'Vous avez atteint votre maximum d'élèves. Demandez une augmentation pour en suivre un de plus.'
-	String get refusPlafond;
-
 	/// fr: 'Mes disponibilités'
 	String get mesDisponibilites;
-
-	/// fr: 'Ajouter un créneau'
-	String get ajouterCreneau;
 
 	/// fr: '{heure} h'
 	String heure({required Object heure});
 
-	/// fr: 'Classes disponibles'
-	String get classesDisponibles;
-
-	/// fr: 'Disponible'
-	String get etatDisponible;
-
-	/// fr: 'En attente de validation'
-	String get etatEnAttente;
-
-	/// fr: 'Limite de charge atteinte'
-	String get etatLimite;
-
-	/// fr: 'Votre charge actuelle ne permet pas de réserver une classe supplémentaire.'
-	String get limiteDetail;
-
-	/// fr: 'Aucune classe compatible pour le moment'
-	String get aucuneClasse;
-
-	/// fr: 'Modifiez vos disponibilités si votre emploi du temps a changé.'
-	String get aucuneClasseDetail;
-
 	/// fr: 'Réserver cette classe'
 	String get reserver;
-
-	/// fr: 'Votre demande a été transmise.'
-	String get demandeTransmise;
-
-	/// fr: 'Elle apparaîtra dans vos classes après confirmation.'
-	String get demandeTransmiseDetail;
-
-	/// fr: 'Confirmer cette classe ?'
-	String get confirmerTitre;
 
 	/// fr: 'Confirmer cette classe'
 	String get confirmer;
 
-	/// fr: 'Revenir'
-	String get revenir;
-
-	/// fr: 'Niveau'
-	String get cleNiveau;
-
-	/// fr: 'Langue'
-	String get cleLangue;
-
-	/// fr: 'Récurrence'
-	String get cleRecurrence;
-
-	/// fr: 'Fuseau de référence'
-	String get cleFuseau;
-
 	/// fr: 'Heure locale'
 	String get cleHeureLocale;
-
-	/// fr: 'Durée'
-	String get cleDuree;
 
 	/// fr: 'Une ligne par plage. Touchez une plage pour la modifier ou la supprimer.'
 	String get plagesContexte;
@@ -23778,9 +23318,6 @@ abstract class Traductions$enseignant$creneaux$fr {
 
 	/// fr: 'à minuit'
 	String get plageAMinuit;
-
-	/// fr: 'Classe déjà engagée sur {heures}'
-	String plageEngagee({required Object heures});
 
 	/// fr: 'Ajouter une plage'
 	String get ajouterPlage;
@@ -23845,18 +23382,6 @@ abstract class Traductions$enseignant$creneaux$fr {
 	/// fr: 'Plage supprimée : {jour}, {de} {a}.'
 	String plageSupprimee({required Object jour, required Object de, required Object a});
 
-	/// fr: 'La séance déjà attribuée sur {heures} continue : demandez une réaffectation pour l'arrêter.'
-	String seanceContinue({required Object heures});
-
-	/// fr: 'Retirer {heures} de vos disponibilités ?'
-	String confirmerRetraitQuestion({required Object heures});
-
-	/// fr: 'Une classe a lieu sur {heures}. Retirer cette disponibilité ne met pas fin à la séance : elle continue jusqu'à une réaffectation.'
-	String confirmerRetraitConsequence({required Object heures});
-
-	/// fr: 'Retirer ces heures'
-	String get confirmerRetraitAction;
-
 	/// fr: 'Ajout non confirmé : {heures}.'
 	String ajoutNonConfirme({required Object heures});
 
@@ -23868,12 +23393,6 @@ abstract class Traductions$enseignant$creneaux$fr {
 
 	/// fr: 'Touchez « {action} » pour réessayer : seules ces heures seront renvoyées, après relecture de vos plages.'
 	String echecQuoiFaire({required Object action});
-
-	/// fr: 'Vos classes déjà engagées ne sont pas confirmées : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Un conflit avec une plage ne peut donc pas être signalé ; touchez « Réessayer ».'
-	String get engagementsNonConfirmes;
-
-	/// fr: 'Vos classes déjà engagées ne sont pas confirmées. Si une classe a lieu sur {heures}, retirer cette disponibilité ne met pas fin à la séance : elle continue jusqu'à une réaffectation.'
-	String retraitSansEngagements({required Object heures});
 
 	/// fr: 'Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés : revenez l'enregistrer quand l'envoi sera de nouveau possible.'
 	String get horsLigneFeuille;
@@ -46424,95 +45943,6 @@ abstract class Traductions$admin$offres$formulaire$fr {
 
 	/// fr: 'Les règles de l'académie n'ont pas pu être lues : le nombre de jours sera vérifié à l'envoi.'
 	String get regles;
-}
-
-abstract class Traductions$admin$regroupements$refusAffectation$fr {
-	Traductions$admin$regroupements$refusAffectation$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-
-	/// fr: 'L'enseignant n'est pas confirmé : votre compte n'a pas le droit de confirmer un enseignant.'
-	String get reservee;
-
-	/// fr: 'L'enseignant n'est pas confirmé : cette classe n'attend plus d'enseignant. Fermez cette feuille pour retrouver la liste à jour.'
-	String get classeIndisponible;
-
-	/// fr: 'L'enseignant n'est pas confirmé : son compte, sa pièce d'identité, la langue du cours ou son genre renseigné ne permettent pas encore cette classe. Choisissez une autre personne.'
-	String get enseignantIndisponible;
-
-	/// fr: 'L'enseignant n'est pas confirmé : son genre ne correspond pas au public de la classe. Choisissez une autre personne.'
-	String get genreIncompatible;
-
-	/// fr: 'L'enseignant n'est pas confirmé : cette classe dépasserait son plafond d'heures par semaine. Choisissez une autre personne.'
-	String get plafond;
-
-	/// fr: 'L'enseignant n'est pas confirmé : ses disponibilités ne couvrent pas tous les créneaux de la classe. Choisissez une autre personne.'
-	String get nonDisponible;
-
-	/// fr: 'L'enseignant n'est pas confirmé : cette personne a déjà une classe ou un élève à la même heure. Choisissez une autre personne.'
-	String get chevauchementClasse;
-
-	/// fr: 'L'enseignant n'est pas confirmé : cette personne a déjà une séance prévue à la même heure. Choisissez une autre personne.'
-	String get chevauchementSeance;
-
-	/// fr: '(one) {L'enseignant n'est pas confirmé : il tient déjà {n} classe active, pour un maximum de {maximum}. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.} (other) {L'enseignant n'est pas confirmé : il tient déjà {n} classes actives, pour un maximum de {maximum}. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.}'
-	String plafondClasses({required num n, required Object maximum});
-
-	/// fr: 'L'enseignant n'est pas confirmé : il tient déjà le nombre maximum de classes actives. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.'
-	String get plafondClassesSansNombre;
-
-	/// fr: 'L'enseignant n'est pas confirmé. Choisissez-en un autre.'
-	String get inconnu;
-}
-
-abstract class Traductions$admin$regroupements$liste$fr {
-	Traductions$admin$regroupements$liste$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-
-	/// fr: 'Rechercher une demande'
-	String get rechercheLibelle;
-
-	/// fr: 'Langue, fuseau ou nom de la classe créée'
-	String get rechercheAide;
-
-	/// fr: 'Toutes'
-	String get filtreToutes;
-
-	/// fr: 'Enseignant à confirmer'
-	String get filtreAFinir;
-
-	/// fr: 'Prêtes'
-	String get filtrePrets;
-
-	/// fr: 'Incomplètes'
-	String get filtreIncompletes;
-
-	/// fr: 'Public'
-	String get filtrePublic;
-
-	/// fr: 'Tous les publics'
-	String get filtreTousPublics;
-
-	/// fr: 'Aucune demande avec ce filtre'
-	String get aucunAvecCeFiltre;
-
-	/// fr: 'Changez de filtre pour voir les autres demandes réunies.'
-	String get aucunAvecCeFiltreDetail;
-
-	/// fr: 'Page {page} sur {total} de la liste des demandes réunies'
-	String positionSemantique({required Object page, required Object total});
-
-	/// fr: 'Page précédente des demandes réunies'
-	String get precedente;
-
-	/// fr: 'Page suivante des demandes réunies'
-	String get suivante;
-
-	/// fr: 'Demandes réunies {debut} à {fin} sur {total}'
-	String resume({required Object debut, required Object fin, required Object total});
 }
 
 abstract class Traductions$admin$planClasse$motifs$fr {

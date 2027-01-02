@@ -57,7 +57,6 @@ class TraductionsFr extends Traductions {
 	@override late final _Traductions$foyer$fr foyer = _Traductions$foyer$fr._(_root);
 	@override late final _Traductions$ficheEleve$fr ficheEleve = _Traductions$ficheEleve$fr._(_root);
 	@override late final _Traductions$disponibilites$fr disponibilites = _Traductions$disponibilites$fr._(_root);
-	@override late final _Traductions$creneaux$fr creneaux = _Traductions$creneaux$fr._(_root);
 	@override late final _Traductions$priere$fr priere = _Traductions$priere$fr._(_root);
 	@override late final _Traductions$eleveConnexion$fr eleveConnexion = _Traductions$eleveConnexion$fr._(_root);
 	@override late final _Traductions$recrutement$fr recrutement = _Traductions$recrutement$fr._(_root);
@@ -165,6 +164,7 @@ class TraductionsFr extends Traductions {
 	@override late final _Traductions$passage$fr passage = _Traductions$passage$fr._(_root);
 	@override late final _Traductions$coursDirect$fr coursDirect = _Traductions$coursDirect$fr._(_root);
 	@override late final _Traductions$absenceEleve$fr absenceEleve = _Traductions$absenceEleve$fr._(_root);
+	@override late final _Traductions$semaine$fr semaine = _Traductions$semaine$fr._(_root);
 }
 
 class _Traductions$commun$fr extends Traductions$commun$fr {
@@ -912,46 +912,6 @@ class _Traductions$disponibilites$fr extends Traductions$disponibilites$fr {
 	);
 }
 
-class _Traductions$creneaux$fr extends Traductions$creneaux$fr {
-	_Traductions$creneaux$fr._(TraductionsFr root) : this._root = root, super.internal(root);
-
-	final TraductionsFr _root; // ignore: unused_field
-
-	@override String get titre => 'Créneaux';
-	@override String get ongletHeures => 'Mes heures';
-	@override String get ongletEleves => 'Élèves en attente';
-	@override String get aucunEleve => 'Aucun élève en attente sur vos heures';
-	@override String get aucunEleveDetail => 'Proposez d\'autres heures pour voir plus de familles.';
-	@override String get attendUnJour => 'Attend depuis 1 jour';
-	@override String get attendAujourdhui => 'Demande déposée aujourd\'hui';
-	@override String niveau({required Object niveau}) => 'Niveau ${niveau}';
-	@override String prendre({required Object jour, required Object heure}) => 'Prendre ${jour} à ${heure} h';
-	@override String get priseEnCours => 'Enregistrement';
-	@override String get plafondDemander => 'Demander à suivre plus d\'élèves';
-	@override String get demandeTitre => 'Combien d\'élèves pouvez-vous suivre ?';
-	@override String get demandeMotif => 'Pourquoi ce changement ?';
-	@override String get demandeMotifRequis => 'Un motif est nécessaire : c\'est lui qui permet de trancher.';
-	@override String get demandeEnvoyer => 'Envoyer la demande';
-	@override String get demandeEnvoyee => 'Demande envoyée. La direction la tranchera.';
-	@override String erreur({required Object message}) => 'L\'opération n\'a pas abouti : ${message}';
-	@override String mesEleves({required num nombre, required Object plafond}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre,
-		one: 'Vous suivez ${nombre} élève sur ${plafond} possibles.',
-		other: 'Vous suivez ${nombre} élèves sur ${plafond} possibles.',
-	);
-	@override String attendDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Attend depuis ${jours} jour',
-		other: 'Attend depuis ${jours} jours',
-	);
-	@override String plafondAtteint({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre,
-		one: 'Vous suivez déjà ${nombre} élève, votre maximum. Un élève pris est un engagement durable, pas une réservation.',
-		other: 'Vous suivez déjà ${nombre} élèves, votre maximum. Un élève pris est un engagement durable, pas une réservation.',
-	);
-	@override String eleves({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(nombre,
-		one: '${nombre} élève',
-		other: '${nombre} élèves',
-	);
-}
-
 class _Traductions$priere$fr extends Traductions$priere$fr {
 	_Traductions$priere$fr._(TraductionsFr root) : this._root = root, super.internal(root);
 
@@ -1581,7 +1541,6 @@ class _Traductions$classe$fr extends Traductions$classe$fr {
 
 	@override late final _Traductions$classe$enseignantEnClasse$fr enseignantEnClasse = _Traductions$classe$enseignantEnClasse$fr._(_root);
 	@override late final _Traductions$classe$entree$fr entree = _Traductions$classe$entree$fr._(_root);
-	@override String get planning => 'Planning';
 	@override String get travail => 'Avant le prochain cours';
 	@override String get ressources => 'Bibliothèque';
 	@override String get progression => 'Progression';
@@ -1596,7 +1555,6 @@ class _Traductions$classe$fr extends Traductions$classe$fr {
 	@override String get disparue => 'Cette classe n\'existe plus.';
 	@override late final _Traductions$classe$seance$fr seance = _Traductions$classe$seance$fr._(_root);
 	@override late final _Traductions$classe$observation$fr observation = _Traductions$classe$observation$fr._(_root);
-	@override late final _Traductions$classe$pagePlanning$fr pagePlanning = _Traductions$classe$pagePlanning$fr._(_root);
 	@override late final _Traductions$classe$pageTravail$fr pageTravail = _Traductions$classe$pageTravail$fr._(_root);
 	@override late final _Traductions$classe$pageRessources$fr pageRessources = _Traductions$classe$pageRessources$fr._(_root);
 	@override late final _Traductions$classe$pageProgression$fr pageProgression = _Traductions$classe$pageProgression$fr._(_root);
@@ -3834,6 +3792,65 @@ class _Traductions$absenceEleve$fr extends Traductions$absenceEleve$fr {
 	@override late final _Traductions$absenceEleve$planning$fr planning = _Traductions$absenceEleve$planning$fr._(_root);
 	@override late final _Traductions$absenceEleve$notifications$fr notifications = _Traductions$absenceEleve$notifications$fr._(_root);
 	@override String get viendra => 'Si l\'élève vient quand même, nous vous préviendrons.';
+}
+
+class _Traductions$semaine$fr extends Traductions$semaine$fr {
+	_Traductions$semaine$fr._(TraductionsFr root) : this._root = root, super.internal(root);
+
+	final TraductionsFr _root; // ignore: unused_field
+
+	@override String get titre => 'La semaine';
+	@override String get mienne => 'Ma semaine';
+	@override String chezVous({required Object aVille}) => 'Heure de chez vous, ${aVille}';
+	@override String get cetteSemaine => 'Cette semaine';
+	@override String get suivante => 'La semaine prochaine';
+	@override String get plusTard => 'Plus tard';
+	@override String get partielle => 'Une partie des informations n\'a pas pu être lue.';
+	@override String get rienCetteSemaine => 'Plus aucun cours cette semaine.';
+	@override String get rienSuivante => 'Aucun cours pour l\'instant.';
+	@override String aujourdhui({required Object jour}) => 'Aujourd\'hui, ${jour}';
+	@override String ailleurs({required Object heure, required Object aVille}) => '${heure} ${aVille}';
+	@override String ailleursJour({required Object jour, required Object heure, required Object aVille}) => '${jour}, ${heure} ${aVille}';
+	@override String chez({required Object heure, required Object prenom}) => '${heure} chez ${prenom}';
+	@override String chezJour({required Object jour, required Object heure, required Object prenom}) => '${jour}, ${heure} chez ${prenom}';
+	@override String avec({required Object nomme}) => 'Avec ${nomme}';
+	@override String avecRemplacant({required Object nomme}) => 'Avec ${nomme}, en remplacement';
+	@override String get premierCours => 'Premier cours';
+	@override String premierCoursDe({required Object prenoms}) => 'Premier cours de ${prenoms}';
+	@override String get remplaceLeVotre => 'Remplace votre enseignant';
+	@override String get remplacement => 'Vous remplacez l\'enseignant de cette classe';
+	@override String absents({required Object prenoms}) => 'Absence prévenue : ${prenoms}';
+	@override String get votreAbsence => 'Votre absence est notée';
+	@override String get remplacantConfirme => 'Absence notée, un remplaçant fera cours';
+	@override String get annulee => 'Séance annulée';
+	@override String get reportee => 'Séance reportée. Nouvelle date à venir.';
+	@override String reporteeAu({required Object quand}) => 'Séance reportée au ${quand}';
+	@override String get terminee => 'Séance terminée';
+	@override String get interrompue => 'Séance interrompue';
+	@override String get eleveAbsent => 'L\'élève n\'est pas venu';
+	@override String libre({required Object plages}) => 'Libre ${plages}';
+	@override String plage({required Object de, required Object a}) => 'de ${de} à ${a}';
+	@override String plagesEt({required Object premieres, required Object derniere}) => '${premieres} et ${derniere}';
+	@override String get minuit => 'minuit';
+	@override String get changerHeures => 'Changer mes heures libres';
+	@override String get videTitre => 'Aucun cours cette semaine ni la suivante';
+	@override String get videEnseignant => 'Vos cours s\'écriront ici, jour par jour. Vérifiez que vos heures libres sont à jour.';
+	@override String get videFamille => 'Les cours de vos enfants s\'écriront ici, jour par jour, dès qu\'ils seront fixés.';
+	@override String get videAdulte => 'Vos cours s\'écriront ici, jour par jour, dès qu\'ils seront fixés.';
+	@override String get erreur => 'La semaine n\'a pas pu être lue. Réessayez dans un instant.';
+	@override String dansLaVille({required Object ville}) => 'à ${ville}';
+	@override Map<String, String> get villes => {
+		'africaAlgiers': 'Alger',
+		'africaCairo': 'Le Caire',
+		'asiaDubai': 'Dubaï',
+		'asiaKuwait': 'Koweït',
+		'asiaBeirut': 'Beyrouth',
+		'asiaRiyadh': 'Riyad',
+		'europeLondon': 'Londres',
+		'europeLisbon': 'Lisbonne',
+		'europeBrussels': 'Bruxelles',
+		'americaMontreal': 'Montréal',
+	};
 }
 
 class _Traductions$commun$langue$fr extends Traductions$commun$langue$fr {
@@ -7692,33 +7709,6 @@ class _Traductions$admin$demandes$fr extends Traductions$admin$demandes$fr {
 
 	final TraductionsFr _root; // ignore: unused_field
 
-	@override String get titre => 'Demandes et règles';
-	@override String get restanteUne => '1 demande en attente';
-	@override String restantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} demande en attente',
-		other: '${n} demandes en attente',
-	);
-	@override String get aucune => 'Aucune demande en attente';
-	@override String get aucuneDetail => 'Les demandes des familles, des élèves autonomes et des enseignants arrivent ici, la plus ancienne en premier.';
-	@override String faitePar({required Object date, required Object role}) => 'Demandée le ${date}, par ${role}';
-	@override String get roleGuardian => 'un tuteur';
-	@override String get roleTeacher => 'un enseignant';
-	@override String get roleStudent => 'un élève autonome';
-	@override String get roleAdmin => 'l\'administration';
-	@override String get roleController => 'un contrôleur';
-	@override String get roleInconnu => 'une partie au dossier';
-	@override String get reclame => 'Ce qui est demandé';
-	@override String reclameReaffectation({required Object dePrenom}) => 'Changer l\'enseignant ${dePrenom}';
-	@override String reclameRegle({required Object regle, required Object valeur}) => 'Porter ${regle} à ${valeur} min';
-	@override String reclameRegleSansValeur({required Object regle}) => 'Revoir ${regle}';
-	@override String get motifDemande => 'Motif invoqué';
-	@override String get verdict => 'Décision';
-	@override String get accorder => 'Accorder';
-	@override String get refuser => 'Refuser';
-	@override String get motif => 'Ce qui motive ce refus, en une phrase';
-	@override String get motifRequis => 'Un refus doit dire pourquoi : c\'est la seule phrase que la partie recevra.';
-	@override String get effet => 'Accorder applique l\'effet en base : l\'affectation se clôt, ou la règle se pose. Cet écran ne fait que rendre le verdict.';
-	@override String get journalisation => 'Chaque décision et chaque règle posée sont inscrites au journal d\'audit, avec votre nom.';
 	@override String feuille({required Object dePrenom}) => 'Les règles ${dePrenom}';
 	@override String get feuilleIntro => 'La valeur de la plateforme et celle qui s\'applique, côte à côte. Une règle se change ici sans qu\'une demande existe.';
 	@override String get regleDuree => 'Durée d\'une séance';
@@ -7743,11 +7733,6 @@ class _Traductions$admin$demandes$fr extends Traductions$admin$demandes$fr {
 	@override String get manqueValeur => 'Il manque la valeur : choisissez-en une dans la liste, ou touchez « Autre » et écrivez-la.';
 	@override String get poserEnvoyer => 'Poser la règle';
 	@override String get cloreEnvoyer => 'Clore la surcharge';
-	@override String get erreurFile => 'La file des demandes n\'a pas pu se charger. Réessayez dans un instant.';
-	@override String reclamePlafond({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(valeur,
-		one: 'Porter le plafond à ${valeur} élève',
-		other: 'Porter le plafond à ${valeur} élèves',
-	);
 	@override String eleves({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(valeur,
 		one: '${valeur} élève',
 		other: '${valeur} élèves',
@@ -7898,101 +7883,8 @@ class _Traductions$admin$regroupements$fr extends Traductions$admin$regroupement
 
 	final TraductionsFr _root; // ignore: unused_field
 
-	@override String get titre => 'Classes à ouvrir';
-	@override String get sousTitre => 'Les demandes des familles qui se ressemblent sont réunies : mêmes jours, même heure, même fuseau, même public, même langue.';
-	@override String get tri => 'Les demandes prêtes à ouvrir une classe d\'abord, puis les plus nombreuses.';
-	@override String get indisponibleTitre => 'Pas encore disponible';
-	@override String get indisponiblePhrase => 'Les demandes réunies ne sont pas encore disponibles.';
-	@override String get erreur => 'Les demandes réunies n\'ont pas pu être affichées : il est possible que la lecture ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
-	@override String get sansDonnees => 'Les demandes réunies n\'ont pas pu être chargées';
-	@override String get vide => 'Aucune demande en attente';
-	@override String get videDetail => 'Les nouvelles demandes des familles apparaîtront ici, réunies quand elles se ressemblent.';
-	@override String get sectionAFinir => 'Enseignant à confirmer';
-	@override String get sectionDemandes => 'Demandes réunies';
-	@override String get cleJours => 'Jours';
-	@override String get cleHeure => 'Heure de référence';
-	@override String get cleAilleurs => 'Ailleurs';
-	@override String get clePublic => 'Public';
-	@override String get cleLangue => 'Langue';
-	@override String get cleEleves => 'Demandes';
 	@override String heure({required Object heure}) => '${heure} h';
 	@override String heureMinutes({required Object heure, required Object minutes}) => '${heure} h ${minutes}';
-	@override String heureFuseau({required Object heure, required Object deVille}) => '${heure}, heure ${deVille}';
-	@override String ailleursMemeJour({required Object heure, required Object ville}) => '${heure} à ${ville}';
-	@override String ailleursVeille({required Object heure, required Object ville}) => '${heure} la veille à ${ville}';
-	@override String ailleursLendemain({required Object heure, required Object ville}) => '${heure} le lendemain à ${ville}';
-	@override String get cleJoursHeures => 'Jours et heures';
-	@override String get cleFuseau => 'Fuseau de référence';
-	@override String fuseauValeur({required Object deVille}) => 'Heure ${deVille}';
-	@override String jourHeure({required Object jour, required Object heure}) => '${jour} ${heure}';
-	@override String ailleursJour({required Object jour, required Object ailleurs}) => '${jour} : ${ailleurs}';
-	@override String demandes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} demande',
-		other: '${n} demandes',
-	);
-	@override String classesPossibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		zero: 'aucune classe possible',
-		one: '${n} classe possible',
-		other: '${n} classes possibles',
-	);
-	@override String demandesVersClasses({required Object demandes, required Object classes}) => '${demandes} → ${classes}';
-	@override String get pret => 'Prête';
-	@override String get incomplete => 'Incomplète';
-	@override String get pretDetail => 'Le quota est atteint : la classe peut ouvrir complète.';
-	@override String manquent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'Il manque ${n} demande pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.',
-		other: 'Il manque ${n} demandes pour atteindre le quota : la classe pourra être créée dès que le regroupement sera prêt.',
-	);
-	@override String get nonOuvert => 'La création de cette classe ne vous est pas ouverte : un membre de la direction qui en a le droit peut la faire.';
-	@override String get affectationNonOuverte => 'La confirmation de l\'enseignant ne vous est pas ouverte : un membre de la direction qui en a le droit peut la faire.';
-	@override String classeAttend({required Object libelle}) => 'Classe ${libelle} créée : son enseignant reste à confirmer.';
-	@override String get creer => 'Créer la classe';
-	@override String get choisirEnseignant => 'Choisir l\'enseignant';
-	@override String get voirClasse => 'Voir la classe';
-	@override String manquentCourt({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'Il manque ${n} demande.',
-		other: 'Il manque ${n} demandes.',
-	);
-	@override String contexte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'L\'élève de ces demandes sera intégré à la classe dès sa création. Vous confirmerez ensuite l\'enseignant proposé.',
-		other: 'Les ${n} élèves de ces demandes seront intégrés à la classe dès sa création. Vous confirmerez ensuite l\'enseignant proposé.',
-	);
-	@override String get nomDetail => 'Déduit du genre, du public, des jours et de l\'heure.';
-	@override String get dejaCreee => 'Un autre membre de la direction vient de créer cette classe : rien n\'a été créé en double. Fermez cette feuille pour retrouver la liste à jour.';
-	@override String refusee({required Object motif}) => 'La classe n\'a pas été créée : ${motif}. Vérifiez les demandes, puis pressez de nouveau.';
-	@override String get fratrieMotif => 'deux enfants d\'un même foyer se trouvent dans ce regroupement, et ils ne suivent jamais la même classe';
-	@override String get nonConfirmee => 'La création n\'est pas confirmée : la réponse n\'est pas arrivée. Pressez de nouveau : la même demande sera reprise, sans classe en double.';
-	@override String creee({required num n, required Object libelle}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'Classe ${libelle} créée : ${n} élève intégré.',
-		other: 'Classe ${libelle} créée : ${n} élèves intégrés.',
-	);
-	@override String get enseignantTitre => 'Enseignant proposé';
-	@override String get enseignantContexte => 'Le premier choix tient compte du genre de la classe, de ses créneaux libres aux mêmes jours et à la même heure, puis du nombre de ses classes. Ces heures sont comparées telles quelles, sans conversion de fuseau : si l\'enseignant vit dans un autre fuseau, vérifiez avec lui avant de confirmer. Confirmez-le ou choisissez une autre personne.';
-	@override String get confirmerEnseignant => 'Confirmer l\'enseignant';
-	@override String get enseignantHorsLigne => 'L\'enseignant pourra être confirmé quand la connexion sera revenue. Votre choix reste affiché.';
-	@override String get affectationNonConfirmee => 'L\'enseignant n\'est pas confirmé : la réponse n\'est pas arrivée. Pressez de nouveau.';
-	@override late final _Traductions$admin$regroupements$refusAffectation$fr refusAffectation = _Traductions$admin$regroupements$refusAffectation$fr._(_root);
-	@override String get dejaAffecte => 'Un autre membre de la direction a déjà confirmé l\'enseignant de cette classe : votre choix ne remplace pas le sien.';
-	@override String get famillesPrevenues => 'Les familles ont été prévenues.';
-	@override String get famillesClasseValidee => 'Les familles ont été prévenues que leur classe est validée.';
-	@override String termineDetail({required Object libelle, required Object enseignant}) => 'Classe ${libelle} : ${enseignant} en est l\'enseignant.';
-	@override String decoupagePleines({required num n, required Object taille}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} classe de ${taille}',
-		other: '${n} classes de ${taille}',
-	);
-	@override String get decoupageAucuneClasse => 'aucune classe';
-	@override String decoupageDerniere({required Object n}) => 'une dernière classe de ${n}';
-	@override String decoupageAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} élève en attente',
-		other: '${n} élèves en attente',
-	);
-	@override String decoupage({required Object detail}) => 'Découpage prévu : ${detail}.';
-	@override String get contexteReparti => 'Les élèves de ces demandes seront répartis selon le découpage ci-dessous. Vous confirmerez ensuite l\'enseignant proposé.';
-	@override String classesExistantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} classe est déjà ouverte sur ce créneau : la nouvelle s\'ajoute, aucune n\'est modifiée.',
-		other: '${n} classes sont déjà ouvertes sur ce créneau : la nouvelle s\'ajoute, aucune n\'est modifiée.',
-	);
-	@override late final _Traductions$admin$regroupements$liste$fr liste = _Traductions$admin$regroupements$liste$fr._(_root);
 }
 
 class _Traductions$admin$diagnostics$fr extends Traductions$admin$diagnostics$fr {
@@ -9153,73 +9045,15 @@ class _Traductions$admin$pilotage$fr extends Traductions$admin$pilotage$fr {
 
 	final TraductionsFr _root; // ignore: unused_field
 
-	@override String get titre => 'Pilotage des horaires';
-	@override String get sousTitre => 'Pour chaque horaire et chaque public : les classes, leur remplissage, les demandes en attente, et les enseignants libres ou manquants.';
-	@override String get sansDonnees => 'Le tableau de pilotage n\'a pas pu être chargé';
-	@override String get erreur => 'Le tableau de pilotage n\'a pas pu être lu : il est possible que la lecture ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
-	@override String get indisponibleTitre => 'Pas encore disponible';
-	@override String get indisponiblePhrase => 'Le pilotage par horaire n\'est pas encore disponible.';
-	@override String get vide => 'Aucun horaire à piloter';
-	@override String get videDetail => 'Les horaires apparaîtront ici dès qu\'une classe ou une demande existera.';
-	@override String get aucunAvecCeFiltre => 'Aucun horaire avec ce filtre';
-	@override String get aucunAvecCeFiltreDetail => 'Changez de filtre pour voir les autres horaires.';
-	@override String get vueEnsemble => 'Vue d\'ensemble';
 	@override String get cleClasses => 'Classes';
-	@override String get cleAttente => 'En attente d\'enseignant';
 	@override String get cleSousMinimum => 'Sous le minimum';
-	@override String get cleDemandes => 'Demandes en attente';
-	@override String get cleLibres => 'Enseignants libres';
-	@override String get cleManquants => 'Enseignants manquants';
-	@override String get attenteTitre => 'Classes en attente d\'enseignant';
-	@override String get attenteDetail => 'Confirmez un enseignant pour chacune : la famille est prévenue dès que c\'est fait.';
-	@override String attenteHoraire({required Object horaire}) => 'Horaire : ${horaire}';
-	@override String get voirToutes => 'Voir toutes les classes en attente';
-	@override String get horairesTitre => 'Horaires';
 	@override String horaire({required Object jour, required Object heure, required Object ville}) => '${jour} · ${heure} · ${ville}';
-	@override String get colonneHoraire => 'Horaire';
-	@override String get colonnePublic => 'Public';
-	@override String get colonneClasses => 'Classes';
-	@override String get colonneRemplissage => 'Remplissage';
-	@override String get colonneDemandes => 'Demandes en attente';
-	@override String get colonneLibres => 'Enseignants libres';
-	@override String get colonneManquants => 'Enseignants manquants';
 	@override String get colonneEtat => 'À signaler';
-	@override String remplissage({required Object taux, required Object effectif, required Object capacite}) => '${taux} % (${effectif} sur ${capacite})';
-	@override String get remplissageInconnu => 'Aucune place ouverte';
-	@override String get aucun => 'Aucun';
-	@override String nombreEtGenres({required Object n, required Object genres}) => '${n} (${genres})';
-	@override String genreHommes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} enseignant',
-		other: '${n} enseignants',
-	);
-	@override String genreFemmes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} enseignante',
-		other: '${n} enseignantes',
-	);
-	@override String genreIndetermine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} enseignant, genre à confirmer',
-		other: '${n} enseignants, genre à confirmer',
-	);
 	@override String get etatPenurie => 'Pénurie d\'enseignants';
-	@override String etatSousMinimum({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} classe sous le minimum',
-		other: '${n} classes sous le minimum',
-	);
-	@override String etatAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} classe en attente d\'enseignant',
-		other: '${n} classes en attente d\'enseignant',
-	);
-	@override String get etatCouvert => 'Couvert';
 	@override String get filtreTous => 'Tous les horaires';
 	@override String get filtrePenurie => 'Pénurie';
 	@override String get filtreSousMinimum => 'Sous le minimum';
 	@override String get filtreAttente => 'En attente d\'enseignant';
-	@override String get filtrePublic => 'Public';
-	@override String get filtreTousPublics => 'Tous les publics';
-	@override String positionSemantique({required Object page, required Object total}) => 'Page ${page} sur ${total} du tableau de pilotage';
-	@override String get precedente => 'Page précédente du tableau de pilotage';
-	@override String get suivante => 'Page suivante du tableau de pilotage';
-	@override String resume({required Object debut, required Object fin, required Object total}) => 'Horaires ${debut} à ${fin} sur ${total}';
 }
 
 class _Traductions$admin$fusion$fr extends Traductions$admin$fusion$fr {
@@ -10367,19 +10201,6 @@ class _Traductions$classe$observation$fr extends Traductions$classe$observation$
 	);
 }
 
-class _Traductions$classe$pagePlanning$fr extends Traductions$classe$pagePlanning$fr {
-	_Traductions$classe$pagePlanning$fr._(TraductionsFr root) : this._root = root, super.internal(root);
-
-	final TraductionsFr _root; // ignore: unused_field
-
-	@override String get prochaines => 'Prochaines séances';
-	@override String ligne({required Object heure, required Object duree}) => '${heure} · ${duree}';
-	@override String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '${heure} (${fuseau}) · ${duree}';
-	@override String get aucune => 'Aucune séance à venir pour l\'instant';
-	@override String aucuneDetail({required Object dePrenom}) => 'Les prochaines séances ${dePrenom} apparaîtront ici dès qu\'elles seront programmées.';
-	@override String get indisponible => 'Le planning de la classe n\'est pas encore relié à cet espace.';
-}
-
 class _Traductions$classe$pageTravail$fr extends Traductions$classe$pageTravail$fr {
 	_Traductions$classe$pageTravail$fr._(TraductionsFr root) : this._root = root, super.internal(root);
 
@@ -10891,52 +10712,21 @@ class _Traductions$enseignant$creneaux$fr extends Traductions$enseignant$creneau
 	@override String heureLibelle({required Object jour, required Object heure}) => '${jour} ${heure} h';
 	@override String get aucuneHeure => 'Vous n\'avez proposé aucune heure. Sans créneau, aucune classe ne peut vous être proposée.';
 	@override String heureEnregistree({required Object heure}) => '${heure} enregistré';
-	@override String heureRetiree({required Object heure}) => '${heure} retiré';
-	@override String retraitEngage({required Object heure}) => '${heure} retiré. La séance déjà attribuée sur cette heure continue : demandez une réaffectation pour l\'arrêter.';
 	@override String get grilleErreur => 'Vos heures n\'ont pas pu être lues';
 	@override String get grilleErreurDetail => 'Les heures que vous avez déjà posées ne sont pas perdues.';
 	@override String get horsLigneGrille => 'Vos heures restent consultables. Elles pourront être modifiées quand la connexion reviendra.';
 	@override String get fuseauManquant => 'Votre fuseau horaire n\'est pas renseigné. Sans lui, aucune disponibilité ne peut être posée : choisissez d\'abord votre ville, elle donne votre fuseau.';
 	@override String get reglerFuseau => 'Choisir ma ville';
 	@override String plagesDansFuseau({required Object villes}) => 'Ces plages sont à l\'heure de ${villes}.';
-	@override String heureEngagee({required Object heures}) => 'Vous avez déjà une classe sur ${heures}. Retirer cette heure ne met pas fin à la séance : il faut une réaffectation.';
-	@override String heuresEngagees({required Object heures}) => 'Vous avez déjà une classe sur ${heures}. Retirer ces heures ne met pas fin aux séances : il faut une réaffectation.';
-	@override String get feedErreur => 'Les familles en attente n\'ont pas pu être lues';
-	@override String get feedErreurDetail => 'Rien n\'est perdu : personne n\'a été pris, et vos heures restent posées.';
-	@override String get horsLignePrise => 'Vous pourrez prendre un élève quand la connexion reviendra. Les demandes ci-dessous restent consultables.';
-	@override String get horsLigneDemande => 'Cette demande pourra être envoyée quand la connexion reviendra.';
-	@override String get refusDejaPris => 'Cet élève vient d\'être pris par un autre enseignant. La liste ci-dessous est à jour.';
-	@override String get refusDejaSuivi => 'Cet élève a déjà un enseignant. La liste ci-dessous est à jour.';
-	@override String get refusCreneauRetire => 'Cette famille ne propose plus ce créneau. La liste ci-dessous est à jour.';
-	@override String get refusHorsMesHeures => 'Ce créneau ne figure plus dans vos heures. Reposez-le dans Mes heures pour pouvoir le prendre.';
-	@override String get refusPlafond => 'Vous avez atteint votre maximum d\'élèves. Demandez une augmentation pour en suivre un de plus.';
 	@override String get mesDisponibilites => 'Mes disponibilités';
-	@override String get ajouterCreneau => 'Ajouter un créneau';
 	@override String heure({required Object heure}) => '${heure} h';
-	@override String get classesDisponibles => 'Classes disponibles';
-	@override String get etatDisponible => 'Disponible';
-	@override String get etatEnAttente => 'En attente de validation';
-	@override String get etatLimite => 'Limite de charge atteinte';
-	@override String get limiteDetail => 'Votre charge actuelle ne permet pas de réserver une classe supplémentaire.';
-	@override String get aucuneClasse => 'Aucune classe compatible pour le moment';
-	@override String get aucuneClasseDetail => 'Modifiez vos disponibilités si votre emploi du temps a changé.';
 	@override String get reserver => 'Réserver cette classe';
-	@override String get demandeTransmise => 'Votre demande a été transmise.';
-	@override String get demandeTransmiseDetail => 'Elle apparaîtra dans vos classes après confirmation.';
-	@override String get confirmerTitre => 'Confirmer cette classe ?';
 	@override String get confirmer => 'Confirmer cette classe';
-	@override String get revenir => 'Revenir';
-	@override String get cleNiveau => 'Niveau';
-	@override String get cleLangue => 'Langue';
-	@override String get cleRecurrence => 'Récurrence';
-	@override String get cleFuseau => 'Fuseau de référence';
 	@override String get cleHeureLocale => 'Heure locale';
-	@override String get cleDuree => 'Durée';
 	@override String get plagesContexte => 'Une ligne par plage. Touchez une plage pour la modifier ou la supprimer.';
 	@override String plageDe({required Object heure}) => 'de ${heure} h';
 	@override String plageA({required Object heure}) => 'à ${heure} h';
 	@override String get plageAMinuit => 'à minuit';
-	@override String plageEngagee({required Object heures}) => 'Classe déjà engagée sur ${heures}';
 	@override String get ajouterPlage => 'Ajouter une plage';
 	@override String get feuilleAjouterTitre => 'Nouvelle plage de disponibilité';
 	@override String feuilleModifierTitre({required Object jour}) => 'Modifier la plage du ${jour}';
@@ -10958,16 +10748,10 @@ class _Traductions$enseignant$creneaux$fr extends Traductions$enseignant$creneau
 	@override String plageEnregistree({required Object jours, required Object de, required Object a}) => 'Plage enregistrée : ${jours}, ${de} ${a}.';
 	@override String plageInchangee({required Object jours, required Object de, required Object a}) => 'Rien à enregistrer : ${jours}, ${de} ${a}, déjà dans vos disponibilités.';
 	@override String plageSupprimee({required Object jour, required Object de, required Object a}) => 'Plage supprimée : ${jour}, ${de} ${a}.';
-	@override String seanceContinue({required Object heures}) => 'La séance déjà attribuée sur ${heures} continue : demandez une réaffectation pour l\'arrêter.';
-	@override String confirmerRetraitQuestion({required Object heures}) => 'Retirer ${heures} de vos disponibilités ?';
-	@override String confirmerRetraitConsequence({required Object heures}) => 'Une classe a lieu sur ${heures}. Retirer cette disponibilité ne met pas fin à la séance : elle continue jusqu\'à une réaffectation.';
-	@override String get confirmerRetraitAction => 'Retirer ces heures';
 	@override String ajoutNonConfirme({required Object heures}) => 'Ajout non confirmé : ${heures}.';
 	@override String retraitNonConfirme({required Object heures}) => 'Retrait non confirmé : ${heures}.';
 	@override String get echecCause => 'Il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah.';
 	@override String echecQuoiFaire({required Object action}) => 'Touchez « ${action} » pour réessayer : seules ces heures seront renvoyées, après relecture de vos plages.';
-	@override String get engagementsNonConfirmes => 'Vos classes déjà engagées ne sont pas confirmées : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Un conflit avec une plage ne peut donc pas être signalé ; touchez « Réessayer ».';
-	@override String retraitSansEngagements({required Object heures}) => 'Vos classes déjà engagées ne sont pas confirmées. Si une classe a lieu sur ${heures}, retirer cette disponibilité ne met pas fin à la séance : elle continue jusqu\'à une réaffectation.';
 	@override String get horsLigneFeuille => 'Cette plage ne peut pas être enregistrée maintenant. Vos choix restent affichés : revenez l\'enregistrer quand l\'envoi sera de nouveau possible.';
 }
 
@@ -22200,48 +21984,6 @@ class _Traductions$admin$offres$formulaire$fr extends Traductions$admin$offres$f
 	@override String get manqueLangue => 'Choisissez la langue du cours';
 	@override String get horsLigne => 'L\'offre pourra être créée quand la connexion sera revenue. Vos choix restent affichés.';
 	@override String get regles => 'Les règles de l\'académie n\'ont pas pu être lues : le nombre de jours sera vérifié à l\'envoi.';
-}
-
-class _Traductions$admin$regroupements$refusAffectation$fr extends Traductions$admin$regroupements$refusAffectation$fr {
-	_Traductions$admin$regroupements$refusAffectation$fr._(TraductionsFr root) : this._root = root, super.internal(root);
-
-	final TraductionsFr _root; // ignore: unused_field
-
-	@override String get reservee => 'L\'enseignant n\'est pas confirmé : votre compte n\'a pas le droit de confirmer un enseignant.';
-	@override String get classeIndisponible => 'L\'enseignant n\'est pas confirmé : cette classe n\'attend plus d\'enseignant. Fermez cette feuille pour retrouver la liste à jour.';
-	@override String get enseignantIndisponible => 'L\'enseignant n\'est pas confirmé : son compte, sa pièce d\'identité, la langue du cours ou son genre renseigné ne permettent pas encore cette classe. Choisissez une autre personne.';
-	@override String get genreIncompatible => 'L\'enseignant n\'est pas confirmé : son genre ne correspond pas au public de la classe. Choisissez une autre personne.';
-	@override String get plafond => 'L\'enseignant n\'est pas confirmé : cette classe dépasserait son plafond d\'heures par semaine. Choisissez une autre personne.';
-	@override String get nonDisponible => 'L\'enseignant n\'est pas confirmé : ses disponibilités ne couvrent pas tous les créneaux de la classe. Choisissez une autre personne.';
-	@override String get chevauchementClasse => 'L\'enseignant n\'est pas confirmé : cette personne a déjà une classe ou un élève à la même heure. Choisissez une autre personne.';
-	@override String get chevauchementSeance => 'L\'enseignant n\'est pas confirmé : cette personne a déjà une séance prévue à la même heure. Choisissez une autre personne.';
-	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'L\'enseignant n\'est pas confirmé : il tient déjà ${n} classe active, pour un maximum de ${maximum}. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.',
-		other: 'L\'enseignant n\'est pas confirmé : il tient déjà ${n} classes actives, pour un maximum de ${maximum}. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.',
-	);
-	@override String get plafondClassesSansNombre => 'L\'enseignant n\'est pas confirmé : il tient déjà le nombre maximum de classes actives. Clôturez une de ses classes, ou relevez le maximum dans les Règles. Sinon, choisissez une autre personne.';
-	@override String get inconnu => 'L\'enseignant n\'est pas confirmé. Choisissez-en un autre.';
-}
-
-class _Traductions$admin$regroupements$liste$fr extends Traductions$admin$regroupements$liste$fr {
-	_Traductions$admin$regroupements$liste$fr._(TraductionsFr root) : this._root = root, super.internal(root);
-
-	final TraductionsFr _root; // ignore: unused_field
-
-	@override String get rechercheLibelle => 'Rechercher une demande';
-	@override String get rechercheAide => 'Langue, fuseau ou nom de la classe créée';
-	@override String get filtreToutes => 'Toutes';
-	@override String get filtreAFinir => 'Enseignant à confirmer';
-	@override String get filtrePrets => 'Prêtes';
-	@override String get filtreIncompletes => 'Incomplètes';
-	@override String get filtrePublic => 'Public';
-	@override String get filtreTousPublics => 'Tous les publics';
-	@override String get aucunAvecCeFiltre => 'Aucune demande avec ce filtre';
-	@override String get aucunAvecCeFiltreDetail => 'Changez de filtre pour voir les autres demandes réunies.';
-	@override String positionSemantique({required Object page, required Object total}) => 'Page ${page} sur ${total} de la liste des demandes réunies';
-	@override String get precedente => 'Page précédente des demandes réunies';
-	@override String get suivante => 'Page suivante des demandes réunies';
-	@override String resume({required Object debut, required Object fin, required Object total}) => 'Demandes réunies ${debut} à ${fin} sur ${total}';
 }
 
 class _Traductions$admin$planClasse$motifs$fr extends Traductions$admin$planClasse$motifs$fr {

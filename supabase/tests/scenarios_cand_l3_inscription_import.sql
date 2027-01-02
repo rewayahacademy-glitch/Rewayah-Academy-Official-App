@@ -419,7 +419,7 @@ SELECT pg_temp.vrai(pg_temp.en(pg_temp.p('01'), NULL,
   = '{"resultat": "invalide", "champs": ["prenom", "nom", "telephone"]}'::jsonb
   AND pg_temp.ecritures() = pg_temp.lu('avant'),
   'CANDIDATURE-UX : la langue en est acceptee (seuls prenom, nom et telephone sont nommes)');
--- L'espagnol et le portugais aussi (02/01/2027, migration 20261227100200).
+-- L'espagnol et le portugais aussi (02/01/2027, migration 20261227100400).
 SELECT pg_temp.vrai(pg_temp.en(pg_temp.p('01'), NULL,
   $$SELECT public.inscrire_candidat(NULL, '  ', '', 'male', '0612345678', 'es', '2026-11-v2')$$)
   = '{"resultat": "invalide", "champs": ["prenom", "nom", "telephone"]}'::jsonb

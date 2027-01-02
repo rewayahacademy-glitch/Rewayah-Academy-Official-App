@@ -18,7 +18,6 @@ import 'package:rewayah_academy/core/admin/port_bibliotheque_admin.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/port_fusion_classes.dart';
 import 'package:rewayah_academy/core/admin/port_incidents_seances.dart';
-import 'package:rewayah_academy/core/admin/port_pilotage.dart';
 import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
 import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
@@ -45,9 +44,6 @@ import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/identite/port_matricule.dart';
 import 'package:rewayah_academy/core/offres/offre_horaire.dart';
-import 'package:rewayah_academy/core/offres/page_regroupements.dart'
-    show portRegroupementsPagesProvider;
-import 'package:rewayah_academy/core/offres/port_regroupements_admin.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -93,11 +89,9 @@ import 'dossiers_demo.dart';
 import 'finance_demo.dart';
 import 'fusion_demo.dart';
 import 'observation_demo.dart';
-import 'pilotage_demo.dart';
 import 'planning_incidents_demo.dart';
 import 'presence_demo.dart';
 import 'recrutement_demo.dart';
-import 'regroupements_demo.dart';
 import 'services_admin_demo.dart';
 import 'suivi_demandes_demo.dart';
 import 'tirage_demo.dart';
@@ -387,19 +381,11 @@ List<Override> surchargesDemoAdmin({
   // Une classe creee en demonstration se voit dans la liste et compte dans la
   // charge de son enseignant.
   final ClassesCreeesDemo creees = ClassesCreeesDemo();
-  final RegroupementsDemo regroupementsPortDemo = RegroupementsDemo(
-    depart: <RegroupementDemandes>[
-      ...regroupementsDemo(),
-      ...regroupementsVolumeDemo(),
-    ],
-  );
   // R9, R10 : fusions et transferts, calcules des classes avant mouvement.
   // Les deux se referencent : la fusion lit les classes, les classes lisent
   // ce que la fusion a change.
   late final FusionDemo fusionDemo;
-  // La liste des classes suit les enseignants confirmes pendant la visite et
-  // les fusions et transferts ; le tableau de pilotage se recalcule depuis
-  // les deux.
+  // La liste des classes suit les fusions et transferts.
   final ClassesAdminDemo classesAdminDemo = ClassesAdminDemo(
     creees: creees,
     classes: <ClasseListee>[
@@ -407,8 +393,6 @@ List<Override> surchargesDemoAdmin({
       ...<GroupeAdmin>[...groupesDemo()].map(ClasseListee.depuisGroupe),
       ...volumeDemo(),
     ],
-    enseignantAffecte: (String classeId) =>
-        regroupementsPortDemo.enseignantDe[classeId],
     // ignore: unnecessary_lambdas, la fusion n'est affectee qu'apres.
     ajuster: (ClasseListee c) => fusionDemo.ajuster(c),
   );
@@ -428,9 +412,6 @@ List<Override> surchargesDemoAdmin({
         // AD-X : les deux demandes fictives de l'Espace de traitement.
       ),
     ),
-    demandesProvider.overrideWith(
-      (Ref ref) async => demandesDemo(e.maintenant.toLocal()),
-    ),
     // AD-X : les classes fictives. Seule la creation ecrit ; ajouter, retirer
     // et cloturer restent « indisponibles ».
     groupesProvider.overrideWith((Ref ref) async => creees.toutes()),
@@ -442,27 +423,16 @@ List<Override> surchargesDemoAdmin({
     portFusionClassesProvider.overrideWithValue(fusionDemo),
     // Les regles et l'historique audite des tirages.
     portTirageControleProvider.overrideWithValue(TirageDemo()),
-    // Le tableau de pilotage par horaire.
     portPlanningDirectionProvider.overrideWithValue(
       PlanningDirectionDemo(maintenant: () => e.maintenant),
     ),
     portIncidentsSeancesProvider.overrideWithValue(
       const IncidentsSeancesDemo(),
     ),
-    portPilotageProvider.overrideWithValue(
-      PilotageDemo(
-        classes: classesAdminDemo.toutes,
-        regroupements: regroupementsPortDemo.regroupements,
-      ),
-    ),
     portEnseignantsClasseProvider.overrideWithValue(
       EnseignantsClasseDemo(creees),
     ),
     portCreationClasseProvider.overrideWithValue(CreationClasseDemo(creees)),
-    // Les demandes semblables reunies, en memoire. 10 000 demandes simulees,
-    // paginees par le port.
-    portRegroupementsAdminProvider.overrideWithValue(regroupementsPortDemo),
-    portRegroupementsPagesProvider.overrideWithValue(regroupementsPortDemo),
     // Les invitations d'enseignants (admin et verification du code par le
     // candidat) et les statuts de signature des dossiers.
     ...surchargesInvitationsDemo(),
@@ -844,20 +814,6 @@ class SeancesFamilleDemo implements PortSeancesFamille {
     }
     return null;
   }
-
-  @override
-  Future<List<SeanceFamille>> planning({
-    required String groupeId,
-    required String eleveId,
-    required DateTimeRange periode,
-  }) async => _de(eleveId)
-      .where(
-        (SeanceFamille s) =>
-            s.groupeId == groupeId &&
-            !s.debutUtc.isBefore(periode.start.toUtc()) &&
-            s.debutUtc.isBefore(periode.end.toUtc()),
-      )
-      .toList();
 
   @override
   Future<DateTime> maintenantServeurUtc() async => _maintenant;

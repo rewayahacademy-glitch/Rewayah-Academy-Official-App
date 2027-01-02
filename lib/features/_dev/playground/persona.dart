@@ -29,7 +29,6 @@ import 'package:rewayah_academy/core/dossier/etat_dossier.dart';
 import 'package:rewayah_academy/core/dossier/selecteur_fichier.dart';
 import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/priere/pause_prevue.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
@@ -68,9 +67,6 @@ class Graine {
 
   /// Les creneaux poses, par profil.
   Map<String, List<Creneau>> creneaux = const <String, List<Creneau>>{};
-
-  /// La file des demandes de l'administration.
-  List<Demande> demandes = const <Demande>[];
 
   /// La file des dossiers KYC a valider.
   List<DossierAValider> dossiers = const <DossierAValider>[];
@@ -139,10 +135,8 @@ Persona personne({
   final FauxServicePlanning planning = FauxServicePlanning()
     ..seancesRendues = graine.seances
     ..creneaux.addAll(graine.creneaux);
-  final FauxServiceMatching matching = FauxServiceMatching();
   final FauxServiceAdmin admin = FauxServiceAdmin()
-    ..indicateursRendus = graine.indicateurs
-    ..file = graine.demandes;
+    ..indicateursRendus = graine.indicateurs;
   final FauxServiceValidation validation = FauxServiceValidation()
     ..file = graine.dossiers;
   final FauxServiceRegles regles = FauxServiceRegles()
@@ -166,7 +160,6 @@ Persona personne({
       selecteurFichierProvider.overrideWithValue(FauxSelecteurFichier(null)),
       serviceValidationProvider.overrideWithValue(validation),
       servicePlanningProvider.overrideWithValue(planning),
-      serviceMatchingProvider.overrideWithValue(matching),
       serviceAdminProvider.overrideWithValue(admin),
       serviceReglesProvider.overrideWithValue(regles),
       servicePriereProvider.overrideWithValue(priere),
@@ -545,42 +538,6 @@ Graine _graineAdmin(DateTime maintenant) =>
           nom: 'Haddad',
           identifiantImmuable: 'imm-d2',
           role: AppRole.teacher,
-        ),
-      ]
-      ..demandes = <Demande>[
-        Demande(
-          id: 'dem-1',
-          sorte: SorteDemande.reaffectation,
-          sujetId: eleve1,
-          sujetPrenom: prenom1,
-          sujetIdentifiant: 'imm-e-1',
-          motif: 'Changement d\'enseignant demande par le tuteur',
-          roleDemandeur: AppRole.guardian,
-          creeeLe: aujourdhui(maintenant, 0),
-        ),
-        Demande(
-          id: 'dem-2',
-          sorte: SorteDemande.plafond,
-          sujetId: enseignant,
-          sujetPrenom: enseignantPrenom,
-          sujetIdentifiant: 'imm-t-1',
-          motif: 'Foyer deja accompagne hors plateforme',
-          roleDemandeur: AppRole.teacher,
-          cleRegle: CleRegle.plafondEleves,
-          valeurDemandee: 8,
-          creeeLe: aujourdhui(maintenant, -2),
-        ),
-        Demande(
-          id: 'dem-3',
-          sorte: SorteDemande.regle,
-          sujetId: eleve2,
-          sujetPrenom: prenom2,
-          sujetIdentifiant: 'imm-e-2',
-          motif: 'Besoin d\'une seance plus longue pour progresser',
-          roleDemandeur: AppRole.guardian,
-          cleRegle: CleRegle.dureeSeance,
-          valeurDemandee: 45,
-          creeeLe: aujourdhui(maintenant, -1),
         ),
       ]
       ..regles = <String, List<RegleProfil>>{

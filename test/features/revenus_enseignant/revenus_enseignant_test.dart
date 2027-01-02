@@ -20,7 +20,6 @@ import 'package:rewayah_academy/core/finance/format_montant.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/finance/politique_commerciale.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/presence/presence_finie.dart';
@@ -149,7 +148,6 @@ void main() {
       referentielLanguesProvider.overrideWith(
         (Ref _) async => DonneesEnseignantDemo.languesCours,
       ),
-      serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
       serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
       servicePriereProvider.overrideWithValue(FauxServicePriere()),
       profilEnseignantProvider.overrideWith(

@@ -304,37 +304,6 @@ enum StatutSeance {
       this == StatutSeance.annulee || this == StatutSeance.annuleeTard;
 }
 
-/// Ce qu'une partie peut demander. Contrainte SQL `matching_requests.kind`.
-///
-/// Les trois sortes suivent le meme chemin : une demande motivee, une decision
-/// de l'administration, un effet applique en base.
-enum SorteDemande {
-  /// Changer l'enseignant d'un eleve. Le seul chemin de rupture d'une
-  /// affectation : personne ne se degage seul.
-  reaffectation('reassignment'),
-
-  /// Augmenter le plafond d'eleves d'un enseignant.
-  plafond('capacity'),
-
-  /// Changer une regle d'un eleve, duree ou minimum payable.
-  regle('rule_change');
-
-  const SorteDemande(this.valeurSql);
-
-  /// La valeur telle qu'elle existe en base.
-  final String valeurSql;
-
-  /// Lit une sorte depuis sa valeur SQL. `null` si absente ou inconnue.
-  static SorteDemande? depuisSql(String? valeur) {
-    for (final SorteDemande sorte in SorteDemande.values) {
-      if (sorte.valeurSql == valeur) {
-        return sorte;
-      }
-    }
-    return null;
-  }
-}
-
 /// Les regles qui peuvent differer d'un profil a l'autre.
 ///
 /// **Aucune de ces valeurs n'est une constante Dart.** Elles se lisent par

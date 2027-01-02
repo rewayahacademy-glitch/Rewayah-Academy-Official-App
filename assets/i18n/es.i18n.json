@@ -2863,41 +2863,6 @@
       "other": "{nombre} horas propuestas"
     }
   },
-  "creneaux": {
-    "titre": "Horarios",
-    "ongletHeures": "Mis horas",
-    "ongletEleves": "Alumnos en espera",
-    "aucunEleve": "Ningún alumno en espera en sus horas",
-    "aucunEleveDetail": "Proponga otras horas para ver más familias.",
-    "attendUnJour": "En espera desde hace 1 día",
-    "attendAujourdhui": "Solicitud enviada hoy",
-    "niveau": "Nivel {niveau}",
-    "prendre": "Tomar {jour} a las {heure} h",
-    "priseEnCours": "Guardando",
-    "plafondDemander": "Pedir llevar más alumnos",
-    "demandeTitre": "¿A cuántos alumnos puede llevar?",
-    "demandeMotif": "¿Por qué este cambio?",
-    "demandeMotifRequis": "Hace falta un motivo: es lo que permite decidir.",
-    "demandeEnvoyer": "Enviar la solicitud",
-    "demandeEnvoyee": "Solicitud enviada. La dirección decidirá.",
-    "erreur": "La operación no se ha completado: {message}",
-    "mesEleves(param=nombre)": {
-      "one": "Lleva {nombre} alumno de {plafond} posibles.",
-      "other": "Lleva {nombre} alumnos de {plafond} posibles."
-    },
-    "attendDepuis(param=jours)": {
-      "one": "En espera desde hace {jours} día",
-      "other": "En espera desde hace {jours} días"
-    },
-    "plafondAtteint(param=nombre)": {
-      "one": "Ya lleva {nombre} alumno, su máximo. Aceptar a un alumno es un compromiso duradero, no una reserva.",
-      "other": "Ya lleva {nombre} alumnos, su máximo. Aceptar a un alumno es un compromiso duradero, no una reserva."
-    },
-    "eleves(param=nombre)": {
-      "one": "{nombre} alumno",
-      "other": "{nombre} alumnos"
-    }
-  },
   "priere": {
     "fajr": "Fajr",
     "dhuhr": "Dhuhr",
@@ -6491,33 +6456,6 @@
       "erreur": "No se ha podido leer la lista: puede que la petición no haya llegado a Rewayah. Inténtelo de nuevo en un momento."
     },
     "demandes": {
-      "titre": "Solicitudes y normas",
-      "restanteUne": "1 solicitud en espera",
-      "restantes": {
-        "one": "{n} solicitud en espera",
-        "other": "{n} solicitudes en espera"
-      },
-      "aucune": "Ninguna solicitud pendiente",
-      "aucuneDetail": "Las solicitudes de las familias, de los alumnos autónomos y de los profesores llegan aquí, la más antigua primero.",
-      "faitePar": "Solicitada el {date}, por {role}",
-      "roleGuardian": "un tutor",
-      "roleTeacher": "un profesor",
-      "roleStudent": "un alumno autónomo",
-      "roleAdmin": "la administración",
-      "roleController": "un supervisor",
-      "roleInconnu": "una parte del expediente",
-      "reclame": "Lo que se pide",
-      "reclameReaffectation": "Cambiar al profesor de {dePrenom}",
-      "reclameRegle": "Poner {regle} en {valeur} min",
-      "reclameRegleSansValeur": "Revisar {regle}",
-      "motifDemande": "Motivo alegado",
-      "verdict": "Decisión",
-      "accorder": "Conceder",
-      "refuser": "Rechazar",
-      "motif": "Lo que motiva este rechazo, en una frase",
-      "motifRequis": "Un rechazo debe decir por qué: es la única frase que recibirá la persona.",
-      "effet": "Conceder aplica el efecto enseguida: la asignación se cierra o la norma queda fijada. Esta pantalla solo da la decisión.",
-      "journalisation": "Cada decisión y cada norma fijada quedan en el registro de auditoría, con su nombre.",
       "feuille": "Normas de {dePrenom}",
       "feuilleIntro": "El valor de la plataforma y el que se aplica, uno junto al otro. Aquí se cambia una norma sin que exista una solicitud.",
       "regleDuree": "Duración de una sesión",
@@ -6542,11 +6480,6 @@
       "manqueValeur": "Falta el valor: elija uno de la lista, o toque «Otro» y escríbalo.",
       "poserEnvoyer": "Fijar la norma",
       "cloreEnvoyer": "Cerrar la excepción",
-      "erreurFile": "No se ha podido cargar la lista de solicitudes. Inténtelo de nuevo en un momento.",
-      "reclamePlafond(param=valeur)": {
-        "one": "Poner el máximo en {valeur} alumno",
-        "other": "Poner el máximo en {valeur} alumnos"
-      },
       "eleves(param=valeur)": {
         "one": "{valeur} alumno",
         "other": "{valeur} alumnos"
@@ -7228,131 +7161,8 @@
       }
     },
     "regroupements": {
-      "titre": "Clases por abrir",
-      "sousTitre": "Las solicitudes parecidas de las familias se agrupan: mismos días, misma hora, mismo huso, mismo público, mismo idioma.",
-      "tri": "Primero las solicitudes listas para abrir una clase, después las más numerosas.",
-      "indisponibleTitre": "Todavía no disponible",
-      "indisponiblePhrase": "Las solicitudes agrupadas todavía no están disponibles.",
-      "erreur": "No se han podido mostrar las solicitudes agrupadas: puede que la petición no haya llegado a Rewayah. Inténtelo de nuevo en un momento.",
-      "sansDonnees": "No se han podido cargar las solicitudes agrupadas",
-      "vide": "Ninguna solicitud pendiente",
-      "videDetail": "Las nuevas solicitudes de las familias aparecerán aquí, agrupadas cuando se parezcan.",
-      "sectionAFinir": "Profesor por confirmar",
-      "sectionDemandes": "Solicitudes agrupadas",
-      "cleJours": "Días",
-      "cleHeure": "Hora de referencia",
-      "cleAilleurs": "En otros lugares",
-      "clePublic": "Público",
-      "cleLangue": "Idioma",
-      "cleEleves": "Solicitudes",
       "heure": "{heure}:00",
-      "heureMinutes": "{heure}:{minutes}",
-      "heureFuseau": "{heure}, hora de {deVille}",
-      "ailleursMemeJour": "{heure} en {ville}",
-      "ailleursVeille": "{heure} del día anterior en {ville}",
-      "ailleursLendemain": "{heure} del día siguiente en {ville}",
-      "cleJoursHeures": "Días y horas",
-      "cleFuseau": "Huso horario de referencia",
-      "fuseauValeur": "Hora de {deVille}",
-      "jourHeure": "{jour} {heure}",
-      "ailleursJour": "{jour} : {ailleurs}",
-      "demandes": {
-        "one": "{n} solicitud",
-        "other": "{n} solicitudes"
-      },
-      "classesPossibles": {
-        "zero": "ninguna clase posible",
-        "one": "{n} clase posible",
-        "other": "{n} clases posibles"
-      },
-      "demandesVersClasses": "{demandes} → {classes}",
-      "pret": "Lista",
-      "incomplete": "Incompleta",
-      "pretDetail": "Se ha llegado al número necesario: la clase puede abrirse completa.",
-      "manquent": {
-        "one": "Falta {n} solicitud para llegar al número necesario: la clase se podrá crear en cuanto el grupo esté listo.",
-        "other": "Faltan {n} solicitudes para llegar al número necesario: la clase se podrá crear en cuanto el grupo esté listo."
-      },
-      "nonOuvert": "Usted no puede crear esta clase: puede hacerlo un miembro de la dirección que tenga permiso.",
-      "affectationNonOuverte": "Usted no puede confirmar al profesor: puede hacerlo un miembro de la dirección que tenga permiso.",
-      "classeAttend": "Clase {libelle} creada: su profesor queda por confirmar.",
-      "creer": "Crear la clase",
-      "choisirEnseignant": "Elegir al profesor",
-      "voirClasse": "Ver la clase",
-      "manquentCourt": {
-        "one": "Falta {n} solicitud.",
-        "other": "Faltan {n} solicitudes."
-      },
-      "contexte": {
-        "one": "El alumno de estas solicitudes entrará en la clase en cuanto se cree. Después confirmará al profesor propuesto.",
-        "other": "Los {n} alumnos de estas solicitudes entrarán en la clase en cuanto se cree. Después confirmará al profesor propuesto."
-      },
-      "nomDetail": "Sale del género, del público, de los días y de la hora.",
-      "dejaCreee": "Otro miembro de la dirección acaba de crear esta clase: no se ha creado nada por duplicado. Cierre esta ventana para volver a la lista al día.",
-      "refusee": "La clase no se ha creado: {motif}. Revise las solicitudes y pulse de nuevo.",
-      "fratrieMotif": "hay dos niños de una misma familia en este grupo, y nunca van a la misma clase",
-      "nonConfirmee": "La creación no está confirmada: la respuesta no ha llegado. Pulse de nuevo: se retomará la misma petición, sin crear dos clases.",
-      "creee": {
-        "one": "Clase {libelle} creada: {n} alumno incorporado.",
-        "other": "Clase {libelle} creada: {n} alumnos incorporados."
-      },
-      "enseignantTitre": "Profesor propuesto",
-      "enseignantContexte": "La primera opción tiene en cuenta el género de la clase, sus horas libres los mismos días a la misma hora y el número de sus clases. Estas horas se comparan tal cual, sin convertir el huso: si el profesor vive en otro huso, compruébelo con él antes de confirmar. Confírmelo o elija a otra persona.",
-      "confirmerEnseignant": "Confirmar al profesor",
-      "enseignantHorsLigne": "El profesor se podrá confirmar cuando vuelva la conexión. Lo que ha elegido sigue a la vista.",
-      "affectationNonConfirmee": "El profesor no está confirmado: la respuesta no ha llegado. Pulse de nuevo.",
-      "refusAffectation": {
-        "reservee": "El profesor no está confirmado: su cuenta no tiene permiso para confirmar a un profesor.",
-        "classeIndisponible": "El profesor no está confirmado: esta clase ya no espera profesor. Cierre esta ventana para volver a la lista al día.",
-        "enseignantIndisponible": "El profesor no está confirmado: su cuenta, su documento de identidad, el idioma de la clase o el género indicado todavía no permiten esta clase. Elija a otra persona.",
-        "genreIncompatible": "El profesor no está confirmado: su género no corresponde al público de la clase. Elija a otra persona.",
-        "plafond": "El profesor no está confirmado: esta clase superaría su máximo de horas por semana. Elija a otra persona.",
-        "nonDisponible": "El profesor no está confirmado: su disponibilidad no cubre todos los horarios de la clase. Elija a otra persona.",
-        "chevauchementClasse": "El profesor no está confirmado: esta persona ya tiene una clase o un alumno a la misma hora. Elija a otra persona.",
-        "chevauchementSeance": "El profesor no está confirmado: esta persona ya tiene una sesión prevista a la misma hora. Elija a otra persona.",
-        "plafondClasses(plural, param=n)": {
-          "one": "El profesor no está confirmado: ya tiene {n} clase activa, de un máximo de {maximum}. Cierre una de sus clases o suba el máximo en las Normas. Si no, elija a otra persona.",
-          "other": "El profesor no está confirmado: ya tiene {n} clases activas, de un máximo de {maximum}. Cierre una de sus clases o suba el máximo en las Normas. Si no, elija a otra persona."
-        },
-        "plafondClassesSansNombre": "El profesor no está confirmado: ya tiene el número máximo de clases activas. Cierre una de sus clases o suba el máximo en las Normas. Si no, elija a otra persona.",
-        "inconnu": "El profesor no está confirmado. Elija a otro."
-      },
-      "dejaAffecte": "Otro miembro de la dirección ya ha confirmado al profesor de esta clase: lo que usted ha elegido no sustituye su decisión.",
-      "famillesPrevenues": "Se ha avisado a las familias.",
-      "famillesClasseValidee": "Se ha avisado a las familias de que su clase está validada.",
-      "termineDetail": "Clase {libelle}: su profesor es {enseignant}.",
-      "decoupagePleines": {
-        "one": "{n} clase de {taille}",
-        "other": "{n} clases de {taille}"
-      },
-      "decoupageAucuneClasse": "ninguna clase",
-      "decoupageDerniere": "una última clase de {n}",
-      "decoupageAttente": {
-        "one": "{n} alumno en espera",
-        "other": "{n} alumnos en espera"
-      },
-      "decoupage": "Reparto previsto: {detail}.",
-      "contexteReparti": "Los alumnos de estas solicitudes se repartirán como se indica abajo. Después confirmará al profesor propuesto.",
-      "classesExistantes": {
-        "one": "{n} clase ya está abierta en este horario: la nueva se añade, no se modifica ninguna.",
-        "other": "{n} clases ya están abiertas en este horario: la nueva se añade, no se modifica ninguna."
-      },
-      "liste": {
-        "rechercheLibelle": "Buscar una solicitud",
-        "rechercheAide": "Idioma, huso o nombre de la clase creada",
-        "filtreToutes": "Todas",
-        "filtreAFinir": "Profesor por confirmar",
-        "filtrePrets": "Listas",
-        "filtreIncompletes": "Incompletas",
-        "filtrePublic": "Público",
-        "filtreTousPublics": "Todos los públicos",
-        "aucunAvecCeFiltre": "Ninguna solicitud con este filtro",
-        "aucunAvecCeFiltreDetail": "Cambie de filtro para ver las otras solicitudes agrupadas.",
-        "positionSemantique": "Página {page} de {total} de la lista de solicitudes agrupadas",
-        "precedente": "Página anterior de las solicitudes agrupadas",
-        "suivante": "Página siguiente de las solicitudes agrupadas",
-        "resume": "Solicitudes agrupadas {debut} a {fin} de {total}"
-      }
+      "heureMinutes": "{heure}:{minutes}"
     },
     "diagnostics": {
       "titre": "Diagnósticos",
@@ -9932,73 +9742,15 @@
       }
     },
     "pilotage": {
-      "titre": "Gestión de los horarios",
-      "sousTitre": "Para cada horario y cada público: las clases, su ocupación, las solicitudes en espera y los profesores libres o que faltan.",
-      "sansDonnees": "No se ha podido cargar el cuadro de gestión",
-      "erreur": "No se ha podido leer el cuadro de gestión: puede que la petición no haya llegado a Rewayah. Inténtelo de nuevo en un momento.",
-      "indisponibleTitre": "Todavía no disponible",
-      "indisponiblePhrase": "La gestión por horario todavía no está disponible.",
-      "vide": "Ningún horario que gestionar",
-      "videDetail": "Los horarios aparecerán aquí en cuanto exista una clase o una solicitud.",
-      "aucunAvecCeFiltre": "Ningún horario con este filtro",
-      "aucunAvecCeFiltreDetail": "Cambie de filtro para ver los otros horarios.",
-      "vueEnsemble": "Vista de conjunto",
       "cleClasses": "Clases",
-      "cleAttente": "En espera de profesor",
       "cleSousMinimum": "Por debajo del mínimo",
-      "cleDemandes": "Solicitudes en espera",
-      "cleLibres": "Profesores libres",
-      "cleManquants": "Profesores que faltan",
-      "attenteTitre": "Clases en espera de profesor",
-      "attenteDetail": "Confirme un profesor para cada una: se avisa a la familia en cuanto está hecho.",
-      "attenteHoraire": "Horario: {horaire}",
-      "voirToutes": "Ver todas las clases en espera",
-      "horairesTitre": "Horarios",
       "horaire": "{jour} · {heure} · {ville}",
-      "colonneHoraire": "Horario",
-      "colonnePublic": "Público",
-      "colonneClasses": "Clases",
-      "colonneRemplissage": "Ocupación",
-      "colonneDemandes": "Solicitudes en espera",
-      "colonneLibres": "Profesores libres",
-      "colonneManquants": "Profesores que faltan",
       "colonneEtat": "Por señalar",
-      "remplissage": "{taux} % ({effectif} de {capacite})",
-      "remplissageInconnu": "Ninguna plaza abierta",
-      "aucun": "Ninguno",
-      "nombreEtGenres": "{n} ({genres})",
-      "genreHommes": {
-        "one": "{n} profesor",
-        "other": "{n} profesores"
-      },
-      "genreFemmes": {
-        "one": "{n} profesora",
-        "other": "{n} profesoras"
-      },
-      "genreIndetermine": {
-        "one": "{n} profesor, género por confirmar",
-        "other": "{n} profesores, género por confirmar"
-      },
       "etatPenurie": "Faltan profesores",
-      "etatSousMinimum": {
-        "one": "{n} clase por debajo del mínimo",
-        "other": "{n} clases por debajo del mínimo"
-      },
-      "etatAttente": {
-        "one": "{n} clase en espera de profesor",
-        "other": "{n} clases en espera de profesor"
-      },
-      "etatCouvert": "Cubierto",
       "filtreTous": "Todos los horarios",
       "filtrePenurie": "Falta de profesores",
       "filtreSousMinimum": "Por debajo del mínimo",
-      "filtreAttente": "En espera de profesor",
-      "filtrePublic": "Público",
-      "filtreTousPublics": "Todos los públicos",
-      "positionSemantique": "Página {page} de {total} del cuadro de gestión",
-      "precedente": "Página anterior del cuadro de gestión",
-      "suivante": "Página siguiente del cuadro de gestión",
-      "resume": "Horarios {debut} a {fin} de {total}"
+      "filtreAttente": "En espera de profesor"
     },
     "fusion": {
       "actionFusionner": "Unir con una clase paralela",
@@ -12011,7 +11763,6 @@
         "attente": "Ya está en la sala"
       }
     },
-    "planning": "Calendario",
     "travail": "Antes de la próxima clase",
     "ressources": "Biblioteca",
     "progression": "Progreso",
@@ -12066,14 +11817,6 @@
         "one": "Queda {nombre} visita para esta sesión",
         "other": "Quedan {nombre} visitas para esta sesión"
       }
-    },
-    "pagePlanning": {
-      "prochaines": "Próximas sesiones",
-      "ligne": "{heure} · {duree}",
-      "ligneFuseau": "{heure} ({fuseau}) · {duree}",
-      "aucune": "Ninguna sesión próxima por ahora",
-      "aucuneDetail": "Las próximas sesiones de {dePrenom} aparecerán aquí en cuanto se programen.",
-      "indisponible": "El calendario de la clase todavía no está conectado a este espacio."
     },
     "pageTravail": {
       "aucun": "Nada que preparar por ahora",
@@ -12629,52 +12372,21 @@
       "heureLibelle": "{jour} {heure} h",
       "aucuneHeure": "No ha propuesto ninguna hora. Sin horario, no se le puede proponer ninguna clase.",
       "heureEnregistree": "{heure} guardado",
-      "heureRetiree": "{heure} quitado",
-      "retraitEngage": "{heure} quitado. La sesión ya asignada a esa hora continúa: pida una reasignación para terminarla.",
       "grilleErreur": "No se han podido leer sus horas",
       "grilleErreurDetail": "Las horas que ya había puesto no se han perdido.",
       "horsLigneGrille": "Puede seguir consultando sus horas. Podrá modificarlas cuando vuelva la conexión.",
       "fuseauManquant": "Falta indicar su huso horario. Sin él no se puede poner ninguna disponibilidad: elija antes su ciudad, que da su huso horario.",
       "reglerFuseau": "Elegir mi ciudad",
       "plagesDansFuseau": "Estas franjas están en la hora de {villes}.",
-      "heureEngagee": "Ya tiene una clase a las {heures}. Quitar esa hora no termina la sesión: hace falta una reasignación.",
-      "heuresEngagees": "Ya tiene una clase a las {heures}. Quitar esas horas no termina las sesiones: hace falta una reasignación.",
-      "feedErreur": "No se han podido leer las familias en espera",
-      "feedErreurDetail": "No se ha perdido nada: no se ha aceptado a nadie y sus horas siguen puestas.",
-      "horsLignePrise": "Podrá aceptar a un alumno cuando vuelva la conexión. Puede seguir consultando las solicitudes de abajo.",
-      "horsLigneDemande": "Esta solicitud se podrá enviar cuando vuelva la conexión.",
-      "refusDejaPris": "Otro profesor acaba de aceptar a este alumno. La lista de abajo está al día.",
-      "refusDejaSuivi": "Este alumno ya tiene profesor. La lista de abajo está al día.",
-      "refusCreneauRetire": "Esta familia ya no propone este horario. La lista de abajo está al día.",
-      "refusHorsMesHeures": "Este horario ya no está entre sus horas. Vuelva a ponerlo en Mis horas para poder tomarlo.",
-      "refusPlafond": "Ha llegado a su máximo de alumnos. Pida un aumento para llevar uno más.",
       "mesDisponibilites": "Mi disponibilidad",
-      "ajouterCreneau": "Añadir un horario",
       "heure": "{heure} h",
-      "classesDisponibles": "Clases disponibles",
-      "etatDisponible": "Disponible",
-      "etatEnAttente": "Pendiente de validación",
-      "etatLimite": "Límite de carga alcanzado",
-      "limiteDetail": "Su carga actual no permite reservar otra clase.",
-      "aucuneClasse": "Ninguna clase compatible por el momento",
-      "aucuneClasseDetail": "Modifique su disponibilidad si su horario ha cambiado.",
       "reserver": "Reservar esta clase",
-      "demandeTransmise": "Su solicitud se ha transmitido.",
-      "demandeTransmiseDetail": "Aparecerá en sus clases después de la confirmación.",
-      "confirmerTitre": "¿Confirmar esta clase?",
       "confirmer": "Confirmar esta clase",
-      "revenir": "Volver",
-      "cleNiveau": "Nivel",
-      "cleLangue": "Idioma",
-      "cleRecurrence": "Frecuencia",
-      "cleFuseau": "Huso horario de referencia",
       "cleHeureLocale": "Hora local",
-      "cleDuree": "Duración",
       "plagesContexte": "Una línea por franja. Toque una franja para modificarla o eliminarla.",
       "plageDe": "de {heure} h",
       "plageA": "a {heure} h",
       "plageAMinuit": "a medianoche",
-      "plageEngagee": "Ya hay una clase a las {heures}",
       "ajouterPlage": "Añadir una franja",
       "feuilleAjouterTitre": "Nueva franja de disponibilidad",
       "feuilleModifierTitre": "Modificar la franja del {jour}",
@@ -12696,16 +12408,10 @@
       "plageEnregistree": "Franja guardada: {jours}, {de} {a}.",
       "plageInchangee": "Nada que guardar: {jours}, {de} {a}, ya está en su disponibilidad.",
       "plageSupprimee": "Franja eliminada: {jour}, {de} {a}.",
-      "seanceContinue": "La sesión ya asignada a las {heures} continúa: pida una reasignación para terminarla.",
-      "confirmerRetraitQuestion": "¿Quitar {heures} de su disponibilidad?",
-      "confirmerRetraitConsequence": "Hay una clase a las {heures}. Quitar esta disponibilidad no termina la sesión: continúa hasta una reasignación.",
-      "confirmerRetraitAction": "Quitar estas horas",
       "ajoutNonConfirme": "Añadido sin confirmar: {heures}.",
       "retraitNonConfirme": "Retirada sin confirmar: {heures}.",
       "echecCause": "Puede que la petición no haya llegado a Rewayah.",
       "echecQuoiFaire": "Toque «{action}» para intentarlo de nuevo: solo se enviarán esas horas, después de volver a leer sus franjas.",
-      "engagementsNonConfirmes": "Sus clases ya comprometidas no están confirmadas: puede que la petición no haya llegado a Rewayah. Por eso no se puede avisar de un conflicto con una franja; toque «Reintentar».",
-      "retraitSansEngagements": "Sus clases ya comprometidas no están confirmadas. Si hay una clase a las {heures}, quitar esta disponibilidad no termina la sesión: continúa hasta una reasignación.",
       "horsLigneFeuille": "Esta franja no se puede guardar ahora. Sus elecciones siguen en pantalla: vuelva a guardarla cuando el envío sea posible de nuevo."
     },
     "ficheGroupe": {
@@ -25155,5 +24861,59 @@
       "familleCorrigeeQuand": "{quand}: no hubo clase, la ausencia estaba avisada. No hay que esperar una nueva fecha."
     },
     "viendra": "Si el alumno viene de todos modos, le avisaremos."
+  },
+  "semaine": {
+    "titre": "La semana",
+    "mienne": "Mi semana",
+    "chezVous": "Su hora local, {aVille}",
+    "cetteSemaine": "Esta semana",
+    "suivante": "La semana que viene",
+    "plusTard": "Más tarde",
+    "partielle": "No se ha podido leer una parte de la información.",
+    "rienCetteSemaine": "No quedan clases esta semana.",
+    "rienSuivante": "Ninguna clase por ahora.",
+    "aujourdhui": "Hoy, {jour}",
+    "ailleurs": "{heure} {aVille}",
+    "ailleursJour": "{jour}, {heure} {aVille}",
+    "chez": "{heure} para {prenom}",
+    "chezJour": "{jour}, {heure} para {prenom}",
+    "avec": "Con {nomme}",
+    "avecRemplacant": "Con {nomme}, en sustitución",
+    "premierCours": "Primera clase",
+    "premierCoursDe": "Primera clase de {prenoms}",
+    "remplaceLeVotre": "Sustituye a su profesor",
+    "remplacement": "Sustituye al profesor de esta clase",
+    "absents": "Ausencia avisada: {prenoms}",
+    "votreAbsence": "Su ausencia está anotada",
+    "remplacantConfirme": "Ausencia anotada: un sustituto dará la clase",
+    "annulee": "Sesión anulada",
+    "reportee": "Sesión aplazada. Nueva fecha próximamente.",
+    "reporteeAu": "Sesión aplazada: {quand}",
+    "terminee": "Sesión terminada",
+    "interrompue": "Sesión interrumpida",
+    "eleveAbsent": "El alumno no ha venido",
+    "libre": "Libre {plages}",
+    "plage": "de {de} a {a}",
+    "plagesEt": "{premieres} y {derniere}",
+    "minuit": "24:00",
+    "changerHeures": "Cambiar mis horas libres",
+    "videTitre": "Ninguna clase esta semana ni la que viene",
+    "videEnseignant": "Sus clases aparecerán aquí, día a día. Compruebe que sus horas libres están al día.",
+    "videFamille": "Las clases de sus hijos aparecerán aquí, día a día, en cuanto estén fijadas.",
+    "videAdulte": "Sus clases aparecerán aquí, día a día, en cuanto estén fijadas.",
+    "erreur": "No se ha podido leer la semana. Inténtelo de nuevo en un momento.",
+    "dansLaVille": "en {ville}",
+    "villes(map)": {
+      "africaAlgiers": "Argel",
+      "africaCairo": "El Cairo",
+      "asiaDubai": "Dubái",
+      "asiaKuwait": "Kuwait",
+      "asiaBeirut": "Beirut",
+      "asiaRiyadh": "Riad",
+      "europeLondon": "Londres",
+      "europeLisbon": "Lisboa",
+      "europeBrussels": "Bruselas",
+      "americaMontreal": "Montreal"
+    }
   }
 }

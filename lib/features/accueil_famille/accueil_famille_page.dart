@@ -88,6 +88,7 @@ import '../foyer/foyer_second_adulte.dart';
 import '../foyer/invitation_conjoint.dart' show invitationRecueProvider;
 import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../point_seance/carte_lecon.dart';
+import '../semaine/lien_semaine.dart';
 import '../suivi_foyer/bloc_compte_rendu.dart' show compteRenduFamilleProvider;
 import 'ancre_horloge_serveur.dart';
 import 'bandeau_blocage.dart';
@@ -1093,6 +1094,10 @@ class _CorpsAccueilA extends ConsumerWidget {
                   : lumierePourFamille(signaux, MotifFamille.cahier)),
           child: carte,
         ),
+        if (groupeId != null) ...<Widget>[
+          Ecart.vMd,
+          LienSemaine(libelle: t.semaine.titre, chemin: Routes.tuteurSemaine),
+        ],
         // Sa lecon, telle que l'enfant l'ouvre ; rien sans lecon.
         CarteLecon(
           eleveId: eleveId,

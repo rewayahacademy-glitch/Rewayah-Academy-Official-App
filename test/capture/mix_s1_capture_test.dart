@@ -20,7 +20,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -209,7 +208,6 @@ Future<void> _monterClasses(
       portEnseignantsClasseProvider.overrideWithValue(
         FauxEnseignantsClasse(const []),
       ),
-      portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
       serviceCreneauxClasseProvider.overrideWithValue(
         _FauxCreneaux(refus: refus),
       ),
