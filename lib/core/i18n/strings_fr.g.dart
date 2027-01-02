@@ -8150,6 +8150,12 @@ class Traductions$papiers$fr {
 	// Translations
 	late final Traductions$papiers$service$fr service = Traductions$papiers$service$fr.internal(_root);
 
+	/// fr: 'Heure {ville}'
+	String heureDe({required Object ville}) => 'Heure ${ville}';
+
+	/// fr: 'Du {debut} au {fin}'
+	String periode({required Object debut, required Object fin}) => 'Du ${debut} au ${fin}';
+
 	/// fr: 'Direction générale'
 	String get directionGenerale => 'Direction générale';
 
@@ -8176,6 +8182,9 @@ class Traductions$exporter$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.'
+	String get villeInconnue => 'Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.';
 
 	/// fr: 'Exporter'
 	String get titre => 'Exporter';

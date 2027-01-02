@@ -6,7 +6,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/documents/habillage_papier.dart';
 import '../../core/documents/service_papier.dart';
+import '../../core/i18n/dates_appareil.dart';
+import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/villes_fuseau.dart';
+import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_palette.dart';
 import '../fiche_partage/decor_papier.dart' show TexteMele;
 import '../fiches_personnes/imprimer_fiches.dart' show habillagePapier;
@@ -26,6 +30,10 @@ PagesPapier pagesSemaine(
   required ServicePapier service,
   required DateTime date,
 }) {
+  // Jamais d'heure sans ville sur un papier.
+  if (fuseauChezMoi(date) == null) {
+    throw PapierImpossible(() => t.exporter.villeInconnue);
+  }
   final Semaine semaine = composer();
   final List<JourSemaine> jours = <JourSemaine>[
     ...semaine.cetteSemaine,
@@ -40,7 +48,7 @@ PagesPapier pagesSemaine(
         j.lignes.fold<double>(
           0,
           (double a, LigneSemaine l) =>
-              a + _ligne + _enPlus * l.ailleurs.length,
+              a + _ligne + _enPlus * (l.surPapier ?? l.ailleurs).length,
         );
     if (pris + h > _place && pages.last.isNotEmpty) {
       pages.add(<int>[]);
@@ -58,6 +66,13 @@ PagesPapier pagesSemaine(
           ...s.suivante,
         ];
         return _page(
+          periode: tous.isEmpty
+              ? null
+              : t.papiers.periode(
+                  debut: dateDansLaPhrase(_dateDuJour(tous.first)),
+                  fin: dateDansLaPhrase(_dateDuJour(tous.last)),
+                ),
+          ville: _heureDeLaVille(date),
           s,
           <JourSemaine>[
             for (final int i in p)
@@ -71,9 +86,27 @@ PagesPapier pagesSemaine(
   ];
 }
 
+String _dateDuJour(JourSemaine j) =>
+    dateDeLAppareil(chezMoi(j.lignes.first.debut));
+
+/// « Heure de Paris » : la ville de toutes les heures de la page.
+String _heureDeLaVille(DateTime date) {
+  final String iana = fuseauChezMoi(date)!;
+  if (iana == horlogeAcademie?.fuseau || iana == 'Asia/Riyadh') {
+    return t.tc.groupe.horloges.heureMecque;
+  }
+  final String ville =
+      t.semaine.villes[cleVilleFuseau(iana)] ?? villeDuFuseauLibelle(iana);
+  return t.papiers.heureDe(
+    ville: t.$meta.locale == AppLocale.fr ? deDevant(ville) : ville,
+  );
+}
+
 Widget _page(
   Semaine semaine,
   List<JourSemaine> jours, {
+  required String? periode,
+  required String ville,
   required String titre,
   required ServicePapier service,
   required DateTime date,
@@ -93,7 +126,9 @@ Widget _page(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          TexteMele(semaine.lieu, style: s.intitule),
+          // La periode et la ville de toutes les heures.
+          if (periode != null) TexteMele(periode, style: s.valeur),
+          TexteMele(ville, style: s.intitule),
           if (jours.isEmpty)
             TexteMele(
               t.papiers.impression.raison.sansCours,
@@ -101,7 +136,9 @@ Widget _page(
             ),
           for (final JourSemaine j in jours) ...<Widget>[
             const SizedBox(height: _CotesSemaine.avantJour),
-            TexteMele(j.titre, style: s.titreBloc),
+            // Toujours le jour et la date : « aujourd'hui » n'a pas de sens
+            // sur un papier.
+            TexteMele(_dateDuJour(j), style: s.titreBloc),
             for (final LigneSemaine l in j.lignes) _rangee(l, s),
           ],
         ],
@@ -141,7 +178,7 @@ Widget _rangee(LigneSemaine l, StylesPapier s) => DecoratedBox(
             children: <Widget>[
               TexteMele(l.titre, style: s.valeur),
               TexteMele(l.detail, style: s.intitule),
-              for (final String a in l.ailleurs)
+              for (final String a in l.surPapier ?? l.ailleurs)
                 TexteMele(a, style: s.signature),
             ],
           ),

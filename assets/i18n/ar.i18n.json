@@ -26772,6 +26772,8 @@
       "finance": "القسم المالي",
       "direction": "الإدارة العامة"
     },
+    "heureDe": "بتوقيت ⁨{ville}⁩",
+    "periode": "من ⁨{debut}⁩ إلى ⁨{fin}⁩",
     "directionGenerale": "الإدارة العامة",
     "leDate": "في ⁨{date}⁩",
     "responsableLe": "⁨{nom}⁩، في ⁨{date}⁩",
@@ -26864,6 +26866,7 @@
     }
   },
   "exporter": {
+    "villeInconnue": "مدينتك غير معروفة: أضف منطقتك الزمنية في حسابك ثم أعد المحاولة.",
     "titre": "تصدير",
     "voir": "عرض",
     "telecharger": "تنزيل (PDF)",

@@ -25451,6 +25451,8 @@
       "finance": "Service Financier",
       "direction": "Direction générale"
     },
+    "heureDe": "Heure {ville}",
+    "periode": "Du {debut} au {fin}",
     "directionGenerale": "Direction générale",
     "leDate": "Le {date}",
     "responsableLe": "{nom}, le {date}",
@@ -25535,6 +25537,7 @@
     }
   },
   "exporter": {
+    "villeInconnue": "Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.",
     "titre": "Exporter",
     "voir": "Voir",
     "telecharger": "Télécharger (PDF)",

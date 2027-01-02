@@ -38,3 +38,13 @@ class PapierPret {
 
 /// Un papier qui a deja sa page : la feuille y mene.
 typedef LienPapier = ({String cle, String libelle, VoidCallback ouvrir});
+
+/// Un papier qui ne peut pas sortir, avec la raison dans la langue de
+/// l'ecran.
+class PapierImpossible implements Exception {
+  /// Cree.
+  const PapierImpossible(this.raison);
+
+  /// La raison.
+  final String Function() raison;
+}

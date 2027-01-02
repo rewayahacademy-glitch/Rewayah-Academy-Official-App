@@ -25460,6 +25460,8 @@
       "finance": "Finance Office",
       "direction": "General Management"
     },
+    "heureDe": "{ville} time",
+    "periode": "From {debut} to {fin}",
     "directionGenerale": "General Management",
     "leDate": "{date}",
     "responsableLe": "{nom}, {date}",
@@ -25544,6 +25546,7 @@
     }
   },
   "exporter": {
+    "villeInconnue": "Your city is not known: set your time zone in your account, then try again.",
     "titre": "Export",
     "voir": "View",
     "telecharger": "Download (PDF)",

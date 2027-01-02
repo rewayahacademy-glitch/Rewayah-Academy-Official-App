@@ -347,6 +347,13 @@ LigneSemaine _ligneFamille(
         if (e.fuseau case final FuseauVu f)
           ?heureAilleurs(s.debut, f, prenom: prenom),
     ],
+    surPapier: <String>[
+      if (lui && !e.fuseauDeLaClasse)
+        if (e.fuseau case final FuseauVu f)
+          if (heureAilleurs(s.debut, f, prenom: prenom) case final String h)
+            '$h${t.recrutement.parcours.creneaux.separateurListe}'
+                '${dansLaVille(f.fuseau)}',
+    ],
     raison: _raison(s.statut, s.motifAnnulation, LecteurMotif.famille),
     barree: report != null || (etat?.barree ?? false),
     personneId: pourSoi && nomme.isNotEmpty ? s.enseignantId : s.eleveId,

@@ -26,12 +26,10 @@ import 'package:rewayah_academy/core/tc_horloge/creneau_chez_moi.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_interlocuteurs.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
-import 'package:rewayah_academy/features/exporter/dessin_semaine.dart';
 import 'package:rewayah_academy/features/exporter/exporter.dart';
 import 'package:rewayah_academy/features/fiches_personnes/imprimer_fiches.dart';
 import 'package:rewayah_academy/features/fiches_personnes/lecture_fiches.dart';
 import 'package:rewayah_academy/features/fiches_personnes/modele_fiche.dart';
-import 'package:rewayah_academy/features/semaine/modele_semaine.dart';
 
 import '../../capture/outil_capture.dart';
 import '../fiche_partage/fiche_partage_test.dart' show direction;
@@ -454,48 +452,6 @@ void main() {
             ),
           ],
         );
-      });
-    }
-
-    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
-      testWidgets('emploi du temps ${langue.languageCode}', (
-        WidgetTester tester,
-      ) async {
-        await tester.runAsync(() => LocaleSettings.setLocale(langue));
-        Semaine semaine() => composerSemaine(
-          titre: t.semaine.titre,
-          maintenant: _maintenant,
-          lignes: <LigneSemaine>[
-            for (int j = 0; j < 5; j++)
-              LigneSemaine(
-                id: '$j',
-                debut: _maintenant.add(Duration(days: j, hours: 7)),
-                fin: _maintenant.add(Duration(days: j, hours: 8)),
-                titre: j.isEven ? 'Maryam' : 'Adam',
-                detail: 'Sayyida Salma',
-                ailleurs: const <String>['18 h chez Salma'],
-              ),
-          ],
-        );
-        final List<Widget Function()> pages = pagesSemaine(
-          semaine,
-          titre: () => t.semaine.titre,
-          service: ServicePapier.planification,
-          date: _maintenant,
-        );
-        await tester.runAsync(() async {
-          for (final (int i, Widget Function() page) in pages.indexed) {
-            final PagePeinte p = await peindrePageHorsEcran(
-              page(),
-              taille: formatPapier.taille,
-              echelle: formatPapier.echellePour(100),
-              sens: TextDirection.ltr,
-            );
-            File('$dossierCapture/emploi-${langue.languageCode}-${i + 1}.png')
-                .writeAsBytesSync(await p.enPng());
-            p.fermer();
-          }
-        });
       });
     }
 

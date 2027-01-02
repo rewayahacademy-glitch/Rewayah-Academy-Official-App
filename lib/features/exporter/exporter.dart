@@ -308,6 +308,8 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
       phrase = pages.isEmpty
           ? t.papiers.impression.aucune
           : await _sortir(geste, p, pages);
+    } on PapierImpossible catch (e) {
+      phrase = e.raison();
     } on Object {
       phrase = t.papiers.impression.echec;
     }

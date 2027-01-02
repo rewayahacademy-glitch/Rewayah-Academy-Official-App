@@ -4265,6 +4265,8 @@ class _Traductions$papiers$ar extends Traductions$papiers$fr {
 
 	// Translations
 	@override late final _Traductions$papiers$service$ar service = _Traductions$papiers$service$ar._(_root);
+	@override String heureDe({required Object ville}) => 'بتوقيت ⁨${ville}⁩';
+	@override String periode({required Object debut, required Object fin}) => 'من ⁨${debut}⁩ إلى ⁨${fin}⁩';
 	@override String get directionGenerale => 'الإدارة العامة';
 	@override String leDate({required Object date}) => 'في ⁨${date}⁩';
 	@override String responsableLe({required Object nom, required Object date}) => '⁨${nom}⁩، في ⁨${date}⁩';
@@ -4281,6 +4283,7 @@ class _Traductions$exporter$ar extends Traductions$exporter$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get villeInconnue => 'مدينتك غير معروفة: أضف منطقتك الزمنية في حسابك ثم أعد المحاولة.';
 	@override String get titre => 'تصدير';
 	@override String get voir => 'عرض';
 	@override String get telecharger => 'تنزيل (PDF)';

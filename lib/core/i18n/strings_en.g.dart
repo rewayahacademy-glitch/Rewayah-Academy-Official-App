@@ -4134,6 +4134,8 @@ class _Traductions$papiers$en extends Traductions$papiers$fr {
 
 	// Translations
 	@override late final _Traductions$papiers$service$en service = _Traductions$papiers$service$en._(_root);
+	@override String heureDe({required Object ville}) => '${ville} time';
+	@override String periode({required Object debut, required Object fin}) => 'From ${debut} to ${fin}';
 	@override String get directionGenerale => 'General Management';
 	@override String leDate({required Object date}) => '${date}';
 	@override String responsableLe({required Object nom, required Object date}) => '${nom}, ${date}';
@@ -4150,6 +4152,7 @@ class _Traductions$exporter$en extends Traductions$exporter$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get villeInconnue => 'Your city is not known: set your time zone in your account, then try again.';
 	@override String get titre => 'Export';
 	@override String get voir => 'View';
 	@override String get telecharger => 'Download (PDF)';

@@ -32,6 +32,7 @@ class LigneSemaine {
     required this.titre,
     required this.detail,
     this.ailleurs = const <String>[],
+    this.surPapier,
     this.ton = TonLigne.calme,
     this.raison,
     this.barree = false,
@@ -60,6 +61,10 @@ class LigneSemaine {
   /// L'heure de l'autre : « 18 h à Paris », « 20 h chez Omar ». Vide quand
   /// c'est la meme heure, ou quand on ne la connait pas.
   final List<String> ailleurs;
+
+  /// Les memes heures d'ailleurs pour un papier, ou la ville est toujours
+  /// dite (« 21 h chez Salma, à La Mecque ») ; nul : [ailleurs] la dit deja.
+  final List<String>? surPapier;
 
   /// Le ton de [detail].
   final TonLigne ton;
