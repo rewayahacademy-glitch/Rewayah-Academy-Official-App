@@ -225,6 +225,60 @@ void main() {
     }
   });
 
+  testWidgets('tous ont prevenu : pas de cours, personne n attend, meme passe '
+      'l heure ; le remplacant le lit aussi', (WidgetTester tester) async {
+    for (final bool remplacement in <bool>[false, true]) {
+      await _monter(
+        tester,
+        reponse: () => ElevesASavoir(
+          eleves: <EleveASavoir>[_e('Amina', FaitEleve.absentPrevenu)],
+          pasDeCours: true,
+          remplacement: remplacement,
+          reprise: const RepriseClasse(page: 42),
+        ),
+        enCours: true,
+        retard: true,
+        remplacement: remplacement,
+        genre: GenreClasse.femmes,
+        presences: <PresenceParticipant>[_p('Amina', EtatPresence.enAttente)],
+      );
+      expect(
+        find.textContaining('Pas de cours\u00a0: élève absente, prévenue.'),
+        findsOneWidget,
+      );
+      expect(find.text('Absente, prévenue'), findsOneWidget);
+      expect(find.textContaining(t.absenceEleve.viendra), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('journee-vous-attendent')),
+        findsNothing,
+      );
+      expect(find.text('On reprend'), findsNothing);
+      expect(
+        find.text(t.enseignant.journee.sesEleves.pasArrivee),
+        findsNothing,
+      );
+    }
+  });
+
+  testWidgets('un eleve sur deux a prevenu : le cours a lieu', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      reponse: () => ElevesASavoir(
+        eleves: <EleveASavoir>[
+          _e('Bilal', FaitEleve.absentPrevenu),
+          _e('Hatim'),
+        ],
+      ),
+    );
+    expect(find.text('Absent, prévenu'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('journee-pas-de-cours')),
+      findsNothing,
+    );
+  });
+
   testWidgets('la page de l appareil prime : le jour d une autre page ne '
       's ecrit pas', (WidgetTester tester) async {
     await _monter(

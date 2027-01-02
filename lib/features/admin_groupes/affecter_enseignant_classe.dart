@@ -33,6 +33,7 @@ import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/gestion_eleves/port_placement.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_horloge/mon_horloge.dart' show heureChezMoi;
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/selecteur_personne.dart';
 import '../admin_regroupements/feuille_classe_regroupement.dart'
@@ -121,6 +122,13 @@ class _FeuilleAffecterEnseignantEtat
 
   bool _sansDisponibilite = false;
 
+  /// Ce que devient le cours en cours, s'il y en a un : `maintenant`, `tenue`,
+  /// `occupe`, `trop_tard` (migration 20261226402300).
+  String? _enCours;
+
+  /// Jusqu'a quand le nomme peut entrer (la regle du serveur).
+  DateTime? _limite;
+
   TypePublicGroupe get _type => widget.classe.groupe.type;
 
   GenreClasse get _genre => widget.classe.genre ?? GenreClasse.indetermine;
@@ -172,6 +180,8 @@ class _FeuilleAffecterEnseignantEtat
             cle: _cle,
           );
       _sansDisponibilite = reponse.donnees['sansDisponibilite'] == true;
+      _enCours = reponse.donnees['seanceEnCours'] as String?;
+      _limite = DateTime.tryParse('${reponse.donnees['peutEntrerJusqua']}');
     } on GesteRefuse {
       // Refus definitif : le prochain choix part avec une cle neuve.
       _cle = nouvelleCleEnvoi();
@@ -231,8 +241,15 @@ class _FeuilleAffecterEnseignantEtat
       messageErreur: (Object e) =>
           phraseEchecGeste(e, nonConfirme: a.nonConfirme),
       onSucces: widget.onAffecte,
-      avertissementApresSucces: () =>
-          _sansDisponibilite ? a.sansDisponibilite : null,
+      avertissementApresSucces: () => switch (_enCours) {
+        'maintenant' when _limite != null => a.enCoursMaintenantLimite(
+          heure: heureChezMoi(_limite!),
+        ),
+        'trop_tard' => a.enCoursTropTard,
+        'tenue' => a.enCoursTenue,
+        'occupe' => a.enCoursOccupe,
+        _ => _sansDisponibilite ? a.sansDisponibilite : null,
+      },
     );
   }
 }

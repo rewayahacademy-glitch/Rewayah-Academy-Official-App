@@ -31,6 +31,9 @@ enum CodeMotifAnnulation {
   /// La classe n'avait aucun eleve (H18-BIS).
   aucunEleve,
 
+  /// Tous les eleves avaient prevenu de leur absence (01/01/2027).
+  absenceAnnoncee,
+
   /// La classe a ete fermee (fusionnee, scindee, fin...).
   classeFermee,
 
@@ -42,6 +45,7 @@ enum CodeMotifAnnulation {
   static CodeMotifAnnulation? depuisSql(Object? valeur) => switch (valeur) {
     'acces_suspendu' => CodeMotifAnnulation.accesSuspendu,
     'aucun_eleve' => CodeMotifAnnulation.aucunEleve,
+    'absence_annoncee' => CodeMotifAnnulation.absenceAnnoncee,
     'classe_fermee' => CodeMotifAnnulation.classeFermee,
     'cours_arrete' => CodeMotifAnnulation.coursArrete,
     _ => null,
@@ -94,6 +98,10 @@ class MotifAnnulation {
         LecteurMotif.enfant => m.accesSuspenduEnfant,
       },
       CodeMotifAnnulation.aucunEleve => m.aucunEleve,
+      CodeMotifAnnulation.absenceAnnoncee => switch (pour) {
+        LecteurMotif.enfant => t.absenceEleve.enfantNeutre,
+        _ => t.absenceEleve.pasDeCours,
+      },
       CodeMotifAnnulation.classeFermee =>
         libre == null ? m.classeFermee : m.classeFermeeAvec(motif: libre),
       CodeMotifAnnulation.coursArrete =>

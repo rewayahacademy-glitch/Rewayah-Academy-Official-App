@@ -166,6 +166,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$reprendre$en reprendre = _Traductions$reprendre$en._(_root);
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
 	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
+	@override late final _Traductions$absenceEleve$en absenceEleve = _Traductions$absenceEleve$en._(_root);
 }
 
 // Path: commun
@@ -4019,6 +4020,37 @@ class _Traductions$passage$en extends Traductions$passage$fr {
 	@override String get livreNouveauDetail => 'Reload the app to see this lesson.';
 }
 
+// Path: absenceEleve
+class _Traductions$absenceEleve$en extends Traductions$absenceEleve$fr {
+	_Traductions$absenceEleve$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Announced absences';
+	@override String get absent => 'Away, told us in advance';
+	@override String get absente => 'Away, told us in advance';
+	@override String jusquau({required Object jour}) => 'Away until ${jour}, told us in advance';
+	@override String duAu({required Object du, required Object au}) => 'Away from ${du} to ${au}, told us in advance';
+	@override String leJour({required Object jour}) => 'Away on ${jour}, told us in advance';
+	@override String periode({required Object du, required Object au}) => 'From ${du} to ${au}';
+	@override String unJour({required Object jour}) => 'On ${jour}';
+	@override late final _Traductions$absenceEleve$etats$en etats = _Traductions$absenceEleve$etats$en._(_root);
+	@override String get pasDeCours => 'No lesson: the student is away and told us in advance.';
+	@override String get pasDeCoursElle => 'No lesson: the student is away and told us in advance.';
+	@override String get pasDeCoursPlusieurs => 'No lesson: the students are away and told us in advance.';
+	@override String get pasDeCoursPlusieursElles => 'No lesson: the students are away and told us in advance.';
+	@override String get libre => 'You do not need to enter the room.';
+	@override String get enfantNeutre => 'No lesson that day: we knew you would be away.';
+	@override late final _Traductions$absenceEleve$section$en section = _Traductions$absenceEleve$section$en._(_root);
+	@override late final _Traductions$absenceEleve$feuille$en feuille = _Traductions$absenceEleve$feuille$en._(_root);
+	@override late final _Traductions$absenceEleve$corriger$en corriger = _Traductions$absenceEleve$corriger$en._(_root);
+	@override String action({required Object deClasse}) => 'Record a student\'s absence ${deClasse}';
+	@override late final _Traductions$absenceEleve$planning$en planning = _Traductions$absenceEleve$planning$en._(_root);
+	@override late final _Traductions$absenceEleve$notifications$en notifications = _Traductions$absenceEleve$notifications$en._(_root);
+	@override String get viendra => 'If the student comes anyway, we will let you know.';
+}
+
 // Path: commun.langue
 class _Traductions$commun$langue$en extends Traductions$commun$langue$fr {
 	_Traductions$commun$langue$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -4387,7 +4419,7 @@ class _Traductions$commun$paieEnseignant$en extends Traductions$commun$paieEnsei
 
 	// Translations
 	@override String get present => '1. Per student present';
-	@override String get presentDetail => 'Each session taught earns an amount for each student present, according to the session length. The rate depends on the class: children or adults.';
+	@override String get presentDetail => 'Each session taught earns an amount for each student present. It depends on the class: children or adults. Since January 2027, a class session shorter than the standard length, taught in full, earns at least as much as a full children\'s session; a very short one earns less.';
 	@override String get absent => '2. An absent student counts for half';
 	@override String get absentDetail => 'If the student\'s month is paid, a missed session earns you half of the student\'s share. If the month is not paid, nothing is paid for that student.';
 	@override String get minimum => '3. No minimum';
@@ -10645,6 +10677,7 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String remplacementPrisQuand({required Object quand}) => 'The session on ${quand} will be taken by a replacement teacher.';
 	@override String get remplacementConfie => 'A session is assigned to you as a replacement.';
 	@override String remplacementConfieQuand({required Object quand}) => 'The session on ${quand} is assigned to you as a replacement.';
+	@override String get remplacementRendu => 'Your lesson is yours again: enter the room now.';
 	@override String get remplacementConfieMaintenant => 'The session is assigned to you: enter the room now, the lesson has started.';
 	@override String get classeCreee => 'A class has just been created.';
 	@override String get classeCreeeSoi => 'Your class is created. Its schedule is in the app.';
@@ -16749,6 +16782,11 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get nom_deja_pris => 'Another class already has this name: choose another one.';
 	@override String get date_invalide => 'This date is not valid: it must be in the future.';
 	@override String get date_fermee => 'The class has no lesson that day: a calendar closure applies to it.';
+	@override String get periode_invalide => 'These days do not work: the last day cannot be before the first, and the absence cannot be too old or too far ahead.';
+	@override String periode_trop_longue({required Object jours}) => 'An absence lasts at most ${jours} days.';
+	@override String absences_manquantes({required Object eleves}) => 'Several students in this session: record each one\'s absence first. Still missing: ${eleves}.';
+	@override String get absence_deja_notee => 'An absence is already recorded on these days: edit it.';
+	@override String get eleve_present => 'A student came to this session: it cannot be corrected this way.';
 	@override String get date_deja_fixee => 'This session already has a new date.';
 	@override String get regle_refusee => 'A server rule refuses this action. Nothing changed.';
 	@override String get classe_complete => 'This class is full: choose another slot.';
@@ -19670,6 +19708,114 @@ class _Traductions$programmeBases$bases4$en extends Traductions$programmeBases$b
 	@override String get matierePrincipale => 'The Quran: the short surahs, from Al-Masad to Az-Zalzalah';
 	@override String get matiereSecondaireEnfant => 'The surahs already started (An-Nas, Al-Falaq, Al-Ikhlas), then the words of the prayer and the ablutions, then supplications; with reading revision and adab';
 	@override String get matiereSecondaire => 'The words of the prayer and the ablutions until they are confirmed, then reading revision, supplications and adab';
+}
+
+// Path: absenceEleve.etats
+class _Traductions$absenceEleve$etats$en extends Traductions$absenceEleve$etats$fr {
+	_Traductions$absenceEleve$etats$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aVenir => 'Upcoming';
+	@override String get enCours => 'Now';
+	@override String get passee => 'Past';
+}
+
+// Path: absenceEleve.section
+class _Traductions$absenceEleve$section$en extends Traductions$absenceEleve$section$fr {
+	_Traductions$absenceEleve$section$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aucune => 'No announced absence.';
+	@override String get noter => 'Record an absence';
+	@override String get modifier => 'Edit';
+	@override String par({required Object nom}) => 'Recorded by ${nom}';
+	@override String seances({required num seances}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(seances,
+		one: '${seances} session affected',
+		other: '${seances} sessions affected',
+	);
+}
+
+// Path: absenceEleve.feuille
+class _Traductions$absenceEleve$feuille$en extends Traductions$absenceEleve$feuille$fr {
+	_Traductions$absenceEleve$feuille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Record an absence';
+	@override String get titreModifier => 'Edit the absence';
+	@override String phrase({required Object prenom}) => '${prenom} will miss class on these days. The teacher is told if a lesson falls within the next 24 hours.';
+	@override String get phraseSeance => 'Choose the student who told us.';
+	@override String get du => 'First day';
+	@override String get au => 'Last day, included';
+	@override String get aide => 'Days follow the family\'s local time.';
+	@override String get motif => 'Reason (optional)';
+	@override String get aideMotif => 'Short, seen by the administration only. Never any medical information.';
+	@override String get argent => 'A student\'s absence is neither made up nor refunded.';
+	@override String get enregistrer => 'Record the absence';
+	@override String get modifier => 'Save';
+	@override String get annuler => 'Cancel this absence';
+	@override String get notee => 'The absence is recorded.';
+	@override String get modifiee => 'The absence is updated.';
+	@override String get annulee => 'The absence is cancelled: the student is expected in class.';
+	@override String get aucunEleve => 'This session has no student.';
+	@override String get lecture => 'Absences cannot be read right now. Try again.';
+	@override String resteSansCours({required Object fait, required Object date}) => '${fait} The lesson on ${date} stays marked “No lesson”.';
+}
+
+// Path: absenceEleve.corriger
+class _Traductions$absenceEleve$corriger$en extends Traductions$absenceEleve$corriger$fr {
+	_Traductions$absenceEleve$corriger$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String action({required Object deClasse}) => 'Correct: student away, told us in advance ${deClasse}';
+	@override String get titre => 'The student had told us';
+	@override String get bouton => 'Correct the session';
+	@override String get fait => 'The session is corrected.';
+	@override String get motif => 'The family had told us.';
+	@override String phraseNom({required Object prenom}) => '${prenom} had told us: the session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher\'s record and there is no new date to set.';
+	@override String phrasePlusieurs({required Object prenoms}) => 'Every student in this session had told us: ${prenoms}. The absence is removed from the teacher\'s record and there is no new date to set.';
+	@override String manque({required Object prenoms}) => 'This session had several students. Record each one\'s absence first; still missing: ${prenoms}.';
+	@override String get reportAnnonce => 'The family was told the session was postponed; they will not be told about this correction.';
+}
+
+// Path: absenceEleve.planning
+class _Traductions$absenceEleve$planning$en extends Traductions$absenceEleve$planning$fr {
+	_Traductions$absenceEleve$planning$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get un => 'Student away, told us in advance';
+	@override String plusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student away, told us in advance: the lesson goes ahead',
+		other: '${n} students away, told us in advance: the lesson goes ahead',
+	);
+	@override String get pasDeCours => 'No lesson: student away, told us in advance. No pay calculated: the lesson did not take place.';
+	@override String get aVenir => 'No lesson: student away, told us in advance.';
+}
+
+// Path: absenceEleve.notifications
+class _Traductions$absenceEleve$notifications$en extends Traductions$absenceEleve$notifications$fr {
+	_Traductions$absenceEleve$notifications$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansCours => 'Student away, told us in advance: no lesson.';
+	@override String sansCoursQuand({required Object quand, required Object classe}) => '${quand}: the student is away and told us in advance. No lesson in class ${classe}.';
+	@override String get absent => 'A student will miss your next lesson and told us in advance.';
+	@override String absentQuand({required Object quand, required Object eleve, required Object classe}) => '${quand}: ${eleve} will be away and told us in advance. The lesson in class ${classe} goes ahead.';
+	@override String get present => 'A student who was to be away is expected again.';
+	@override String presentQuand({required Object quand, required Object eleve, required Object classe}) => '${quand}: ${eleve} is expected again in class ${classe}.';
+	@override String get corrigee => 'Your session is corrected: the student had told us, and the absence is off your record.';
+	@override String corrigeeQuand({required Object quand, required Object classe}) => '${quand}, class ${classe}: the student had told us. The absence is off your record and there is no new date to set.';
 }
 
 // Path: commun.etats.recharge1
@@ -23788,6 +23934,10 @@ class _Traductions$admin$groupes$affecter$en extends Traductions$admin$groupes$a
 	@override String get titre => 'Assign a teacher';
 	@override String intro({required Object nom}) => 'The class ${nom} is waiting for its teacher. As soon as one is assigned, its sessions are set and families receive the date of the first session.';
 	@override String get aide => 'The teacher must fit the class (language, audience, limits, free times). A declared availability is not required: if it is missing, you are told.';
+	@override String enCoursMaintenantLimite({required Object heure}) => 'Done. A lesson is under way: the new teacher has been told and can enter until ${heure}.';
+	@override String get enCoursTropTard => 'Done for the next lessons. The lesson under way can no longer be handed over: fewer than five minutes are left to enter.';
+	@override String get enCoursTenue => 'Done. The current teacher is in the room: they finish this lesson, and the new one starts with the next.';
+	@override String get enCoursOccupe => 'Done for the next lessons. The new teacher is giving another lesson right now: choose a replacement for this one in the schedule.';
 	@override String get sansDisponibilite => 'Teacher assigned. Note: they have not declared availability at this class\'s time. Let them know.';
 	@override String get envoyer => 'Assign the teacher';
 	@override String get nonConfirme => 'The assignment is not confirmed: the answer did not arrive. Press again: nothing will be done twice.';
@@ -24053,7 +24203,7 @@ class _Traductions$admin$regles$paie$en extends Traductions$admin$regles$paie$fr
 	@override String get introDurees => 'What a teacher needs to be paid for a session. Pay reads these values when it counts the session and writes them on the session: a change applies to sessions counted afterwards, never to sessions already counted.';
 	@override String get dureeEnfants => 'Full session, children\'s classes';
 	@override String get dureeAdultes => 'Full session, adults\' classes';
-	@override String get dureeDetail => 'A teacher present in the room for at least this time is paid for the whole session. Below that, they are paid their minutes of presence. When there is a replacement, the session is shared between the teachers according to their minutes.';
+	@override String get dureeDetail => 'A teacher present in the room for at least this time is paid for the whole session. When a session is scheduled shorter than the standard length, three quarters of it is enough. Below that, they are paid according to their minutes of presence. When there is a replacement, the session is shared between the teachers according to their minutes.';
 	@override String get presenceEleve => 'Minimum attendance of a student';
 	@override String get presenceEleveDetail => 'A student counts as present from this time in the room. Below that, they count as absent: half if their month is paid, otherwise not at all.';
 	@override String get classeVide => 'Teacher\'s presence when no student comes';
@@ -24933,9 +25083,9 @@ class _Traductions$admin$finance$pol$en extends Traductions$admin$finance$pol$fr
 	@override String get bourseDuree => 'Scholarship length';
 	@override String get bourseDureeDetail => 'After this length, the scholarship is reviewed with the family.';
 	@override String get tauxEleveEnfant => 'Per student present, children\'s class';
-	@override String get tauxEleveEnfantDetail => 'Paid to the teacher for each student present and per hour of class; an absent student is not paid.';
+	@override String get tauxEleveEnfantDetail => 'What a child who attends earns the teacher for one hour. An absent child counts for half if their month is paid. A session shorter than the standard length, taught in full, earns at least as much as a full children\'s session; a very short one earns less.';
 	@override String get tauxEleveAdulte => 'Per student present, adults\' class';
-	@override String get tauxEleveAdulteDetail => 'Paid to the teacher for each adult present and per hour of class.';
+	@override String get tauxEleveAdulteDetail => 'What an adult who attends earns the teacher for one hour. An absent adult counts for half if their month is paid. A session shorter than the standard length, taught in full, earns at least as much as a full children\'s session; a very short one earns less.';
 	@override String get plafondEleveEnfant => 'Ceiling per student, children\'s class';
 	@override String get plafondEleveAdulte => 'Ceiling per student, adults\' class';
 	@override String get plafondEleveDetail => 'The maximum paid per student present and per hour. Since 19/10/2026, it equals the rate: no bonus is added to it.';
@@ -24977,7 +25127,7 @@ class _Traductions$admin$finance$pol$en extends Traductions$admin$finance$pol$fr
 	@override String remiseRangSuivants({required Object rang}) => 'Paying member no. ${rang} and following';
 	@override String get remiseRangSuivantsDetail => 'Each paying member from this rank gets this discount on their monthly price.';
 	@override String get enseignants => 'Teacher pay';
-	@override String get enseignantsDetail => 'Per session, per student present and per hour, at the class rate: children or adults. An absent student counts for half if their month is paid, for nothing otherwise; no minimum.';
+	@override String get enseignantsDetail => 'Per session, per student present and per hour, at the class rate: children or adults. A class session scheduled shorter than the standard length and taught in full is paid at least as much as a full children\'s session; a very short one is paid less. An absent student counts for half if their month is paid, for nothing otherwise; no minimum.';
 	@override String get baseHoraire => 'Hourly base (abandoned rule)';
 	@override String get baseHoraireDetail => 'Old minimum per hour, abandoned on 19/10/2026: the teacher is paid per student present.';
 	@override String get plafondHoraire => 'Hourly ceiling (abandoned rule)';

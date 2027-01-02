@@ -166,6 +166,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$reprendre$ar reprendre = _Traductions$reprendre$ar._(_root);
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
 	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
+	@override late final _Traductions$absenceEleve$ar absenceEleve = _Traductions$absenceEleve$ar._(_root);
 }
 
 // Path: notifications
@@ -4162,6 +4163,37 @@ class _Traductions$passage$ar extends Traductions$passage$fr {
 	@override String get livreNouveauDetail => 'أعد تحميل التطبيق لعرض هذا الدرس.';
 }
 
+// Path: absenceEleve
+class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
+	_Traductions$absenceEleve$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الغيابات المُبلَّغ عنها';
+	@override String get absent => 'غائب، وقد أبلغ مسبقًا';
+	@override String get absente => 'غائبة، وقد أبلغت مسبقًا';
+	@override String jusquau({required Object jour}) => 'غائب حتى ⁨${jour}⁩، وقد أبلغ مسبقًا';
+	@override String duAu({required Object du, required Object au}) => 'غائب من ⁨${du}⁩ إلى ⁨${au}⁩، وقد أبلغ مسبقًا';
+	@override String leJour({required Object jour}) => 'غائب يوم ⁨${jour}⁩، وقد أبلغ مسبقًا';
+	@override String periode({required Object du, required Object au}) => 'من ⁨${du}⁩ إلى ⁨${au}⁩';
+	@override String unJour({required Object jour}) => 'يوم ⁨${jour}⁩';
+	@override late final _Traductions$absenceEleve$etats$ar etats = _Traductions$absenceEleve$etats$ar._(_root);
+	@override String get pasDeCours => 'لا درس: الطالب غائب وقد أبلغ مسبقًا.';
+	@override String get pasDeCoursElle => 'لا درس: الطالبة غائبة وقد أبلغت مسبقًا.';
+	@override String get pasDeCoursPlusieurs => 'لا درس: الطلاب غائبون وقد أبلغوا مسبقًا.';
+	@override String get pasDeCoursPlusieursElles => 'لا درس: الطالبات غائبات وقد أبلغن مسبقًا.';
+	@override String get libre => 'لا حاجة إلى دخول القاعة.';
+	@override String get enfantNeutre => 'لا درس في ذلك اليوم: كنّا نعلم أنك ستغيب.';
+	@override late final _Traductions$absenceEleve$section$ar section = _Traductions$absenceEleve$section$ar._(_root);
+	@override late final _Traductions$absenceEleve$feuille$ar feuille = _Traductions$absenceEleve$feuille$ar._(_root);
+	@override late final _Traductions$absenceEleve$corriger$ar corriger = _Traductions$absenceEleve$corriger$ar._(_root);
+	@override String action({required Object deClasse}) => 'تسجيل غياب طالب ⁨${deClasse}⁩';
+	@override late final _Traductions$absenceEleve$planning$ar planning = _Traductions$absenceEleve$planning$ar._(_root);
+	@override late final _Traductions$absenceEleve$notifications$ar notifications = _Traductions$absenceEleve$notifications$ar._(_root);
+	@override String get viendra => 'إن حضر الطالب رغم ذلك فسنخبركم.';
+}
+
 // Path: notifications.cloche
 class _Traductions$notifications$cloche$ar extends Traductions$notifications$cloche$fr {
 	_Traductions$notifications$cloche$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -4276,6 +4308,7 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String remplacementPrisQuand({required Object quand}) => 'سيتولى معلم بديل حصة ⁨${quand}⁩.';
 	@override String get remplacementConfie => 'أُسندت إليك حصة بديلة.';
 	@override String remplacementConfieQuand({required Object quand}) => 'أُسندت إليك الحصة البديلة يوم ⁨${quand}⁩.';
+	@override String get remplacementRendu => 'عاد درسك إليك: ادخل القاعة الآن.';
 	@override String get remplacementConfieMaintenant => 'أُسندت إليك الحصة: ادخل القاعة الآن، فقد بدأ الدرس.';
 	@override String get classeCreee => 'تم إنشاء فصل.';
 	@override String get classeCreeeSoi => 'تم إنشاء فصلك. موعده في التطبيق.';
@@ -4977,7 +5010,7 @@ class _Traductions$commun$paieEnseignant$ar extends Traductions$commun$paieEnsei
 
 	// Translations
 	@override String get present => '1. عن كل طالب حاضر';
-	@override String get presentDetail => 'كل حصة مقدَّمة يُحتسب فيها مبلغ عن كل طالب حاضر، بحسب مدة الحصة. ويختلف المقدار بحسب الفصل: أطفال أو كبار.';
+	@override String get presentDetail => 'لك عن كل حصة تقدّمها مبلغ عن كل طالب حاضر، ويختلف بحسب الفصل: أطفال أو كبار. ومنذ يناير 2027، إذا قدّمت كاملةً حصةً مدتها أقصر من المعتاد، فلك عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل.';
 	@override String get absent => '2. الطالب الغائب يُحتسب بالنصف';
 	@override String get absentDetail => 'إذا كان شهر الطالب مدفوعًا، يُحتسب لك نصف نصيبه عن الحصة التي غاب عنها. وإذا لم يكن شهره مدفوعًا، فلا يُصرف شيء عنه.';
 	@override String get minimum => '3. لا يوجد حد أدنى';
@@ -17424,6 +17457,11 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get nom_deja_pris => 'فصل آخر يحمل هذا الاسم: اختاروا اسمًا آخر.';
 	@override String get date_invalide => 'هذا الموعد غير صالح: يجب أن يكون قادمًا.';
 	@override String get date_fermee => 'لا درس للفصل في هذا اليوم: يشمله إغلاق في التقويم.';
+	@override String get periode_invalide => 'هذه الأيام غير صالحة: لا يسبق آخر يوم أولَ يوم، ولا يكون الغياب قديمًا جدًا ولا بعيدًا جدًا.';
+	@override String periode_trop_longue({required Object jours}) => 'أقصى مدة للغياب بالأيام: ⁨${jours}⁩.';
+	@override String absences_manquantes({required Object eleves}) => 'في الحصة أكثر من طالب: سجّلوا أولًا غياب كل واحد منهم. بقي: ⁨${eleves}⁩.';
+	@override String get absence_deja_notee => 'هناك غياب مسجّل في هذه الأيام: عدّلوه.';
+	@override String get eleve_present => 'حضر طالب هذه الحصة، فلا يمكن تصحيحها بهذه الطريقة.';
 	@override String get date_deja_fixee => 'لهذه الحصة موعد جديد بالفعل.';
 	@override String get regle_refusee => 'قاعدة في الخادم ترفض هذا الإجراء. لم يتغيّر شيء.';
 	@override String get classe_complete => 'هذا الفصل مكتمل: اختر موعدًا آخر.';
@@ -20494,6 +20532,122 @@ class _Traductions$programmeBases$bases4$ar extends Traductions$programmeBases$b
 	@override String get matierePrincipale => 'القرآن: السور القصيرة، من المسد إلى الزلزلة';
 	@override String get matiereSecondaireEnfant => 'إتمام السور التي بدأها (الناس، الفلق، الإخلاص)، ثم أذكار الصلاة والوضوء، ثم الأذكار؛ مع مراجعة القراءة والآداب';
 	@override String get matiereSecondaire => 'أذكار الصلاة والوضوء إلى أن تُتقَن، ثم مراجعة القراءة والأذكار والآداب';
+}
+
+// Path: absenceEleve.etats
+class _Traductions$absenceEleve$etats$ar extends Traductions$absenceEleve$etats$fr {
+	_Traductions$absenceEleve$etats$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aVenir => 'قادم';
+	@override String get enCours => 'الآن';
+	@override String get passee => 'مضى';
+}
+
+// Path: absenceEleve.section
+class _Traductions$absenceEleve$section$ar extends Traductions$absenceEleve$section$fr {
+	_Traductions$absenceEleve$section$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get aucune => 'لا غياب مُبلَّغ عنه.';
+	@override String get noter => 'تسجيل غياب';
+	@override String get modifier => 'تعديل';
+	@override String par({required Object nom}) => 'سجّله ⁨${nom}⁩';
+	@override String seances({required num seances}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(seances,
+		zero: 'لا حصة معنية',
+		one: 'حصة واحدة معنية',
+		two: 'حصتان معنيتان',
+		few: '⁨${seances}⁩ حصص معنية',
+		many: '⁨${seances}⁩ حصة معنية',
+		other: '⁨${seances}⁩ حصة معنية',
+	);
+}
+
+// Path: absenceEleve.feuille
+class _Traductions$absenceEleve$feuille$ar extends Traductions$absenceEleve$feuille$fr {
+	_Traductions$absenceEleve$feuille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تسجيل غياب';
+	@override String get titreModifier => 'تعديل الغياب';
+	@override String phrase({required Object prenom}) => 'لن يحضر ⁨${prenom}⁩ الدرس في هذه الأيام. يُبلَّغ المعلّم إن كان هناك درس خلال أربع وعشرين ساعة.';
+	@override String get phraseSeance => 'اختاروا الطالب الذي أبلغ بغيابه.';
+	@override String get du => 'أول يوم';
+	@override String get au => 'آخر يوم، وهو محسوب';
+	@override String get aide => 'تُحسب الأيام بتوقيت الأسرة.';
+	@override String get motif => 'السبب (اختياري)';
+	@override String get aideMotif => 'قصير، لا تقرؤه إلا الإدارة. لا تكتبوا أي معلومة طبية.';
+	@override String get argent => 'غياب الطالب لا يُعوَّض بدرس ولا يُعاد ثمنه.';
+	@override String get enregistrer => 'تسجيل الغياب';
+	@override String get modifier => 'حفظ';
+	@override String get annuler => 'إلغاء هذا الغياب';
+	@override String get notee => 'سُجّل الغياب.';
+	@override String get modifiee => 'عُدّل الغياب.';
+	@override String get annulee => 'أُلغي الغياب: الطالب منتظَر في الدرس.';
+	@override String get aucunEleve => 'لا طالب في هذه الحصة.';
+	@override String get lecture => 'تعذّرت قراءة الغيابات الآن. أعيدوا المحاولة.';
+	@override String resteSansCours({required Object fait, required Object date}) => '⁨${fait}⁩ يبقى درس ⁨${date}⁩ مكتوبًا «لا درس».';
+}
+
+// Path: absenceEleve.corriger
+class _Traductions$absenceEleve$corriger$ar extends Traductions$absenceEleve$corriger$fr {
+	_Traductions$absenceEleve$corriger$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String action({required Object deClasse}) => 'تصحيح: الطالب غائب وقد أبلغ مسبقًا ⁨${deClasse}⁩';
+	@override String get titre => 'كان الطالب قد أبلغ';
+	@override String get bouton => 'تصحيح الحصة';
+	@override String get fait => 'صُحّحت الحصة.';
+	@override String get motif => 'كانت الأسرة قد أبلغت.';
+	@override String phraseNom({required Object prenom}) => 'كان ⁨${prenom}⁩ قد أبلغ: سيُكتب على الحصة «لا درس: الطالب غائب وقد أبلغ مسبقًا». يُحذف الغياب من سجل المعلّم، ولا يبقى موعد جديد يُحدَّد.';
+	@override String phrasePlusieurs({required Object prenoms}) => 'كان جميع طلاب هذه الحصة قد أبلغوا: ⁨${prenoms}⁩. يُحذف الغياب من سجل المعلّم، ولا يبقى موعد جديد يُحدَّد.';
+	@override String manque({required Object prenoms}) => 'في هذه الحصة أكثر من طالب. سجّلوا أولًا غياب كل واحد منهم؛ بقي: ⁨${prenoms}⁩.';
+	@override String get reportAnnonce => 'كانت الأسرة قد تلقّت إشعار التأجيل؛ ولن تُبلَّغ بهذا التصحيح.';
+}
+
+// Path: absenceEleve.planning
+class _Traductions$absenceEleve$planning$ar extends Traductions$absenceEleve$planning$fr {
+	_Traductions$absenceEleve$planning$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get un => 'طالب غائب، وقد أبلغ مسبقًا';
+	@override String plusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا غائب',
+		one: 'طالب واحد غائب وقد أبلغ مسبقًا: الدرس قائم',
+		two: 'طالبان غائبان وقد أبلغا مسبقًا: الدرس قائم',
+		few: '⁨${n}⁩ طلاب غائبون وقد أبلغوا مسبقًا: الدرس قائم',
+		many: '⁨${n}⁩ طالبًا غائبون وقد أبلغوا مسبقًا: الدرس قائم',
+		other: '⁨${n}⁩ طالب غائبون وقد أبلغوا مسبقًا: الدرس قائم',
+	);
+	@override String get pasDeCours => 'لا درس: الطالب غائب وقد أبلغ مسبقًا. لم تُحسب مكافأة لأن الدرس لم ينعقد.';
+	@override String get aVenir => 'لا درس: الطالب غائب وقد أبلغ مسبقًا.';
+}
+
+// Path: absenceEleve.notifications
+class _Traductions$absenceEleve$notifications$ar extends Traductions$absenceEleve$notifications$fr {
+	_Traductions$absenceEleve$notifications$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get sansCours => 'الطالب غائب وقد أبلغ مسبقًا: لا درس.';
+	@override String sansCoursQuand({required Object quand, required Object classe}) => '⁨${quand}⁩: الطالب غائب وقد أبلغ مسبقًا. لا درس في الفصل ⁨${classe}⁩.';
+	@override String get absent => 'سيغيب طالب عن درسكم القادم، وقد أبلغ مسبقًا.';
+	@override String absentQuand({required Object quand, required Object eleve, required Object classe}) => '⁨${quand}⁩: سيغيب ⁨${eleve}⁩، وقد أبلغ مسبقًا. درس الفصل ⁨${classe}⁩ قائم.';
+	@override String get present => 'طالب كان سيغيب، وهو الآن منتظَر في الدرس.';
+	@override String presentQuand({required Object quand, required Object eleve, required Object classe}) => '⁨${quand}⁩: ⁨${eleve}⁩ منتظَر من جديد في الفصل ⁨${classe}⁩.';
+	@override String get corrigee => 'صُحّحت حصتكم: كان الطالب قد أبلغ، وحُذف الغياب من سجلكم.';
+	@override String corrigeeQuand({required Object quand, required Object classe}) => '⁨${quand}⁩، الفصل ⁨${classe}⁩: كان الطالب قد أبلغ. حُذف الغياب من سجلكم، ولا موعد جديد يُحدَّد لهذه الحصة.';
 }
 
 // Path: notifications.evenements.individuel
@@ -25896,9 +26050,9 @@ class _Traductions$admin$finance$pol$ar extends Traductions$admin$finance$pol$fr
 	@override String get bourseDuree => 'مدة المنحة';
 	@override String get bourseDureeDetail => 'بعد هذه المدة، تُراجَع المنحة مع الأسرة.';
 	@override String get tauxEleveEnfant => 'لكل طالب حاضر، فصل الأطفال';
-	@override String get tauxEleveEnfantDetail => 'يُدفع للمعلّم عن كل طالب حاضر ولكل ساعة درس؛ ولا يُدفع عن الطالب الغائب.';
+	@override String get tauxEleveEnfantDetail => 'ما يستحقه المعلّم عن الطفل الحاضر في الساعة الواحدة. والطفل الغائب يُحتسب بالنصف إن كان شهره مدفوعًا. وإذا كانت الحصة أقصر من المعتاد وقُدّمت كاملة، احتُسب عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل.';
 	@override String get tauxEleveAdulte => 'لكل طالب حاضر، فصل البالغين';
-	@override String get tauxEleveAdulteDetail => 'يُدفع للمعلّم عن كل بالغ حاضر ولكل ساعة درس.';
+	@override String get tauxEleveAdulteDetail => 'ما يستحقه المعلّم عن الطالب الحاضر من الكبار في الساعة الواحدة. والغائب يُحتسب بالنصف إن كان شهره مدفوعًا. وإذا كانت الحصة أقصر من المعتاد وقُدّمت كاملة، احتُسب عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل.';
 	@override String get plafondEleveEnfant => 'الحد الأقصى لكل طالب، فصل الأطفال';
 	@override String get plafondEleveAdulte => 'الحد الأقصى لكل طالب، فصل البالغين';
 	@override String get plafondEleveDetail => 'الحد الأقصى المدفوع لكل طالب حاضر ولكل ساعة. منذ 19/10/2026 يساوي المبلغ لكل طالب حاضر نفسه، ولا تُضاف إليه أي مكافأة.';
@@ -25927,7 +26081,7 @@ class _Traductions$admin$finance$pol$ar extends Traductions$admin$finance$pol$fr
 	@override String get publicationInvalide => 'إحدى القيم غير مناسبة';
 	@override String get publicationInvalideDetail => 'رفضت رواية هذه النسخة: يجب أن يكون تاريخ السريان قادما وبعد آخر نسخة، وأن يبقى كل تخفيض أقل من السعر. لم يُنشر شيء: صحّح ثم حاول مجددا.';
 	@override String get sansDonnees => 'تعذّر تحميل الأسعار المنشورة';
-	@override String get enseignantsDetail => 'عن كل حصة، لكل طالب حاضر ولكل ساعة، بمبلغ الفصل: أطفال أو كبار. يُحتسب الطالب الغائب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن، ولا يوجد حد أدنى.';
+	@override String get enseignantsDetail => 'عن كل حصة، لكل طالب حاضر ولكل ساعة، بمبلغ الفصل: أطفال أو كبار. وإذا كانت مدة الحصة المقرَّرة أقصر من المعتاد وقُدّمت كاملة، احتُسب عنها ما لا يقلّ عن مبلغ حصة كاملة في فصول الأطفال، إلا الحصة القصيرة جدًا فمبلغها أقل. يُحتسب الطالب الغائب بالنصف إن كان شهره مدفوعًا، وبلا شيء إن لم يكن، ولا يوجد حد أدنى.';
 	@override String get apercuEnseignant => 'مثال لمعلّم';
 	@override String get apercuEnseignantDetail => 'ما تُدرّه ساعة من الحصة بحسب الطلاب الحاضرين؛ والطالب الغائب لا يُحتسب.';
 	@override String get apercuPresentsChoix => 'الطلاب الحاضرون';
@@ -27097,6 +27251,10 @@ class _Traductions$admin$groupes$affecter$ar extends Traductions$admin$groupes$a
 	@override String get titre => 'تعيين معلم';
 	@override String intro({required Object nom}) => 'الفصل ⁨${nom}⁩ ينتظر معلمه. فور تعيينه تُحدَّد حصصه، وتصل إلى الأسر مواعيد أول حصة.';
 	@override String get aide => 'يجب أن يناسب المعلم الفصل (اللغة والفئة والحدود والأوقات الشاغرة). التوفر المعلن غير مطلوب: إن غاب أُخبرتم بذلك.';
+	@override String enCoursMaintenantLimite({required Object heure}) => 'تمّ. هناك درس جارٍ الآن: أُبلغ المعلّم الجديد، ويستطيع الدخول حتى ⁨${heure}⁩.';
+	@override String get enCoursTropTard => 'تمّ للدروس القادمة. لا يمكن إسناد الدرس الجاري إليه الآن: بقي أقل من خمس دقائق للدخول.';
+	@override String get enCoursTenue => 'تمّ. المعلّم الحالي داخل القاعة: يُكمل هذا الدرس، ويبدأ المعلّم الجديد من الدرس القادم.';
+	@override String get enCoursOccupe => 'تمّ للدروس القادمة. المعلّم الجديد يقدّم درسًا آخر الآن: اختاروا بديلًا لهذا الدرس من الجدول.';
 	@override String get sansDisponibilite => 'عُيّن المعلم. تنبيه: لم يُصرّح بتوفره في موعد هذا الفصل. أخبروه.';
 	@override String get envoyer => 'تعيين المعلم';
 	@override String get nonConfirme => 'التعيين غير مؤكد: لم يصل الرد. اضغط من جديد: لن يُنفَّذ شيء مرتين.';
@@ -27382,7 +27540,7 @@ class _Traductions$admin$regles$paie$ar extends Traductions$admin$regles$paie$fr
 	@override String get introDurees => 'ما يلزم ليُحتسب للمعلّم راتب الحصة. يقرأ الراتب هذه القيم حين يحتسب الحصة ويكتبها عليها: التغيير يسري على الحصص التي تُحتسب بعده، ولا يمسّ أبدًا الحصص المحتسبة من قبل.';
 	@override String get dureeEnfants => 'الحصة كاملة، فصول الأطفال';
 	@override String get dureeAdultes => 'الحصة كاملة، فصول البالغين';
-	@override String get dureeDetail => 'المعلّم الحاضر في القاعة هذه المدة على الأقل تُحتسب له الحصة كلها في الراتب. ودون ذلك تُحتسب له دقائق حضوره. وعند الاستبدال، تُقسَم الحصة بين المعلّمين بحسب دقائقهم.';
+	@override String get dureeDetail => 'المعلّم الحاضر في القاعة هذه المدة على الأقل تُحتسب له الحصة كلها في الراتب. وإذا كانت مدة الحصة المقرَّرة أقصر من المعتاد، كفاه حضور ثلاثة أرباعها. ودون ذلك يُحتسب له بقدر دقائق حضوره. وعند الاستبدال، تُقسَم الحصة بين المعلّمين بحسب دقائقهم.';
 	@override String get presenceEleve => 'الحد الأدنى لحضور الطالب';
 	@override String get presenceEleveDetail => 'يُعدّ الطالب حاضرًا ابتداءً من هذه المدة في القاعة. ودون ذلك يُعدّ غائبًا: بالنصف إن كان شهره مدفوعًا، وإلا فلا شيء.';
 	@override String get classeVide => 'حضور المعلّم حين لا يأتي أي طالب';
