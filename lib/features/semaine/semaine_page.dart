@@ -491,7 +491,7 @@ class _Partie extends StatelessWidget {
                       ),
                       Ecart.vSm,
                       for (final LigneSemaine l in j.lignes)
-                        _Ligne(ligne: l, onOuvrir: onOuvrir),
+                        _UnCours(ligne: l, onOuvrir: onOuvrir),
                       if (j.libre case final String libre)
                         _EnRetrait(
                           child: Text(
@@ -535,8 +535,8 @@ class _EnRetrait extends StatelessWidget {
 
 /// Un cours : l'heure, le portrait, le nom et la seule chose a savoir. Toucher
 /// ouvre la classe.
-class _Ligne extends StatelessWidget {
-  const _Ligne({required this.ligne, required this.onOuvrir});
+class _UnCours extends StatelessWidget {
+  const _UnCours({required this.ligne, required this.onOuvrir});
 
   final LigneSemaine ligne;
   final void Function(LigneSemaine ligne) onOuvrir;
@@ -587,7 +587,7 @@ class _Ligne extends StatelessWidget {
         diametre: AppAvatar.petit,
       ),
     );
-    final Widget corps = Padding(
+    final Widget ligneDuCours = Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: _enPile(context)
           ? Column(
@@ -611,9 +611,13 @@ class _Ligne extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (ligne.groupeId == null)
-          MergeSemantics(child: corps)
+          MergeSemantics(child: ligneDuCours)
         else
-          Pressable(onPress: () => onOuvrir(ligne), lien: true, child: corps),
+          Pressable(
+            onPress: () => onOuvrir(ligne),
+            lien: true,
+            child: ligneDuCours,
+          ),
         if (raison != null)
           _EnRetrait(child: LigneRaisonSeance(raison: raison, repliable: true)),
       ],
