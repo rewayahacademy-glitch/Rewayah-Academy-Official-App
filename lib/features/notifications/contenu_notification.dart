@@ -326,6 +326,9 @@ NotificationContenu contenuNotificationPour(
     // l'heure ; « maintenant » (seance commencee) sans date. L'equipe garde sa
     // phrase.
     'remplacement_pris' => switch (portee) {
+      // Le titulaire a qui la direction rend son propre cours.
+      'remplacant_maintenant' when params['rendu'] == true =>
+        evenements.remplacementRendu,
       'remplacant_maintenant' => evenements.remplacementConfieMaintenant,
       'remplacant' =>
         quand == null
@@ -498,6 +501,7 @@ NotificationContenu contenuNotificationPour(
           .classeARetirerNom(enseignant: enseignant, classe: classe),
     ),
     'absence_periode' => _absencePeriode(params),
+    'eleve_absent_annonce' => _eleveAbsent(params),
     'enseignant_sorti_salle' => _guidePrimeDirection(
       params,
       sansNom: t.guidePrime.notifications.enseignantSorti,
@@ -1197,6 +1201,30 @@ String _absencePeriode(Map<String, dynamic> params) {
               retour: jourEnMots(retour),
             )
           : n.declaree,
+  };
+}
+
+/// A l'enseignant : un eleve a prevenu de son absence (ou est de nouveau
+/// attendu), ou sa seance passee est corrigee. Jamais le motif.
+String _eleveAbsent(Map<String, dynamic> params) {
+  final n = t.absenceEleve.notifications;
+  final String? quand = quandDepuis(params);
+  final String eleve = '${params['eleve'] ?? ''}'.trim();
+  final String classe = '${params['classe'] ?? ''}'.trim();
+  final bool complet = quand != null && classe.isNotEmpty;
+  return switch (params['geste']) {
+    'corrigee' =>
+      complet ? n.corrigeeQuand(quand: quand, classe: classe) : n.corrigee,
+    'present' =>
+      complet && eleve.isNotEmpty
+          ? n.presentQuand(quand: quand, eleve: eleve, classe: classe)
+          : n.present,
+    _ when params['sans_cours'] == true =>
+      complet ? n.sansCoursQuand(quand: quand, classe: classe) : n.sansCours,
+    _ =>
+      complet && eleve.isNotEmpty
+          ? n.absentQuand(quand: quand, eleve: eleve, classe: classe)
+          : n.absent,
   };
 }
 

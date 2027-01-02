@@ -15,6 +15,12 @@ class FauxPlacement implements PortPlacement {
 
   bool sansDisponibilite = false;
 
+  /// Ce que devient le cours en cours (`maintenant`, `tenue`, `occupe`).
+  String? seanceEnCours;
+
+  /// Jusqu'a quand le nomme peut entrer.
+  DateTime? peutEntrerJusqua;
+
   /// Le resultat des gestes groupes.
   ResultatPlacements resultat = const ResultatPlacements(
     ok: true,
@@ -167,7 +173,11 @@ class FauxPlacement implements PortPlacement {
     return ReponseGeste(
       ok: r.ok,
       code: r.code,
-      donnees: <String, Object?>{'sansDisponibilite': sansDisponibilite},
+      donnees: <String, Object?>{
+        'sansDisponibilite': sansDisponibilite,
+        'seanceEnCours': seanceEnCours,
+        'peutEntrerJusqua': peutEntrerJusqua?.toIso8601String(),
+      },
     );
   }
 

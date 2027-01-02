@@ -1126,6 +1126,8 @@ class _CarteProchaineSeance extends ConsumerWidget {
     // seance encore prevue dit qu'il n'y est pas.
     final Duration? retard =
         enCours &&
+            // Tous les eleves ont prevenu : personne n'attend.
+            !pasDeCoursAnnonce(ref, cours) &&
             (cours.statut == StatutSeance.planifiee ||
                 cours.statut == StatutSeance.preflight) &&
             maintenant.isBefore(cours.fin)

@@ -22,6 +22,7 @@ String? phrasePresenceFinie(
   PresenceTemps temps, {
   int? retardMinutes,
   int? minutesConnectees,
+  CorrigePar? corrigePar,
 }) => switch (temps) {
   PresenceTemps.presente =>
     retardMinutes == null
@@ -37,9 +38,14 @@ String? phrasePresenceFinie(
             ),
           ),
   PresenceTemps.absente => t.presence.absente,
-  PresenceTemps.excusee => t.presence.excusee,
+  PresenceTemps.excusee => phraseExcusee(corrigePar),
   PresenceTemps.inconnue => null,
 };
+
+/// « Absent, prévenu » quand l'absence etait annoncee ; « Absence excusée » quand
+/// une personne a corrige la presence a la main ([corrigePar]).
+String phraseExcusee(CorrigePar? corrigePar) =>
+    corrigePar == null ? t.absenceEleve.absent : t.presence.excusee;
 
 /// « Retard 6 min », ou « Retard » sans duree connue.
 String phraseRetard(int? minutes) => minutes == null || minutes <= 0

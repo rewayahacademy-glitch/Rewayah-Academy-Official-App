@@ -5625,7 +5625,10 @@ class _LigneEleve extends StatelessWidget {
                 ),
               ),
               StatusPill(
-                libelle: LignePresence.libelle(personne.vue.etat),
+                libelle: LignePresence.libelle(
+                  personne.vue.etat,
+                  annoncee: !personne.vue.consolide,
+                ),
                 ton: personne.vue.ton,
               ),
               if (personne.micro == false) ...<Widget>[
@@ -5725,7 +5728,10 @@ List<MarqueChrono> marquesPresence({
   return <MarqueChrono>[
     if (!ditAilleurs)
       MarqueChrono.presence(
-        libelle: LignePresence.libelle(mienne.etat),
+        libelle: LignePresence.libelle(
+          mienne.etat,
+          annoncee: !mienne.consolide,
+        ),
         ton: mienne.ton,
       ),
     // Prenom inconnu de qui regarde, « Un eleve recite ».
@@ -5927,7 +5933,10 @@ class _Entete extends StatelessWidget {
                   child: Semantics(
                     label: t.presence.mienne,
                     child: StatusPill(
-                      libelle: LignePresence.libelle(etat.etat),
+                      libelle: LignePresence.libelle(
+                        etat.etat,
+                        annoncee: !etat.consolide,
+                      ),
                       ton: etat.ton,
                     ),
                   ),

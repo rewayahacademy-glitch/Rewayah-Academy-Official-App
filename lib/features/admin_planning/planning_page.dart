@@ -13,9 +13,10 @@
 /// disponible au branchement serveur »).
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
@@ -28,6 +29,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/classes/nom_classe_distinct.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/port_absences_periode.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -48,6 +50,8 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
+import '../absences_eleve/correction_seance.dart';
+import '../absences_eleve/feuille_absence_eleve.dart';
 import '../tc_observation_ui/routes_tc_g.dart';
 import 'feuille_reaffectation.dart';
 import 'feuille_remplacant.dart';
@@ -187,6 +191,23 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
               peutRegarder: ref.watch(sessionProvider).observeEnDirection,
               onRegarder: (SeancePlanning s) =>
                   context.push(RoutesTcG.versObservation(s.id)),
+              // Noter l'absence d'un eleve, et corriger une seance notee a
+              // tort « enseignant absent » (01/01/2027).
+              gereAbsences:
+                  ref
+                      .watch(capacitesDirectionProvider)
+                      .value
+                      ?.a(CapaciteDirection.seancesGerer) ??
+                  false,
+              onAbsence: (SeancePlanning s) => unawaited(
+                ouvrirFeuilleAbsenceEleve(
+                  context,
+                  cible: (eleveId: null, seanceId: s.id),
+                ),
+              ),
+              onCorriger: (SeancePlanning s) => unawaited(
+                ouvrirCorrectionSeance(context, ref, seanceId: s.id),
+              ),
             ),
           ),
           if (remplacementsBranches) ...<Widget>[
@@ -211,6 +232,9 @@ class _Jours extends StatelessWidget {
     required this.onDesigner,
     this.peutRegarder = false,
     this.onRegarder,
+    this.gereAbsences = false,
+    this.onAbsence,
+    this.onCorriger,
   });
 
   final Map<DateTime, List<SeancePlanning>> jours;
@@ -221,6 +245,30 @@ class _Jours extends StatelessWidget {
   /// La direction peut regarder la salle d'une seance en direct.
   final bool peutRegarder;
   final void Function(SeancePlanning seance)? onRegarder;
+
+  /// Noter l'absence annoncee d'un eleve et corriger une seance
+  /// (`seances.gerer`).
+  final bool gereAbsences;
+  final void Function(SeancePlanning seance)? onAbsence;
+  final void Function(SeancePlanning seance)? onCorriger;
+
+  /// Une seance passee « enseignant absent » se corrige ; une seance prevue ou
+  /// en cours recoit l'absence d'un eleve. Le serveur rejuge tout.
+  bool _corrigeable(SeancePlanning s) =>
+      gereAbsences &&
+      onCorriger != null &&
+      s.statut == StatutSeance.enseignantAbsent;
+
+  bool _absenceANoter(SeancePlanning s, DateTime maintenant) =>
+      gereAbsences &&
+      onAbsence != null &&
+      // Une seance « enseignant absent » a corriger attend d'abord l'absence
+      // de chacun de ses eleves.
+      (s.statut == StatutSeance.enseignantAbsent ||
+          s.fin.isAfter(maintenant) &&
+              (s.statut == StatutSeance.planifiee ||
+                  s.statut == StatutSeance.preflight ||
+                  s.statut == StatutSeance.enCours));
 
   /// « Regarder la salle » n'est propose que pendant la seance (salle ouverte
   /// ou seance commencee, avant sa fin) : un geste qui ne peut pas aboutir
@@ -235,6 +283,7 @@ class _Jours extends StatelessWidget {
   /// libre et jamais deja retenu.
   bool _designable(SeancePlanning s, DateTime maintenant) =>
       peutDesigner &&
+      remplacements[s.id]?.etat != EtatRemplacementSeance.absencesAnnoncees &&
       (s.enCoursA(maintenant) ||
           (s.statut == StatutSeance.planifiee &&
               s.debut.isAfter(maintenant) &&
@@ -287,6 +336,20 @@ class _Jours extends StatelessWidget {
                               deClasse: deDevant(s.classe),
                             ),
                             onChoix: () => onDesigner(s),
+                          ),
+                        if (_absenceANoter(s, DateTime.now()))
+                          EntreeAction(
+                            libelle: t.absenceEleve.action(
+                              deClasse: deDevant(s.classe),
+                            ),
+                            onChoix: () => onAbsence!(s),
+                          ),
+                        if (_corrigeable(s))
+                          EntreeAction(
+                            libelle: t.absenceEleve.corriger.action(
+                              deClasse: deDevant(s.classe),
+                            ),
+                            onChoix: () => onCorriger!(s),
                           ),
                       ],
                     ),

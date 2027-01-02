@@ -1150,6 +1150,7 @@ String _phraseEleve(RevenusEleveSeance e) {
         tropCourte ? PresenceTemps.partielle : mesure,
         retardMinutes: e.retardMinutes,
         minutesConnectees: e.minutesConnecte,
+        corrigePar: e.corrigePar,
       ) ??
       t.presence.inconnu;
   // Paye a la minute de presence : ses minutes se lisent toujours (la presence

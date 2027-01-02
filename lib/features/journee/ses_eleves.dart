@@ -104,6 +104,20 @@ String phraseVousAttendent(List<String> enSalle, {bool elles = false}) =>
               ),
     ].join(' ');
 
+/// « Pas de cours : élève absent, prévenu. », accorde.
+String phrasePasDeCours(int eleves, {bool elles = false}) => eleves > 1
+    ? elles
+          ? t.absenceEleve.pasDeCoursPlusieursElles
+          : t.absenceEleve.pasDeCoursPlusieurs
+    : elles
+    ? t.absenceEleve.pasDeCoursElle
+    : t.absenceEleve.pasDeCours;
+
+/// Vrai quand tous les eleves de [cours] ont prevenu de leur absence.
+bool pasDeCoursAnnonce(WidgetRef ref, SeanceEnseignant cours) =>
+    !cours.aCreer &&
+    (ref.watch(elevesASavoirProvider(cours.id)).value?.pasDeCours ?? false);
+
 /// Les eleves d'une seance, dans la grande carte.
 class SesEleves extends ConsumerStatefulWidget {
   /// Cree le bloc.
@@ -175,14 +189,28 @@ class _SesElevesState extends ConsumerState<SesEleves> {
     };
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    final Widget? reprise = widget.retard ? null : _reprise(lu?.reprise);
+    // Tous ont prevenu : le fait d'abord, et rien a preparer.
+    final bool pasDeCours = lu?.pasDeCours ?? false;
+    final Widget? reprise = widget.retard || pasDeCours
+        ? null
+        : _reprise(lu?.reprise);
 
     return Column(
       key: const ValueKey<String>('journee-ses-eleves'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (widget.retard) ...<Widget>[
+        if (pasDeCours) ...<Widget>[
+          Text(
+            '${phrasePasDeCours(eleves?.length ?? 1, elles: _elles)} '
+            '${t.absenceEleve.libre} ${t.absenceEleve.viendra}',
+            key: const ValueKey<String>('journee-pas-de-cours'),
+            style: palette.inkStrong.applyTo(
+              textes.bodyLarge ?? const TextStyle(),
+            ),
+          ),
+          Ecart.vLg,
+        ] else if (widget.retard) ...<Widget>[
           Semantics(
             liveRegion: true,
             child: Text(
@@ -215,7 +243,8 @@ class _SesElevesState extends ConsumerState<SesEleves> {
             ),
           )
         else if ((widget.remplacement || (lu?.remplacement ?? false)) &&
-            !widget.enCours)
+            !widget.enCours &&
+            !eleves.any((EleveASavoir e) => e.fait == FaitEleve.absentPrevenu))
           _Pile(eleves: eleves)
         else
           ..._lignes(eleves, salle),
@@ -266,13 +295,16 @@ class _SesElevesState extends ConsumerState<SesEleves> {
   Widget _ligne(EleveASavoir e, bool? enSalle) {
     final bool elle = _elles;
     final mots = t.enseignant.journee.sesEleves;
-    final String? fait = widget.enCours
+    final bool prevenu = e.fait == FaitEleve.absentPrevenu;
+    final String? fait = widget.enCours && !prevenu
         ? null
         : switch (e.fait) {
             FaitEleve.nouveau => elle ? mots.nouvelle : mots.nouveau,
             FaitEleve.absentDerniere => elle ? mots.absente : mots.absent,
             FaitEleve.aRenforcer =>
               elle ? mots.aRenforcerElle : mots.aRenforcer,
+            FaitEleve.absentPrevenu =>
+              elle ? t.absenceEleve.absente : t.absenceEleve.absent,
             null => null,
           };
     return Wrap(
@@ -290,7 +322,8 @@ class _SesElevesState extends ConsumerState<SesEleves> {
           avatar: _Visage(eleve: e),
           diametre: AppAvatar.petit,
         ),
-        if (enSalle != null)
+        // Il a prevenu : ni « en attente », ni « pas encore arrive ».
+        if (enSalle != null && (enSalle || !prevenu))
           StatusPill(
             libelle: enSalle
                 ? t.tc.groupe.temps.enSalle

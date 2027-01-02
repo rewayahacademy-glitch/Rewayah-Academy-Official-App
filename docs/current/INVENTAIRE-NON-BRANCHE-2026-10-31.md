@@ -227,7 +227,7 @@ Barre : quatre destinations, Journée, Classes, Créneaux, Profil (`lib/core/wid
 | Donner son avis (lien) | branchée en production | `main.dart:331` | `20261019120000_avis_publics.sql:171` | pas de menu, voulu |
 | Démonstrations famille | démonstration | `main.dart:550` | sans objet | |
 
-N'existent nulle part : prévenir d'une absence de l'enfant, demander une pause d'un mois, corriger le prénom ou l'âge d'un enfant. Demander un créneau personnalisé : serveur présent (`0049_creneau_personnalise_ouvert_au_quota.sql:168`), aucun écran.
+N'existent nulle part : prévenir d'une absence de l'enfant (depuis le 01/01/2027, la direction la note : lot ABSENCE-ANNONCEE ; la famille, toujours pas), demander une pause d'un mois, corriger le prénom ou l'âge d'un enfant. Demander un créneau personnalisé : serveur présent (`0049_creneau_personnalise_ouvert_au_quota.sql:168`), aucun écran.
 
 ### Direction (et comptable)
 
