@@ -7,14 +7,15 @@ Directeur, 31/12/2026 : « une vraie stratégie de jeu ; on ne va pas rendre tou
 ## La règle, en trois lignes
 
 - La leçon apprend **à distinguer des lettres** (tout l'alphabet, celles qui se ressemblent) : on remet **les points**.
-- Elle apprend **un nom ou une voyelle** (leçons 1, 2, 7, 10) : on **écoute** une vraie voix, et on touche la lettre.
-- Elle apprend **à lire des mots ou des phrases** (leçons 3, 5, 6, 8, 9, 11, révision 1) : on les remet **dans l'ordre**.
+- Elle apprend **un nom** (leçon 1) : on **écoute** une vraie voix, et on touche la lettre.
+- Elle apprend **un signe** (fatha, kasra, damma, allongements, soukoun, tanwin, chadda) : on **trouve le signe**, sans voix de lettre.
+- Elle apprend **à lire des mots ou des phrases** : on les remet **dans l'ordre**.
 
-Avant elles, la leçon ب ت ث avec Bilal et Khadija ouvre le chapitre (`JOUER-LES-LETTRES.md`). Le jeu des vingt-huit lettres : `LES-28-LETTRES.md`. Après, plus de jeu : l'élève lit.
+Avant elles, la leçon ب ت ث avec Bilal et Khadija ouvre le chapitre (`JOUER-LES-LETTRES.md`). Depuis le 02/01/2027 au soir, ces jeux sont les niveaux d'un seul jeu, de la première lettre à la chadda : **`LE-JEU-DES-LETTRES.md`**, qui prévaut sur cette page. Le détail d'une lettre : `LES-28-LETTRES.md`.
 
 ## Écoute et touche
 
-Trois manches de trois lettres : trois qu'on ne confond pas, trois qui se ressemblent à l'œil, trois dont les sons sont proches. La lettre se dit, on la touche ; « Réécouter » la redit. **Les vraies voix libres n'existent que pour les noms des lettres** (Rima Bitar) : dans les leçons des voyelles, on entend le nom de la lettre et on la touche avec sa fatha, sa kasra ou sa damma. Aucune syllabe n'est fabriquée ; le jour où un enseignant enregistre « ba, bi, bou », il suffit de changer les sons.
+Trois manches de trois lettres : trois qu'on ne confond pas, trois qui se ressemblent à l'œil, trois dont les sons sont proches. La lettre se dit, on la touche ; « Réécouter » la redit. **Les vraies voix libres n'existent que pour les noms des lettres** (Rima Bitar) : on n'écoute donc que des lettres nues. Aucune syllabe n'est fabriquée.
 
 Pas de son, ou le son coupé ? Le nom s'écrit, le jeu continue.
 

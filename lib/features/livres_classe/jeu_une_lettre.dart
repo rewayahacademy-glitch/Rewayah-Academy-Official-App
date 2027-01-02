@@ -1499,7 +1499,7 @@ class _MotATrouver extends StatelessWidget {
 class _MotPose {
   _MotPose(QuestionDeLettre q, this.place, Color couleur)
     : texte = TextPainter(
-        text: TextSpan(text: q.mot, style: arabeDuJeu(120, couleur, q.mot)),
+        text: TextSpan(text: q.motNu, style: arabeDuJeu(120, couleur, q.motNu)),
         textDirection: TextDirection.rtl,
         textScaler: TextScaler.noScaling,
         maxLines: 1,
@@ -1512,7 +1512,7 @@ class _MotPose {
     );
     int la = 0;
     for (final String l in q.choix) {
-      final int ou = q.mot.indexOf(l, la);
+      final int ou = q.motNu.indexOf(l, la);
       la = ou + l.length;
       double g = double.infinity, d = 0;
       for (final TextBox b in texte.getBoxesForSelection(

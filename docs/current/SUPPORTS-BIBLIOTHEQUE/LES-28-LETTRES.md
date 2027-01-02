@@ -4,14 +4,14 @@ Directeur, 02/01/2027 : « l'exemple que tu as montré, est-ce qu'il va être g�
 
 **Ce qui n'est pas prouvé** : personne n'y a joué sur un vrai téléphone.
 
-« Jouer », dans « Apprendre à lire », ouvre aussi **le choix des lettres** : les vingt-huit, et celles déjà apprises. Chacune passe par les mêmes six étapes ; en séance, l'enseignant peut montrer le jeu (« Montrer le jeu »).
+Les vingt-huit sont les premiers niveaux du jeu (`LE-JEU-DES-LETTRES.md`), une lettre par niveau. Chacune passe par les mêmes six étapes ; en séance, l'enseignant peut montrer le jeu (« Montrer le jeu »).
 
 1. **Ses points** : combien, et où.
 2. **Son nom** : on écoute, on dit si c'est elle ; d'où elle sort (la bouche).
 3. **Toute seule** : on la trouve partout, parmi celles qui lui ressemblent.
 4. **Dans un mot** : au début, au milieu, à la fin ; six lettres (ا د ذ ر ز و) ne donnent pas la main à la suivante et n'ont que deux formes.
 5. **L'écrire** du doigt, trait par trait, puis ses points.
-6. **Trois vrais mots** de tous les jours, avec leur sens.
+6. **Trois vrais mots** de tous les jours, avec leur sens. Le mot s'y montre **sans ses petits signes** (بيت) : l'élève y cherche une forme, il n'apprend les voyelles qu'aux niveaux d'après. Le tableau les écrit en entier pour qui les relit.
 
 Puis les quatre lettres de la ligne jouent ensemble.
 

@@ -117,6 +117,10 @@ class NiveauDuJeu {
   /// Ce que sa case montre, en arabe ; vide pour tout l'alphabet.
   List<String> get montre => switch (genre) {
     GenreDeNiveau.toutes => const <String>[],
+    // Toutes ensemble : la meme lettre au debut, au milieu, a la fin.
+    GenreDeNiveau.formes when lettres.isEmpty => const <String>[
+      'بـ', 'ـبـ', 'ـب', //
+    ],
     GenreDeNiveau.formes => <String>[for (final String l in lettres.take(4)) l],
     GenreDeNiveau.signe => <String>[
       for (final String l in lettres.isEmpty ? <String>['ب'] : lettres.take(3))

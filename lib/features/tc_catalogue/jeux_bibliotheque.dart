@@ -176,9 +176,9 @@ class MiniatureDuJeu extends StatelessWidget {
 
   /// Le nom porte l'empreinte du fichier, comme les couvertures des livres.
   static const Map<String, String> _fichiers = <String, String>{
-    'lettres': 'jeu-lettres.webp',
-    'lecon': 'jeu-lecon.webp',
-    'ablutions': 'jeu-ablutions.webp',
-    'priere': 'jeu-priere.webp',
+    'lettres': 'jeu-lettres-0bc3b630.webp',
+    'lecon': 'jeu-lecon-5d4c541e.webp',
+    'ablutions': 'jeu-ablutions-ee00b302.webp',
+    'priere': 'jeu-priere-39993a0f.webp',
   };
 }

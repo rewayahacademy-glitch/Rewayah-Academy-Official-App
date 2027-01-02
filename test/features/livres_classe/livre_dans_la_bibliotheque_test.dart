@@ -6,6 +6,8 @@
 //
 // Captures seulement avec CAPTURE_DIR.
 
+import 'dart:io' show File;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,6 +60,7 @@ import 'package:rewayah_academy/features/livres_classe/personnages_points.dart'
     show PortraitPoints;
 import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
 import 'package:rewayah_academy/features/tc_catalogue/detail_ressource_page.dart';
+import 'package:rewayah_academy/features/tc_catalogue/jeux_bibliotheque.dart';
 import 'package:rewayah_academy/features/tc_catalogue/routes_tc_b.dart';
 import 'package:rewayah_academy/features/tc_mushaf/mushaf_page.dart';
 
@@ -543,6 +546,54 @@ void main() {
     expect(find.byType(LecteurLivrePage), findsOneWidget);
     expect(find.byKey(PageLivreClasse.contenuKey), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  // Le directeur, 02/01/2027 : « sa propre entree sur le catalogue, comme avec
+  // tous les autres jeux aussi [...] avec la miniature qui est adaptee ».
+  for (final (AppRole role, String ou) in <(AppRole, String)>[
+    (AppRole.student, Routes.eleveApprendre),
+    (AppRole.guardian, Routes.tcBibliotheque),
+    (AppRole.teacher, Routes.tcBibliotheque),
+  ]) {
+    testWidgets('${role.name} : les jeux ont leur etagere et leur miniature ; '
+        'un toucher ouvre les niveaux, le retour y ramene', (
+      WidgetTester tester,
+    ) async {
+      await _monter(tester, role, ou, _bibliotheque(ressources: _rayon));
+      expect(find.byType(MiniatureDuJeu), findsNWidgets(4));
+      for (final Element e in find.byType(MiniatureDuJeu).evaluate()) {
+        final ImageDuSite image = tester.widget<ImageDuSite>(
+          find.descendant(
+            of: find.byWidget(e.widget),
+            matching: find.byType(ImageDuSite),
+          ),
+        );
+        expect(File('web/livres/${image.chemin}').existsSync(), isTrue);
+      }
+      await tester.tap(find.text(t.livresClasse.niveaux.titre));
+      for (int i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(JeuDesLettresPage), findsOneWidget);
+      expect(find.byType(LecteurLivrePage), findsNothing);
+      await tester.tap(find.byKey(JeuDesLettresPage.retourKey));
+      await stabiliser(tester);
+      expect(find.byType(JeuDesLettresPage), findsNothing);
+      expect(find.byType(MiniatureDuJeu), findsNWidgets(4));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('le jeu d un livre retenu n a pas de carte', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      AppRole.student,
+      Routes.eleveApprendre,
+      _bibliotheque(ressources: <LibraryResource>[_rayon.last]),
+    );
+    expect(find.byType(MiniatureDuJeu), findsNothing);
   });
 
   testWidgets('un autre document garde sa page', (WidgetTester tester) async {

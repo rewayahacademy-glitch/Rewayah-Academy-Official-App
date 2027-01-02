@@ -6,7 +6,7 @@
 
 ## Où elle s'ouvre
 
-« Jouer », sur la première page d'« Apprendre à lire » et sur l'annonce du chapitre 1 : elle ouvre le chapitre (directeur, 31/12/2026). Les leçons qui suivent ont chacune leur jeu.
+Dans la Bibliothèque, étagère « Jeux » (« La leçon des lettres ») ; et en haut des niveaux du jeu des lettres (« La leçon animée »), donc aussi par « Jouer » dans le livre (`LE-JEU-DES-LETTRES.md`).
 
 ## Ce qu'on y fait
 

@@ -61,6 +61,16 @@ void main() {
     expect(NiveauDuJeu.deLaLecon('ouverture'), isNull);
   });
 
+  test('aucune case n est vide, sauf celle de tout l alphabet', () {
+    for (final NiveauDuJeu n in niveauxDuJeu) {
+      expect(
+        n.montre.isEmpty,
+        n.genre == GenreDeNiveau.toutes,
+        reason: n.cle,
+      );
+    }
+  });
+
   test('ce qui se dit est ce qui s affiche, a chaque niveau', () {
     for (final NiveauDuJeu n in niveauxDuJeu) {
       final JeuDuChapitre jeu = jeuDeLaLecon(n.lecon, n.etape);

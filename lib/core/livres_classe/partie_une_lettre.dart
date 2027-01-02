@@ -11,7 +11,7 @@ import 'package:flutter/foundation.dart';
 
 import 'bouches_donnees.g.dart' show LieuDeLettre;
 import 'jeu_points_donnees.g.dart' show formesDesLettres;
-import 'partie_lettres.dart' show lettresDuMot, sansVoyelle;
+import 'partie_lettres.dart' show lettresDuMot, sansSignes, sansVoyelle;
 import 'partie_points.dart' show FormeLettre, ZonePoints;
 import 'traits_des_lettres.g.dart';
 
@@ -89,6 +89,11 @@ class QuestionDeLettre {
     this.entendue = '',
     this.mot = '',
   });
+
+  /// Le mot tel qu'il se montre : sans ses petits signes, que l'eleve n'a pas
+  /// encore appris (directeur, 02/01/2027 : « d'abord les lettres qui n'ont pas
+  /// d'accent [...] et on la combine avec les autres »).
+  String get motNu => sansSignes(mot);
 
   /// L'etape.
   final EtapeLettre etape;
@@ -475,7 +480,9 @@ class PartieUneLettre {
       QuestionDeLettre(
         etape: EtapeLettre.mots,
         genre: GenreQuestion.dansLeMot,
-        choix: lettresDuMot(mot),
+        choix: <String>[
+          for (final String l in lettresDuMot(mot)) sansSignes(l),
+        ],
         bons: <int>{
           for (final (int i, String l) in lettresDuMot(mot).indexed)
             if (sansVoyelle(l) == lettre) i,

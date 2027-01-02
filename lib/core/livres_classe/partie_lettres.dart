@@ -50,12 +50,13 @@ class QuestionLettres {
   String get lettre => sansVoyelle(morceaux.first);
 }
 
+/// [texte] sans ses petits signes ; une hamza reste sur son alif.
+String sansSignes(String texte) =>
+    texte.replaceAll(RegExp('[\u064b-\u0652\u0670\u06e1\u200d]'), '');
+
 /// Une lettre sans fatha, kasra ni damma ; l'alif a hamza se nomme alif.
 String sansVoyelle(String signe) {
-  final String s = signe.replaceAll(
-    RegExp('[\u064b-\u0652\u0670\u06e1\u200d]'),
-    '',
-  );
+  final String s = sansSignes(signe);
   return s == 'أ' || s == 'إ' ? 'ا' : s;
 }
 
