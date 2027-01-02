@@ -324,7 +324,7 @@ DO $cas$ DECLARE adm uuid; e uuid; e2 uuid; r jsonb; r2 jsonb; k jsonb; v_chemin
                            AND 'cartes[].langues' = ANY (v_chemins), 'les trois cles sont rendues : ' || pg_catalog.array_to_string(v_chemins, ' '));
   -- Les seuls chemins rendus sont ceux de la liste blanche de VT-S1 plus les trois nouveaux.
   PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM pg_catalog.unnest(v_chemins) x WHERE x ~ 'enseignant|langue' AND x NOT IN (
-    'cartes[].enseignant', 'cartes[].enseignant.titre_public', 'cartes[].langue', 'cartes[].nb_enseignants', 'cartes[].nb_langues',
+    'cartes[].enseignant', 'cartes[].enseignant.titre_public', 'cartes[].langue', 'cartes[].langue_secours', 'cartes[].nb_enseignants', 'cartes[].nb_langues',
     'cartes[].langues')), 'une cle d''enseignant ou de langue hors liste');
   v_txt := r::text;
   PERFORM pg_temp.verifier(v_txt !~* 'candidat|recrut|Fixture', 'aucun mot de recrutement ni aucun nom : ' || v_txt);

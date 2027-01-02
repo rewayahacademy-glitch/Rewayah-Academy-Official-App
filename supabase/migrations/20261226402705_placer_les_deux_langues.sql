@@ -182,6 +182,13 @@ BEGIN
     REVOKE ALL ON FUNCTION private.vitrine_cellules_langue(uuid, text, jsonb, text) FROM PUBLIC, anon, authenticated;
   END IF;
 
+  -- La valeur de depart du reglage suit la decision.
+  d := pg_catalog.pg_get_functiondef('private.moteur_defauts()'::pg_catalog.regprocedure);
+  IF pg_catalog.strpos(d, '"moteur.classes.langue_secours_famille": true') = 0 THEN
+    d := pg_temp.ancrer(d, '"moteur.classes.langue_secours_famille": false', '"moteur.classes.langue_secours_famille": true', 'defauts');
+    EXECUTE d;
+  END IF;
+
   -- Une autre heure proposee dans une classe de la deuxieme langue.
   d := pg_catalog.pg_get_functiondef('public.contre_proposer(uuid,jsonb,text,uuid,integer)'::pg_catalog.regprocedure);
   IF pg_catalog.strpos(d, 'pla_langues') = 0 THEN
