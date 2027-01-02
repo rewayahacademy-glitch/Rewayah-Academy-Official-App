@@ -20,12 +20,16 @@ import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
+import 'package:rewayah_academy/core/seance_famille/seance_famille.dart';
 import 'package:rewayah_academy/core/widgets/app_card.dart';
 import 'package:rewayah_academy/features/absences_eleve/correction_seance.dart';
 import 'package:rewayah_academy/features/absences_eleve/section_absences_eleve.dart';
+import 'package:rewayah_academy/features/accueil_famille/bloc_seance.dart';
+import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';
 import 'package:rewayah_academy/features/journee/ses_eleves.dart';
 
+import '../fixtures/tuteur/faux_seances_famille.dart';
 import '../support/banc_absences_eleve.dart';
 import '../support/faux_absences_eleve.dart';
 import 'outil_capture.dart';
@@ -245,6 +249,45 @@ void main() {
           ],
         );
         await capturerVue(tester, 'enseignante-$suite');
+      });
+
+      testWidgets('famille-$suite', (WidgetTester tester) async {
+        await preparer(tester);
+        final SeanceFamille base = seanceFictive(
+          debutUtc: instantServeurFige.add(const Duration(hours: 2)),
+        );
+        await monterAbsences(
+          tester,
+          Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: AppCard(
+                dominante: true,
+                child: RendezVousFamille(
+                  surtitre: 'Amina',
+                  maintenantUtc: instantServeurFige,
+                  affichage: AffichageSeance.depuis(
+                    SeanceFamille(
+                      seanceId: base.seanceId,
+                      eleveId: base.eleveId,
+                      debutUtc: base.debutUtc,
+                      finPrevueUtc: base.finPrevueUtc,
+                      enseignant: base.enseignant,
+                      statutServeur: base.statutServeur,
+                      fenetre: base.fenetre,
+                      absenceAnnoncee: true,
+                    ),
+                    maintenantServeurUtc: instantServeurFige,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          port: FauxAbsencesEleve(_lues()),
+          theme: theme,
+          taille: Size(largeur, 320),
+        );
+        await capturerVue(tester, 'famille-$suite');
       });
     }
   });

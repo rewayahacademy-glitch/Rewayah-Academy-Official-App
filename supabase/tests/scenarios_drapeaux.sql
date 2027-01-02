@@ -146,6 +146,8 @@ SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
                                               'motif_annulation', 'motif_annulation_code')
                         -- 20261226340000 ajoute ensuite le remplacant qui donne la seance.
                         AND a.attname NOT LIKE 'remplacant\_%'
+                        -- 20261226402500 ajoute ensuite l'absence annoncee de l'eleve.
+                        AND a.attname <> 'absence_annoncee'
                       ORDER BY a.attnum DESC LIMIT 1) = 'teacher_country',
   'mes_seances_v : teacher_country en derniere colonne de DRAPEAUX');
 
