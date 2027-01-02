@@ -45,8 +45,8 @@ import {
   refusSalleFermee,
   verificationPermise,
 } from '../_shared/motif_salle.ts'
-import { doitDifferer, ROLE_QUI_ATTEND } from '../_shared/publication_differee.ts'
-import { annonceurDeFermeture, pauseEnCours, seanceDeLaSalle } from '../_shared/seance_salle.ts'
+import { doitDifferer, ROLE_QUI_ATTEND, ROLE_QUI_CONDUIT } from '../_shared/publication_differee.ts'
+import { annonceurDeFermeture, pauseEnCours, seanceDeLaSalle, suivreLaDecision } from '../_shared/seance_salle.ts'
 
 /// Le mode « filet » de MICRO-AVANT-ENSEIGNANT : voir plus bas.
 const ACTION_RETABLIR = 'retablir_publication'
@@ -320,6 +320,17 @@ Deno.serve(async (requete: Request) => {
         erreur: (e as Error).message,
       })
       return refus('serveur video indisponible', 502)
+    }
+  }
+
+  // COURS EN DIRECT (01/01/2027) : le nouvel enseignant arrive ; si celui que
+  // la direction a remplace est encore la (le geste de la direction n'a pas pu
+  // le faire sortir), il sort maintenant. Un echec n'empeche jamais d'entrer.
+  if (autorisation.role === ROLE_QUI_CONDUIT) {
+    try {
+      await suivreLaDecision(service, seance, route)
+    } catch (e) {
+      console.error('enseignant remplace non sorti (jeton)', { seance, erreur: (e as Error).message })
     }
   }
 

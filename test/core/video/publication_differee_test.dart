@@ -362,9 +362,17 @@ void main() {
         _participant('student', local: true),
         _participant('student'),
         _participant('guardian_observer'),
-        _participant('admin_visible'),
       ]),
       isFalse,
+    );
+    // COURS-EN-DIRECT (01/01/2027) : la direction visible garde les micros des
+    // eleves ouverts, comme le serveur.
+    expect(
+      enseignantDansLaSalle(<ParticipantSalle>[
+        _participant('student', local: true),
+        _participant('admin_visible'),
+      ]),
+      isTrue,
     );
     expect(
       enseignantDansLaSalle(<ParticipantSalle>[

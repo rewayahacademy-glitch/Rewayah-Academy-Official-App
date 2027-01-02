@@ -330,6 +330,17 @@ NotificationContenu contenuNotificationPour(
       'remplacant_maintenant' when params['rendu'] == true =>
         evenements.remplacementRendu,
       'remplacant_maintenant' => evenements.remplacementConfieMaintenant,
+      // A celui qui tenait le cours : qui le tient, et que la classe reste la
+      // sienne s'il en est l'enseignant.
+      'remplace' => <String>[
+        params['tenu_par'] == 'direction'
+            ? t.coursDirect.avis.confieDirection
+            : switch ('${params['nom'] ?? ''}'.trim()) {
+                '' => t.coursDirect.avis.confieAutre,
+                final String nom => t.coursDirect.avis.confieA(nom: nom),
+              },
+        if (params['titulaire'] == true) t.coursDirect.salle.resteLaVotre,
+      ].join(' '),
       'remplacant' =>
         quand == null
             ? evenements.remplacementConfie
@@ -480,7 +491,9 @@ NotificationContenu contenuNotificationPour(
       _ => evenements.titulaireEnRetard,
     },
     'remplacant_arrive' =>
-      portee == 'foyer'
+      params['tenu_par'] == 'direction'
+          ? t.coursDirect.avis.arriveDirection
+          : portee == 'foyer'
           ? t.h18.notifications.remplacantArriveFoyer
           : evenements.remplacantArrive,
     // Le guide de l'enseignant prime (parties 6 et 10).

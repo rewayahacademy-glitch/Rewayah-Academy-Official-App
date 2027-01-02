@@ -21,7 +21,9 @@ import {
   type SalleASurveiller,
   type SeanceVue,
 } from './fermeture_salle.ts'
-import type { Fournisseur, RouteSalle } from './livekit.ts'
+import { type Fournisseur, type RouteSalle, sortirAnciensEnseignants, sortirDeLaSalle } from './livekit.ts'
+import { profilDeLIdentite } from './publication_differee.ts'
+import { type BilanVisites, faireSortirVisites } from './visites_hors_regle.ts'
 
 /// Le depassement autorise apres la fin prevue (`grace_after_end_minutes`),
 /// en minutes. Illisible : la valeur par defaut de la base (15).
@@ -127,10 +129,45 @@ export function annonceurDeFermeture(
     // sont pas des profils.
     const { error } = await service.rpc('annoncer_fermeture_salle', {
       p_room_name: salle,
-      p_identites: identites,
+      p_identites: identites.map((i) => profilDeLIdentite(i) ?? i),
     })
     if (error) throw new Error(error.message)
   }
+}
+
+/// VISITE-REGLE-FEMMES (02/01/2027) : fait sortir les visiteurs invisibles que la
+/// regle n'autorise plus, d'un cours ou ([seanceId] absent) de toutes les salles
+/// ouvertes. Ne leve jamais ; un echec est consigne.
+export function sortirVisitesHorsRegle(
+  service: SupabaseClient,
+  seanceId?: string,
+): Promise<BilanVisites> {
+  return faireSortirVisites({
+    lire: async () => {
+      const { data, error } = await service.rpc('visites_hors_regle', { p_session_id: seanceId ?? null })
+      if (error) throw new Error(error.message)
+      return data
+    },
+    sortir: sortirDeLaSalle,
+    consigner: (message, detail) => console.error(message, { seance: seanceId ?? 'toutes', ...detail }),
+  })
+}
+
+/// COURS EN DIRECT (directeur, 01/01/2027) : la salle suit la decision de la
+/// direction. La base dit a qui elle a confie ce cours (`enseignant_du_cours`,
+/// `null` sans decision de la direction : rien n'est touche) ; celui qui le
+/// tenait avant sort de la salle. Rejouable : sans ancien, rien ne se passe.
+/// D'abord, et meme sans decision de la direction (un enseignant prend le cours
+/// de lui-meme) : les visiteurs invisibles que la regle n'autorise plus.
+export async function suivreLaDecision(
+  service: SupabaseClient,
+  seanceId: string,
+  route: RouteSalle,
+): Promise<string[]> {
+  await sortirVisitesHorsRegle(service, seanceId)
+  const { data, error } = await service.rpc('enseignant_du_cours', { p_session_id: seanceId })
+  if (error) throw new Error(error.message)
+  return typeof data === 'string' ? await sortirAnciensEnseignants(route, data) : []
 }
 
 /// P6-MICRO-PAUSE : la pause de la seance dure-t-elle ? Lue en base

@@ -194,12 +194,7 @@ void main() {
         tester,
         find.bySemanticsLabel(t.commun.listes.actionsDe(objet: 'Alif')).first,
       );
-      expect(
-        find.text(
-          t.admin.planning.remplacement.action(deClasse: deDevant('Alif')),
-        ),
-        findsNothing,
-      );
+      expect(find.text(t.coursDirect.remplacer), findsNothing);
       expect(
         find.text(t.absenceEleve.action(deClasse: deDevant('Alif'))),
         findsOneWidget,

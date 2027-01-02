@@ -41,6 +41,7 @@ import {
   verifierWebhookSigne,
 } from '../_shared/livekit.ts'
 import { annonceurDeFermeture, pauseEnCoursDeLaSalle, seanceDeLaSalle } from '../_shared/seance_salle.ts'
+import { profilDeLIdentite } from '../_shared/publication_differee.ts'
 import { entrerArchiveSiEgressTermine } from '../_shared/r2/ingestion_archive.ts'
 
 Deno.serve(async (requete: Request) => {
@@ -71,7 +72,9 @@ Deno.serve(async (requete: Request) => {
   // signe cote serveur. Un participant sans identite exploitable est enregistre
   // pour l'exploitation mais n'ecrit aucune presence.
   const identite = participant?.identity ? String(participant.identity) : null
-  const profil = identite && /^[0-9a-f-]{36}$/i.test(identite) ? identite : null
+  // La direction visible entre sous `direction-<profile_id>` : sa presence
+  // s'ecrit a son profil, comme pour tous.
+  const profil = profilDeLIdentite(identite)
 
   // LiveKit horodate en secondes ; `createdAt` peut arriver en chaine.
   const horodatage = Number(evenement.createdAt ?? 0)

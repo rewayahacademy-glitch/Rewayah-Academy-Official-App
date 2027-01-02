@@ -76,7 +76,10 @@ AS $fonction$
        AND (e.access_until IS NULL OR e.access_until > pg_catalog.now())
        AND private.acces_paye(e.id) AND NOT private.absence_eleve_couvre(e.id, s.started_at)
   )
-  SELECT s.ens, 'classe', '/enseignant/journee',
+  -- La direction peut donner un cours elle-meme (#1239) : son planning, pas la journee d'un enseignant.
+  SELECT s.ens, 'classe',
+         CASE WHEN (SELECT p.role::text FROM public.profiles p WHERE p.id = s.ens) = 'admin'
+              THEN '/admin/operations/planning' ELSE '/enseignant/journee' END,
          coalesce((SELECT tp.timezone_iana FROM public.teacher_profiles tp
                     WHERE tp.profile_id = s.ens AND tp.deleted_at IS NULL), s.tz_classe, 'UTC'),
          CASE WHEN s.vide IS NULL THEN 'cours' ELSE 'sans_eleve' END, NULL::text[]

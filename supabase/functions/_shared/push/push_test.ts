@@ -243,7 +243,7 @@ const EVENEMENTS = [
   ...CONTRATS, ...RAPPELS,
 ]
 const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee',
-  'moment_ouvert', 'sans_moment', 'remplacant_maintenant', 'remplacant', 'sans_eleve', null]
+  'moment_ouvert', 'sans_moment', 'remplacant_maintenant', 'remplacant', 'remplace', 'tenu_direction', 'sans_eleve', null]
 const EMOJI = /\p{Extended_Pictographic}/u
 
 function tousLesTextes(): { cle: string; titre: string; texte: string }[] {

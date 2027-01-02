@@ -345,6 +345,23 @@ String? destinationPremierPaiement(
       : destination;
 }
 
+/// Le cours que la direction a donné est fini : l'avis ouvre son point de fin
+/// de séance. La destination enregistrée reste son accueil (contrainte de la
+/// base) ; un enseignant garde sa journée. Pure.
+String? destinationPointDirection(
+  String? destination,
+  Map<dynamic, dynamic> params,
+  String evenement,
+) {
+  final Object? seance = params['session_id'];
+  return evenement == 'seance_terminee' &&
+          destination == '/admin' &&
+          seance is String &&
+          _uuid.hasMatch(seance)
+      ? Routes.pointSeancePour(seance)
+      : destination;
+}
+
 /// La page des demandes de créneaux de la direction (CY-S1).
 const String _pageDemandesCreneaux = '/admin/operations/demandes-creneaux';
 
@@ -696,12 +713,16 @@ NotificationTuteur notificationDepuis(
       row['ecartee_le'] == null &&
       row['geste_fait_le'] == null;
   final Object? classe = params['classe'];
-  final String? destinationRetenue = destinationDemandeCreneau(
-    destinationPremierPaiement(
-      destinationRemboursement(
-        destinationDuDossier(
-          destinationNotificationAutorisee(destination) ? destination : null,
-          rawParams['reference'],
+  final String? destinationRetenue = destinationPointDirection(
+    destinationDemandeCreneau(
+      destinationPremierPaiement(
+        destinationRemboursement(
+          destinationDuDossier(
+            destinationNotificationAutorisee(destination) ? destination : null,
+            rawParams['reference'],
+          ),
+          rawParams,
+          evenement,
         ),
         rawParams,
         evenement,
@@ -796,6 +817,9 @@ const Set<String> motsNotification = <String>{
   'reporte',
   // Le premier paiement : jusqu'a quand.
   'limite_local',
+  // Un cours change de mains : qui le tient (la direction), et son nom.
+  'tenu_par',
+  'nom',
   // L'eleve qui a prevenu de son absence, pour son enseignant.
   'eleve',
 };
@@ -849,6 +873,8 @@ const Set<String> drapeauxNotification = <String>{
   'a_jour',
   // Le mois en pause etait commence : il reste du.
   'mois_du',
+  // Le cours lui est repris, la classe reste la sienne.
+  'titulaire',
 };
 
 /// Les parametres composes, lus un par un sous leur forme exacte.

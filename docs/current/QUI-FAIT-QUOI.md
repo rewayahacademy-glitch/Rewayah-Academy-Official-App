@@ -25,7 +25,7 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | :-- | :-- | :-- | :-- |
 | Accueil de l'élève : bonne couverture du Coran, Bibliothèque à la place du bloc « Le Coran » | Pilote | `claude/accueil-eleve-a-jour` | Images d'abord |
 | Affecter les élèves, journées des enseignants sans trou | Pilote | maquettes | Aucun code avant l'accord du directeur |
-| La direction entre dans toutes les salles, remplace pendant le cours | Projet, « Ouvrir toutes les salles » | #1239 | Peut repartir de `main` : `402200` et `402300` sont en ligne |
+| La direction entre dans toutes les salles, remplace pendant le cours | Projet, « Ouvrir toutes les salles » | #1239 | Réunie avec `main` du 2 janvier, `402500` comprise ; en ligne dans `main` (#1246) |
 | Changer un élève de classe, à un autre horaire (depuis la classe ou son dossier) | Projet, « Simplifier l'application » | PR de `claude/project-thread-lc47t7` | Écrit et essayé, `402600` |
 | La direction apprend qu'une famille a payé ; avis sur le téléphone des familles | Projet, « Simplifier l'application » | même PR | `402700` et `402800` écrites et essayées |
 | Planning : un cours terminé dit les présents et le point de fin de séance | Projet, « Simplifier l'application » | même PR | `402900` écrite et essayée |
@@ -40,12 +40,13 @@ En ligne depuis le 1er janvier au soir : #1235 (`402500`), #1236, #1233, #1240 (
 
 | Numéro | Sujet | État |
 | :-- | :-- | :-- |
+| `20261227100000` à `100030`, `20261227100100` | La direction dans les cours en direct (#1239) | Dans `main` (#1246) |
 | `20261226402600` | Changer un élève de classe, à un autre horaire | Écrite, essayée, pas installée |
 | `20261226402700` | La direction apprend qu'une famille a payé | Écrite, essayée, pas installée |
 | `20261226402800` | Un téléphone perdu par le service de push se réabonne | Écrite, essayée, pas installée |
 | `20261226402900` | Planning : présents et point de fin de séance d'un cours terminé | Écrite, essayée, pas installée |
 | `20261226403000` | Un rappel avant chaque cours | Écrite, essayée, pas installée |
-| `20261226403100` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
+| `20261226403100` et suivants | Libres | Écrire son numéro ici avant de s'en servir  |
 
 ## Mots entre sessions
 

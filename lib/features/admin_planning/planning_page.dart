@@ -27,8 +27,10 @@ import '../../core/admin/port_seances_reportees.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/classes/nom_classe_distinct.dart';
+import '../../core/cours_direct/cours_direct.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/port_absences_periode.dart';
+import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -52,9 +54,10 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../absences_eleve/correction_seance.dart';
 import '../absences_eleve/feuille_absence_eleve.dart';
+import '../cours_direct/carte_cours_direct.dart';
+import '../cours_direct/feuille_remplacer.dart';
+import '../cours_direct/gestes_cours.dart';
 import '../tc_observation_ui/routes_tc_g.dart';
-import 'feuille_reaffectation.dart';
-import 'feuille_remplacant.dart';
 import 'ligne_seance_direction.dart';
 import 'planning_libelles.dart';
 import 'section_absences_annoncees.dart';
@@ -85,7 +88,20 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
     ..invalidate(remplacementsSemaineProvider)
     ..invalidate(coursTerminesProvider)
     ..invalidate(seancesReporteesProvider)
-    ..invalidate(absencesDirectionProvider);
+    ..invalidate(absencesDirectionProvider)
+    ..invalidate(coursDirectProvider);
+
+  /// La salle s'ouvre, ou la raison se dit en haut de l'ecran.
+  Future<void> _rejoindre(SeancePlanning s) async {
+    final String? refus = await rejoindreEnDirection(
+      context,
+      ref,
+      seanceId: s.id,
+    );
+    if (refus != null && mounted) {
+      ref.read(avisEphemereProvider.notifier).echec(refus);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +133,9 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
       sousTitre: l.sousTitre,
       child: ColonneCorps(
         children: <Widget>[
+          // Le cours qui se tient, avant tout : les alertes de seance ouvrent
+          // cette page.
+          const SectionCoursDirect(),
           // SNT : les seances reportees, un geste attendu, en tete ; rien quand
           // il n'y en a pas.
           const SectionSeancesReportees(),
@@ -187,12 +206,16 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
                   ref.watch(coursTerminesProvider(lundi)).value ??
                   const <String, CoursTermine>{},
               peutDesigner: remplacementsBranches,
-              onDesigner: (SeancePlanning s) =>
-                  ouvrirDesignationRemplacant(context, ref, s),
+              onRemplacer: (SeancePlanning s) => ouvrirRemplacerEnseignant(
+                context,
+                classe: s.classe,
+                seanceId: s.id,
+              ),
               // La capacite d'observer en direction, lue dans la session
               // (jamais un role en dur dans l'ecran) ; le serveur rejuge tout a
               // l'entree (`entrer_observation`).
               peutRegarder: ref.watch(sessionProvider).observeEnDirection,
+              onRejoindre: (SeancePlanning s) => unawaited(_rejoindre(s)),
               onRegarder: (SeancePlanning s) =>
                   context.push(RoutesTcG.versObservation(s.id)),
               // Noter l'absence d'un eleve, et corriger une seance notee a
@@ -234,8 +257,9 @@ class _Jours extends StatelessWidget {
     required this.remplacements,
     required this.termines,
     required this.peutDesigner,
-    required this.onDesigner,
+    required this.onRemplacer,
     this.peutRegarder = false,
+    this.onRejoindre,
     this.onRegarder,
     this.gereAbsences = false,
     this.onAbsence,
@@ -248,10 +272,11 @@ class _Jours extends StatelessWidget {
   /// Presents et point de fin de seance de chaque cours termine.
   final Map<String, CoursTermine> termines;
   final bool peutDesigner;
-  final void Function(SeancePlanning seance) onDesigner;
+  final void Function(SeancePlanning seance) onRemplacer;
 
   /// La direction peut regarder la salle d'une seance en direct.
   final bool peutRegarder;
+  final void Function(SeancePlanning seance)? onRejoindre;
   final void Function(SeancePlanning seance)? onRegarder;
 
   /// Noter l'absence annoncee d'un eleve et corriger une seance
@@ -334,17 +359,18 @@ class _Jours extends StatelessWidget {
                       actions: <EntreeAction>[
                         if (_regardable(s, DateTime.now()))
                           EntreeAction(
-                            libelle: t.admin.planning.o1.regarder(
-                              deClasse: deDevant(s.classe),
-                            ),
-                            onChoix: () => onRegarder!(s),
+                            libelle: t.coursDirect.rejoindre,
+                            onChoix: () => onRejoindre!(s),
                           ),
                         if (_designable(s, DateTime.now()))
                           EntreeAction(
-                            libelle: t.admin.planning.remplacement.action(
-                              deClasse: deDevant(s.classe),
-                            ),
-                            onChoix: () => onDesigner(s),
+                            libelle: t.coursDirect.remplacer,
+                            onChoix: () => onRemplacer(s),
+                          ),
+                        if (_regardable(s, DateTime.now()))
+                          EntreeAction(
+                            libelle: t.coursDirect.regarder,
+                            onChoix: () => onRegarder!(s),
                           ),
                         if (_absenceANoter(s, DateTime.now()))
                           EntreeAction(
@@ -435,13 +461,14 @@ class _BilanRemplacements extends StatelessWidget {
                   // La direction peut retirer la classe et la confier a un
                   // autre enseignant.
                   lien: true,
-                  onPress: () => ouvrirReaffectationClasse(
+                  onPress: () => ouvrirRemplacerEnseignant(
                     context,
-                    l,
                     classe: nomClasseDistinct(
                       l.classe,
                       numero: l.numeroDansFamille,
                     ),
+                    classeId: l.groupeId,
+                    titulaire: l.titulaire,
                   ),
                 ),
             ],

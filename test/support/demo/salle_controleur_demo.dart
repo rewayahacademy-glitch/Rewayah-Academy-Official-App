@@ -52,7 +52,7 @@ List<ParticipantSalle> participantsControleurDemo({
   final String titre = switch (DonneesClasseDemo.enseignant.titre) {
     TitreEnseignant.sayyid => LibellesGroupe.sayyid,
     TitreEnseignant.sayyida => LibellesGroupe.sayyida,
-    null => '',
+    TitreEnseignant.direction || null => '',
   };
   return <ParticipantSalle>[
     ParticipantSalle(

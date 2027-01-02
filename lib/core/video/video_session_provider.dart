@@ -36,7 +36,8 @@ class CapacitesSalle {
     required this.peutRecevoir,
     required this.invisible,
     this.peutModerer = false,
-  });
+    bool? peutIntervenir,
+  }) : peutIntervenir = peutIntervenir ?? peutModerer;
 
   /// Lit les capacites rendues par `create-room-token`.
   factory CapacitesSalle.depuisJson(Map<String, dynamic> json) =>
@@ -47,6 +48,8 @@ class CapacitesSalle {
         peutRecevoir: json['can_subscribe'] as bool? ?? true,
         invisible: json['hidden'] as bool? ?? false,
         peutModerer: json['can_moderate'] as bool? ?? false,
+        peutIntervenir:
+            (json['can_intervene'] ?? json['can_moderate']) as bool? ?? false,
       );
 
   /// Le participant peut publier au moins sa voix.
@@ -66,10 +69,13 @@ class CapacitesSalle {
   /// Il n'apparait dans la liste de personne.
   final bool invisible;
 
-  /// Il peut couper le micro ou la camera d'un eleve, le faire sortir et le
-  /// readmettre. Reserve a l'enseignant effectif de la seance ; la fonction
-  /// `salle-gestes` le reverifie en base a chaque geste.
+  /// Il conduit la seance : reserve a qui tient le cours.
   final bool peutModerer;
+
+  /// Il peut couper le micro ou la camera d'un eleve, le faire sortir et le
+  /// readmettre : qui tient le cours, et la direction visible. La fonction
+  /// `salle-gestes` le reverifie en base a chaque geste.
+  final bool peutIntervenir;
 
   /// Les memes capacites, avec les droits de publication que le serveur LiveKit
   /// accorde a cet instant.
@@ -91,6 +97,7 @@ class CapacitesSalle {
     peutRecevoir: peutRecevoir,
     invisible: invisible,
     peutModerer: peutModerer,
+    peutIntervenir: peutIntervenir,
   );
 }
 
@@ -413,6 +420,7 @@ class ParticipantSalle {
     required this.qualite,
     this.clePhotoEnseignant,
     this.prenom,
+    this.direction = false,
   });
 
   /// L'identifiant de profil. C'est le backend qui l'a inscrit dans le jeton.
@@ -451,10 +459,15 @@ class ParticipantSalle {
     parle: parle,
     qualite: qualite,
     clePhotoEnseignant: clePhotoEnseignant,
+    direction: direction,
   );
 
   /// Le role porte dans la seance.
   final String role;
+
+  /// La direction donne elle-meme ce cours (metadonnees signees) : la salle la
+  /// nomme « Direction ».
+  final bool direction;
 
   /// Vrai pour soi-meme.
   final bool estLocal;
