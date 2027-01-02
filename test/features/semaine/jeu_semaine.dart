@@ -68,6 +68,7 @@ SeanceEnseignant cours(
   StatutSeance statut = StatutSeance.planifiee,
   GenreClasse? genre,
   MotifAnnulation? motif,
+  int? numero,
 }) => SeanceEnseignant(
   id: id,
   debut: debut,
@@ -79,6 +80,7 @@ SeanceEnseignant cours(
   groupeLibelle: classe ?? 'Classe $groupe',
   groupeGenre: genre,
   motifAnnulation: motif,
+  numero: numero,
 );
 
 Seance seance(
@@ -263,6 +265,7 @@ final List<Override> _communs = <Override>[
 List<Override> surchargesEnseignante({
   List<SeanceEnseignant>? seances,
   Exception? erreur,
+  Future<List<Creneau>>? libres,
 }) => <Override>[
   ..._communs,
   monHorlogeProvider.overrideWith((_) async {
@@ -279,7 +282,9 @@ List<Override> surchargesEnseignante({
     (_) async => <AbsenceDuCours>{(seance: 'l2', eleve: 'e-lina')},
   ),
   lectureElevesASavoirProvider.overrideWithValue(const ASavoir()),
-  disponibilitesProvider.overrideWith((_, String _) async => heuresDeclarees),
+  disponibilitesProvider.overrideWith(
+    (_, String _) async => libres ?? heuresDeclarees,
+  ),
   portInterlocuteursProvider.overrideWithValue(
     Interlocuteurs(<String, InterlocuteursClasse>{
       'adam': familles(<FuseauVu>[paris]),
@@ -293,7 +298,9 @@ List<Override> surchargesEnseignante({
 List<Override> surchargesFoyer({
   List<Seance>? seances,
   Exception? erreur,
-  List<ReportFamille>? reports,
+  Future<List<ReportFamille>?>? reports,
+  Exception? absencesEnPanne,
+  PortInterlocuteurs? heures,
 }) => <Override>[
   ..._communs,
   monHorlogeProvider.overrideWith((_) async {
@@ -306,15 +313,17 @@ List<Override> surchargesFoyer({
     return seances ?? coursFoyer;
   }),
   seancesProvider.overrideWith((_) async => seances ?? coursFoyer),
-  absencesDeMesCoursProvider.overrideWith(
-    (_) async => <AbsenceDuCours>{(seance: 'm2', eleve: 'e-m')},
-  ),
+  absencesDeMesCoursProvider.overrideWith((_) async {
+    if (absencesEnPanne != null) throw absencesEnPanne;
+    return <AbsenceDuCours>{(seance: 'm2', eleve: 'e-m')};
+  }),
   seancesReporteesFamilleProvider.overrideWith((_) async => reports),
   portInterlocuteursProvider.overrideWithValue(
-    Interlocuteurs(<String, InterlocuteursClasse>{
-      'g-m': chezEnseignant('Omar', TitreInterlocuteur.sayyid),
-      'g-y': chezEnseignant('Salma', TitreInterlocuteur.sayyida),
-    }),
+    heures ??
+        Interlocuteurs(<String, InterlocuteursClasse>{
+          'g-m': chezEnseignant('Omar', TitreInterlocuteur.sayyid),
+          'g-y': chezEnseignant('Salma', TitreInterlocuteur.sayyida),
+        }),
   ),
 ];
 

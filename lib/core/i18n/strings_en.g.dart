@@ -4062,6 +4062,9 @@ class _Traductions$semaine$en extends Traductions$semaine$fr {
 	@override String chezVous({required Object aVille}) => 'Your local time, ${aVille}';
 	@override String get cetteSemaine => 'This week';
 	@override String get suivante => 'Next week';
+	@override String get plusTard => 'Later on';
+	@override String get absencesIllisibles => 'We could not load the absences.';
+	@override String get partielle => 'Some of the details could not be loaded.';
 	@override String get rienCetteSemaine => 'No more lessons this week.';
 	@override String get rienSuivante => 'Nothing planned yet.';
 	@override String aujourdhui({required Object jour}) => 'Today, ${jour}';

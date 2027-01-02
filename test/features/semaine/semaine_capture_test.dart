@@ -11,7 +11,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/planning/service_planning.dart'
+    show Seance;
 import 'package:rewayah_academy/core/router/routes.dart';
+import 'package:rewayah_academy/core/seance_annulee/motif_annulation.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
@@ -135,6 +138,30 @@ void main() {
         adulte: true,
         taille: const Size(390, 1100),
         surcharges: surchargesAdulte(autonome: true),
+      ),
+    );
+    testWidgets(
+      'famille, plus tard et echec partiel',
+      (WidgetTester tester) => prendre(
+        tester,
+        'famille-390-plus-tard',
+        enseignant: false,
+        taille: const Size(390, 1560),
+        surcharges: surchargesFoyer(
+          absencesEnPanne: const HttpException('refus'),
+          seances: <Seance>[
+            ...coursFoyer,
+            seance(
+              'loin',
+              'g-m',
+              DateTime.utc(2027, 1, 27, 17),
+              eleveId: 'e-m',
+              prenom: 'Mariam',
+              statut: StatutSeance.annulee,
+              motif: const MotifAnnulation(texte: "Vacances de l'académie."),
+            ),
+          ],
+        ),
       ),
     );
     testWidgets(

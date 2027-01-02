@@ -7973,6 +7973,15 @@ class Traductions$semaine$fr {
 	/// fr: 'La semaine prochaine'
 	String get suivante => 'La semaine prochaine';
 
+	/// fr: 'Plus tard'
+	String get plusTard => 'Plus tard';
+
+	/// fr: 'Les absences n'ont pas pu être lues.'
+	String get absencesIllisibles => 'Les absences n\'ont pas pu être lues.';
+
+	/// fr: 'Une partie des informations n'a pas pu être lue.'
+	String get partielle => 'Une partie des informations n\'a pas pu être lue.';
+
 	/// fr: 'Plus aucun cours cette semaine.'
 	String get rienCetteSemaine => 'Plus aucun cours cette semaine.';
 

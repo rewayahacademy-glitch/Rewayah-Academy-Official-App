@@ -21,44 +21,38 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import 'modele_semaine.dart';
 import 'semaine_donnees.dart' show AbsenceDuCours;
 
-/// Ce que l'etat d'une seance dit, pour tous les roles ; `null` : elle est a
-/// venir, comme prevu.
-({String detail, TonLigne ton, bool barree})? _etat(
-  StatutSeance? statut, {
-  required bool enCours,
-}) => switch (statut) {
-  StatutSeance.annulee || StatutSeance.annuleeTard => (
-    detail: t.semaine.annulee,
-    ton: TonLigne.alerte,
-    barree: true,
-  ),
-  StatutSeance.enseignantAbsent => (
-    detail: t.snt.regles.nonTenue,
-    ton: TonLigne.alerte,
-    barree: true,
-  ),
-  StatutSeance.terminee => (
-    detail: t.semaine.terminee,
-    ton: TonLigne.calme,
-    barree: false,
-  ),
-  StatutSeance.eleveAbsent => (
-    detail: t.semaine.eleveAbsent,
-    ton: TonLigne.calme,
-    barree: false,
-  ),
-  StatutSeance.incidentTechnique => (
-    detail: t.semaine.interrompue,
-    ton: TonLigne.calme,
-    barree: false,
-  ),
-  _ when enCours => (
-    detail: t.tc.groupe.horloges.enCeMoment,
-    ton: TonLigne.calme,
-    barree: false,
-  ),
-  _ => null,
-};
+/// Ce que l'etat ecrit d'une seance dit, pour tous les roles ; `null` : elle
+/// est a venir ou en cours. Il passe avant tout ; « En ce moment », lui, passe
+/// apres les absences.
+({String detail, TonLigne ton, bool barree})? _etat(StatutSeance? statut) =>
+    switch (statut) {
+      StatutSeance.annulee || StatutSeance.annuleeTard => (
+        detail: t.semaine.annulee,
+        ton: TonLigne.alerte,
+        barree: true,
+      ),
+      StatutSeance.enseignantAbsent => (
+        detail: t.snt.regles.nonTenue,
+        ton: TonLigne.alerte,
+        barree: true,
+      ),
+      StatutSeance.terminee => (
+        detail: t.semaine.terminee,
+        ton: TonLigne.calme,
+        barree: false,
+      ),
+      StatutSeance.eleveAbsent => (
+        detail: t.semaine.eleveAbsent,
+        ton: TonLigne.calme,
+        barree: false,
+      ),
+      StatutSeance.incidentTechnique => (
+        detail: t.semaine.interrompue,
+        ton: TonLigne.calme,
+        barree: false,
+      ),
+      _ => null,
+    };
 
 /// « 45 min ».
 String _duree(DateTime debut, DateTime fin) =>
@@ -94,10 +88,20 @@ List<LigneSemaine> lignesEnseignant(
     _ligneEnseignant(
       s,
       maintenant: maintenant,
-      eleves: eleves[s.id] ?? const <({String id, String prenom})>[],
+      // La vue ne rend aucun eleve au remplacant : ceux que « a savoir » nomme.
+      eleves:
+          eleves[s.id] ??
+          <({String id, String prenom})>[
+            for (final EleveASavoir e
+                in aSavoir[s.id]?.eleves ?? const <EleveASavoir>[])
+              if (e.prenom.isNotEmpty) (id: e.id, prenom: e.prenom),
+          ],
       absents: <String>{
         for (final AbsenceDuCours a in absences)
           if (a.seance == s.id) a.eleve,
+        for (final EleveASavoir e
+            in aSavoir[s.id]?.eleves ?? const <EleveASavoir>[])
+          if (e.fait == FaitEleve.absentPrevenu) e.id,
       },
       aSavoir: aSavoir[s.id],
       lus: interlocuteurs[s.groupeId],
@@ -118,10 +122,7 @@ LigneSemaine _ligneEnseignant(
 }) {
   final bool elles = s.groupeGenre == GenreClasse.femmes;
   final bool seul = eleves.length == 1;
-  final ({String detail, TonLigne ton, bool barree})? etat = _etat(
-    s.statut,
-    enCours: s.enCoursA(maintenant),
-  );
+  final ({String detail, TonLigne ton, bool barree})? etat = _etat(s.statut);
   final bool jeSuisAbsent =
       absence != null && absence != EtatAbsence.demandeAnnulee;
   // Le detail, du plus grave au plus ordinaire : une seule chose.
@@ -157,11 +158,14 @@ LigneSemaine _ligneEnseignant(
         ? (elles ? t.absenceEleve.absente : t.absenceEleve.absent)
         : t.semaine.absents(prenoms: _prenoms(prevenus));
     ton = TonLigne.alerte;
+  } else if (s.enCoursA(maintenant)) {
+    fait = t.tc.groupe.horloges.enCeMoment;
   } else if (aSavoir?.remplacement ?? false) {
     fait = t.semaine.remplacement;
-  } else if (nouveaux.isNotEmpty) {
-    // Toute la classe debute : « Premier cours » suffit.
-    fait = nouveaux.length == (aSavoir?.eleves.length ?? 0)
+  } else if (nouveaux.isNotEmpty || s.numero == 1) {
+    // Toute la classe debute : « Premier cours » suffit. Le serveur ne nomme
+    // aucun nouveau a la toute premiere seance d'une classe.
+    fait = s.numero == 1 || nouveaux.length == (aSavoir?.eleves.length ?? 0)
         ? t.semaine.premierCours
         : t.semaine.premierCoursDe(prenoms: _prenoms(nouveaux));
   } else if (reprise != null) {
@@ -194,20 +198,31 @@ LigneSemaine _ligneEnseignant(
             fait,
           ),
     ton: ton,
-    ailleurs: <String>{
-      for (final FamillesDuFuseau g
-          in lus?.familles ?? const <FamillesDuFuseau>[])
-        if (g.fuseau case final FuseauVu f) ?heureAilleurs(s.debut, f),
-    }.toList(growable: false),
+    ailleurs: _chezLesFamilles(s.debut, lus?.familles),
     raison: _raison(s.statut, s.motifAnnulation, LecteurMotif.enseignant),
     barree: reportee || (etat?.barree ?? false),
-    occupe:
-        !jeSuisAbsent &&
-        !(s.statut?.estAnnulee ?? false) &&
-        s.statut != StatutSeance.enseignantAbsent,
+    // Absent a cette heure, il n'est pas libre non plus.
+    occupe: jeSuisAbsent || !(s.statut?.estAnnulee ?? false),
     personneId: seul ? eleves.single.id : null,
     groupeId: s.groupeId,
   );
+}
+
+/// L'heure chez les familles. Un lieu illisible parmi elles : aucune, pour ne
+/// pas laisser croire que les autres valent pour toutes.
+List<String> _chezLesFamilles(
+  DateTime debut,
+  List<FamillesDuFuseau>? familles,
+) {
+  final List<FamillesDuFuseau> f = familles ?? const <FamillesDuFuseau>[];
+  final bool toutesSures = f.every(
+    (FamillesDuFuseau g) => g.fuseau?.muraleA(debut.toUtc()) != null,
+  );
+  return toutesSures
+      ? <String>{
+          for (final FamillesDuFuseau g in f) ?heureAilleurs(debut, g.fuseau!),
+        }.toList(growable: false)
+      : const <String>[];
 }
 
 /// Les cours du foyer ; [pourSoi] : l'adulte qui suit ses propres cours lit le
@@ -250,20 +265,24 @@ LigneSemaine _ligneFamille(
   required ReportFamille? report,
   required bool pourSoi,
 }) {
-  final ({String detail, TonLigne ton, bool barree})? etat = _etat(
-    s.statut,
-    enCours: s.enCoursA(maintenant),
-  );
+  final ({String detail, TonLigne ton, bool barree})? etat = _etat(s.statut);
   final EnseignantInterlocuteur? e = lus?.enseignant;
   final String prenom = s.enseignantPrenom.trim();
-  // Les interlocuteurs parlent de la prochaine seance : un autre enseignant
-  // (remplacement) n'a pas forcement la meme heure, on ne la dit pas.
-  final bool lui = prenom.isNotEmpty && e?.prenom?.trim() == prenom;
+  // Les interlocuteurs parlent de qui donne la PROCHAINE seance, par son
+  // prenom seul. Le titulaire ne se reconnait donc que si ni ce cours ni la
+  // prochaine seance ne sont donnes par un remplacant ; sinon, aucune heure :
+  // deux enseignants peuvent porter le meme prenom.
+  final bool lui =
+      !s.remplacee &&
+      e != null &&
+      !e.remplacant &&
+      prenom.isNotEmpty &&
+      e.prenom?.trim() == prenom;
   final String nomme = s.remplacant != null
       ? LibellesGroupe.enseignantNomme(s.remplacant!)
       : lui
       ? <String>[
-          ?switch (e?.titre) {
+          ?switch (e.titre) {
             TitreInterlocuteur.sayyid => LibellesGroupe.sayyid,
             TitreInterlocuteur.sayyida => LibellesGroupe.sayyida,
             null => null,
@@ -285,6 +304,8 @@ LigneSemaine _ligneFamille(
   } else if (absent) {
     fait = t.semaine.absence;
     ton = TonLigne.alerte;
+  } else if (s.enCoursA(maintenant)) {
+    fait = t.tc.groupe.horloges.enCeMoment;
   } else {
     fait = null;
   }
@@ -307,8 +328,8 @@ LigneSemaine _ligneFamille(
             : avec),
     ton: ton,
     ailleurs: <String>[
-      if (lui && !(e?.fuseauDeLaClasse ?? true))
-        if (e?.fuseau case final FuseauVu f)
+      if (lui && !e.fuseauDeLaClasse)
+        if (e.fuseau case final FuseauVu f)
           ?heureAilleurs(s.debut, f, prenom: prenom),
     ],
     raison: _raison(s.statut, s.motifAnnulation, LecteurMotif.famille),

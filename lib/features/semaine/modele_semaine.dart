@@ -117,6 +117,7 @@ class Semaine {
     required this.lieu,
     required this.cetteSemaine,
     required this.suivante,
+    this.plusTard = const <JourSemaine>[],
   });
 
   /// « Ma semaine », « La semaine ».
@@ -131,8 +132,12 @@ class Semaine {
   /// De lundi a dimanche prochains.
   final List<JourSemaine> suivante;
 
+  /// Au-dela : seulement les cours annules ou reportes, ce qu'une notification
+  /// de fermeture ou de report annonce.
+  final List<JourSemaine> plusTard;
+
   /// Vrai sans aucun cours.
-  bool get vide => cetteSemaine.isEmpty && suivante.isEmpty;
+  bool get vide => cetteSemaine.isEmpty && suivante.isEmpty && plusTard.isEmpty;
 }
 
 /// Le jour civil, en UTC : deux jours se comparent sans passage a l'heure
@@ -155,12 +160,13 @@ DateTime _jour(DateTime murale) =>
 }
 
 /// Vrai pour un cours que la page montre : d'aujourd'hui, meme fini, a la fin
-/// de la semaine prochaine.
-bool dansLaFenetre(DateTime debut, DateTime maintenant) {
+/// de la semaine prochaine ; au-dela, seulement s'il est annule ou reporte
+/// ([change]).
+bool surLaPage(DateTime debut, DateTime maintenant, {required bool change}) {
   final ({DateTime aujourdhui, DateTime lundi, DateTime fin}) f =
       fenetreSemaine(maintenant);
   final DateTime j = _jour(chezMoi(debut));
-  return !j.isBefore(f.aujourdhui) && j.isBefore(f.fin);
+  return !j.isBefore(f.aujourdhui) && (change || j.isBefore(f.fin));
 }
 
 /// Range les [lignes] par jour. [libres] : les heures libres de l'enseignant.
@@ -176,7 +182,7 @@ Semaine composerSemaine({
       <DateTime, List<LigneSemaine>>{};
   for (final LigneSemaine l in <LigneSemaine>[
     for (final LigneSemaine l in lignes)
-      if (dansLaFenetre(l.debut, maintenant)) l,
+      if (surLaPage(l.debut, maintenant, change: l.barree)) l,
   ]..sort(_parHeure)) {
     parJour.putIfAbsent(_jour(chezMoi(l.debut)), () => <LigneSemaine>[]).add(l);
   }
@@ -206,7 +212,12 @@ Semaine composerSemaine({
     ],
     suivante: <JourSemaine>[
       for (final MapEntry<DateTime, List<LigneSemaine>> e in parJour.entries)
-        if (!e.key.isBefore(f.lundi)) jour(e.key, e.value),
+        if (!e.key.isBefore(f.lundi) && e.key.isBefore(f.fin))
+          jour(e.key, e.value),
+    ],
+    plusTard: <JourSemaine>[
+      for (final MapEntry<DateTime, List<LigneSemaine>> e in parJour.entries)
+        if (!e.key.isBefore(f.fin)) jour(e.key, e.value),
     ],
   );
 }

@@ -4205,6 +4205,9 @@ class _Traductions$semaine$ar extends Traductions$semaine$fr {
 	@override String chezVous({required Object aVille}) => 'بتوقيتكم ⁨${aVille}⁩';
 	@override String get cetteSemaine => 'هذا الأسبوع';
 	@override String get suivante => 'الأسبوع القادم';
+	@override String get plusTard => 'لاحقًا';
+	@override String get absencesIllisibles => 'تعذّر عرض الغيابات.';
+	@override String get partielle => 'تعذّر عرض بعض المعلومات.';
 	@override String get rienCetteSemaine => 'لم يبقَ أي درس هذا الأسبوع.';
 	@override String get rienSuivante => 'لا دروس حتى الآن.';
 	@override String aujourdhui({required Object jour}) => 'اليوم، ⁨${jour}⁩';

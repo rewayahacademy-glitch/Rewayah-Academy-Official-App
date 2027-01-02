@@ -12,10 +12,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_seances_reportees.dart';
+import '../../core/domain/enums.dart';
 import '../../core/enseignant/absence_remplacement.dart'
     show etatsAbsenceProvider;
 import '../../core/enseignant/eleves_a_savoir.dart';
 import '../../core/enseignant/modeles_enseignant.dart';
+import '../../core/enseignant/port_absences_periode.dart';
 import '../../core/enseignant/service_enseignant.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -104,6 +106,15 @@ class SemainePage extends ConsumerWidget {
 bool _enRoute(AsyncValue<Object?> v) =>
     v.isLoading && !v.hasValue && !v.hasError;
 
+/// Vrai pour une seance annulee ou qui n'a pas ete tenue.
+bool _change(StatutSeance? s) =>
+    (s?.estAnnulee ?? false) || s == StatutSeance.enseignantAbsent;
+
+/// Relit l'heure de la personne et celle de l'autre.
+void _relireLesHeures(WidgetRef ref) => ref
+  ..invalidate(monHorlogeProvider)
+  ..invalidate(interlocuteursClasseProvider);
+
 /// L'heure de l'autre pour chaque classe de [groupes].
 Map<String, AsyncValue<InterlocuteursClasse?>> _interlocuteurs(
   WidgetRef ref,
@@ -134,29 +145,40 @@ class _CorpsEnseignant extends ConsumerWidget {
     final AsyncValue<Set<AbsenceDuCours>> absences = ref.watch(
       absencesDeMesCoursProvider,
     );
+    final AsyncValue<List<SeanceReportee>?> mesReports = ref.watch(
+      mesSeancesReporteesProvider,
+    );
+    final Set<String> reportees = <String>{
+      for (final SeanceReportee r
+          in mesReports.value ?? const <SeanceReportee>[])
+        r.seanceId,
+    };
     final DateTime maintenant = lire();
     final List<SeanceEnseignant> seances =
         <SeanceEnseignant>[
           for (final SeanceEnseignant s
               in lues.value ?? const <SeanceEnseignant>[])
-            if (dansLaFenetre(s.debut, maintenant)) s,
+            if (surLaPage(
+              s.debut,
+              maintenant,
+              change: _change(s.statut) || reportees.contains(s.id),
+            ))
+              s,
         ]..sort(
           (SeanceEnseignant a, SeanceEnseignant b) =>
               a.debut.compareTo(b.debut),
         );
     final Map<String, AsyncValue<InterlocuteursClasse?>> interlocuteurs =
         _interlocuteurs(ref, seances.map((SeanceEnseignant s) => s.groupeId));
-    // Ou l'on reprend ne se sait que pour la prochaine seance d'une classe.
-    final Map<String, AsyncValue<ElevesASavoir?>> aSavoir =
-        <String, AsyncValue<ElevesASavoir?>>{
-          for (final String id in _prochaines(seances, maintenant))
-            id: ref.watch(elevesASavoirProvider(id)),
-        };
     final String? moi = ref.watch(profilCourantProvider);
-    final List<Creneau> cases = moi == null
-        ? const <Creneau>[]
-        : ref.watch(disponibilitesProvider(moi)).value ?? const <Creneau>[];
-    final FuseauVu? fuseau = ref.watch(monHorlogeProvider).value?.moi;
+    final AsyncValue<List<Creneau>> disponibilites = moi == null
+        ? const AsyncValue<List<Creneau>>.data(<Creneau>[])
+        : ref.watch(disponibilitesProvider(moi));
+    final AsyncValue<MesAbsencesPeriode?> periodes = ref.watch(
+      mesAbsencesPeriodeProvider,
+    );
+    final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
+    final FuseauVu? fuseau = horloge.value?.moi;
     final Map<String, List<({String id, String prenom})>> eleves =
         <String, List<({String id, String prenom})>>{};
     for (final Seance s in parEleve.value ?? const <Seance>[]) {
@@ -166,25 +188,43 @@ class _CorpsEnseignant extends ConsumerWidget {
         prenom: s.elevePrenom.trim(),
       ));
     }
-    final Set<String> reportees = <String>{
-      for (final SeanceReportee r
-          in ref.watch(mesSeancesReporteesProvider).value ??
-              const <SeanceReportee>[])
-        r.seanceId,
-    };
-    void relire() => ref
-      ..invalidate(seancesEnseignantProvider)
-      ..invalidate(coursParEleveProvider)
-      ..invalidate(absencesDeMesCoursProvider);
+    // Ou l'on reprend ne se sait que pour la prochaine seance d'une classe ;
+    // une seance dont la vue ne nomme personne est un remplacement, et « a
+    // savoir » est seul a dire qui s'y trouve et qui a prevenu.
+    final Map<String, AsyncValue<ElevesASavoir?>> aSavoir =
+        <String, AsyncValue<ElevesASavoir?>>{
+          for (final String id in _aLire(
+            seances,
+            maintenant,
+            sansNom: (String id) =>
+                parEleve.hasValue && !eleves.containsKey(id),
+          ))
+            id: ref.watch(elevesASavoirProvider(id)),
+        };
+    final List<AsyncValue<Object?>> autres = <AsyncValue<Object?>>[
+      parEleve,
+      disponibilites,
+      periodes,
+      mesReports,
+      horloge,
+      ...interlocuteurs.values,
+      ...aSavoir.values,
+    ];
     return _Lecture(
       valeur: lues,
-      enRoute: <AsyncValue<Object?>>[
-        parEleve,
-        absences,
-        ...interlocuteurs.values,
-        ...aSavoir.values,
-      ].any(_enRoute),
-      onReessayer: relire,
+      absences: absences,
+      autres: autres,
+      onReessayer: () {
+        ref
+          ..invalidate(seancesEnseignantProvider)
+          ..invalidate(coursParEleveProvider)
+          ..invalidate(absencesDeMesCoursProvider)
+          ..invalidate(mesSeancesReporteesProvider)
+          ..invalidate(mesAbsencesPeriodeProvider)
+          ..invalidate(disponibilitesProvider)
+          ..invalidate(elevesASavoirProvider);
+        _relireLesHeures(ref);
+      },
       lire: lire,
       bascules: <DateTime>[
         for (final SeanceEnseignant s in seances) ...<DateTime>[s.debut, s.fin],
@@ -207,11 +247,19 @@ class _CorpsEnseignant extends ConsumerWidget {
           libres: fuseau == null
               ? const <Intervalle>[]
               : heuresLibres(
-                  creneaux: cases,
+                  creneaux: disponibilites.value ?? const <Creneau>[],
                   fuseau: fuseau,
                   occupes: <Intervalle>[
                     for (final LigneSemaine l in lignes)
                       if (l.occupe) (debut: l.debut, fin: l.fin),
+                    for (final AbsencePeriode p
+                        in periodes.value?.absences ?? const <AbsencePeriode>[])
+                      if (p.etat != EtatAbsencePeriode.annulee)
+                        (
+                          debut: _minuit(p.depart),
+                          // Le jour du retour, il enseigne.
+                          fin: _minuit(p.retour),
+                        ),
                   ],
                   maintenant: a,
                 ),
@@ -232,18 +280,23 @@ class _CorpsEnseignant extends ConsumerWidget {
     );
   }
 
-  /// La prochaine seance de chaque classe (et celle qui se tient).
-  static Iterable<String> _prochaines(
+  static DateTime _minuit(DateTime jour) =>
+      instantChezMoi(jour.year, jour.month, jour.day).toUtc();
+
+  /// La prochaine seance de chaque classe (et celle qui se tient), et toutes
+  /// celles dont la vue ne nomme aucun eleve ([sansNom]).
+  static Iterable<String> _aLire(
     List<SeanceEnseignant> seances,
-    DateTime maintenant,
-  ) {
+    DateTime maintenant, {
+    required bool Function(String id) sansNom,
+  }) {
     final Set<String> classes = <String>{};
     return <String>[
       for (final SeanceEnseignant s in seances)
         if (!s.aCreer &&
             (s.statut?.seRejoint ?? true) &&
             maintenant.isBefore(s.fin) &&
-            classes.add(s.groupeId ?? s.id))
+            (classes.add(s.groupeId ?? s.id) || sansNom(s.id)))
           s.id,
     ];
   }
@@ -268,26 +321,40 @@ class _CorpsFamille extends ConsumerWidget {
     final AsyncValue<Set<AbsenceDuCours>> absences = ref.watch(
       absencesDeMesCoursProvider,
     );
+    final AsyncValue<List<ReportFamille>?> mesReports = ref.watch(
+      seancesReporteesFamilleProvider,
+    );
     final List<ReportFamille> reports =
-        ref.watch(seancesReporteesFamilleProvider).value ??
-        const <ReportFamille>[];
+        mesReports.value ?? const <ReportFamille>[];
     final DateTime maintenant = lire();
     final List<Seance> seances = <Seance>[
       for (final Seance s in lues.value ?? const <Seance>[])
-        if (dansLaFenetre(s.debut, maintenant)) s,
+        if (surLaPage(
+          s.debut,
+          maintenant,
+          change: _change(s.statut) || reportDe(s, reports) != null,
+        ))
+          s,
     ];
     final Map<String, AsyncValue<InterlocuteursClasse?>> interlocuteurs =
         _interlocuteurs(ref, seances.map((Seance s) => s.groupeId));
     final GoRouter routeur = GoRouter.of(context);
     return _Lecture(
       valeur: lues,
-      enRoute: <AsyncValue<Object?>>[
-        absences,
+      absences: absences,
+      // L'echec des reports se dit deja dans leur bloc, en tete.
+      attendre: <AsyncValue<Object?>>[mesReports],
+      autres: <AsyncValue<Object?>>[
+        ref.watch(monHorlogeProvider),
         ...interlocuteurs.values,
-      ].any(_enRoute),
-      onReessayer: () => ref
-        ..invalidate(pourSoi ? seancesProvider : coursParEleveProvider)
-        ..invalidate(absencesDeMesCoursProvider),
+      ],
+      onReessayer: () {
+        ref
+          ..invalidate(pourSoi ? seancesProvider : coursParEleveProvider)
+          ..invalidate(absencesDeMesCoursProvider)
+          ..invalidate(seancesReporteesFamilleProvider);
+        _relireLesHeures(ref);
+      },
       lire: lire,
       bascules: <DateTime>[
         for (final Seance s in seances) ...<DateTime>[s.debut, s.fin],
@@ -326,25 +393,35 @@ class _CorpsFamille extends ConsumerWidget {
 }
 
 /// Les etats de la page, les memes pour tous : chargement, echec (et hors
-/// ligne), vide, contenu. L'heure de l'autre et le prenom des eleves arrivent
-/// avec la liste : rien ne pousse la page apres coup ; un echec d'une de ces
-/// lectures n'emporte que ce qu'elle disait.
+/// ligne), vide, contenu. Tout ce que la liste dit arrive avec elle : rien ne
+/// pousse la page apres coup. L'echec d'une lecture secondaire n'emporte que ce
+/// qu'elle disait, et se dit en une phrase.
 class _Lecture extends StatelessWidget {
   const _Lecture({
     required this.valeur,
-    required this.enRoute,
+    required this.absences,
+    required this.autres,
     required this.onReessayer,
     required this.lire,
     required this.bascules,
     required this.construire,
     required this.vide,
     required this.onOuvrir,
+    this.attendre = const <AsyncValue<Object?>>[],
     this.tete,
     this.pied,
   });
 
   final AsyncValue<List<Object>> valeur;
-  final bool enRoute;
+
+  /// La lecture des absences annoncees, et les autres lectures secondaires.
+  final AsyncValue<Object?> absences;
+
+  /// Voir [absences].
+  final List<AsyncValue<Object?>> autres;
+
+  /// Attendues aussi, sans que leur echec se dise ici.
+  final List<AsyncValue<Object?>> attendre;
   final VoidCallback onReessayer;
   final DateTime Function() lire;
   final List<DateTime> bascules;
@@ -358,11 +435,36 @@ class _Lecture extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget? enTete = tete;
     final Widget? dessous = pied;
+    final List<AsyncValue<Object?>> toutes = <AsyncValue<Object?>>[
+      absences,
+      ...autres,
+    ];
+    final bool enRoute = <AsyncValue<Object?>>[
+      ...toutes,
+      ...attendre,
+    ].any(_enRoute);
+    bool echouee(AsyncValue<Object?> v) => v.hasError && !v.hasValue;
+    final String? manque = autres.any(echouee)
+        ? t.semaine.partielle
+        : echouee(absences)
+        ? t.semaine.absencesIllisibles
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        ?enTete,
+        // Avec la liste, jamais avant elle.
+        if (!enRoute && !_enRoute(valeur)) ?enTete,
+        if (manque != null && valeur.hasValue && !enRoute) ...<Widget>[
+          _EchecPartiel(
+            phrase: manque,
+            enCours: toutes.any(
+              (AsyncValue<Object?> v) => v.isLoading && echouee(v),
+            ),
+            onReessayer: onReessayer,
+          ),
+          Ecart.vLg,
+        ],
         BlocAsynchrone<List<Object>>(
           valeur: valeur.hasValue && enRoute
               ? const AsyncValue<List<Object>>.loading()
@@ -396,7 +498,43 @@ class _Lecture extends StatelessWidget {
   }
 }
 
-/// Telephone : cette semaine, puis la suivante. Des 840 : cote a cote.
+/// Ce qui n'a pas pu etre lu, en une phrase, et le geste qui le relit.
+class _EchecPartiel extends StatelessWidget {
+  const _EchecPartiel({
+    required this.phrase,
+    required this.enCours,
+    required this.onReessayer,
+  });
+
+  final String phrase;
+  final bool enCours;
+  final VoidCallback onReessayer;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    key: const ValueKey<String>('semaine-echec-partiel'),
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: AppSpacing.md,
+    children: <Widget>[
+      Text(
+        phrase,
+        style: AppPalette.of(context).inkMuted.applyTo(
+          Theme.of(context).textTheme.bodyMedium ?? const TextStyle(),
+        ),
+      ),
+      LienFleche(
+        libelle: t.commun.reessayer,
+        fleche: false,
+        alignerEnDebut: true,
+        enCours: enCours,
+        onPress: onReessayer,
+      ),
+    ],
+  );
+}
+
+/// Telephone : cette semaine, la suivante, puis ce qui change plus tard. Des
+/// 840 : cote a cote.
 class _Contenu extends StatelessWidget {
   const _Contenu({required this.semaine, required this.onOuvrir});
 
@@ -417,6 +555,22 @@ class _Contenu extends StatelessWidget {
       rien: t.semaine.rienSuivante,
       onOuvrir: onOuvrir,
     );
+    final Widget apres = semaine.plusTard.isEmpty
+        ? suite
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              suite,
+              Ecart.vXl,
+              _Partie(
+                titre: t.semaine.plusTard,
+                jours: semaine.plusTard,
+                rien: '',
+                onOuvrir: onOuvrir,
+              ),
+            ],
+          );
     return AppGabarit.classe(MediaQuery.sizeOf(context).width).index >=
             ClasseLargeur.etendue.index
         ? Row(
@@ -424,13 +578,13 @@ class _Contenu extends StatelessWidget {
             children: <Widget>[
               Expanded(child: ceci),
               const SizedBox(width: AppSpacing.xl),
-              Expanded(child: suite),
+              Expanded(child: apres),
             ],
           )
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
-            children: <Widget>[ceci, Ecart.vXl, suite],
+            children: <Widget>[ceci, Ecart.vXl, apres],
           );
   }
 }
