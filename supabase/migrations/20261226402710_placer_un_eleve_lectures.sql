@@ -237,7 +237,7 @@ AS $$ SELECT p_v || pg_catalog.jsonb_build_object('academie', CASE WHEN p_v -> '
 
 CREATE OR REPLACE FUNCTION private.pla_proposition_json(p_id uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$ SELECT pg_catalog.jsonb_build_object('id', x.id, 'enseignant', private.pla_enseignant_json(x.enseignant_id), 'etat', x.etat, 'le', x.proposee_le, 'raison', x.raison, 'mot', x.mot,
+AS $$ SELECT pg_catalog.jsonb_build_object('id', x.id, 'enseignant', private.pla_enseignant_json(x.enseignant_id), 'etat', x.etat, 'le', x.proposee_le, 'automatique', x.proposee_par IS NULL, 'raison', x.raison, 'mot', x.mot,
         'voeu', private.pla_voeu_json(x.voeu), 'perimee', (x.demande_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.demandes_horaires_famille d WHERE d.id = x.demande_id AND d.etat = 'envoyee')))
    FROM private.propositions_placement x WHERE x.id = p_id $$;
 
@@ -309,7 +309,7 @@ BEGIN
       'enseignant', CASE WHEN p_enseignants AND p.proposition IS NULL AND p.v -> 'creneaux' <> 'null'::jsonb THEN (
          SELECT private.pla_candidat_json(c, p.eleve_id, p.v) FROM private.pla_candidats(p.eleve_id, p.v) c
           WHERE c.etat IN ('libre', 'non_declare') AND NOT EXISTS (SELECT 1 FROM private.propositions_placement r WHERE r.eleve_id = p.eleve_id
-                  AND r.enseignant_id = c.enseignant AND r.etat = 'refusee' AND r.voeu -> 'creneaux' = p.v -> 'creneaux')
+                  AND r.enseignant_id = c.enseignant AND r.etat IN ('refusee', 'expiree') AND r.voeu -> 'creneaux' = p.v -> 'creneaux')
           ORDER BY c.rang LIMIT 1) END) ORDER BY p.n) FROM page p), '[]'::jsonb)));
 END $$;
 

@@ -45,7 +45,7 @@ class ElevesAPlacerPage extends ConsumerStatefulWidget {
 }
 
 class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
-    with GestesPlacer<ElevesAPlacerPage>, RelitAuTirage<ElevesAPlacerPage> {
+    with GestesPlacer<ElevesAPlacerPage>, RelitAuTirage {
   AsyncValue<List<EleveAPlacer>> _eleves =
       const AsyncValue<List<EleveAPlacer>>.loading();
   int? _suite;

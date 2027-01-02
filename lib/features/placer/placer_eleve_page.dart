@@ -46,7 +46,7 @@ class PlacerElevePage extends ConsumerStatefulWidget {
 }
 
 class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
-    with GestesPlacer<PlacerElevePage>, RelitAuTirage<PlacerElevePage> {
+    with GestesPlacer<PlacerElevePage>, RelitAuTirage {
   AsyncValue<ChoixEnseignant> _choix =
       const AsyncValue<ChoixEnseignant>.loading();
 
