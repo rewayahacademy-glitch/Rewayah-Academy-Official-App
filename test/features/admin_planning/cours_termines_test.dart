@@ -2,7 +2,6 @@
 // fin de seance (lot COURS-TERMINES). Un bilan illisible ne cache jamais le
 // planning.
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
