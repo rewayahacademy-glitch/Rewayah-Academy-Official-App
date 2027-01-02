@@ -84,6 +84,10 @@ ProviderContainer _conteneur(WidgetTester tester) =>
 Finder _texte(String s) => find.text(s);
 
 void main() {
+  // Se deconnecter rend la langue a l'appareil (l'anglais, dans la suite) :
+  // chaque test repart du francais.
+  setUp(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+
   group('Mon compte : atteint depuis la barre, composition de la maquette', () {
     testWidgets('la destination Compte de la barre ouvre Mon compte', (
       WidgetTester tester,

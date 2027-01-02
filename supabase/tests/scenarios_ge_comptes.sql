@@ -167,11 +167,13 @@ INSERT INTO public.candidature_apprenants (candidature_id, rang, est_titulaire, 
 
 -- Les classes : une classe d'enfants (Amina), une classe de femmes adultes (la mere), une classe d'hommes (Yusuf),
 -- une classe d'adultes (Sami), une classe d'enfants avec Zed et Nour (deux familles).
+-- Les deux classes de Prof Deux se tiennent six heures apres l'heure du jour : ses seances posees plus bas a partir de
+-- now() ne tombent jamais sur un de leurs cours (le samedi vers 17 h UTC, l'essai echouait).
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public) VALUES
   ('ce0000c1-0000-4000-8000-000000000001', 'ce000000-0000-4000-8000-000000000005', 'enfant', 5, 'GE classe enfants', 1, 17, 'Europe/Paris', 'indetermine'),
-  ('ce0000c1-0000-4000-8000-000000000002', 'ce000000-0000-4000-8000-000000000006', 'adulte', 5, 'GE classe femmes', 2, 18, 'Europe/Paris', 'femmes'),
+  ('ce0000c1-0000-4000-8000-000000000002', 'ce000000-0000-4000-8000-000000000006', 'adulte', 5, 'GE classe femmes', 2, (extract(hour FROM now() AT TIME ZONE 'Europe/Paris')::int + 6) % 24, 'Europe/Paris', 'femmes'),
   ('ce0000c1-0000-4000-8000-000000000003', 'ce000000-0000-4000-8000-000000000005', 'enfant', 5, 'GE classe garcons', 3, 17, 'Europe/Paris', 'hommes'),
-  ('ce0000c1-0000-4000-8000-000000000004', 'ce000000-0000-4000-8000-000000000006', 'adulte', 5, 'GE classe adultes', 4, 18, 'Europe/Paris', 'indetermine'),
+  ('ce0000c1-0000-4000-8000-000000000004', 'ce000000-0000-4000-8000-000000000006', 'adulte', 5, 'GE classe adultes', 4, (extract(hour FROM now() AT TIME ZONE 'Europe/Paris')::int + 6) % 24, 'Europe/Paris', 'indetermine'),
   ('ce0000c1-0000-4000-8000-000000000005', 'ce000000-0000-4000-8000-000000000005', 'enfant', 5, 'GE classe freres', 5, 17, 'Europe/Paris', 'indetermine');
 INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES
   ('ce0000c1-0000-4000-8000-000000000001', 'ce000000-0000-4000-8000-000000000012'),
