@@ -1,38 +1,58 @@
 -- CLASSES « EN CE MOMENT », 3 sur 4 : tous les cours, le plus grave d'abord, et la cause commune.
 -- Plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md, parties 2 et 3. Apres 20261227100410.
 --
--- Meme porte, memes cours qu'avant ; s'y ajoutent les cours dont l'heure est passee et dont la salle est encore occupee.
--- Chaque cours n'est plus lu qu'une fois par lecture (deux avant). Mesure : supabase/tests/mesure_cours_en_ce_moment.sql.
+-- public.cours_en_direct N'EST PAS TOUCHEE : une application deja installee lit les memes cours, dans le meme ordre. Un cours
+-- fini dont la salle est encore occupee lui ferait dire « personne pour tenir le cours ». Le nouvel ecran lit
+-- public.cours_en_ce_moment : meme porte, les memes cours, plus ceux-la. (Une option de plus sur l'ancienne en ferait deux du
+-- meme nom : les appels des applications installees deviendraient ambigus.)
+-- Chaque cours n'y est lu qu'une fois par lecture. Mesure : supabase/tests/mesure_cours_en_ce_moment.sql.
 
 -- cause_commune : {salles, depuis} sur chaque cours dont la salle s'est videe en meme temps que d'autres.
+-- va_et_vient : lu sur l'historique du 02/01/2027, quatre absences de vingt secondes en dix minutes : 3 cours sur 41.
 INSERT INTO public.app_config (key, value) VALUES
-  ('cours.va_et_vient_fois', '3'::jsonb), ('cours.va_et_vient_minutes', '10'::jsonb),
-  ('cours.coupure_commune_salles', '3'::jsonb), ('cours.coupure_commune_minutes', '2'::jsonb)
+  ('cours.va_et_vient_fois', '4'::jsonb), ('cours.va_et_vient_minutes', '10'::jsonb),
+  ('cours.va_et_vient_absence_secondes', '20'::jsonb),
+  ('cours.coupure_commune_salles', '3'::jsonb), ('cours.coupure_commune_minutes', '2'::jsonb),
+  ('cours.coupure_commune_part', '50'::jsonb), ('cours.coupure_commune_fin_minutes', '10'::jsonb)
 ON CONFLICT (key) DO NOTHING;
 
--- Les salles videes en meme temps et encore vides. La fin du cours ne compte pas : plusieurs cours finissent ensemble.
+DO $avant$
+BEGIN
+  IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('public.cours_en_direct(uuid,uuid)'))
+     IS DISTINCT FROM '2291f437256049c0d19e15c8c760999e' THEN
+    RAISE EXCEPTION 'cours_en_direct a change depuis l''ecriture de cette migration : cours_en_ce_moment doit rendre les memes cours';
+  END IF;
+END $avant$;
+
+-- Les salles videes en meme temps et encore vides, quand elles sont une vraie part des salles ouvertes. Ni une salle que
+-- quelqu'un a quittee en le voulant, ni les dix dernieres minutes : des cours qui finissent ensemble ne sont pas une panne.
 CREATE FUNCTION private.cours_coupures(p_maintenant timestamptz)
 RETURNS TABLE (session_id uuid, depuis timestamptz, salles integer)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
   WITH regle AS MATERIALIZED (
     SELECT GREATEST(public.app_config_int('cours.coupure_commune_salles', 3), 2) AS n,
+           LEAST(GREATEST(public.app_config_int('cours.coupure_commune_part', 50), 1), 100) AS part,
            pg_catalog.make_interval(mins => GREATEST(public.app_config_int('cours.coupure_commune_minutes', 2), 1)) AS duree,
-           pg_catalog.make_interval(mins => private.remplacement_reglage('remplacement.alerte_direction_minutes')) AS marge
-  ), videes AS MATERIALIZED (
-    SELECT s.id, d.server_ts AS le
+           pg_catalog.make_interval(mins => GREATEST(public.app_config_int('cours.coupure_commune_fin_minutes', 10), 0)) AS fin
+  ), ouvertes AS MATERIALIZED (
+    SELECT s.id, s.started_at, s.ended_at
       FROM public.sessions s
-     CROSS JOIN regle
-     CROSS JOIN LATERAL (
-       SELECT e.server_ts, e.event_type FROM public.session_events e JOIN public.profiles p ON p.id = e.profile_id
-        WHERE e.session_id = s.id AND e.event_type IN ('joined', 'left') AND e.server_ts <= p_maintenant
-          AND p.role IN ('teacher', 'student')
-        ORDER BY e.server_ts DESC, e.event_type = 'joined' DESC LIMIT 1) d
      WHERE s.deleted_at IS NULL AND s.status IN ('planned', 'preflight', 'in_progress')
        AND s.session_type IN ('standard', 'child')
-       AND s.started_at > p_maintenant - interval '1 day' AND s.started_at <= p_maintenant
-       AND s.ended_at > p_maintenant + regle.marge
-       AND d.event_type = 'left' AND d.server_ts > s.started_at
+       AND s.started_at > p_maintenant - interval '1 day' AND s.started_at <= p_maintenant AND s.ended_at > p_maintenant
+       AND EXISTS (SELECT 1 FROM public.session_events e JOIN public.profiles p ON p.id = e.profile_id
+                    WHERE e.session_id = s.id AND e.event_type = 'joined' AND e.server_ts <= p_maintenant AND p.role IN ('teacher', 'student'))
        AND NOT EXISTS (SELECT 1 FROM public.seances_reportees r WHERE r.session_id = s.id)
+  ), videes AS MATERIALIZED (
+    SELECT s.id, d.le
+      FROM ouvertes s
+     CROSS JOIN regle
+     CROSS JOIN LATERAL (
+       SELECT pg_catalog.max(x.le) AS le, pg_catalog.max(x.le) FILTER (WHERE x.volontaire) AS voulu
+         FROM private.cours_departs(s.id, p_maintenant) x
+         JOIN public.profiles p ON p.id = x.profile_id AND p.role IN ('teacher', 'student')) d
+     WHERE d.le > s.started_at AND d.le < s.ended_at - regle.fin
+       AND (d.voulu IS NULL OR d.voulu < d.le - regle.duree)
        AND NOT EXISTS (
          SELECT 1 FROM (SELECT DISTINCT e.profile_id AS id FROM public.session_events e
                           JOIN public.profiles p ON p.id = e.profile_id AND p.role IN ('teacher', 'student')
@@ -41,7 +61,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
   ), groupes AS (
     SELECT a.le, pg_catalog.count(*)::integer AS salles
       FROM videes a CROSS JOIN regle JOIN videes b ON b.le >= a.le AND b.le <= a.le + regle.duree
-     GROUP BY a.id, a.le, regle.n HAVING pg_catalog.count(*) >= regle.n
+     GROUP BY a.id, a.le, regle.n, regle.part
+    HAVING pg_catalog.count(*) >= regle.n AND pg_catalog.count(*) * 100 >= regle.part * (SELECT pg_catalog.count(*) FROM ouvertes)
   )
   SELECT v.id, pg_catalog.min(g.le), pg_catalog.max(g.salles)
     FROM videes v CROSS JOIN regle JOIN groupes g ON v.le >= g.le AND v.le <= g.le + regle.duree
@@ -49,7 +70,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
 $f$;
 REVOKE ALL ON FUNCTION private.cours_coupures(timestamptz) FROM PUBLIC, anon, authenticated, service_role;
 
-CREATE OR REPLACE FUNCTION public.cours_en_direct(p_classe uuid DEFAULT NULL, p_session uuid DEFAULT NULL) RETURNS jsonb
+CREATE FUNCTION public.cours_en_ce_moment(p_classe uuid DEFAULT NULL, p_session uuid DEFAULT NULL) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' SET jit TO off AS $f$
 DECLARE
   v_maintenant timestamptz := pg_catalog.now();
@@ -92,5 +113,8 @@ BEGIN
       FROM x
       LEFT JOIN private.cours_coupures(v_maintenant) c ON c.session_id = x.id), '[]'::jsonb);
 END $f$;
-REVOKE ALL ON FUNCTION public.cours_en_direct(uuid, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.cours_en_direct(uuid, uuid) TO authenticated;
+REVOKE ALL ON FUNCTION public.cours_en_ce_moment(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.cours_en_ce_moment(uuid, uuid) TO authenticated;
+COMMENT ON FUNCTION public.cours_en_ce_moment(uuid, uuid) IS
+  'Les cours ouverts ou en cours, et ceux dont l''heure est passee et dont la salle est encore occupee ; le plus grave '
+  'd''abord. La direction seule. public.cours_en_direct reste pour les applications deja installees.';

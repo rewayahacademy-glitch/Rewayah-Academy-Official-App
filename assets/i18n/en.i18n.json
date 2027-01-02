@@ -24838,7 +24838,9 @@
         "vaEtVient": "In and out",
         "sansEleve": "No student for {n} min",
         "depasse": "Running over",
-        "tenu": "In progress"
+        "tenu": "In progress",
+        "releve": "Replacement expected",
+        "termine": "Finished"
       },
       "phrase": {
         "sorti": "{nom} left the room at {heure}.",
@@ -24852,7 +24854,9 @@
         "attendus": "We are waiting for {noms}.",
         "depasse": "The class should have ended {n} min ago and people are still in the room.",
         "prevenu": "We called {nom}, who is not in the room yet.",
-        "tient": "{nom} is teaching."
+        "tient": "{nom} is teaching.",
+        "releve": "{nom} is taking over and is not in the room yet. {autre} is still with the students.",
+        "termine": "The class finished early, at {heure}."
       },
       "action": {
         "remplacer": "Replace",
@@ -24924,8 +24928,11 @@
         "aucunEleve": "No students",
         "ailleurs": "{ville}. {heure} {aVille}",
         "dernier": "{debut} and {fin}",
-        "plusDeFiltres": "More filters"
+        "plusDeFiltres": "More filters",
+        "seuls": "Students alone",
+        "outils": "More class actions"
       },
+      "lu": "You are offline. This is how things stood at {heure}.",
       "presence": {
         "avec": "Teaching {noms}",
         "enClasse": "Teaching now",

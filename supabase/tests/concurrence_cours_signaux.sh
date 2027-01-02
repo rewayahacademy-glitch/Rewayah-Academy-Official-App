@@ -2,6 +2,7 @@
 # Le signal d'un cours (20261227100400) n'empêche ni ne fait attendre personne, sur une base jetable où toutes les
 # migrations sont passées.
 #   1 la ligne du signal est tenue cinq secondes par quelqu'un d'autre : l'élève entre en moins d'une seconde ;
+#   1 bis la même panne avec dix écritures dans la même transaction : une seule attente, pas dix ;
 #   2 vingt entrées dans le même cours au même instant : les vingt sont écrites ;
 #   3 deux transactions signalent deux cours dans l'ordre inverse : les quatre entrées sont écrites, aucun blocage croisé.
 # Usage : PSQL="psql -h ... -U postgres" bash supabase/tests/concurrence_cours_signaux.sh
@@ -24,6 +25,12 @@ $P -c "BEGIN; UPDATE public.cours_signaux SET rang = rang; SELECT pg_sleep(5); C
 sleep 1; a=$(date +%s%N); $P -c "$(entre 1 1)" 2> "$T/un" || { echo "ROUGE 1 : l'entrée a échoué"; cat "$T/un"; rouge=1; }
 ms=$(( ($(date +%s%N) - a) / 1000000 )); wait $tient
 [ "$(n)" = $((n0 + 1)) ] && [ "$ms" -lt 1000 ] && echo "OK 1 : verrou tenu, l'élève est entré en $ms ms" || { echo "ROUGE 1 : $ms ms"; rouge=1; }
+
+$P -c "BEGIN; UPDATE public.cours_signaux SET rang = rang; SELECT pg_sleep(5); COMMIT;" > /dev/null & tient=$!
+sleep 1; a=$(date +%s%N); $P -c "BEGIN; $(for i in $(seq 10); do entre 1 $((i % 5 + 1)); done) COMMIT;" 2> "$T/dix" || { echo "ROUGE 1 bis"; cat "$T/dix"; rouge=1; }
+ms=$(( ($(date +%s%N) - a) / 1000000 )); wait $tient
+[ "$(n)" = $((n0 + 11)) ] && [ "$ms" -lt 1000 ] && echo "OK 1 bis : dix entrées dans une transaction, $ms ms" || { echo "ROUGE 1 bis : $ms ms"; rouge=1; }
+n0=$((n0 + 10))
 
 for i in $(seq 20); do $P -c "$(entre 1 $((i % 5 + 1)))" 2>> "$T/deux" & done; wait
 [ "$(n)" = $((n0 + 21)) ] && echo "OK 2 : vingt entrées au même instant, vingt écrites" || { echo "ROUGE 2 : $(n)"; cat "$T/deux"; rouge=1; }

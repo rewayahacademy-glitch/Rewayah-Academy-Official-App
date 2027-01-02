@@ -48,6 +48,7 @@ import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pied_de_liste.dart';
@@ -117,7 +118,10 @@ class ClassesPage extends ConsumerStatefulWidget {
   /// « Reglages des classes », avec la capacite seulement.
   static const Key cleReglages = ValueKey<String>('classes-reglages');
 
-  /// « Rechercher », depuis « En ce moment ».
+  /// Le menu de la liste, a 1400 et plus.
+  static const Key cleOutils = ValueKey<String>('classes-outils');
+
+  /// « Chercher une classe ».
   static const Key cleRechercher = ValueKey<String>('classes-rechercher');
 
   /// La cle de la recherche.
@@ -791,13 +795,16 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
               ],
             ),
             Ecart.vSm,
+          ] else if (!_horaire && _champVisible) ...<Widget>[
+            _champRecherche(compact: true),
+            Ecart.vSm,
           ],
           if (aVues) ...<Widget>[
             Row(
               spacing: AppSpacing.sm,
               children: <Widget>[
                 Expanded(child: _vues(true, compteurs, retenus: actifs.length)),
-                if (_auTitre) ..._outils(exporter: exporter),
+                if (_auTitre) ...<Widget>[?exporter, _outils()],
               ],
             ),
             Ecart.vSm,
@@ -850,7 +857,10 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
 
   /// « Rechercher » depuis « En ce moment » : la liste, le curseur dans le champ.
   void _rechercher() {
-    setState(() => _presentation = PresentationClasses.liste);
+    setState(() {
+      _presentation = PresentationClasses.liste;
+      _champOuvert = true;
+    });
     WidgetsBinding.instance.addPostFrameCallback((Duration _) {
       final BuildContext? c = _cleChampRecherche.currentContext;
       if (!mounted || c == null) return;
@@ -870,6 +880,20 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   /// ligne du titre (texte non agrandi).
   static const double _largeurAuTitre = 1400;
 
+  /// A 1400 et plus, le champ de recherche s'ouvre a la demande.
+  bool _champOuvert = false;
+
+  bool get _champVisible => _champOuvert || _recherche.isNotEmpty;
+
+  Widget _boutonRechercher() => ActionPrincipale(
+    key: ClassesPage.cleRechercher,
+    libelle: t.ge.classes.rechercher,
+    niveau: NiveauAction.secondaire,
+    pleineLargeur: false,
+    compacte: !_auTitre,
+    onPress: _rechercher,
+  );
+
   bool get _auTitre =>
       MediaQuery.sizeOf(context).width >= _largeurAuTitre &&
       MediaQuery.textScalerOf(context).scale(1) <= 1;
@@ -877,14 +901,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   Widget _pageMoment() {
     final bool bureau = !_telephone;
     final bool auTitre = _auTitre;
-    final Widget rechercher = ActionPrincipale(
-      key: ClassesPage.cleRechercher,
-      libelle: t.ge.classes.rechercher,
-      niveau: NiveauAction.secondaire,
-      pleineLargeur: false,
-      compacte: !auTitre,
-      onPress: _rechercher,
-    );
+    final Widget rechercher = _boutonRechercher();
     return PageShell(
       key: ClassesPage.clePage,
       entete: _enteteTitre(bureau, null, horaire: false),
@@ -955,13 +972,27 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   Widget _lienExporter(PageListeClasses page) =>
       LienExporter(sujet: SujetExport.classe, liste: () => _source(page));
 
-  /// Ce qui se fait de toute la liste.
-  List<Widget> _outils({Widget? exporter}) => <Widget>[
-    ?exporter,
-    if (_peutRegler) _boutonReglages(),
-    _boutonProjection(),
-    _boutonCreer(),
-  ];
+  /// A 1400 et plus : ce qui se fait de toute la liste, au bout des vues.
+  Widget _outils() => KeyedSubtree(
+    key: ClassesPage.cleOutils,
+    child: MenuActions(
+      points: true,
+      libelle: t.coursDirect.moment.liste.outils,
+      actions: <EntreeAction>[
+        EntreeAction(libelle: t.placer.titre, onChoix: _placer),
+        EntreeAction(
+          libelle: t.ge.classes.projection.ouvrir,
+          onChoix: () =>
+              unawaited(context.push<void>(Routes.adminClassesProjection)),
+        ),
+        if (_peutRegler)
+          EntreeAction(
+            libelle: t.ge.classes.reglages.action,
+            onChoix: () => ouvrirReglagesClasses(context),
+          ),
+      ],
+    ),
+  );
 
   /// A 1400 et plus, les trois pages et la recherche ; en dessous, les outils,
   /// et les pages passent sous le titre.
@@ -969,11 +1000,8 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       _auTitre && bureau
       ? <Widget>[
           _presentations(),
-          if (_horaire) ...<Widget>[_boutonFiltres(retenus), ..._outils()] else
-            SizedBox(
-              width: _largeurRechercheAuTitre,
-              child: _champRecherche(compact: true),
-            ),
+          if (_horaire) ...<Widget>[_boutonFiltres(retenus), _outils()] else
+            _boutonRechercher(),
         ]
       : <Widget>[
           if (_exporterAuTitre) ?exporter,
@@ -984,8 +1012,6 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           ],
           if (!_telephone) _boutonCreer(),
         ];
-
-  static const double _largeurRechercheAuTitre = 232;
 
   /// La largeur de la recherche, sur sa ligne avec le choix de presentation.
   static const double _largeurRecherche = 360;
@@ -1032,7 +1058,12 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     final List<FiltreActif> actifs = _filtresActifs(facettes);
     return PageShell(
       key: ClassesPage.clePage,
-      entete: _enteteTitre(bureau, connue?.total, horaire: false),
+      // A 1400 et plus, la vue porte deja son compte.
+      entete: _enteteTitre(
+        bureau,
+        _auTitre ? null : connue?.total,
+        horaire: false,
+      ),
       titre: t.admin.groupes.titre,
       teteAvecLaListe: true,
       listeBureau: true,

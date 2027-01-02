@@ -156,6 +156,6 @@ supabase:creneaux_choisis_direction | sans LIMIT | borne | Au plus 200 élèves 
 lib/core/enseignant/eleves_a_savoir.dart | rpc('absences_eleves_de_ma_classe') sans limite | borne | Les absences en cours ou à venir des élèves d'une classe
 supabase:absences_eleves_de_ma_classe | sans LIMIT | borne | Les absences en cours ou à venir des élèves d'une classe
 supabase:absences_eleves_direction | sans LIMIT | borne | Les absences d'un élève, ou des élèves d'une classe ou d'une séance, toutes montrées
-supabase:cours_en_direct | sans LIMIT | borne | Les cours dont la salle est ouverte en ce moment, tous montrés
+supabase:cours_en_ce_moment | sans LIMIT | borne | Les cours dont la salle est ouverte en ce moment, tous montrés
 supabase:enseignants_pour_cours | sans LIMIT | borne | Les enseignants qui peuvent donner ce cours, tous montrés, avec une recherche
 supabase:visites_hors_regle | sans LIMIT | borne | Les visiteurs invisibles de la direction, dans les seules salles ouvertes en ce moment ; lue par les fonctions du serveur, aucun écran

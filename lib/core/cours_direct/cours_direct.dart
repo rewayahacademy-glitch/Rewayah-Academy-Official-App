@@ -93,6 +93,9 @@ enum CodeProbleme {
   /// Personne ne tient le cours, la salle est vide.
   enseignantAbsent(5),
 
+  /// Le remplacant n'est pas entre ; celui qu'il remplace est encore la.
+  remplacantAttendu(5),
+
   /// Des eleves sont dans la salle, personne ne tient le cours.
   elevesSeuls(6);
 
@@ -295,6 +298,7 @@ class CoursDirect {
     this.parMoi = false,
     this.depuis,
     this.personneDepuis,
+    this.termineTotLe,
     this.eleves = const <EleveDuCours>[],
     this.directionPresente = false,
     this.recherche = false,
@@ -407,6 +411,9 @@ class CoursDirect {
 
   /// Depuis quand personne ne tient le cours ; `null` quand il est tenu.
   final DateTime? personneDepuis;
+
+  /// Le cours s'est fini avant l'heure, a cet instant ; `null` sinon.
+  final DateTime? termineTotLe;
 
   /// Les eleves, presents d'abord.
   final List<EleveDuCours> eleves;

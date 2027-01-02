@@ -2,15 +2,26 @@
 -- Plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md, partie 1.
 --
 -- private.cl_lignes_json est lue par public.lister_classes et par public.dossier_classe, fermees a qui n'a pas la capacite
--- « classes.voir ». Rien n'est retire de ces lignes. Un agent a qui les noms sont masques ne lit aucun prenom.
+-- « classes.voir ». Rien n'est retire de ces lignes. Un prenom d'eleve ne sort que pour
+-- qui a aussi « eleves.voir », et jamais pour un agent a qui les noms sont masques (la regle de dossier_classe).
 --   eleves : six au plus, le premier arrive d'abord ; effectif dit combien ils sont en tout.
 --   prochainCours : celui qui se tient, sinon le suivant ; jamais un cours reporte ni un jour de fermeture.
+
+DO $avant$
+BEGIN
+  IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p
+       WHERE p.oid = pg_catalog.to_regprocedure('private.cl_lignes_json(uuid[],date,boolean)'))
+     IS DISTINCT FROM '175cc6a71caea6bfd9f827b3b2eeabf5' THEN
+    RAISE EXCEPTION 'cl_lignes_json a change depuis l''ecriture de cette migration : rien n''est remplace';
+  END IF;
+END $avant$;
 
 SELECT private.lot1_inserer('private.cl_lignes_json(uuid[],date,boolean)'::regprocedure,
   '''creeLe'', e.created_at,',
   '''eleves'', coalesce((
              SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
-                      ''id'', q.id, ''prenom'', CASE WHEN p_masque THEN NULL ELSE q.prenom END) ORDER BY q.joined_at, q.id)
+                      ''id'', q.id, ''prenom'', 
+                        CASE WHEN p_masque OR NOT (SELECT coalesce(private.a_capacite(''eleves.voir''), false)) THEN NULL ELSE q.prenom END) ORDER BY q.joined_at, q.id)
                FROM (SELECT p.id, nullif(pg_catalog.btrim(p.first_name), '''') AS prenom, m.joined_at
                        FROM public.groupe_membres m
                        JOIN public.profiles p ON p.id = m.student_id AND p.deleted_at IS NULL

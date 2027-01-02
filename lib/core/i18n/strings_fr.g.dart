@@ -39466,6 +39466,10 @@ class Traductions$coursDirect$moment$fr {
 	late final Traductions$coursDirect$moment$action$fr action = Traductions$coursDirect$moment$action$fr.internal(_root);
 	late final Traductions$coursDirect$moment$apercu$fr apercu = Traductions$coursDirect$moment$apercu$fr.internal(_root);
 	late final Traductions$coursDirect$moment$liste$fr liste = Traductions$coursDirect$moment$liste$fr.internal(_root);
+
+	/// fr: 'Hors ligne. Ces cours ont été lus à {heure}.'
+	String lu({required Object heure}) => 'Hors ligne. Ces cours ont été lus à ${heure}.';
+
 	late final Traductions$coursDirect$moment$presence$fr presence = Traductions$coursDirect$moment$presence$fr.internal(_root);
 }
 
@@ -70269,6 +70273,12 @@ class Traductions$coursDirect$moment$pastille$fr {
 
 	/// fr: 'En cours'
 	String get tenu => 'En cours';
+
+	/// fr: 'Relève attendue'
+	String get releve => 'Relève attendue';
+
+	/// fr: 'Terminé'
+	String get termine => 'Terminé';
 }
 
 // Path: coursDirect.moment.phrase
@@ -70314,6 +70324,12 @@ class Traductions$coursDirect$moment$phrase$fr {
 
 	/// fr: '{nom} fait cours.'
 	String tient({required Object nom}) => '${nom} fait cours.';
+
+	/// fr: '{nom} prend la suite et n'est pas encore dans la salle. {autre} est toujours avec les élèves.'
+	String releve({required Object nom, required Object autre}) => '${nom} prend la suite et n\'est pas encore dans la salle. ${autre} est toujours avec les élèves.';
+
+	/// fr: 'Le cours s'est terminé à {heure}, plus tôt que prévu.'
+	String termine({required Object heure}) => 'Le cours s\'est terminé à ${heure}, plus tôt que prévu.';
 }
 
 // Path: coursDirect.moment.action
@@ -70515,6 +70531,12 @@ class Traductions$coursDirect$moment$liste$fr {
 
 	/// fr: 'Plus de filtres'
 	String get plusDeFiltres => 'Plus de filtres';
+
+	/// fr: 'Élèves seuls'
+	String get seuls => 'Élèves seuls';
+
+	/// fr: 'Autres actions sur les classes'
+	String get outils => 'Autres actions sur les classes';
 }
 
 // Path: coursDirect.moment.presence

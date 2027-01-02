@@ -43,7 +43,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' SET jit TO off AS $f$
 $f$;
 REVOKE ALL ON FUNCTION private.cours_faits(uuid) FROM PUBLIC, anon, authenticated, service_role;
 
-SELECT private.lot1_inserer('public.cours_en_direct(uuid,uuid)'::regprocedure,
+SELECT private.lot1_inserer('public.cours_en_ce_moment(uuid,uuid)'::regprocedure,
   'THEN pg_catalog.jsonb_build_object(''salles'', c.salles, ''depuis'', c.depuis) END)',
   'THEN pg_catalog.jsonb_build_object(''salles'', c.salles, ''depuis'', c.depuis) END)
                || CASE WHEN p_session IS NULL THEN ''{}''::jsonb

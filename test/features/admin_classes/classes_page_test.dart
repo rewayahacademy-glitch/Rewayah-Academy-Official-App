@@ -347,10 +347,7 @@ void main() {
       expect(find.text(c.vide), findsOneWidget);
       await tester.tap(find.text(c.voirAOuvrir));
       await laisser(tester);
-      expect(
-        find.text('temoin:/admin/eleves/placer'),
-        findsOneWidget,
-      );
+      expect(find.text('temoin:/admin/eleves/placer'), findsOneWidget);
     });
 
     testWidgets('erreur : phrase et « Reessayer »', (tester) async {
@@ -413,10 +410,7 @@ void main() {
         direction: TextDirection.rtl,
       );
       expect(tester.takeException(), isNull);
-      expect(
-        find.text(t.coursDirect.moment.liste.toutVaBien),
-        findsWidgets,
-      );
+      expect(find.text(t.coursDirect.moment.liste.toutVaBien), findsWidgets);
     });
 
     testWidgets('sombre : aucun debordement', (tester) async {

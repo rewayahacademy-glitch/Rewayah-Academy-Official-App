@@ -66,7 +66,7 @@ void main() {
         'moi': false,
       },
       'titulaire': <String, dynamic>{'id': 't', 'nom': 'Idris A.'},
-      'personne_depuis': '2027-01-04T15:02:00Z',
+      'sans_personne_depuis': '2027-01-04T15:02:00Z',
       'eleves': <dynamic>[
         <String, dynamic>{'id': '1', 'nom': 'A', 'etat': 'present'},
         <String, dynamic>{

@@ -19265,6 +19265,7 @@ class _Traductions$coursDirect$moment$en extends Traductions$coursDirect$moment$
 	@override late final _Traductions$coursDirect$moment$action$en action = _Traductions$coursDirect$moment$action$en._(_root);
 	@override late final _Traductions$coursDirect$moment$apercu$en apercu = _Traductions$coursDirect$moment$apercu$en._(_root);
 	@override late final _Traductions$coursDirect$moment$liste$en liste = _Traductions$coursDirect$moment$liste$en._(_root);
+	@override String lu({required Object heure}) => 'You are offline. This is how things stood at ${heure}.';
 	@override late final _Traductions$coursDirect$moment$presence$en presence = _Traductions$coursDirect$moment$presence$en._(_root);
 }
 
@@ -34891,6 +34892,8 @@ class _Traductions$coursDirect$moment$pastille$en extends Traductions$coursDirec
 	@override String sansEleve({required Object n}) => 'No student for ${n} min';
 	@override String get depasse => 'Running over';
 	@override String get tenu => 'In progress';
+	@override String get releve => 'Replacement expected';
+	@override String get termine => 'Finished';
 }
 
 // Path: coursDirect.moment.phrase
@@ -34912,6 +34915,8 @@ class _Traductions$coursDirect$moment$phrase$en extends Traductions$coursDirect$
 	@override String depasse({required Object n}) => 'The class should have ended ${n} min ago and people are still in the room.';
 	@override String prevenu({required Object nom}) => 'We called ${nom}, who is not in the room yet.';
 	@override String tient({required Object nom}) => '${nom} is teaching.';
+	@override String releve({required Object nom, required Object autre}) => '${nom} is taking over and is not in the room yet. ${autre} is still with the students.';
+	@override String termine({required Object heure}) => 'The class finished early, at ${heure}.';
 }
 
 // Path: coursDirect.moment.action
@@ -35005,6 +35010,8 @@ class _Traductions$coursDirect$moment$liste$en extends Traductions$coursDirect$m
 	@override String ailleurs({required Object ville, required Object heure, required Object aVille}) => '${ville}. ${heure} ${aVille}';
 	@override String dernier({required Object debut, required Object fin}) => '${debut} and ${fin}';
 	@override String get plusDeFiltres => 'More filters';
+	@override String get seuls => 'Students alone';
+	@override String get outils => 'More class actions';
 }
 
 // Path: coursDirect.moment.presence

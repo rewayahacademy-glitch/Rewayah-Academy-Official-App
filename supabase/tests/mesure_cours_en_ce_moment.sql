@@ -12,14 +12,14 @@ DECLARE a timestamptz; i integer; n integer; t numeric[]; l numeric[] := '{}';
 BEGIN
   PERFORM pg_temp.qui(pg_temp.d(), 'admin');
   FOR i IN 1..12 LOOP
-    a := clock_timestamp(); n := jsonb_array_length(public.cours_en_direct());
+    a := clock_timestamp(); n := jsonb_array_length(public.cours_en_ce_moment());
     l := l || round(extract(epoch FROM clock_timestamp() - a) * 1000, 1);
   END LOOP;
   RAISE NOTICE 'MESURE tous les cours (%) : premiere lecture % ms, mediane % ms', n, l[1],
     (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY x) FROM unnest(l[2:]) x);
   l := '{}';
   FOR i IN 1..50 LOOP
-    a := clock_timestamp(); PERFORM public.cours_en_direct(NULL, pg_temp.s(i));
+    a := clock_timestamp(); PERFORM public.cours_en_ce_moment(NULL, pg_temp.s(i));
     l := l || round(extract(epoch FROM clock_timestamp() - a) * 1000, 1);
   END LOOP;
   RAISE NOTICE 'MESURE un seul cours : mediane % ms, la plus longue % ms', (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY x) FROM unnest(l) x), (SELECT max(x) FROM unnest(l) x);

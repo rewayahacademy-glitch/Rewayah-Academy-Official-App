@@ -19978,6 +19978,7 @@ class _Traductions$coursDirect$moment$ar extends Traductions$coursDirect$moment$
 	@override late final _Traductions$coursDirect$moment$action$ar action = _Traductions$coursDirect$moment$action$ar._(_root);
 	@override late final _Traductions$coursDirect$moment$apercu$ar apercu = _Traductions$coursDirect$moment$apercu$ar._(_root);
 	@override late final _Traductions$coursDirect$moment$liste$ar liste = _Traductions$coursDirect$moment$liste$ar._(_root);
+	@override String lu({required Object heure}) => 'لا اتصال بالإنترنت. هذه حال الدروس الساعة ⁨${heure}⁩.';
 	@override late final _Traductions$coursDirect$moment$presence$ar presence = _Traductions$coursDirect$moment$presence$ar._(_root);
 }
 
@@ -36195,6 +36196,8 @@ class _Traductions$coursDirect$moment$pastille$ar extends Traductions$coursDirec
 	@override String sansEleve({required Object n}) => 'لا طالب منذ ⁨${n}⁩ د';
 	@override String get depasse => 'تجاوز وقته';
 	@override String get tenu => 'جارٍ الآن';
+	@override String get releve => 'بانتظار البديل';
+	@override String get termine => 'انتهى';
 }
 
 // Path: coursDirect.moment.phrase
@@ -36216,6 +36219,8 @@ class _Traductions$coursDirect$moment$phrase$ar extends Traductions$coursDirect$
 	@override String depasse({required Object n}) => 'مضى على وقت الانتهاء ⁨${n}⁩ د وما زال في القاعة أحد.';
 	@override String prevenu({required Object nom}) => 'استُدعي ⁨${nom}⁩ لهذا الدرس ولم يحصل الدخول بعد.';
 	@override String tient({required Object nom}) => 'الدرس مع ⁨${nom}⁩.';
+	@override String releve({required Object nom, required Object autre}) => 'ننتظر دخول ⁨${nom}⁩ لإكمال الدرس. الدرس مستمر مع ⁨${autre}⁩.';
+	@override String termine({required Object heure}) => 'انتهى الدرس قبل موعده، الساعة ⁨${heure}⁩.';
 }
 
 // Path: coursDirect.moment.action
@@ -36325,6 +36330,8 @@ class _Traductions$coursDirect$moment$liste$ar extends Traductions$coursDirect$m
 	@override String ailleurs({required Object ville, required Object heure, required Object aVille}) => '⁨${ville}⁩. ⁨${heure}⁩ ⁨${aVille}⁩';
 	@override String dernier({required Object debut, required Object fin}) => '⁨${debut}⁩ و⁨${fin}⁩';
 	@override String get plusDeFiltres => 'تصفية أخرى';
+	@override String get seuls => 'الطلاب وحدهم';
+	@override String get outils => 'إجراءات أخرى للفصول';
 }
 
 // Path: coursDirect.moment.presence

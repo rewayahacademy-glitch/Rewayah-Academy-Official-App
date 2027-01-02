@@ -1,6 +1,6 @@
 /// « Toutes les classes » : qui enseigne, quels eleves, quels jours, quand est
 /// le prochain cours et combien de places. L'etat d'un cours qui se tient vient
-/// de `cours_en_direct`, comme « En ce moment ».
+/// de `cours_en_ce_moment`, comme « En ce moment ».
 library;
 
 import 'package:flutter/material.dart';
@@ -76,9 +76,12 @@ List<HeuresDeClasse> heuresDeClasse(
   }
   return <HeuresDeClasse>[
     for (final MapEntry<(String, String), List<int>> g in groupes.entries)
-      (jours: '${_jours(g.value)}, ${g.key.$1}', lieu: g.key.$2),
+      (jours: '${_jours(g.value)}$_virgule${g.key.$1}', lieu: g.key.$2),
   ];
 }
+
+String get _virgule =>
+    LocaleSettings.currentLocale == AppLocale.ar ? '، ' : ', ';
 
 String _jours(List<int> jours) {
   final List<int> tries = jours.toSet().toList()..sort();
@@ -91,9 +94,7 @@ String _jours(List<int> jours) {
   ];
   if (noms.length == 1) return noms.single;
   return t.coursDirect.moment.liste.dernier(
-    debut: noms
-        .take(noms.length - 1)
-        .join(LocaleSettings.currentLocale == AppLocale.ar ? '، ' : ', '),
+    debut: noms.take(noms.length - 1).join(_virgule),
     fin: noms.last,
   );
 }
@@ -103,7 +104,9 @@ String _jours(List<int> jours) {
 String prochainCoursEnMots(LigneClasse c, {CoursDirect? direct}) {
   final l = t.coursDirect.moment.liste;
   if (c.fermee) return '';
-  if (direct?.commence ?? false) return l.enCeMoment;
+  if (direct != null && direct.commence && direct.termineTotLe == null) {
+    return l.enCeMoment;
+  }
   final ProchainCoursClasse? p = c.prochainCours;
   if (p == null) return l.aucunCours;
   final DateTime maintenant = maintenantDesCreneaux().toUtc();
@@ -114,8 +117,12 @@ String prochainCoursEnMots(LigneClasse c, {CoursDirect? direct}) {
   final DateTime ce = chezMoi(maintenant);
   return ici.year == ce.year && ici.month == ce.month && ici.day == ce.day
       ? l.aujourdhui
-      : jourDuCours(ici);
+      : _enTete(jourDuCours(ici));
 }
+
+/// Une majuscule en tete : la date est seule dans sa case.
+String _enTete(String s) =>
+    s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 
 /// L'etat d'une classe en une pastille : le cours qui se tient d'abord, puis ce
 /// qui reste a regler, puis sa phase. [autres] : ce qui reste a regler en plus.
@@ -125,7 +132,7 @@ String prochainCoursEnMots(LigneClasse c, {CoursDirect? direct}) {
 }) {
   final List<SignalDit> signaux = signauxDeClasse(c);
   if (direct != null && (direct.commence || direct.aBesoinDeVous)) {
-    final ({String libelle, TonEtat ton}) p = pastilleDuCours(direct);
+    final ({String libelle, TonEtat ton}) p = pastilleCourteDuCours(direct);
     return (libelle: p.libelle, ton: p.ton, autres: signaux.length);
   }
   if (c.fermee || c.phase == PhaseClasse.sansEnseignant) {
@@ -384,6 +391,10 @@ class TableClasses extends ConsumerWidget {
               : (BuildContext _, LigneClasse c) {
                   if (c.fermee) return const SizedBox.shrink();
                   final String? nom = nomEnseignantClasse(c);
+                  // Le prenom, puis le nom et la langue : deux lignes, aucun nom
+                  // coupe.
+                  final String? prenom = c.enseignant?.prenom;
+                  final bool deux = prenom != null && prenom.isNotEmpty;
                   return Row(
                     spacing: AppSpacing.sm,
                     children: <Widget>[
@@ -396,8 +407,11 @@ class TableClasses extends ConsumerWidget {
                       ),
                       Expanded(
                         child: _Deux(
-                          nom ?? l.aTrouver,
-                          c.langue?.nom ?? t.ge.classes.langueAPoser,
+                          deux ? prenom : nom ?? l.aTrouver,
+                          <String>[
+                            if (deux) ?c.enseignant?.nom,
+                            c.langue?.nom ?? t.ge.classes.langueAPoser,
+                          ].where((String s) => s.isNotEmpty).join(' · '),
                         ),
                       ),
                     ],

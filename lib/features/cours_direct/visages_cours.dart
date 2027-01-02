@@ -195,6 +195,28 @@ class PlusDeVisages extends StatelessWidget {
   }
 }
 
+/// Un nom sur une ligne, entier : reduit quand la place manque.
+class NomEntier extends StatelessWidget {
+  /// Cree le nom.
+  const NomEntier(this.nom, {required this.style, super.key});
+
+  /// Le nom.
+  final String nom;
+
+  /// Son style.
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Text(nom, maxLines: 1, style: style),
+    ),
+  );
+}
+
 /// Un nom et, au bord de fin, les visages des eleves. La place manque : un
 /// visage de moins et « +1 », jamais un nom coupe.
 class NomEtVisages extends StatelessWidget {
@@ -236,17 +258,7 @@ class NomEtVisages extends StatelessWidget {
       return Row(
         spacing: AppSpacing.xs,
         children: <Widget>[
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              // Un nom plus large que la carte a lui seul : reduit, entier.
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(cours.tenuAppel, maxLines: 1, style: style),
-              ),
-            ),
-          ),
+          Expanded(child: NomEntier(cours.tenuAppel, style: style)),
           VisagesDuCours(cours: cours, cote: cote, max: n),
         ],
       );

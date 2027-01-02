@@ -67,6 +67,9 @@ String _sansTenue(CoursDirect c) {
   final ProblemeDuCours? x = c.probleme;
   if (x == null) {
     final anciennes = t.coursDirect.pastille;
+    if (c.termineTotLe != null) {
+      return (libelle: p.termine, ton: TonEtat.neutre);
+    }
     return !c.commence
         ? (libelle: anciennes.avant, ton: TonEtat.neutre)
         : c.present
@@ -82,6 +85,10 @@ String _sansTenue(CoursDirect c) {
     CodeProbleme.enseignantAbsent => (
       libelle: _min(p.sansEnseignant(n: n)),
       ton: TonEtat.alerte,
+    ),
+    CodeProbleme.remplacantAttendu => (
+      libelle: p.releve,
+      ton: TonEtat.avertissement,
     ),
     CodeProbleme.eleveBloque => (
       libelle: x.personnes.length == 1
@@ -110,6 +117,10 @@ String? _phraseDuProbleme(CoursDirect c) {
   return switch (p.code) {
     CodeProbleme.elevesSeuls => '${_sansTenue(c)} ${_attend(p.personnes)}',
     CodeProbleme.enseignantAbsent => '${_sansTenue(c)} ${f.vide}',
+    CodeProbleme.remplacantAttendu => f.releve(
+      nom: c.tenuAppel,
+      autre: c.titulaire.nom,
+    ),
     CodeProbleme.eleveBloque => <String>[
       for (final PersonneDuProbleme x in p.personnes.take(2))
         _raisonDehors(x.motif, x.appel),
@@ -125,6 +136,22 @@ String? _phraseDuProbleme(CoursDirect c) {
       f.depasse(n: '${p.depuis == null ? 0 : c.minutesDepuis(p.depuis!)}'),
     ),
   };
+}
+
+/// La pastille d'une ligne de liste : le meme fait, sans duree ni prenom.
+({String libelle, TonEtat ton}) pastilleCourteDuCours(CoursDirect c) {
+  final ({String libelle, TonEtat ton}) p = pastilleDuCours(c);
+  final m = t.coursDirect.moment;
+  return (
+    libelle: switch (c.probleme?.code) {
+      CodeProbleme.elevesSeuls => m.liste.seuls,
+      CodeProbleme.enseignantAbsent => t.coursDirect.pastille.personne,
+      CodeProbleme.eleveBloque => m.apercu.bloque,
+      CodeProbleme.elevesAbsents => m.liste.aucunEleve,
+      _ => p.libelle,
+    },
+    ton: p.ton,
+  );
 }
 
 /// Ce qui est deja en cours, ou `null`.
@@ -150,6 +177,9 @@ String veriteDuCours(CoursDirect c) {
     return <String>[p, ?enCoursDuCours(c)].join(' ');
   }
   final d = t.coursDirect;
+  if (c.termineTotLe case final DateTime fin) {
+    return d.moment.phrase.termine(heure: heureDuCours(fin));
+  }
   if (!c.commence) {
     final String debut = heureChezMoi(c.debut);
     return c.present

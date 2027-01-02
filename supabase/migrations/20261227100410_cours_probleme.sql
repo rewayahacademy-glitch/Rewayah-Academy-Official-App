@@ -3,10 +3,11 @@
 --
 -- private.cours_en_direct_json reste la seule verite d'un cours. Tout ce que l'application en ligne y lit garde son nom et
 -- son sens ; s'ajoutent probleme, prochain_changement, fuseau, et pour chaque personne son prenom et son genre (accords).
--- Une seule valeur est corrigee : personne_depuis disait le debut du cours quand l'enseignant remplace etait parti plus
--- tard ; elle dit maintenant l'instant ou la salle est restee sans personne pour tenir le cours.
+-- personne_depuis garde son sens exact pour les applications deja installees ; sans_personne_depuis dit l'instant ou la salle
+-- est vraiment restee sans personne pour tenir le cours, l'enseignant remplace compris.
 --
--- probleme : rang 6 eleves_seuls, 5 enseignant_absent, 4 eleve_bloque, 3 va_et_vient, 2 eleves_absents, 1 depassement.
+-- probleme : rang 6 eleves_seuls, 5 enseignant_absent ou remplacant_attendu (celui qu'on remplace est encore la : les eleves
+--   ne sont pas seuls), 4 eleve_bloque, 3 va_et_vient, 2 eleves_absents, 1 depassement.
 --   geste : remplacer, regler_paiement, regler_compte, readmettre, ecrire, ecrire_famille, ou rien.
 --   pris_en_main : enseignant_designe ou remplacant_cherche ; le geste n'est alors pas repropose.
 -- Les reglages cours.* et la cause commune : 20261227100420 (d'ici la, les valeurs par defaut).
@@ -14,6 +15,46 @@
 -- jit = off (comme les moteurs de 20261210151000) : la production l'a deja eteint (lu le 02/01/2027) ; la ou il est allume,
 -- Postgres compile la lecture a chaque cours, environ 350 ms par cours pour moins de 10 ms de travail.
 -- Le motif d'argent ne sort que d'ici, et cette lecture est fermee a qui n'est pas la direction.
+
+DO $avant$
+BEGIN
+  IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p
+       WHERE p.oid = pg_catalog.to_regprocedure('private.cours_en_direct_json(uuid,timestamp with time zone)'))
+     IS DISTINCT FROM '4d7f75e9b86cde171b044fb1b0b0ce1c' THEN
+    RAISE EXCEPTION 'cours_en_direct_json a change depuis l''ecriture de cette migration : rien n''est remplace';
+  END IF;
+END $avant$;
+
+-- Les departs d'un cours : chaque instant ou une personne n'a plus AUCUNE connexion ouverte (le compte de
+-- private.enseignant_connexion, pour tous a la fois). Un changement d'appareil n'en est pas un ; un depart note deux fois
+-- (par la video et par la personne) n'en fait qu'un. volontaire : elle a touche « Quitter », ou la salle a ete fermee.
+CREATE FUNCTION private.cours_departs(p_session uuid, p_maintenant timestamptz)
+RETURNS TABLE (profile_id uuid, le timestamptz, retour timestamptz, volontaire boolean)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
+  WITH g AS (
+    SELECT e.profile_id, e.server_ts AS ts,
+           pg_catalog.count(*) FILTER (WHERE e.event_type = 'joined') - pg_catalog.count(*) FILTER (WHERE e.event_type = 'left') AS solde
+      FROM public.session_events e
+     WHERE e.session_id = p_session AND e.profile_id IS NOT NULL AND e.event_type IN ('joined', 'left') AND e.server_ts <= p_maintenant
+     GROUP BY e.profile_id, e.server_ts
+  ), s AS (
+    SELECT g.profile_id, g.ts, pg_catalog.sum(g.solde) OVER (PARTITION BY g.profile_id ORDER BY g.ts) AS cumul FROM g
+  ), o AS (
+    -- Jamais sous zero : un depart sans rien d'ouvert est ignore.
+    SELECT s.profile_id, s.ts, s.cumul - LEAST(0, pg_catalog.min(s.cumul) OVER (PARTITION BY s.profile_id ORDER BY s.ts)) AS ouvertes FROM s
+  ), d AS (
+    SELECT o.profile_id, o.ts, o.ouvertes, pg_catalog.lag(o.ouvertes) OVER (PARTITION BY o.profile_id ORDER BY o.ts) AS avant,
+           pg_catalog.min(o.ts) FILTER (WHERE o.ouvertes > 0)
+             OVER (PARTITION BY o.profile_id ORDER BY o.ts ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS retour FROM o
+  )
+  SELECT d.profile_id, d.ts, d.retour, EXISTS (
+           SELECT 1 FROM public.session_events v
+            WHERE v.session_id = p_session AND v.profile_id = d.profile_id AND v.event_type = 'left'
+              AND v.source IN ('user_action', 'server') AND v.server_ts <= p_maintenant
+              AND v.server_ts BETWEEN d.ts - interval '5 seconds' AND d.ts + interval '30 seconds')
+    FROM d WHERE d.ouvertes = 0 AND d.avant > 0;
+$f$;
+REVOKE ALL ON FUNCTION private.cours_departs(uuid, timestamptz) FROM PUBLIC, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION private.cours_en_direct_json(p_session uuid, p_maintenant timestamptz) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' SET jit TO off AS $f$
@@ -43,9 +84,14 @@ DECLARE
   v_sortie interval := pg_catalog.make_interval(secs => public.app_config_int('salle.sorties.delai_secondes', 30));
   v_entree interval := pg_catalog.make_interval(mins => private.remplacement_reglage('remplacement.entree_attendue_minutes'));
   v_non_tenue interval := pg_catalog.make_interval(mins => private.remplacement_reglage('remplacement.seance_non_tenue_minutes'));
-  v_fois integer := GREATEST(public.app_config_int('cours.va_et_vient_fois', 3), 2);
+  v_fois integer := GREATEST(public.app_config_int('cours.va_et_vient_fois', 4), 2);
   v_fenetre integer := GREATEST(public.app_config_int('cours.va_et_vient_minutes', 10), 1);
+  v_absence interval := pg_catalog.make_interval(secs => GREATEST(public.app_config_int('cours.va_et_vient_absence_secondes', 20), 0));
   v_parti_le timestamptz;
+  v_sans_personne timestamptz;
+  v_remplace_la boolean;
+  v_tot boolean;
+  v_va_suite timestamptz;
   v_autre_la boolean;
   v_echeance timestamptz;
   v_vides_depuis timestamptz;
@@ -132,27 +178,33 @@ BEGIN
           UNION SELECT r.enseignant_remplacant_id FROM public.remplacements_seance r WHERE r.session_id = p_session) h
    CROSS JOIN LATERAL private.enseignant_connexion(p_session, h.id, p_maintenant) c
    WHERE h.id IS NOT NULL;
-  v_personne_depuis := CASE WHEN v_present OR NOT v_commence THEN NULL
+  v_personne_depuis := CASE WHEN v_present OR NOT v_commence THEN NULL ELSE GREATEST(v_s.started_at, v_c.fermee_le) END;
+  v_sans_personne := CASE WHEN v_present OR NOT v_commence THEN NULL
     ELSE GREATEST(v_s.started_at, v_parti_le, CASE WHEN v_autre_la AND v_designe THEN v_r.cree_le END) END;
   v_proposer := NOT v_fini AND coalesce(v_designe AND NOT v_entre AND v_commence
     AND GREATEST(v_r.cree_le, v_s.started_at) + v_entree <= p_maintenant, false);
   v_remplacer := CASE WHEN v_commence THEN private.cours_vivant(p_session, p_maintenant)
                       ELSE v_s.status = 'planned' AND NOT v_designe END;
 
-  -- Une personne qui entre et sort sans cesse : ses sorties seulement, jamais la qualite de son lien.
+  -- Une personne qui entre et sort sans cesse : ses absences d'au moins v_absence, jamais la qualite de son lien. Une sortie
+  -- voulue, un changement d'appareil et la fin du cours n'en sont pas.
   SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', p.id, 'nom', private.cours_nom(p.id),
            'prenom', nullif(pg_catalog.btrim(p.first_name), ''), 'genre', p.gender,
-           'qui', CASE WHEN p.id = v_tient THEN 'enseignant' ELSE 'eleve' END, 'fois', q.n) ORDER BY q.n DESC, p.id),
-         pg_catalog.min(q.premier), pg_catalog.min(q.seuil) + pg_catalog.make_interval(mins => v_fenetre)
-    INTO v_va, v_va_depuis, v_va_fin
-    FROM (SELECT x.profile_id, pg_catalog.count(*)::integer AS n, pg_catalog.min(x.server_ts) AS premier,
-                 pg_catalog.min(x.server_ts) FILTER (WHERE x.k <= v_fois) AS seuil
-            FROM (SELECT e.profile_id, e.server_ts,
-                         pg_catalog.row_number() OVER (PARTITION BY e.profile_id ORDER BY e.server_ts DESC) AS k
-                    FROM (SELECT DISTINCT e0.profile_id, e0.server_ts FROM public.session_events e0
-                           WHERE e0.session_id = p_session AND e0.event_type = 'left' AND e0.server_ts <= p_maintenant
-                             AND e0.server_ts > GREATEST(v_s.started_at,
-                                   p_maintenant - pg_catalog.make_interval(mins => v_fenetre))) e) x
+           'qui', CASE WHEN p.id = v_tient THEN 'enseignant' ELSE 'eleve' END, 'fois', q.n) ORDER BY q.n DESC, p.id)
+           FILTER (WHERE q.n >= v_fois),
+         pg_catalog.min(q.premier) FILTER (WHERE q.n >= v_fois),
+         pg_catalog.min(q.seuil) FILTER (WHERE q.n >= v_fois) + pg_catalog.make_interval(mins => v_fenetre),
+         pg_catalog.min(q.suite)
+    INTO v_va, v_va_depuis, v_va_fin, v_va_suite
+    FROM (SELECT x.profile_id, pg_catalog.count(*) FILTER (WHERE x.compte)::integer AS n,
+                 pg_catalog.min(x.le) FILTER (WHERE x.compte) AS premier,
+                 pg_catalog.min(x.le) FILTER (WHERE x.compte AND x.k <= v_fois) AS seuil,
+                 pg_catalog.min(x.le + v_absence) FILTER (WHERE NOT x.compte) AS suite
+            FROM (SELECT d.profile_id, d.le, d.le + v_absence <= p_maintenant AS compte,
+                         pg_catalog.row_number() OVER (PARTITION BY d.profile_id, d.le + v_absence <= p_maintenant ORDER BY d.le DESC) AS k
+                    FROM private.cours_departs(p_session, p_maintenant) d
+                   WHERE NOT d.volontaire AND coalesce(d.retour, 'infinity') >= d.le + v_absence
+                     AND d.le > GREATEST(v_s.started_at, p_maintenant - pg_catalog.make_interval(mins => v_fenetre))) x
            GROUP BY x.profile_id HAVING pg_catalog.count(*) >= v_fois) q
     JOIN public.profiles p ON p.id = q.profile_id
    WHERE NOT v_fini AND (p.id = v_tient OR p.id IN (SELECT a FROM private.acces_eleves_seance(p_session) a))
@@ -160,9 +212,18 @@ BEGIN
 
   -- Personne ne tient le cours : trois minutes pour qui n'est pas venu, trente secondes pour qui est sorti (reglages).
   IF v_commence AND NOT v_fini AND NOT v_present AND NOT v_direction_la THEN
-    v_echeance := v_personne_depuis
-      + CASE WHEN v_personne_depuis > v_s.started_at THEN v_sortie ELSE v_alerte END;
+    v_echeance := v_sans_personne
+      + CASE WHEN v_sans_personne > v_s.started_at THEN v_sortie ELSE v_alerte END;
   END IF;
+  -- L'enseignant qu'on remplace est encore dans la salle.
+  v_remplace_la := v_designe AND NOT v_present AND v_autre_la;
+  -- Le cours s'est fini plus tot : il a ete tenu, les eleves sont partis avec l'enseignant, la salle est vide. Ou bien
+  -- l'enseignant a touche « Quitter », ou bien la moitie du cours etait passee ; sinon c'est peut-etre une coupure.
+  v_tot := coalesce(v_commence AND NOT v_present AND NOT v_autre_la AND NOT v_direction_la AND v_presents = 0
+    AND NOT (v_designe AND NOT v_entre) AND v_parti_le > v_s.started_at AND v_vides_depuis <= v_parti_le + v_alerte
+    AND (v_parti_le >= v_s.started_at + (v_s.ended_at - v_s.started_at) / 2 OR EXISTS (
+          SELECT 1 FROM private.cours_departs(p_session, p_maintenant) d
+           WHERE d.le = v_parti_le AND d.volontaire)), false);
   v_pris := CASE WHEN v_designe AND NOT v_entre AND NOT v_proposer THEN 'enseignant_designe'
                  WHEN v_recherche THEN 'remplacant_cherche' END;
   v_vides_depuis := GREATEST(v_s.started_at, v_vides_depuis);
@@ -170,14 +231,20 @@ BEGIN
   v_pb := CASE
     WHEN v_fini THEN CASE WHEN (v_present OR v_presents > 0) AND p_maintenant >= v_s.ended_at + v_sortie THEN
       pg_catalog.jsonb_build_object('code', 'depassement', 'rang', 1, 'depuis', v_s.ended_at) END
+    WHEN v_tot THEN NULL
+    WHEN v_echeance <= p_maintenant AND v_remplace_la THEN pg_catalog.jsonb_build_object(
+      'code', 'remplacant_attendu', 'rang', 5, 'depuis', v_sans_personne, 'pris_en_main', v_pris,
+      'geste', CASE WHEN v_pris IS NULL AND v_remplacer THEN 'remplacer' END,
+      'personnes', pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('id', v_tient, 'nom', private.cours_nom(v_tient),
+        'prenom', nullif(pg_catalog.btrim(v_p.first_name), ''), 'genre', v_p.gender, 'qui', 'enseignant')))
     WHEN v_echeance <= p_maintenant AND v_presents > 0 THEN pg_catalog.jsonb_build_object(
-      'code', 'eleves_seuls', 'rang', 6, 'depuis', v_personne_depuis, 'pris_en_main', v_pris,
+      'code', 'eleves_seuls', 'rang', 6, 'depuis', v_sans_personne, 'pris_en_main', v_pris,
       'geste', CASE WHEN v_pris IS NULL AND v_remplacer THEN 'remplacer' END,
       'personnes', (SELECT pg_catalog.jsonb_agg((x - ARRAY['etat', 'depuis', 'motif', 'prevenu']) || '{"qui":"eleve"}'::jsonb)
                       FROM pg_catalog.jsonb_array_elements(v_eleves) x WHERE x ->> 'etat' = 'present'))
     -- Aucun eleve ne viendra (absence annoncee, acces coupe, classe vide) : personne n'a besoin d'un enseignant.
     WHEN v_echeance <= p_maintenant AND private.seance_sans_eleve(p_session) IS NULL THEN pg_catalog.jsonb_build_object(
-      'code', 'enseignant_absent', 'rang', 5, 'depuis', v_personne_depuis, 'pris_en_main', v_pris,
+      'code', 'enseignant_absent', 'rang', 5, 'depuis', v_sans_personne, 'pris_en_main', v_pris,
       'geste', CASE WHEN v_pris IS NULL AND v_remplacer THEN 'remplacer' END,
       'personnes', pg_catalog.jsonb_build_array(pg_catalog.jsonb_build_object('id', v_tient, 'nom', private.cours_nom(v_tient),
         'prenom', nullif(pg_catalog.btrim(v_p.first_name), ''), 'genre', v_p.gender, 'qui', 'enseignant')))
@@ -201,7 +268,7 @@ BEGIN
 
   -- Le prochain instant ou la seule marche de l'heure change cette lecture : l'ecran relit a cet instant, pas avant.
   SELECT pg_catalog.min(i) INTO v_prochain FROM pg_catalog.unnest(ARRAY[
-      v_s.started_at, v_s.ended_at, v_s.ended_at + v_sortie, v_echeance, v_va_fin,
+      v_s.started_at, v_s.ended_at, v_s.ended_at + v_sortie, v_echeance, v_va_fin, v_va_suite,
       CASE WHEN v_commence AND NOT v_present THEN v_s.started_at + v_non_tenue END,
       CASE WHEN v_designe AND NOT v_entre THEN GREATEST(v_r.cree_le, v_s.started_at) + v_entree END,
       CASE WHEN v_commence AND v_presents = 0 AND v_attendus > 0 THEN v_vides_depuis + v_alerte END,
@@ -222,7 +289,8 @@ BEGIN
       'sorti_le', CASE WHEN NOT v_present THEN v_c.fermee_le END,
       'moi', v_tient = auth.uid()),
     'titulaire', pg_catalog.jsonb_build_object('id', v_s.teacher_id, 'nom', private.cours_nom(v_s.teacher_id)),
-    'personne_depuis', v_personne_depuis,
+    'personne_depuis', v_personne_depuis, 'sans_personne_depuis', v_sans_personne,
+    'termine_tot_le', CASE WHEN v_tot THEN v_parti_le END,
     'eleves', v_eleves, 'eleves_presents', v_presents,
     'direction', v_direction,
     'recherche', v_recherche,

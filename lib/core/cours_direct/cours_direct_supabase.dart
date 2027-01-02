@@ -1,4 +1,4 @@
-// « Cours en direct » servi par Supabase : `cours_en_direct`,
+// « Cours en direct » servi par Supabase : `cours_en_ce_moment`,
 // `enseignants_pour_cours`, `confier_cours`, `donner_ce_cours`,
 // `reporter_cours_en_direct` (migration 20261227100000), puis la fonction
 // `salle-gestes` (`suivre_decision`), qui fait sortir de la salle celui qui
@@ -36,6 +36,7 @@ ProblemeDuCours? _probleme(Object? v) {
   if (v is! Map) return null;
   final CodeProbleme? code = switch (v['code']) {
     'eleves_seuls' => CodeProbleme.elevesSeuls,
+    'remplacant_attendu' => CodeProbleme.remplacantAttendu,
     'enseignant_absent' => CodeProbleme.enseignantAbsent,
     'eleve_bloque' => CodeProbleme.eleveBloque,
     'va_et_vient' => CodeProbleme.vaEtVient,
@@ -86,7 +87,7 @@ CauseCommune? _cause(Object? v) {
       : (salles: salles, depuis: depuis);
 }
 
-/// Une ligne de `cours_en_direct`. Pure, pour les tests. [recuLe] : l'heure de
+/// Une ligne de `cours_en_ce_moment`. Pure, pour les tests. [recuLe] : l'heure de
 /// l'appareil a la reception.
 CoursDirect coursDirectJson(Map<String, dynamic> m, {DateTime? recuLe}) {
   final Map<dynamic, dynamic> tenu = m['tenu_par'] as Map<dynamic, dynamic>;
@@ -108,7 +109,8 @@ CoursDirect coursDirectJson(Map<String, dynamic> m, {DateTime? recuLe}) {
     parMoi: tenu['moi'] == true,
     depuis: _instant(tenu['depuis']),
     titulaire: _personne(m['titulaire']),
-    personneDepuis: _instant(m['personne_depuis']),
+    personneDepuis: _instant(m['sans_personne_depuis']),
+    termineTotLe: _instant(m['termine_tot_le']),
     eleves: <EleveDuCours>[
       for (final Object? e in m['eleves'] as List<dynamic>? ?? const [])
         if (e is Map)
@@ -254,7 +256,7 @@ class CoursDirectSupabase implements PortCoursDirect {
 
   @override
   Future<List<CoursDirect>> lire({String? classeId, String? seanceId}) async {
-    final Object? r = await _appeler('cours_en_direct', <String, dynamic>{
+    final Object? r = await _appeler('cours_en_ce_moment', <String, dynamic>{
       'p_classe': classeId,
       'p_session': seanceId,
     });

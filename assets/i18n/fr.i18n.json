@@ -24829,7 +24829,9 @@
         "vaEtVient": "Entre et sort",
         "sansEleve": "Aucun élève depuis {n} min",
         "depasse": "Heure dépassée",
-        "tenu": "En cours"
+        "tenu": "En cours",
+        "releve": "Relève attendue",
+        "termine": "Terminé"
       },
       "phrase": {
         "sorti": "{nom} a quitté la salle à {heure}.",
@@ -24843,7 +24845,9 @@
         "attendus": "Nous attendons {noms}.",
         "depasse": "L'heure de fin est passée depuis {n} min et la salle est encore occupée.",
         "prevenu": "Nous avons appelé {nom}, qui n'est pas encore dans la salle.",
-        "tient": "{nom} fait cours."
+        "tient": "{nom} fait cours.",
+        "releve": "{nom} prend la suite et n'est pas encore dans la salle. {autre} est toujours avec les élèves.",
+        "termine": "Le cours s'est terminé à {heure}, plus tôt que prévu."
       },
       "action": {
         "remplacer": "Remplacer",
@@ -24915,8 +24919,11 @@
         "aucunEleve": "Aucun élève",
         "ailleurs": "{ville}. {heure} {aVille}",
         "dernier": "{debut} et {fin}",
-        "plusDeFiltres": "Plus de filtres"
+        "plusDeFiltres": "Plus de filtres",
+        "seuls": "Élèves seuls",
+        "outils": "Autres actions sur les classes"
       },
+      "lu": "Hors ligne. Ces cours ont été lus à {heure}.",
       "presence": {
         "avec": "En classe avec {noms}",
         "enClasse": "En classe",

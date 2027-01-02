@@ -31,8 +31,6 @@ import 'package:rewayah_academy/core/widgets/status_pill.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
 import 'package:rewayah_academy/features/admin_classes/libelles_classes.dart'
     show nomDeClasse;
-import 'package:rewayah_academy/features/admin_classes/vues_classes.dart'
-    show CarteClasse;
 import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_eleves/libelles_eleves.dart'
     show libelleSignal;

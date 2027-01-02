@@ -1,6 +1,6 @@
 /// « En ce moment » : les cours qui se tiennent, ceux qui ont besoin de la
 /// direction d'abord, en grand ; les autres en petites cartes, cinquante sur un
-/// ecran d'ordinateur. Une seule source, `cours_en_direct`, et les memes phrases
+/// ecran d'ordinateur. Une seule source, `cours_en_ce_moment`, et les memes phrases
 /// que la carte et la salle.
 library;
 
@@ -172,7 +172,16 @@ class _EtatEnCeMoment extends ConsumerState<EnCeMoment> {
           ],
         ),
         if (enCours.isEmpty && bientot.isEmpty) const _Prochain(),
-        if (!ref.watch(tempsReelCoursProvider)) ...<Widget>[
+        // Hors ligne, les cours affiches sont ceux de la derniere lecture.
+        if ((ref.watch(horsLigneProvider).value ?? false) &&
+            tous.isNotEmpty) ...<Widget>[
+          Ecart.vXs,
+          TexteSansCoupure(
+            m.lu(heure: heureDuCours(tous.first.maintenant)),
+            key: EnCeMoment.cleCoupe,
+            style: doux,
+          ),
+        ] else if (!ref.watch(tempsReelCoursProvider)) ...<Widget>[
           Ecart.vXs,
           TexteSansCoupure(m.sansSignal, key: EnCeMoment.cleCoupe, style: doux),
         ],
@@ -251,7 +260,9 @@ class _EtatEnCeMoment extends ConsumerState<EnCeMoment> {
 
 /// « 17 min », ou l'heure de debut d'un cours a venir.
 String _temps(CoursDirect c) => LibellesGroupe.insecable(
-  c.commence
+  c.termineTotLe != null
+      ? t.coursDirect.moment.pastille.termine
+      : c.commence
       ? t.coursDirect.moment.min(n: '${c.minutesRestantes}')
       : heureDuCours(c.debut),
 );
@@ -389,11 +400,9 @@ class _Tuile extends StatelessWidget {
                 spacing: AppSpacing.xs,
                 children: <Widget>[
                   Expanded(
-                    child: Text(
+                    child: NomEntier(
                       cours.classe,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textes.labelLarge,
+                      style: textes.labelLarge ?? const TextStyle(),
                     ),
                   ),
                   Text(_temps(cours), style: doux),
