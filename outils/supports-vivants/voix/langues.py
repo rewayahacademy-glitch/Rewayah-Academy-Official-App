@@ -107,7 +107,7 @@ def lecons(W, l):
             f = f"{W}/{l}/choix/{cle(q, t)}"
             if not os.path.exists(f + ".wav"): print("  sans voix :", l, s, ton, i, t); continue
             assert not INTERDIT.search(t); y, _ = sf.read(f + ".wav", dtype="float32"); rep[i] = {"a": round(n / SR, 3), **mesurer(f"{W}/{l}", cle(q, t), t)}; suite += [y, vide]; n += len(y) + len(vide)
-        poids = m4a(np.concatenate(suite), f"{d}/{s}-{ton}.m4a", "40k"); tout.setdefault(s, {})[ton] = {"piste": {"fichier": f"voix/{l}/{s}-{ton}.m4a", "repliques": rep}, "poids": poids}; print(f"{l} {s}-{ton} : {len(rep)} phrases, {n / SR:.0f} s, {poids // 1024} Ko")
+        poids = m4a(np.concatenate(suite), f"{d}/{s}-{ton}.m4a", "36k"); tout.setdefault(s, {})[ton] = {"piste": {"fichier": f"voix/{l}/{s}-{ton}.m4a", "repliques": rep}, "poids": poids}; print(f"{l} {s}-{ton} : {len(rep)} phrases, {n / SR:.0f} s, {poids // 1024} Ko")
     ecris(f"{ICI}/../application/voix-{l}.json", tout, separators=(",", ":"))
 
 
