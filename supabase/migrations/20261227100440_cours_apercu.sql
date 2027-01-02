@@ -48,3 +48,13 @@ SELECT private.lot1_inserer('public.cours_en_direct(uuid,uuid)'::regprocedure,
   'THEN pg_catalog.jsonb_build_object(''salles'', c.salles, ''depuis'', c.depuis) END)
                || CASE WHEN p_session IS NULL THEN ''{}''::jsonb
                        ELSE pg_catalog.jsonb_build_object(''faits'', private.cours_faits(x.id)) END');
+
+-- La liste des enseignants nomme une personne par son dossier : chaque cours le porte, pour qu'une seule lecture dise qui
+-- est en classe devant tous les noms.
+SELECT private.lot1_inserer('private.cours_en_direct_json(uuid,timestamp with time zone)'::regprocedure,
+  '''moi'', v_tient = auth.uid()),
+    ''titulaire'', pg_catalog.jsonb_build_object(''id'', v_s.teacher_id,',
+  '''moi'', v_tient = auth.uid(),
+      ''dossier'', (SELECT k.id FROM public.candidatures k WHERE k.profile_id = v_tient AND k.type_code = ''enseignant'')),
+    ''titulaire'', pg_catalog.jsonb_build_object(''id'', v_s.teacher_id,
+      ''dossier'', (SELECT k.id FROM public.candidatures k WHERE k.profile_id = v_s.teacher_id AND k.type_code = ''enseignant''),');

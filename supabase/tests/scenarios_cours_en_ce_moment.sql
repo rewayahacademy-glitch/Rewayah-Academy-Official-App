@@ -173,6 +173,16 @@ SELECT pg_temp.vrai((SELECT count(*) FILTER (WHERE e ->> 'session_id' = pg_temp.
     AND count(*) FILTER (WHERE e ->> 'session_id' = pg_temp.s(3)::text) = 0 FROM jsonb_array_elements(pg_temp.fait(pg_temp.d(), 'admin', 'public.cours_en_direct()')) e),
   'apres la fin : la salle occupee reste lue, la salle vide sort de la liste');
 
+-- ===== 5 bis. L'apercu (20261227100440) =====
+CREATE TEMP TABLE un AS SELECT pg_temp.fait(pg_temp.d(), 'admin', format('public.cours_en_direct(NULL, %L)', pg_temp.s(4))) -> 0 AS j;
+SELECT pg_temp.vrai((SELECT jsonb_array_length(j -> 'faits') = 5 AND (j #>> '{faits,0,nature}') = 'nomme' AND (j #>> '{faits,0,nom}') = 'Enseignant18'
+    AND (j #>> '{faits,1,nature}') = 'sortie' FROM un), 'un seul cours demande : ce qui s''est passe, le plus recent d''abord');
+SELECT pg_temp.vrai((SELECT j #>> '{eleves,0,foyer,id}' = pg_temp.x('f', 4, 1)::text AND j #>> '{eleves,0,fuseau}' = 'Europe/Paris'
+    AND j -> 'eleves' -> 0 ? 'age' AND j -> 'tenu_par' ? 'dossier' AND j -> 'titulaire' ? 'dossier' FROM un),
+  'chaque eleve porte sa famille, son age et sa ville ; chaque enseignant, son dossier');
+SELECT pg_temp.vrai(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(pg_temp.fait(pg_temp.d(), 'admin', 'public.cours_en_direct()')) e WHERE e ? 'faits'),
+  'la lecture de tous les cours ne porte pas ce qui s''est passe');
+
 -- ===== 6. Les lignes de classes =====
 SELECT pg_temp.vrai((SELECT l -> 'eleves' -> 0 ->> 'prenom' = 'Eleve1' AND jsonb_array_length(l -> 'eleves') = 2
     AND l #>> '{prochainCours,id}' = pg_temp.s(5)::text AND l ? 'prochainCours' AND l ? 'creeLe'
