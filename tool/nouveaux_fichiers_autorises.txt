@@ -300,3 +300,6 @@ lib/features/livres_classe/reponse_du_jeu.dart | SUPPORTS-TROIS-LANGUES (directe
 lib/core/livres_classe/partie_une_lettre.dart | SUPPORTS-TROIS-LANGUES (directeur, 02/01/2027 : « Je veux que tu complètes le jeu ») : les questions d'une lettre
 lib/core/livres_classe/traits_des_lettres.g.dart | SUPPORTS-TROIS-LANGUES (directeur, 02/01/2027 : « Je veux que tu complètes le jeu ») : l'ordre des traits, tiré de la police (outils/supports-classe/traits.py)
 lib/core/livres_classe/bouches_donnees.g.dart | SUPPORTS-TROIS-LANGUES (directeur, 02/01/2027 : « Je veux que tu complètes le jeu ») : la bouche de chaque lettre (outils/supports-classe/bouches.mjs)
+lib/core/livres_classe/voix_du_jeu_en.g.dart | SUPPORTS-CINQ-LANGUES (directeur, 02/01/2027 : « le user n'en a besoin que d'une ») : où est la voix de chaque phrase des jeux, en anglais, lu à la demande
+lib/core/livres_classe/voix_du_jeu_es.g.dart | SUPPORTS-CINQ-LANGUES (directeur, 02/01/2027 : « le user n'en a besoin que d'une ») : où est la voix de chaque phrase des jeux, en espagnol, lu à la demande
+lib/core/livres_classe/voix_du_jeu_pt.g.dart | SUPPORTS-CINQ-LANGUES (directeur, 02/01/2027 : « le user n'en a besoin que d'une ») : où est la voix de chaque phrase des jeux, en portugais, lu à la demande

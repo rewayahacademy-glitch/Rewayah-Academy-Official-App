@@ -2,7 +2,7 @@
 
 État : **en ligne** depuis le 26/12/2026, 12 h 42 (#1204). C'est la page que le directeur a gardée le 22/12/2026 (« Du cours à la maison ») : il touche « Écouter », le cheikh al-Minshâwî lit, chaque mot s'allume quand il le dit.
 
-**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant n'a écouté les 38 sourates d'un bout à l'autre ; les mots de la page sont en français seulement.
+**Ce qui n'est pas prouvé** : personne ne l'a essayée sur un vrai iPhone ni un vrai Android ; aucun enseignant n'a écouté les 38 sourates d'un bout à l'autre ; les mots de la page suivent la langue de l'application depuis le 02/01/2027 (cinq langues), relus par l'agent.
 
 Directeur, 26/12/2026 : « dans les maquettes j'avais validé des versions du Coran avec voix ». Pilote, le même jour : « reprendre la page qui marche déjà, telle quelle, servie comme fichiers de l'application […] sans la réécrire ».
 

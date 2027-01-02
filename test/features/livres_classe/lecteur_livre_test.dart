@@ -434,15 +434,14 @@ void main() {
     }
     expect(page, 89);
     // L'appel a la priere, le tachahhoud, la derniere assise, ce qu'on dit
-    // apres, la prosternation de recitation, avec leurs revisions, et les cinq
-    // prieres : dans le livre.
+    // apres, la prosternation de recitation, le qunut et l'istikhara, avec leurs
+    // revisions, et les cinq prieres : dans le livre.
     expect(sans, <int>[
       for (int n = 2; n <= 19; n++) n,
       for (int n = 39; n <= 43; n++) n,
       45,
       for (int n = 47; n <= 50; n++) n,
-      for (int n = 53; n <= 69; n++) n,
-      88,
+      for (int n = 53; n <= 88; n++) n,
     ]);
     expect(joues.toSet(), <String>{
       'Le livre',
@@ -461,8 +460,7 @@ void main() {
       'Le salut',
       'La pratique complète',
     });
-    // La pratique complete tient sur dix-huit pages.
-    expect(joues, hasLength(43));
+    expect(joues, hasLength(25));
     expect(tester.takeException(), isNull);
   });
 

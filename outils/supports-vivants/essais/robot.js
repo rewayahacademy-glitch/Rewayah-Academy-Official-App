@@ -51,7 +51,7 @@ const { chromium } = require("playwright");
     else if (s.tri >= 0) await F.locator("#mains .quais .choix").nth(s.tri).click({ timeout: 700 }).catch(() => {});
     else if (s.boutons.includes("Terminé") && s.passes === 3) await bouton("Terminé", 700);
     else if (s.boutons.some((x) => CHOIX.some((c) => c.test(x)))) {
-      let x = CHOIX.map((c) => s.boutons.find((y) => c.test(y))).find(Boolean); if (support === "lettres" && s.i === 3 && s.boutons.length === 2) x = s.boutons.find((y) => (vus++ ? /C'est juste/ : /trompé/).test(y)); if (support === "lettres" && s.i === 7 && s.boutons.length === 3) x = s.boutons[2];
+      let x = CHOIX.map((c) => s.boutons.find((y) => c.test(y))).find(Boolean); if (support === "lettres" && s.i === 3 && s.boutons.length === 2) x = s.boutons.find((y) => (vus++ ? /C'est juste/ : /trompé/).test(y)) ?? x; if (support === "lettres" && s.i === 7 && s.boutons.length === 3) x = s.boutons[2];
       if (x === "Terminer") { if (APPLI) { const g = await F.evaluate(() => localStorage.getItem("supports-vivants-memoire")); if (/paroles/.test(g ?? "")) { erreurs++; console.log("ERREUR : la page garde sur l'appareil", g); } } await bouton(x); await attend(0.4); break; } await bouton(x); await attend(0.2);
     } else if (support === "lettres" && s.i === 7 && s.boutons.length === 3) await F.locator(".compteurs .choix").nth(2).click({ timeout: 700 }).catch(() => {});
     else if (support === "lettres" && s.i === 3 && ton !== "enfant" && !s.g) { await glisse([[500, 260], [501, 260]], 1); await glisse([[500, 700], [501, 700]], 1); }

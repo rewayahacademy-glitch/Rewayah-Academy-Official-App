@@ -7731,8 +7731,8 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jouer : {jeu}'
 	String jouerDetail({required Object jeu}) => 'Jouer : ${jeu}';
 
-	/// fr: 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).'
-	String get creditVoix => 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS 1.6B (kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).';
+	/// fr: 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS (1.6B, Pocket ; kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).'
+	String get creditVoix => 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS (1.6B, Pocket ; kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).';
 
 	/// fr: 'Jouer avec Bilal et Khadija : {livre}'
 	String jouerLivre({required Object livre}) => 'Jouer avec Bilal et Khadija : ${livre}';

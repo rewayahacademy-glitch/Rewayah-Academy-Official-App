@@ -7,7 +7,7 @@
  *   langue   en, ar, es ou pt ; sinon le français (moteur/mots.ts)
  *   moment   le chapitre du livre qu'on lisait, tel que le livre l'écrit : la leçon s'ouvre à cette étape
  *
- * Bilal et Khadija parlent français (voix/dites.py : web/supports/voix/), et tout se lit aussi dans leurs bulles. Une voix fabriquée ne dit jamais le Coran,
+ * Bilal et Khadija parlent français, anglais, espagnol ou portugais (voix/dites.py, voix/langues.py : web/supports/voix/), et tout se lit aussi dans leurs bulles. Une voix fabriquée ne dit jamais le Coran,
  * sa traduction, une invocation, le nom d'Allah ni une parole de la prière : ces phrases se lisent en silence, et l'arabe est dit par un vrai lecteur, chez
  * qui le publie. Aucune voix n'est dans ce fichier. Rien ne sort de la page, et rien n'y reste : ni progression, ni nom. Ce qu'elle dit à l'application : entree.js.
  */

@@ -38,6 +38,13 @@ Un support a **deux visages et les mêmes étapes** : la **planche**, que l'ense
 | `moteur/ouverte.ts` | **Une leçon ouverte** : le cadrage, la barre des étapes, le son. La page privée et l'application s'en servent toutes les deux. |
 | `application/` | **Les pages que l'application sert** : un seul fichier par page, sans aucune voix dedans (`web/supports/`). Le Coran (`coran.ts`), les leçons jouées (`lecon.ts`, un petit fichier par leçon dans `lecons/`). |
 
+## Dans la langue de l'application (01/01 et 02/01/2027)
+
+- La leçon s'écrit une fois, en français. Les autres langues ont leurs phrases dans `langues/<langue>.json` : `dites` (ce que disent Bilal et Khadija), `ecran` (tout le reste ; `{}` tient la place d'un nombre ou d'un nom). Elles s'écrivent dans la langue, elles ne se traduisent pas.
+- `application/construire.mjs` s'arrête si une phrase dite manque, et écrit un petit fichier par page et par langue (`web/supports/langues/`) : la personne ne télécharge que le sien.
+- `moteur/mots.ts` pose ces phrases. Une phrase d'écran qui manque reste en français et se note : `LANGUE=es node essais/robot.js …` la refuse.
+- Les voix : `voix/langues.py` (anglais, espagnol, portugais). **Aucune voix fabriquée en arabe.** Une phrase française changée demande ses quatre phrases et ses trois voix.
+
 ## Les maquettes des pages intérieures (23/12/2026)
 
 `maquettes/pages.ts` dessine cinq pages (le Coran, les lettres, tout l'alphabet, les voyelles, une invocation) en trois propositions, claires et sombres. `moteur/ligne.ts` remplit une ligne d'un bord à

@@ -3943,7 +3943,7 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get jeu => 'Game';
 	@override String get montrerLeJeu => 'Show the game';
 	@override String jouerDetail({required Object jeu}) => 'Play: ${jeu}';
-	@override String get creditVoix => 'Voices in the lessons and games: Bilal and Khadija speak with Kyutai TTS 1.6B (kyutai.org, CC BY 4.0); the letter names are spoken by Rima Bitar (archive.org, CC0).';
+	@override String get creditVoix => 'Voices in the lessons and games: Bilal and Khadija speak with Kyutai TTS (1.6B, Pocket; kyutai.org, CC BY 4.0); the letter names are spoken by Rima Bitar (archive.org, CC0).';
 	@override String jouerLivre({required Object livre}) => 'Play with Bilal and Khadija: ${livre}';
 	@override String get ecouter => 'Listen';
 	@override String ecouterDetail({required Object livre}) => 'Listen and repeat: ${livre}';

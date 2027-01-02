@@ -71,7 +71,7 @@
     "jeu": "Juego",
     "montrerLeJeu": "Mostrar el juego",
     "jouerDetail": "Jugar: {jeu}",
-    "creditVoix": "Voces de las lecciones y de los juegos: Bilal y Khadija hablan con Kyutai TTS 1.6B (kyutai.org, CC BY 4.0); los nombres de las letras los dice Rima Bitar (archive.org, CC0).",
+    "creditVoix": "Voces de las lecciones y de los juegos: Bilal y Khadija hablan con Kyutai TTS (1.6B, Pocket; kyutai.org, CC BY 4.0); los nombres de las letras los dice Rima Bitar (archive.org, CC0).",
     "jouerLivre": "Jugar con Bilal y Khadija: {livre}",
     "ecouter": "Escuchar",
     "ecouterDetail": "Escuchar y repetir: {livre}",

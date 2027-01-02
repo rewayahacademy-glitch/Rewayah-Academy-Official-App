@@ -25269,7 +25269,7 @@
     "jeu": "Game",
     "montrerLeJeu": "Show the game",
     "jouerDetail": "Play: {jeu}",
-    "creditVoix": "Voices in the lessons and games: Bilal and Khadija speak with Kyutai TTS 1.6B (kyutai.org, CC BY 4.0); the letter names are spoken by Rima Bitar (archive.org, CC0).",
+    "creditVoix": "Voices in the lessons and games: Bilal and Khadija speak with Kyutai TTS (1.6B, Pocket; kyutai.org, CC BY 4.0); the letter names are spoken by Rima Bitar (archive.org, CC0).",
     "jouerLivre": "Play with Bilal and Khadija: {livre}",
     "ecouter": "Listen",
     "ecouterDetail": "Listen and repeat: {livre}",
