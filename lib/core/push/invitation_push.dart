@@ -164,6 +164,10 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
       // Compte sans push (enfant, compte en attente qui n'est pas candidat) :
       // rien a demander.
       if (!serveur.autorise) return;
+      if (forme == FormeInvitationPush.activer &&
+          await _reprendreApresPerte(navigateur, port, serveur.perduLe)) {
+        return;
+      }
       final List<MomentPush> enAttente = <MomentPush>[
         for (final MomentPush m in MomentPush.values)
           if ((m == MomentPush.premiereConnexion ||
@@ -189,6 +193,30 @@ class InvitationPush extends Notifier<EtatInvitationPush> {
       // Serveur injoignable : rien n'est retenu, on redemandera a la
       // prochaine ouverture.
       _verifiee = false;
+    }
+  }
+
+  /// L'appareil recevait, puis le service de push l'a retire sans que la
+  /// personne l'ait demande. Autorisation toujours donnee : il se reabonne
+  /// seul. Autorisation perdue : la question se repose, une fois par perte.
+  Future<bool> _reprendreApresPerte(
+    NavigateurPush navigateur,
+    PortPush port,
+    String? perduLe,
+  ) async {
+    final String? memoire = lireMemoireAppareil(cleMemoirePerte);
+    if (perduLe == null || memoire == perduLe || memoire == pertesIgnorees) {
+      return false;
+    }
+    final String cle = await port.clePublique();
+    try {
+      await activerPush(navigateur, port, cle, renouveler: true);
+      ref.invalidate(reglagesPushProvider);
+      return true;
+    } on ActivationRefusee {
+      oublierInvitationsPush();
+      ecrireMemoireAppareil(cleMemoirePerte, perduLe);
+      return false;
     }
   }
 

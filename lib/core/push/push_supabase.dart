@@ -118,5 +118,6 @@ ReglagesPushServeur reglagesPushJson(Object? brut) {
     categories: categories,
     candidat: brut['candidat'] == true,
     moments: moments,
+    perduLe: brut['perduLe'] is String ? brut['perduLe'] as String : null,
   );
 }

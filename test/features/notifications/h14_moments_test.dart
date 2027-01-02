@@ -106,6 +106,7 @@ class FauxServeur implements PortPush {
   Set<MomentPush> moments;
   bool echec;
   bool inscrit = false;
+  String? perduLe;
   int lectures = 0;
   int clesLues = 0;
   Completer<void>? attenteInscription;
@@ -122,6 +123,7 @@ class FauxServeur implements PortPush {
         for (final CategoriePush c in CategoriePush.values) c: true,
       },
       moments: moments,
+      perduLe: inscrit ? null : perduLe,
     );
   }
 
@@ -274,6 +276,50 @@ Future<ProviderContainer> _monterFenetre(
 
 void main() {
   setUp(oublierInvitationsPush);
+  setUp(() => effacerMemoireAppareil(cleMemoirePerte));
+
+  group('PUSH-PERDU : un appareil retire par le service de push', () {
+    setUp(() => ecrireMemoireAppareil(cleMemoireInvitationPush, 'activer'));
+
+    test('autorisation toujours donnee : il se reabonne seul, sans rien '
+        'demander', () async {
+      final FauxNavigateur nav = FauxNavigateur(EtatAppareilPush.inactif);
+      final FauxServeur serveur = FauxServeur()..perduLe = '2027-01-01';
+      final EtatInvitationPush e = await _verifier(nav, serveur);
+      expect(nav.journal, <String>['renouveler']);
+      expect(serveur.inscrit, isTrue);
+      expect(e.visible, isFalse);
+    });
+
+    test('autorisation perdue : la question se repose, une fois par '
+        'perte', () async {
+      final FauxNavigateur nav = FauxNavigateur(
+        EtatAppareilPush.inactif,
+        refus: RefusActivation.ignore,
+      );
+      final FauxServeur serveur = FauxServeur()..perduLe = '2027-01-01';
+      final ProviderContainer c = _conteneur(nav, serveur);
+      final InvitationPush i = c.read(invitationPushProvider.notifier);
+      await i.verifier();
+      expect(c.read(invitationPushProvider).visible, isTrue);
+      i.plusTard();
+      expect((await _verifier(nav, serveur)).visible, isFalse);
+      serveur.perduLe = '2027-02-01';
+      expect((await _verifier(nav, serveur)).visible, isTrue);
+    });
+
+    test('coupe par la personne sur cet appareil : jamais reabonne '
+        'seul', () async {
+      final FauxNavigateur nav = FauxNavigateur(EtatAppareilPush.actif);
+      final FauxServeur serveur = FauxServeur();
+      await desactiverPush(nav, serveur);
+      serveur.perduLe = '2027-01-01';
+      nav.journal.clear();
+      expect((await _verifier(nav, serveur)).visible, isFalse);
+      expect(nav.journal, isEmpty);
+    });
+  });
+
   tearDown(() async => LocaleSettings.setLocale(AppLocale.fr));
 
   group('H14 : les moments de la demande', () {

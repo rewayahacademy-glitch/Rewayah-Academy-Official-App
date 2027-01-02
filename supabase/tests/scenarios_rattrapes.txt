@@ -365,3 +365,4 @@ isole scenarios_nomme_pendant_le_cours.sql
 isole scenarios_cours_donne_paie_plein.sql
 isole scenarios_changer_de_classe.sql
 isole scenarios_une_famille_a_paye.sql
+isole scenarios_push_perdu.sql

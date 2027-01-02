@@ -28,7 +28,7 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | La direction entre dans toutes les salles, remplace pendant le cours | Projet, « Ouvrir toutes les salles » | #1239 | Peut repartir de `main` : `402200` et `402300` sont en ligne |
 | Absence annoncée, côté famille et élève | Projet, « Simplifier l'application » | #1235 | Écrit et essayé, `402500` à installer **avant** la fusion |
 | Changer un élève de classe, à un autre horaire | Projet, « Simplifier l'application » | PR après la fusion de #1235 | Écrit et essayé, `402600` |
-| La direction apprend qu'une famille a payé ; avis sur le téléphone des familles | Projet, « Simplifier l'application » | même PR | `402700` écrite et essayée |
+| La direction apprend qu'une famille a payé ; avis sur le téléphone des familles | Projet, « Simplifier l'application » | même PR | `402700` et `402800` écrites et essayées |
 | Déplacer un élève d'une classe à l'autre depuis la classe | Projet, « Simplifier l'application » | à ouvrir | Après #1235 |
 | Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Même PR que l'absence côté famille |
 | Téléphone qui ne répond plus en salle ; relire les cours du 2 janvier | Projet, « Tester les séances » | #1241 | Brouillon ; relecture ce soir à 23 h 30 UTC |
@@ -44,6 +44,7 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
 | `20261226402500` | Absence annoncée : la famille et l'élève (#1235) | Écrite, essayée, pas installée |
 | `20261226402600` | Changer un élève de classe, à un autre horaire | Écrite, essayée, pas installée |
 | `20261226402700` | La direction apprend qu'une famille a payé | Écrite, essayée, pas installée |
+| `20261226402800` | Un téléphone perdu par le service de push se réabonne | Écrite, essayée, pas installée |
 | `20261226402600` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
 
 ## Mots entre sessions
