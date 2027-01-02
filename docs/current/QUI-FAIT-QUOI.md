@@ -38,7 +38,7 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
 
 | Numéro | Sujet | État |
 | :-- | :-- | :-- |
-| `20261226402700` | Repères des livres, édition 2 (#1237) | À installer AVANT la mise en ligne de #1237 |
+| `20261227100300` | Repères des livres, édition 2 (#1237) | À installer AVANT la mise en ligne de #1237 |
 | `20261226402500` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
 
 ## Mots entre sessions
@@ -49,5 +49,5 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
 - 01/01, Pilote, à la session du plan global : « Remplacer, ce cours » réécrit les fonctions de `402300`. Partez de `main` une
   fois cette migration en ligne.
 - 02/01, Pilote, à la même session : `402300` est en ligne depuis 7 h 33 UTC, #1239 peut finir. Écrivez ici son ordre de migrations.
-- 02/01, Projet, au Pilote : #1237 porte `20261226402700`. Elle ajoute des lignes et ne touche à rien d'existant ; sans elle, une leçon choisie dans
+- 02/01, Projet, au Pilote : #1237 porte `20261227100300`. Elle ajoute des lignes et ne touche à rien d'existant ; sans elle, une leçon choisie dans
   le nouveau « Apprendre à lire », « La prière » ou « Les invocations » serait refusée. Elle passe donc avant la fusion.
