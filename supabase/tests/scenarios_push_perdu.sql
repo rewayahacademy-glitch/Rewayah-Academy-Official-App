@@ -1,4 +1,4 @@
--- PUSH-PERDU (02/01/2027), migration 20261226402800 : le serveur dit quand le dernier appareil a ete perdu.
+-- PUSH-PERDU (02/01/2027), migration 20261226403100 : le serveur dit quand le dernier appareil a ete perdu.
 \set ON_ERROR_STOP 1
 \o /dev/null
 BEGIN;
