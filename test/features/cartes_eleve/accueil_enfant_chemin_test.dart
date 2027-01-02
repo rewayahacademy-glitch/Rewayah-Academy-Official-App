@@ -1,6 +1,6 @@
 // L'accueil de l'enfant avec son chemin : au telephone, le cours, le chemin,
-// puis le Coran ; des qu'il y a deux colonnes, le cours et le Coran a gauche, le
-// chemin a droite. Vingt minutes avant le cours, sa salle s'ouvre et la carte
+// puis le Coran ; des qu'il y a deux colonnes, le cours a gauche, le chemin et le
+// Coran a droite. Vingt minutes avant le cours, sa salle s'ouvre et la carte
 // porte « Rejoindre » : elle est plus haute, et tout y tient aussi. L'essai fixe
 // l'heure : il dit la meme chose a toute heure du jour ou on le lance. Prenoms
 // inventes. Les images s'ecrivent avec CAPTURE_DIR.
@@ -89,15 +89,15 @@ void main() {
       } else {
         expect(cours.right, lessThan(chemin.left));
         expect(chemin.top, lessThan(cours.top));
-        expect(coran.right, lessThan(chemin.left));
+        expect(coran.left, greaterThan(cours.right));
+        expect(coran.top, greaterThan(chemin.bottom));
       }
       final Finder rejoindre = find.widgetWithText(
         ActionPrincipale,
         t.eleve.accueil.rejoindre,
       );
       expect(rejoindre, salleOuverte ? findsOneWidget : findsNothing);
-      // Le Coran suit le cours : aucune carte a moitie vide. La salle ouverte,
-      // la carte finit par « Rejoindre ».
+      // La salle ouverte, « Rejoindre » est dans la carte du cours.
       final Rect bouton = salleOuverte ? tester.getRect(rejoindre) : cours;
       if (salleOuverte) {
         expect(cours.bottom, lessThan(bouton.top));
@@ -105,8 +105,7 @@ void main() {
         expect(bouton.right, lessThan(l < 600 ? l : chemin.left));
         expect(bouton.height, greaterThanOrEqualTo(48));
       }
-      expect(coran.top, greaterThan(bouton.bottom));
-      if (l >= 600) expect(coran.top - bouton.bottom, lessThan(150));
+      if (l < 600) expect(coran.top, greaterThan(bouton.bottom));
       // Aucun mot coupe.
       for (final RenderParagraph p in tester.renderObjectList<RenderParagraph>(
         find.descendant(

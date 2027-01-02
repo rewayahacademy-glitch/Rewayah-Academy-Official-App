@@ -383,6 +383,9 @@ const List<String> racinesDesContextes = <String>[
 String? contexteDe(String chemin) {
   final int fin = chemin.indexOf(RegExp('[?#]'));
   final String page = fin == -1 ? chemin : chemin.substring(0, fin);
+  // Partage : la direction qui a donne le cours ecrit son point sans quitter
+  // son bureau.
+  if (Routes.estPointSeance(page)) return null;
   for (final String racine in racinesDesContextes) {
     if (page == racine || page.startsWith('$racine/')) return racine;
   }

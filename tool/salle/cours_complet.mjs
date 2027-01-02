@@ -88,29 +88,7 @@ const corrigerNoms = () => sql(`update public.profiles set first_name = case rol
   where first_name ~ '^E2E (Direction|Parent)'`);
 const TEL = { telephone: true };
 
-await scene('direction', async (c, personne) => {
-  const ens = await personne('enseignant', COMPTES.enseignant);
-  const eleve = await personne('eleve', c.eleves[0].courriel, TEL);
-  await entrer(ens); await entrer(eleve); await ouvrirMicro(ens); await ouvrirMicro(eleve);
-  const t0 = new Date().toISOString();
-  sql(`delete from auth.mfa_factors where user_id = (select id from auth.users where email = '${COMPTES.direction}')`);
-  const dir = await personne('direction', COMPTES.direction);
-  await dir.page.goto(`${APP}/tc/observation/${c.seance}`); await attendre(7000); await activerSemantique(dir.page);
-  dire(`  direction, avant d'entrer : ${(await lu(dir)).slice(0, 700)}`); await photo(dir, 'direction-choix');
-  const choix = await appuyer(dir, /Rejoindre la classe/, { delai: 8000, role: 'radio' });
-  const ok = await appuyer(dir, /^Entrer$/, { delai: 8000, pause: 9000 });
-  dire(`  choix : ${choix} ; entrer : ${ok}`);
-  const sub = await jusqua(dir, /La classe vous voit/, 20);
-  verifier("l'ecran de la direction dit qu'on la voit", sub !== null && !/sans être vu/.test(await lu(dir, 80)), (await lu(dir)).slice(0, 500));
-  for (const p of [ens, eleve, dir]) { dire(`  ${p.nom} lit : ${(await lu(p)).slice(0, 600)}`); await photo(p, 'direction-dedans'); }
-  verifier("l'eleve voit la direction", /#Ra_staff|Direction/.test(await lu(eleve, 80)));
-  await ouvrirMicro(dir);
-  verifier("l'eleve entend toujours", await recoit(eleve) > 3000);
-  await appuyer(dir, /^Quitter/, { delai: 5000, pause: 2500 }); await appuyer(dir, /^Quitter/, { delai: 2500, pause: 3000 });
-  await attendre(4000);
-  verifier("l'eleve ne voit plus la direction", !/#Ra_staff/.test(await lu(eleve, 80)));
-  verifier("ni l'eleve ni l'enseignant n'ont ete coupes", bouge(c.eleves[0].id, t0) === '0/0' && bouge(c.prof, t0) === '0/0', `eleve ${bouge(c.eleves[0].id, t0)}, enseignant ${bouge(c.prof, t0)} (sorties/entrees)`);
-});
+// La direction en salle : voir direction_en_direct.mjs.
 
 await scene('recharge', async (c, personne) => {
   const eleve = await personne('eleve', c.eleves[0].courriel, TEL);

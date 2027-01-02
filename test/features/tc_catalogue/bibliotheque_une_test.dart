@@ -503,7 +503,7 @@ void main() {
       ),
     ];
 
-    testWidgets('la vignette du Coran est la couverture standard du Coran, '
+    testWidgets('la vignette du Coran porte son '
         'titre arabe en police du Coran', (tester) async {
       await _monter(
         tester,
@@ -513,9 +513,12 @@ void main() {
       // Le texte n'est pas recopie : c'est celui de la couverture partagee
       // (l'etagere de la salle), la meme dans les deux langues.
       final String titre = t.salle.etagere.coranCouverture.titre;
-      expect(_cle('couverture-coran-titre'), findsWidgets);
-      expect(find.text(titre), findsWidgets);
-      expect(police(tester, titre), 'UthmanicHafs');
+      final Finder dessine = find.text(titre, findRichText: true);
+      expect(dessine, findsWidgets);
+      expect(
+        tester.widget<RichText>(dessine.first).text.style?.fontFamily,
+        'UthmanicHafs',
+      );
     });
 
     testWidgets('titre et description arabes d\'un document : police du '

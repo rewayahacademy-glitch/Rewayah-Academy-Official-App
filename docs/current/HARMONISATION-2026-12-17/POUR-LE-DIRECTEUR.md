@@ -1,8 +1,26 @@
 # Pour le directeur : où en est l'application
 
 Page écrite pour vous, en mots simples. Les détails techniques sont dans les autres pages de ce dossier ; elles
-servent aux agents, pas à vous. Mise à jour : 23 décembre 2026. Dans la partie 1, les
+servent aux agents, pas à vous. Mise à jour : 1er janvier 2027. Dans la partie 1, les
 heures écrites avant le 19 décembre au soir sont celles de Paris, deux heures de moins que votre téléphone.
+
+---
+
+## 0 ter. Le 1er janvier 2027 : vous rejoignez toutes les salles
+
+**Prêt, pas encore en ligne.** Quand un cours se tient, une carte « Cours en direct » apparaît sur votre accueil, sur la page de
+la classe et dans le planning. Elle dit qui tient le cours, qui est là, et quel élève est resté dehors et pourquoi.
+
+- **Rejoindre** : un appui, et vous êtes dans la salle sous le nom « Direction », micro et caméra fermés. Votre arrivée ne
+  change rien au cours.
+- **Remplacer l'enseignant** : pour ce cours, pour les prochains, ou les deux, même quand l'enseignant est déjà là. Il lit qui
+  le remplace et que sa classe reste la sienne. Son temps est payé. Vous pouvez lui rendre le cours.
+- **Je donne ce cours** : quand personne ne tient la classe, vous la prenez vous-même.
+
+**Une règle change dans le guide des enseignants.** Vous pouvez rejoindre, visible, le cours d'une enseignante. « Regarder sans
+être vu » reste réservé à une femme dans ce cas.
+
+**À essayer :** sur une classe d'essai, jamais pendant un vrai cours, rejoignez la salle puis remplacez l'enseignant.
 
 ---
 

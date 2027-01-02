@@ -277,7 +277,9 @@ Nous préférons vous le dire avant, pas après.
 
 **Elle mesure votre connexion pendant le cours** : bonne, faible ou perdue. Elle ne garde ni le son ni l'image. Le jour où une famille se plaint d'un cours, l'académie sait d'où venait le problème, et vous n'êtes pas accusé à tort.
 
-**Une visite de contrôle peut avoir lieu, sans prévenir.** Un membre de la direction entre dans la salle. Vous ne le voyez pas, et il n'a ni micro ni caméra. Quand une enseignante donne son cours, la visite est toujours faite par une femme de l'équipe, jamais par un homme. Le visiteur regarde une chose : est-ce que l'enseignant travaille vraiment avec ses élèves ?
+**La direction peut rejoindre votre salle pendant un cours.** Elle apparaît alors sous le nom « Direction » : vous la voyez, vos élèves aussi. Elle peut vous aider, parler à la classe ou, si votre connexion ne tient pas, confier ce cours à un collègue. Votre classe reste la vôtre, et votre temps est compté.
+
+**Une visite de contrôle peut aussi avoir lieu, sans prévenir.** Ce visiteur, vous ne le voyez pas, et il n'a ni micro ni caméra. Quand une enseignante donne son cours, cette visite est toujours faite par une femme de l'équipe, jamais par un homme. Le visiteur regarde une chose : est-ce que l'enseignant travaille vraiment avec ses élèves ?
 
 **Vous ne pouvez pas donner deux cours en même temps.** Le visiteur le voit. Et si vous quittez la salle plus de 30 secondes pendant votre cours, l'application vous en sort et prévient la direction.
 

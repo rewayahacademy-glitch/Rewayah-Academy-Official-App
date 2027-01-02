@@ -234,7 +234,7 @@ Deno.test('le delai passe sans l\'enseignant : le serveur ferme les micros des e
   assertEquals(
     deciderSalle({
       maintenantMs: T + DELAI,
-      participants: [eleve('a'), eleve('b', false), tuteur, direction],
+      participants: [eleve('a'), eleve('b', false), tuteur],
       marque: { depuis: T },
       seance: seance(30),
     }),
@@ -296,11 +296,26 @@ Deno.test('avant le cours, les eleves qui attendent (micro deja ferme) ne change
   )
 })
 
-Deno.test('la direction entree en visible n\'est pas l\'enseignant : les micros ferment quand meme', () => {
+// Directeur, 01/01/2027 : la direction entre parler aux eleves que leur
+// enseignant a laisses ; elle est l'adulte que l'on voit dans la salle.
+Deno.test('la direction visible garde les micros ouverts et leve l\'echeance', () => {
   assertEquals(
     deciderSalle({
       maintenantMs: T + DELAI,
       participants: [direction, eleve('a')],
+      marque: { depuis: T },
+      seance: seance(30),
+    }),
+    { action: 'lever_echeance' },
+  )
+})
+
+Deno.test('une visite invisible de la direction ne garde aucun micro ouvert', () => {
+  const invisible: ParticipantVu = { identity: 'direction-x', metadata: JSON.stringify({ role: 'admin_masked' }) }
+  assertEquals(
+    deciderSalle({
+      maintenantMs: T + DELAI,
+      participants: [invisible, eleve('a')],
       marque: { depuis: T },
       seance: seance(30),
     }),

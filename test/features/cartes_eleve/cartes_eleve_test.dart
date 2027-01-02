@@ -17,6 +17,7 @@ import 'package:rewayah_academy/core/salle_attente/port_salle_attente.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/couvertures_livres.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
 import 'package:rewayah_academy/core/tc_groupe/port_groupes.dart';
@@ -27,6 +28,7 @@ import 'package:rewayah_academy/core/tc_horloge/session_clock_vm.dart';
 import 'package:rewayah_academy/core/tc_outils/intention_pedagogique.dart';
 import 'package:rewayah_academy/core/tc_parcours/libelles_parcours.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
+import 'package:rewayah_academy/core/widgets/image_livre.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/core/widgets/texte_tout_lire.dart';
 import 'package:rewayah_academy/features/acces_finance/acces_finance.dart';
@@ -199,6 +201,17 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byKey(EnTeteRendezVous.heureKey), findsOneWidget);
         expect(find.text(t.cartesEleve.page(page: 602)), findsOneWidget);
+        // La couverture du 23/12, jamais l'ancienne (02/01/2027).
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey<String>('rendez-vous-reprise')),
+            matching: find.byWidgetPredicate(
+              (Widget w) =>
+                  w is ImageLivre && w.livre == CouvertureLivre.moushaf,
+            ),
+          ),
+          findsOneWidget,
+        );
         expect(find.byKey(CarteChemin.cleCarte), findsOneWidget);
         expect(find.text(t.cartesEleve.validees(n: 9)), findsOneWidget);
         // Le travail deja dans la carte ne se redit pas plus bas.

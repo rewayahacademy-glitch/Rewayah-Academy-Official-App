@@ -28,6 +28,8 @@ const Map<String, int> _domaines = <String, int>{
   'pointSeance': 50,
   'cahierEleve': 32,
   'lecon': 24,
+  // La direction dans les cours en direct (01/01/2027).
+  'coursDirect': 92,
   // Trois mots de presence de moins (24/12) : la phrase commune les remplace.
   'historiqueSeances': 14,
   // DOCUMENTS : la carte de membre.
@@ -71,7 +73,8 @@ const Map<String, int> _domaines = <String, int>{
   'eleveConnexion': 70,
   // `eleve.suivi` est retire avec la liste de « Ma classe » : ses cours se
   // lisent dans `historique.mois`.
-  'eleve': 45,
+  // L'accueil de l'enfant lit les phrases de `cartesEleve` (01/01/2027).
+  'eleve': 35,
   'presence': 20,
   'priere': 10,
   // L'avant-salle, de T-20 a T-5.
@@ -321,7 +324,6 @@ const Set<String> _latins = <String>{
   // La couverture du Coran est toujours en arabe, quelle que soit la langue de
   // l'interface.
   'salle.etagere.coranCouverture.titre',
-  'salle.etagere.coranCouverture.edition',
   // Raison sociale et adresse du siege : noms propres, gardes en latin.
   'juridique.coord.societe',
   'juridique.coord.adresse',

@@ -51,7 +51,7 @@ import '../salle_seance/relais_salle.dart';
 import 'fin_seance_salle.dart';
 import 'pilote_fin_seance.dart';
 import 'synchro_salle.dart';
-import 'vue_salle.dart' show estStaff;
+import 'vue_salle.dart' show estDirection, estStaff;
 
 /// La synchronisation et la Dynamique chrono d'une seance, le temps de
 /// l'appel.
@@ -658,4 +658,6 @@ SeanceVivante? seanceTenue(
 /// direction ([estStaff]) arrive sous [designationStaff] quand elle est
 /// branchee, jamais sous son nom.
 String nomArrivant(ParticipantSalle p, String? designationStaff) =>
-    designationStaff != null && estStaff(p.role) ? designationStaff : p.nom;
+    estDirection(p)
+    ? t.coursDirect.direction
+    : designationStaff != null && estStaff(p.role) ? designationStaff : p.nom;

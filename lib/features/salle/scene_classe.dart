@@ -629,7 +629,7 @@ class _CadreParticipantEtat extends ConsumerState<_CadreParticipant> {
       coin: widget.coin,
       detache: widget.detache,
       // RA-STAFF : la direction est montree par l'icone de l'academie.
-      staff: estStaff(p.role),
+      staff: estStaff(p.role) || estDirection(p),
     );
   }
 }

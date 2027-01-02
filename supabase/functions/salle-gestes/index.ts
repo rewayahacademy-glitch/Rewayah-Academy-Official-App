@@ -35,6 +35,12 @@
 // journalise le geste et enregistre la sortie. Ensuite seulement, l'API
 // serveur LiveKit coupe la piste ou retire le participant.
 //
+//   suivre_decision { session_id } -> { applique }   (direction seulement, 01/01/2027)
+//
+// La direction vient de confier le cours (`confier_cours`, `donner_ce_cours`) :
+// l'enseignant qui le tenait sort de la salle. La fonction ne recoit aucun nom :
+// la base dit a qui le cours est confie, la salle dit qui est encore la.
+//
 // La readmission d'un eleve sorti ne passe pas ici : elle n'a rien a faire
 // chez LiveKit (`readmettre_eleve_salle`, appelee par l'application).
 
@@ -51,12 +57,15 @@ import {
   videoConfiguree,
 } from '../_shared/livekit.ts'
 import { ROLE_QUI_CONDUIT } from '../_shared/publication_differee.ts'
+import { seanceDeLaSalle, suivreLaDecision } from '../_shared/seance_salle.ts'
 
 const GESTES: readonly GesteSalle[] = ['couper_micro', 'couper_camera', 'faire_sortir']
 
 /// GESTES-POINTEUR : les deux gestes de la recitation.
 const FAIRE_RECITER = 'faire_reciter'
 const TERMINER_RECITATION = 'terminer_recitation'
+/// COURS EN DIRECT : la salle suit ce que la direction vient de decider.
+const SUIVRE_DECISION = 'suivre_decision'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 Deno.serve(async (requete: Request) => {
@@ -83,6 +92,26 @@ Deno.serve(async (requete: Request) => {
   let eleve = String(corps.eleve_id ?? '').trim()
   const demande = String(corps.geste ?? '').trim()
   const recitation = demande === FAIRE_RECITER || demande === TERMINER_RECITATION
+
+  if (demande === SUIVRE_DECISION) {
+    if (!UUID.test(seance)) return refus('demande incomplete')
+    const service = clientService()
+    const { data: profil, error: illisible } = await service.from('profiles')
+      .select('role, account_status, deleted_at').eq('id', compte.id).maybeSingle()
+    if (illisible) return refus('salle momentanement indisponible', 500)
+    if (profil?.role !== 'admin' || profil.account_status !== 'active' || profil.deleted_at !== null) {
+      return refus('geste refuse', 403)
+    }
+    try {
+      const { route } = await seanceDeLaSalle(service, { seanceId: seance })
+      // Aucune salle ouverte : personne a faire sortir.
+      const sortis = route ? await suivreLaDecision(service, seance, route) : []
+      return json({ applique: sortis.length > 0 })
+    } catch (e) {
+      console.error('decision de la direction non appliquee', { seance, erreur: (e as Error).message })
+      return refus('serveur video indisponible', 502)
+    }
+  }
 
   if (demande === TERMINER_RECITATION && !eleve && UUID.test(seance)) {
     // L'application de l'enseignant ne sait plus qui recite (page rechargee) :

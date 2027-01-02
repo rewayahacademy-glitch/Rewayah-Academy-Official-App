@@ -32,7 +32,7 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/presence/service_presence.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
 import '../../core/video/video_session_provider.dart';
-import 'vue_salle.dart' show RoleSalle, estStaff;
+import 'vue_salle.dart' show RoleSalle, estDirection, estStaff;
 
 /// Une personne connue de la seance.
 /// [nom] peut porter un titre, [prenom] jamais.
@@ -165,6 +165,7 @@ class AnnuaireSeance {
           titre: t.tc.groupe.enseignant.sayyida,
           prenom: prenom,
         ),
+        TitreEnseignant.direction => t.coursDirect.direction,
         null => prenom,
       };
 
@@ -180,6 +181,12 @@ class AnnuaireSeance {
   /// (« #Ra_staff », decision du pilote du 14/11 : aucun prenom). `null` :
   /// la designation n'est pas encore branchee, rien ne change.
   ParticipantSalle nommer(ParticipantSalle p, {String? designationStaff}) {
+    // COURS EN DIRECT (directeur, 01/01/2027) : dans un cours, la direction
+    // porte « Direction », qu'elle soit entree ou qu'elle le donne elle-meme.
+    if (estDirection(p)) {
+      final String nom = t.coursDirect.direction;
+      return p.nomme(nom: nom, prenom: nom);
+    }
     final String? staff = designationStaff;
     if (staff != null && estStaff(p.role)) {
       return p.nomme(nom: staff);

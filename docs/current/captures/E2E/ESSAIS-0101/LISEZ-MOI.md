@@ -2,7 +2,7 @@
 
 - `eleve-avant-enseignant.png` : l'élève entré le premier (`tool/salle/avant_enseignant.mjs`).
 - `retour-60s_eleve.png` : l'enseignant sorti depuis 60 s (`tool/salle/cours_complet.mjs retour`).
-- `direction-dedans_direction.png` : la direction entrée visible (`tool/salle/cours_complet.mjs direction`).
+- `direction-dedans_direction.png` : la direction entrée visible (`tool/salle/cours_complet.mjs direction`). Dépassé le 02/01 : l'entrée visible passe désormais par « Cours en direct » (#1239).
 
 | Mesure (`tool/salle/renegociation.mjs --tardif --tours=2`) | Avant | Après |
 | :-- | :-- | :-- |

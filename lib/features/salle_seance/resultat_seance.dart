@@ -357,7 +357,7 @@ class FinSeanceEnseignant extends StatelessWidget {
         child: vue.voitRail(gabarit) && naviguer != null
             ? NavShell(
                 destinations: destinationsPour(
-                  role: AppRole.teacher,
+                  role: _parDirection(vue) ? AppRole.admin : AppRole.teacher,
                   mode: InterfaceMode.standard,
                 ),
                 indexActif: null,
@@ -374,11 +374,24 @@ class FinSeanceEnseignant extends StatelessWidget {
 
 /// Ce que l'ecran de fin dit a l'enseignant : le point a ecrire, ou, si la
 /// seance n'est plus la sienne, qu'il n'y a rien a ecrire.
-String _phraseFin(VueSeance vue) => (vue.fin?.cahierACompleter ?? true)
-    ? ((vue.fin?.coursFini ?? true)
-          ? t.salle.fin.enseignant.phrase
-          : t.salle.fin.enseignant.phraseAvantLaFin)
-    : t.salle.fin.enseignant.phraseSansEleve;
+String _phraseFin(VueSeance vue) {
+  if (!(vue.fin?.cahierACompleter ?? true)) {
+    return t.salle.fin.enseignant.phraseSansEleve;
+  }
+  final bool fini = vue.fin?.coursFini ?? true;
+  if (_parDirection(vue)) {
+    return fini ? t.coursDirect.salle.finPoint : t.coursDirect.salle.finAvant;
+  }
+  return fini
+      ? t.salle.fin.enseignant.phrase
+      : t.salle.fin.enseignant.phraseAvantLaFin;
+}
+
+bool _parDirection(VueSeance vue) => vue.fin?.parDirection ?? false;
+
+String _libelleRevenir(VueSeance vue) => _parDirection(vue)
+    ? t.salle.retourAccueil
+    : t.salle.fin.enseignant.revenirJournee;
 
 class _CorpsFin extends StatelessWidget {
   const _CorpsFin({
@@ -489,7 +502,7 @@ class _CorpsFin extends StatelessWidget {
         if (revenir != null) ...<Widget>[
           Ecart.vMd,
           ActionPrincipale(
-            libelle: t.salle.fin.enseignant.revenirJournee,
+            libelle: _libelleRevenir(vue),
             onPress: revenir,
             niveau: NiveauAction.secondaire,
           ),
@@ -595,7 +608,7 @@ class _CorpsFin extends StatelessWidget {
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: LienFleche(
-                        libelle: t.salle.fin.enseignant.revenirJournee,
+                        libelle: _libelleRevenir(vue),
                         onPress: revenir,
                         alignerEnFin: true,
                       ),

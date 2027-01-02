@@ -21,7 +21,6 @@ import '../../core/tc_observation/disponibilite_observation.dart';
 import '../../core/tc_observation/echec_observation.dart';
 import '../../core/tc_observation/guardian_session_visit.dart';
 import '../../core/tc_observation/libelles_observation.dart';
-import '../../core/tc_observation/mode_entree_admin.dart';
 import '../../core/tc_observation/moteur_visite_observation.dart';
 import '../../core/tc_observation/vue_budget_observation.dart';
 import '../../core/theme/app_delais.dart';
@@ -97,8 +96,6 @@ class EntreeObservationPage extends ConsumerStatefulWidget {
 }
 
 class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
-  ModeEntreeAdmin? _mode;
-
   /// Vrai quand la verification d'entree par le serveur tarde.
   bool _connexionProlongee = false;
   Timer? _minuteurConnexion;
@@ -181,7 +178,41 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
               .interrompre(),
         );
       }
+      if (etat == EtatSalle.retire && _enSalle) unawaited(_retiree());
     });
+  }
+
+  /// Vrai quand une enseignante donne maintenant ce cours : la visite sans etre
+  /// vu d'un homme de la direction est finie.
+  bool _visiteTerminee = false;
+
+  /// Le serveur a sorti cette personne de la salle. La direction lit pourquoi :
+  /// une nouvelle demande d'entree, qu'il refuse avec sa raison. Aucun jeton
+  /// rendu n'est employe. Le parent, dont le temps est compte, suit son budget.
+  Future<void> _retiree() async {
+    if (ref.read(sessionProvider).observeEnFamille) return;
+    final MoteurVisiteObservation visite = ref.read(
+      moteurVisiteObservationProvider(widget.seanceId),
+    );
+    try {
+      await ref.read(serviceVideoProvider).acces(widget.seanceId);
+    } on EchecSalle catch (echec) {
+      if (_finirSiHorsRegle(echec, visite)) return;
+    } on Object catch (erreur) {
+      journalDev('motif de la sortie illisible : $erreur');
+    }
+    if (mounted) await visite.interrompre();
+  }
+
+  /// Le refus dit que la regle n'autorise plus cette visite : elle se clot, et
+  /// la page le dit.
+  bool _finirSiHorsRegle(EchecSalle echec, MoteurVisiteObservation visite) {
+    if (!mounted || echec.detail?.motif != MotifServeurSalle.visiteTerminee) {
+      return false;
+    }
+    setState(() => _visiteTerminee = true);
+    unawaited(visite.sortir());
+    return true;
   }
 
   @override
@@ -296,6 +327,12 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
         PhaseVisite.horsVisite => _choix(options),
         PhaseVisite.demande => _choix(options, enCours: true),
         PhaseVisite.enVisite => _panneau(etat),
+        PhaseVisite.terminee when _visiteTerminee => EmptyState(
+          message: t.coursDirect.salle.visiteTitre,
+          invitation: t.coursDirect.salle.visiteDetail,
+          icone: AppIcons.pause,
+          registre: RegistreVide.subi,
+        ),
         PhaseVisite.terminee => EmptyState(
           message: libelleFinVisite(etat.fin ?? FinDeVisite.sortieVolontaire),
           invitation: etat.sortieConfirmee
@@ -1026,7 +1063,6 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
       videoIndisponible: _salleIndisponible,
       // La direction regarde sans etre vue, sans quota de parent.
       parent: ref.read(sessionProvider).observeEnFamille,
-      visible: _mode == ModeEntreeAdmin.rejoindreLaClasse,
     );
   }
 
@@ -1067,9 +1103,7 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
   /// les capacites ne sont pas celles de l'observation, et il vaut mieux ne pas
   /// entrer que d'entrer autrement qu'en observateur.
   Future<void> _rejoindreSalle(OptionsEntreeObservation options) async {
-    final RoleObservateur? role = options.roleDemande(
-      _mode ?? _modeParDefaut(options),
-    );
+    final RoleObservateur? role = options.role;
     if (role == null || _enSalle || _entreeSalleEnCours) {
       return;
     }
@@ -1083,6 +1117,12 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     } on EchecSalle catch (echec) {
       journalDev('jeton video d\'observation refuse : ${echec.motif}');
       _poserEchecSalle();
+      if (mounted) {
+        _finirSiHorsRegle(
+          echec,
+          ref.read(moteurVisiteObservationProvider(widget.seanceId)),
+        );
+      }
       return;
     }
 
@@ -1190,8 +1230,6 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
   Widget _choix(OptionsEntreeObservation options, {bool enCours = false}) =>
       ChoixEntreeObservation(
         options: options,
-        modeRetenu: _mode ?? _modeParDefaut(options),
-        onMode: (ModeEntreeAdmin mode) => setState(() => _mode = mode),
         onEntrer: () => _entrer(options),
         enCours: enCours,
       );
@@ -1215,20 +1253,17 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     );
   }
 
-  /// Le mode retenu par defaut, quand un choix est propose.
-  static ModeEntreeAdmin? _modeParDefaut(OptionsEntreeObservation options) =>
-      options.choisitSonMode ? options.modes.first : null;
-
   void _entrer(OptionsEntreeObservation options) {
-    final RoleObservateur? role = options.roleDemande(
-      _mode ?? _modeParDefaut(options),
-    );
+    final RoleObservateur? role = options.role;
     if (role == null) {
       return;
     }
     // Une nouvelle demande efface l'echec de la precedente : sans cela, un
     // tuteur qui reessaye lirait encore le mot d'un echec deja passe.
-    setState(() => _salleIndisponible = false);
+    setState(() {
+      _salleIndisponible = false;
+      _visiteTerminee = false;
+    });
     final MoteurVisiteObservation moteur = ref.read(
       moteurVisiteObservationProvider(widget.seanceId),
     );

@@ -21,6 +21,7 @@ import {
   WebhookReceiver,
 } from 'npm:livekit-server-sdk@2.15.1'
 import {
+  anciensEnseignants,
   type DroitsPublication,
   droitsEnVigueur,
   elevesAFermerPourPause,
@@ -64,6 +65,8 @@ export interface AutorisationVideo {
   provider: Fournisseur
   identity: string
   role: string
+  /// La direction, entree visible ou donnant elle-meme le cours (01/01/2027).
+  direction?: boolean
   ttl_seconds: number
   capabilities: {
     can_publish: boolean
@@ -152,7 +155,7 @@ export async function signerJeton(a: AutorisationVideo, differe = false): Promis
     ttl: a.ttl_seconds,
     // Le role voyage en metadonnee : la salle en a besoin pour placer
     // l'enseignant au centre sans redemander la base a chaque rendu.
-    metadata: metadonneesDuJeton(a.role, a.capabilities),
+    metadata: metadonneesDuJeton(a.role, a.capabilities, a.direction === true),
   })
   const publie = a.capabilities.can_publish && !differe
 
@@ -290,6 +293,42 @@ export async function appliquerGeste(route: RouteGeste, geste: GesteSalle): Prom
     await service.mutePublishedTrack(route.room_name, route.identity, piste.sid, true)
   }
   return pistes.length > 0
+}
+
+/// Fait sortir une personne de la salle, en un temps borne. Rend `false` quand
+/// elle n'y est plus : ce n'est pas une erreur.
+export async function sortirDeLaSalle(route: RouteGeste): Promise<boolean> {
+  try {
+    await borne(
+      serviceSalle(route).removeParticipant(route.room_name, route.identity),
+      'sortie d une visite hors regle',
+    )
+    return true
+  } catch (e) {
+    if (introuvable(e)) return false
+    throw e
+  }
+}
+
+/// COURS EN DIRECT (directeur, 01/01/2027) : la direction a confie ce cours a
+/// [enseignant]. Celui qui le tenait avant sort de la salle ; lui seul, et
+/// seulement s'il y est encore. Rend les identites sorties.
+export async function sortirAnciensEnseignants(
+  route: RouteSalle,
+  enseignant: string,
+): Promise<string[]> {
+  const service = serviceSalle(route)
+  const sortis: string[] = []
+  const participants = (await participantsDe(service, route.room_name)).map(vu)
+  for (const identite of anciensEnseignants(participants, enseignant)) {
+    try {
+      await borne(service.removeParticipant(route.room_name, identite), 'sortie de l enseignant remplace')
+      sortis.push(identite)
+    } catch (e) {
+      if (!introuvable(e)) throw e
+    }
+  }
+  return sortis
 }
 
 // ---------------------------------------------------------------------------
