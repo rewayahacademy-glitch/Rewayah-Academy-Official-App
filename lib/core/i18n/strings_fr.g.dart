@@ -7674,8 +7674,8 @@ class Traductions$livresClasse$fr {
 	/// fr: 'À dire par l'enseignant'
 	String get aDireTitre => 'À dire par l\'enseignant';
 
-	/// fr: 'La classe ne voit pas cette feuille à l'écran. Un enseignant doit encore la relire.'
-	String get aDireStatut => 'La classe ne voit pas cette feuille à l\'écran. Un enseignant doit encore la relire.';
+	/// fr: 'La classe ne voit pas cette feuille à l'écran.'
+	String get aDireStatut => 'La classe ne voit pas cette feuille à l\'écran.';
 
 	/// fr: 'Rien de particulier à dire sur cette page.'
 	String get aDireRien => 'Rien de particulier à dire sur cette page.';

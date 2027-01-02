@@ -4,12 +4,14 @@
  * **Une page se met en place une seule fois, en français ; les autres langues écrivent leurs phrases dans les mêmes places.** La page 12 est donc la page 12 pour tous, le mot du Coran, la ligne et le dessin sont au même endroit :
  * en salle, l'enseignant montre du doigt, chacun voit le même point, et chacun lit dans sa langue. Une phrase trop longue pour sa place rétrécit un peu ; au-delà, les programmes s'arrêtent.
  *
- * Les phrases viennent d'outils/supports-classe/mots-en.json et mots-ar.json (l'anglais des livres dessinés, d'illustres.json et des structures) : chacune est rangée sous la phrase française qui tient la même place. Elles sont écrites
+ * Les phrases viennent d'outils/supports-classe/mots-en.json, mots-ar.json, mots-es.json et mots-pt.json (l'anglais des livres dessinés, d'illustres.json et des structures) : chacune est rangée sous la phrase française qui tient la même place. Elles sont écrites
  * dans leur langue, pas traduites (directeur, 23/12/2026). Une phrase qui manque arrête tout : aucune page n'est à moitié en français. « » : la page n'écrit rien à cette place (un nom arabe y est déjà).
  *
  * En arabe, tout ce qui se lit d'un côté à l'autre se retourne : le titre passe à droite, la puce aussi. Ce qui se montre ne bouge pas : les dessins, les lignes, les mots du Coran.
  */
-export type Parle = "fr" | "en" | "ar";
+export type Parle = "fr" | "en" | "ar" | "es" | "pt";
+/** Toutes les langues des livres, et leur nom dans la langue. Une langue de plus s'ajoute ici, et dans les phrases. */
+export const PARLEES: [Parle, string][] = [["fr", "Français"], ["en", "English"], ["ar", "العربية"], ["es", "Español"], ["pt", "Português"]];
 /** Les phrases d'une langue : celles de tous les livres (`commun`), puis celles d'un livre. */
 export type Mots = Record<string, Record<string, string>>;
 let parle: Parle = "fr", livre = "", mots: Mots = {}, noms: Record<string, string> = {};
@@ -25,26 +27,26 @@ export const air = (v: number) => (arabe() ? v : 0);
 
 /** « 7 versets » : en arabe, le mot change avec le nombre. */
 const compte = (n: number, [un, deux, peu, beaucoup]: [string, string, string, string]) => (n === 1 ? un : n === 2 ? deux : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${peu}` : `${n} ${beaucoup}`);
-const versets = (n: number) => (arabe() ? compte(n, ["آيَةٌ وَاحِدَةٌ", "آيَتَانِ", "آيَاتٍ", "آيَةً"]) : `${n} verse${n > 1 ? "s" : ""}`);
+const versets = (n: number) => (arabe() ? compte(n, ["آيَةٌ وَاحِدَةٌ", "آيَتَانِ", "آيَاتٍ", "آيَةً"]) : `${n} ${selon("verse", "", "versículo", "versículo")}${n > 1 ? "s" : ""}`);
 type Regle = [RegExp, (m: string[]) => string];
-const en = (e: string, a: string) => (arabe() ? a : e);
+const selon = (e: string, a: string, s: string, p: string) => (({ en: e, ar: a, es: s, pt: p }) as Record<string, string>)[parle];
 /** Les mots qui portent un numéro : ils ne s'écrivent qu'ici, pour toutes les pages. */
 const REGLES: Regle[] = [
-  [/^Leçon (\d+), la suite$/, ([n]) => en(`Lesson ${n}, continued`, `تَتِمَّةُ الدَّرْسِ ${n}`)], [/^Révision (\d+), la suite$/, ([n]) => en(`Review ${n}, continued`, `تَتِمَّةُ الْمُرَاجَعَةِ ${n}`)],
-  [/^Leçon (\d+)$/, ([n]) => en(`Lesson ${n}`, `الدَّرْسُ ${n}`)], [/^Révision (\d+)$/, ([n]) => en(`Review ${n}`, `الْمُرَاجَعَةُ ${n}`)], [/^Texte (\d+)$/, ([n]) => en(`Text ${n}`, `النَّصُّ ${n}`)],
-  [/^Chapitre (\d+)$/, ([n]) => en(`Chapter ${n}`, `الْبَابُ ${n}`)], [/^Chapitre (\d+) : (.+)$/, ([n, x]) => `${en(`Chapter ${n}`, `الْبَابُ ${n}`)}: ${dire(x)}`],
-  [/^Partie (\d+)$/, ([n]) => en(`Part ${n}`, `الْقِسْمُ ${n}`)], [/^Partie (\d+) : (.+)$/, ([n, x]) => `${en(`Part ${n}`, `الْقِسْمُ ${n}`)}: ${dire(x)}`],
-  [/^Texte à lire : (.+)$/, ([x]) => `${en("A text to read", "نَصٌّ لِلْقِرَاءَةِ")}: ${dire(x)}`],
-  [/^ligne (\d+)$/, ([n]) => en(`line ${n}`, `السَّطْرُ ${n}`)], [/^lignes (\d+) à (\d+)$/, ([a, b]) => en(`lines ${a} to ${b}`, `السُّطُورُ مِنْ ${a} إِلَى ${b}`)], [/^page (\d+)$/, ([n]) => en(`page ${n}`, `صَفْحَةُ ${n}`)],
+  [/^Leçon (\d+), la suite$/, ([n]) => selon(`Lesson ${n}, continued`, `تَتِمَّةُ الدَّرْسِ ${n}`, `Lección ${n}, continuación`, `Lição ${n}, continuação`)], [/^Révision (\d+), la suite$/, ([n]) => selon(`Review ${n}, continued`, `تَتِمَّةُ الْمُرَاجَعَةِ ${n}`, `Repaso ${n}, continuación`, `Revisão ${n}, continuação`)],
+  [/^Leçon (\d+)$/, ([n]) => selon(`Lesson ${n}`, `الدَّرْسُ ${n}`, `Lección ${n}`, `Lição ${n}`)], [/^Révision (\d+)$/, ([n]) => selon(`Review ${n}`, `الْمُرَاجَعَةُ ${n}`, `Repaso ${n}`, `Revisão ${n}`)], [/^Texte (\d+)$/, ([n]) => selon(`Text ${n}`, `النَّصُّ ${n}`, `Texto ${n}`, `Texto ${n}`)],
+  [/^Chapitre (\d+)$/, ([n]) => selon(`Chapter ${n}`, `الْبَابُ ${n}`, `Capítulo ${n}`, `Capítulo ${n}`)], [/^Chapitre (\d+) : (.+)$/, ([n, x]) => `${selon(`Chapter ${n}`, `الْبَابُ ${n}`, `Capítulo ${n}`, `Capítulo ${n}`)}: ${dire(x)}`],
+  [/^Partie (\d+)$/, ([n]) => selon(`Part ${n}`, `الْقِسْمُ ${n}`, `Parte ${n}`, `Parte ${n}`)], [/^Partie (\d+) : (.+)$/, ([n, x]) => `${selon(`Part ${n}`, `الْقِسْمُ ${n}`, `Parte ${n}`, `Parte ${n}`)}: ${dire(x)}`],
+  [/^Texte à lire : (.+)$/, ([x]) => `${selon("A text to read", "نَصٌّ لِلْقِرَاءَةِ", "Un texto para leer", "Um texto para ler")}: ${dire(x)}`],
+  [/^ligne (\d+)$/, ([n]) => selon(`line ${n}`, `السَّطْرُ ${n}`, `línea ${n}`, `linha ${n}`)], [/^lignes (\d+) à (\d+)$/, ([a, b]) => selon(`lines ${a} to ${b}`, `السُّطُورُ مِنْ ${a} إِلَى ${b}`, `líneas ${a} a ${b}`, `linhas ${a} a ${b}`)], [/^page (\d+)$/, ([n]) => selon(`page ${n}`, `صَفْحَةُ ${n}`, `página ${n}`, `página ${n}`)],
   [/^(\d+) versets?$/, ([n]) => versets(Number(n))],
 ];
 /** Un nom de sourate, et ses versets : « An-Nâs », « Al-Kahf 2 à 4 ». */
-const nommee = (s: string) => { const m = s.match(/^(.+?)(?: (\d+)(?:( à | et )(\d+))?)?$/)!, nom = noms[m[1]]; if (!nom) return null; return m[2] ? `${nom} ${m[2]}${m[4] ? `${m[3] === " à " ? en(" to ", " إِلَى ") : en(" and ", " وَ")}${m[4]}` : ""}` : nom; };
+const nommee = (s: string) => { const m = s.match(/^(.+?)(?: (\d+)(?:( à | et )(\d+))?)?$/)!, nom = noms[m[1]]; if (!nom) return null; return m[2] ? `${nom} ${m[2]}${m[4] ? `${m[3] === " à " ? selon(" to ", " إِلَى ", " a ", " a ") : selon(" and ", " وَ", " y ", " e ")}${m[4]}` : ""}` : nom; };
 const nette = (s: string) => s.replace(/\u00a0/g, " ").trim();
 /** La phrase de la page, dans la langue de la personne. */
 export const dire = (s: string): string => {
   if (!autre()) return s; const x = nette(s), su = mots[livre]?.[x] ?? mots.commun?.[x]; if (su !== undefined) return su;
-  if (/^[A-F]$/.test(x)) return arabe() ? "أبجدهو"[x.charCodeAt(0) - 65] : x; if (!/[a-zà-ÿœ]/i.test(x)) return s; // un nombre, un signe, un mot arabe : le même partout
+  if (/^[A-G]$/.test(x)) return arabe() ? "أبجدهوز"[x.charCodeAt(0) - 65] : x; if (!/[a-zà-ÿœ]/i.test(x)) return s; // un nombre, un signe, un mot arabe : le même partout
   for (const [r, f] of REGLES) { const m = x.match(r); if (m) return f(m.slice(1)); }
   const nom = nommee(x); if (nom) return nom; if (x.includes(" · ")) return x.split(" · ").map(dire).filter(Boolean).join(" · ");
   const L = x.split(", "); if (L.length > 1) { const N = L.map(nommee); if (N.every(Boolean)) return N.join(arabe() ? "، " : ", "); }

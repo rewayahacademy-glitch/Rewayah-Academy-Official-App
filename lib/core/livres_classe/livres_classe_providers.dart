@@ -11,10 +11,10 @@ import '../livres/moteur_livres.dart';
 import '../livres/ressource_livre.dart';
 import '../theme/polices_differees.dart';
 import 'catalogue_classe.g.dart';
-import 'catalogue_langues.g.dart';
 import 'feuille_enseignant.dart';
 import 'feuille_enseignant_donnees.g.dart';
 import 'livre_lu.dart';
+import 'mots_des_livres.dart';
 
 /// La langue dans laquelle les supports s'affichent : celle de l'application.
 /// Elle change en meme temps qu'elle ; les pages ouvertes se relisent alors.
@@ -30,9 +30,11 @@ final Provider<String> langueDesSupportsProvider = Provider<String>((Ref ref) {
 
 /// Le fichier [nom] dans [langue]. Le francais garde son nom : c'est celui
 /// qu'une place gardee et la page d'une classe retiennent, pour tout le monde.
+/// C'est aussi le francais tant que la langue n'est pas chargee
+/// ([chargerMotsDesLivres]).
 RessourceLivre ressourceDuLivre(String nom, String langue) {
   final RessourceLivre francais = fichiersLivresClasse[nom]!.ressource!;
-  return switch (fichiersAutresLangues['$nom-$langue']) {
+  return switch (motsDesLivres(langue)?.fichiers[nom]) {
     null => francais,
     (final String empreinte, final int taille) => RessourceLivre(
       id: '${francais.id}-$langue',
@@ -58,6 +60,9 @@ final FutureProviderFamily<LivreLu, String>
 livreLuProvider = FutureProvider.family<LivreLu, String>(
   (Ref ref, String nom) async {
     final String langue = ref.watch(langueDesSupportsProvider);
+    if (langue != 'fr' && motsDesLivres(langue) == null) {
+      await chargerMotsDesLivres(langue);
+    }
     final RessourceLivre r = ressourceDuLivre(nom, langue);
     final ChargeurLivres chargeur = ref.watch(chargeurLivresProvider);
     Uint8List octets;

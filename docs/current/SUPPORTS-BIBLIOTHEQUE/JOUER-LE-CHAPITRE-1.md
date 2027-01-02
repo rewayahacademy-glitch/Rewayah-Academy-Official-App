@@ -2,7 +2,7 @@
 
 Directeur, 31/12/2026 : « une vraie stratégie de jeu ; on ne va pas rendre tout le livre un jeu, juste l'apprentissage du début ; carte blanche » ; « aucun jeu n'embarque la voix des deux personnages, tout est muet ».
 
-**Ce qui n'est pas prouvé** : personne n'y a joué sur un vrai iPhone, un vrai iPad ni un vrai Android ; aucun enseignant n'a relu les phrases ; **personne n'a écouté les voix une par une** : un second programme a relu ce qu'elles disent, pas comment elles le disent.
+**Ce qui n'est pas prouvé** : personne n'y a joué sur un vrai iPhone, un vrai iPad ni un vrai Android ; les phrases ont été relues par l'agent le 02/01/2027, pas par un enseignant ; **personne n'a écouté les voix une par une** : un second programme a relu ce qu'elles disent, pas comment elles le disent.
 
 ## La règle, en trois lignes
 

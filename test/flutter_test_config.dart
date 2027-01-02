@@ -16,6 +16,7 @@ import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/livres/ressource_livre.dart';
+import 'package:rewayah_academy/core/livres_classe/mots_des_livres.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -72,6 +73,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   for (final (String cle, Future<void> Function() charger)
       in morceauxDifferesApplication) {
     await PageDifferee.precharger(cle, charger);
+  }
+  // Les noms des livres dans chaque langue, charges a la demande dans
+  // l'application (`chargerLaLangue`).
+  for (final String langue in autresLanguesDesLivres) {
+    await chargerMotsDesLivres(langue);
   }
   await testMain();
 }

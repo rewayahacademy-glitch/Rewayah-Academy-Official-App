@@ -11,7 +11,7 @@ import { icone } from "./icones";
 import { Endroit, Lu, nomUnite, pageCoran, pageIllustree, pageLue, Rappel, seule } from "./feuilles";
 import { GARDES, pageDeGarde } from "./garde";
 import { feuilles, HAUT, Illustres, imageDe, Livre3 } from "./illustre";
-import { dire, manquantes, Mots, Parle, parler, serrees } from "./langue";
+import { dire, manquantes, Mots, Parle, PARLEES, parler, serrees } from "./langue";
 import { portrait } from "../supports/classe/figures";
 import { retenir, retenu } from "./memoire";
 import { ajouterPoints, Boite, ecrit, lettreRonde } from "./scene";
@@ -145,10 +145,10 @@ const DIT: Record<Livre3, string> = {
   invocations: "Une parole par page, avec un petit dessin qui dit quand. Dix-neuf paroles courtes, chacune avec sa source.",
 };
 export const poserClasse = (el_: HTMLElement, C: Classe, coran: Sourate[]) => {
-  const M = retenu<{ genre?: string; age?: Age; i?: number; femme?: boolean; langue?: Parle }>("classe", {}), L = new Livre(C, coran); if (LIVRES.some(([g]) => g === M.genre)) L.genre = M.genre as Livre["genre"]; L.femme = !!M.femme; if (M.langue === "en" || M.langue === "ar") L.langue = M.langue; if (M.age && M.age in C.tailles) L.age = M.age; L.i = Math.max(-1, Math.min(L.total - 1, M.i ?? -1));
+  const M = retenu<{ genre?: string; age?: Age; i?: number; femme?: boolean; langue?: Parle }>("classe", {}), L = new Livre(C, coran); if (LIVRES.some(([g]) => g === M.genre)) L.genre = M.genre as Livre["genre"]; L.femme = !!M.femme; if (PARLEES.some(([l]) => l === M.langue)) L.langue = M.langue!; if (M.age && M.age in C.tailles) L.age = M.age; L.i = Math.max(-1, Math.min(L.total - 1, M.i ?? -1));
   const choix = (nom: string, X: [string, string][], pris: () => string, a: (v: string) => void) => { const z = el("div", "tons"); z.setAttribute("role", "group"); z.setAttribute("aria-label", nom); const B = X.map(([v, t]) => { const b = bouton("", null, t, () => { a(v); peindre(); }); z.append(b); return [v, b] as const; }); return { z, peindre: () => B.forEach(([v, b]) => b.setAttribute("aria-pressed", String(v === pris()))) }; };
   const genre = choix("Le livre", LIVRES, () => L.genre, (v) => { if (v === L.genre) return; L.genre = v as Livre["genre"]; L.i = -1; });
-  const qui = el("div", "qui-c"), version = choix("Le dessin", [["", "Garçon"], ["f", "Fille"]], () => (L.femme ? "f" : ""), (v) => { L.femme = v === "f"; }), lire = el("div", "tons"), lecture = bouton("", null, "Lecture et sens", () => { L.lecture[L.age] = !L.lecture[L.age]; peindre(); }); lire.append(lecture); const langue = choix("La langue des phrases", [["fr", "Français"], ["en", "English"], ["ar", "العربية"]], () => L.langue, (v) => { L.langue = v as Parle; }); langue.z.querySelectorAll("button").forEach((b, i) => b.setAttribute("lang", ["fr", "en", "ar"][i])); qui.append(version.z, lire, langue.z); genre.z.classList.add("livres-c");
+  const qui = el("div", "qui-c"), version = choix("Le dessin", [["", "Garçon"], ["f", "Fille"]], () => (L.femme ? "f" : ""), (v) => { L.femme = v === "f"; }), lire = el("div", "tons"), lecture = bouton("", null, "Lecture et sens", () => { L.lecture[L.age] = !L.lecture[L.age]; peindre(); }); lire.append(lecture); const langue = choix("La langue des phrases", PARLEES, () => L.langue, (v) => { L.langue = v as Parle; }); langue.z.querySelectorAll("button").forEach((b, i) => b.setAttribute("lang", PARLEES[i][0])); qui.append(version.z, lire, langue.z); genre.z.classList.add("livres-c");
   const age = choix("L'âge", AGES.map(([a, t]) => [a, t]), () => L.age, (v) => L.changer(v as Age));
   const place = el("div", "place-c"), dit = el("p", "dit-c"), ou = el("span", "ou-c"), nav = el("div", "nav-p"), refs = el("p", "refs-c"), saut = el("select", "saut-c"), photos = el("div", "photos-c"), tout = el("div", "tout-c"); dit.setAttribute("aria-live", "polite"); let sauts = "";
   /** Aller à une sourate, ou à une leçon. */

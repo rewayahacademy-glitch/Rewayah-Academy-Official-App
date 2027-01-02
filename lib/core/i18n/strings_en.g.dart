@@ -3924,7 +3924,7 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get ouvertAuxClassesFait => 'The book is open to the classes it is assigned to.';
 	@override String get aDire => 'What to say';
 	@override String get aDireTitre => 'For the teacher to say';
-	@override String get aDireStatut => 'The class does not see this sheet on screen. A teacher still has to review it.';
+	@override String get aDireStatut => 'The class does not see this sheet on screen.';
 	@override String get aDireRien => 'Nothing in particular to say on this page.';
 	@override String get aDireTout => 'See the whole sheet';
 	@override String get aDireEchec => 'The sheet did not load.';
@@ -3933,7 +3933,7 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String modeActuel({required Object quoi, required Object choix}) => '${quoi}: ${choix}';
 	@override String ageEtPersonne({required Object age, required Object personne}) => '${age} · ${personne}';
 	@override String get lectureEtSens => 'Reading and meaning';
-	@override String get lectureEtSensDetail => 'Under each invocation: how it is read, and what it means.';
+	@override String get lectureEtSensDetail => 'Under each supplication: how it is read, and what it means.';
 	@override String get dessins => 'The drawings';
 	@override String get garcon => 'A boy';
 	@override String get fille => 'A girl';
@@ -19515,7 +19515,7 @@ class _Traductions$livresClasse$titres$en extends Traductions$livresClasse$titre
 	@override String get apprendre => 'Learning to read';
 	@override String get ablutions => 'The ablutions';
 	@override String get priere => 'The prayer';
-	@override String get invocations => 'Daily invocations';
+	@override String get invocations => 'Daily supplications';
 }
 
 // Path: livresClasse.descriptions

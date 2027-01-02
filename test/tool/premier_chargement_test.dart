@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// arrivant. Un seul `import` ordinaire vers une grande page suffit a y
 /// ramener la salle ou les ecrans de la direction, sans que rien d'autre ne le
 /// montre : ce test suit les imports depuis `lib/main.dart` et nomme le lien.
-const List<String> _aLaDemande = <String>[
+final List<String> _aLaDemande = <String>[
   'features/salle/salle_page.dart',
   'features/admin_eleves/eleves_page.dart',
   'features/admin_familles/familles_page.dart',
@@ -24,6 +24,11 @@ const List<String> _aLaDemande = <String>[
   'features/comptable/paiements/paiements_page.dart',
   'features/admin_finance/finance_page.dart',
   'features/tc_mushaf/mushaf_page.dart',
+  // Une langue des livres ne part que chez ceux qui la lisent.
+  for (final String l in <String>['ar', 'en', 'es', 'pt']) ...<String>[
+    'core/livres_classe/catalogue_$l.g.dart',
+    'core/passage/reperes_$l.g.dart',
+  ],
 ];
 
 final RegExp _directive = RegExp(

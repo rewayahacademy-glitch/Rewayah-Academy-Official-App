@@ -3,11 +3,11 @@
  * Les livres de classe, pour l'application : un petit fichier par partie de livre et par taille, que le moteur des livres (`lib/core/livres/`) sert et garde sur l'appareil.
  * L'application redessine chaque page à l'identique (`lib/features/supports_classe/`). Le texte est celui des pages contrôlées ; aucun calcul de mise en page n'est refait.
  *
- *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre lettres,voyelles] [--fermees voyelles] [--langues fr,en,ar] [--verifier <dossier des différences>] [--pas 6]
+ *   NODE_PATH=/opt/node22/lib/node_modules node livres-application.js <adresse de la page> <web/livres> [--catalogue <catalogue_classe.g.dart>] [--livre lettres,voyelles] [--fermees voyelles] [--langues fr,en,ar,es,pt] [--verifier <dossier des différences>] [--pas 6]
  *
  * `--livre` : seulement ces parties, ou ces fichiers (`lettres-enfants`). Le catalogue garde alors, mot pour mot, ce qu'il dit des autres.
  * `--fermees` : les parties pas encore ouvertes. Leurs pages comptent dans la numérotation du livre, mais aucun fichier n'est écrit : personne ne peut les lire, même en connaissant l'adresse.
- * `--langues` : toutes, sans le dire (directeur, 01/01/2027 : « la traduction effective des supports »). Un fichier par langue (`lettres-enfants`, `lettres-enfants-en`, `lettres-enfants-ar`) : un appareil ne télécharge que celle de sa personne.
+ * `--langues` : toutes, sans le dire (directeur, 01/01/2027 : « la traduction effective des supports »). Un fichier par langue (`lettres-enfants`, `lettres-enfants-en`, `lettres-enfants-ar`…) : un appareil ne télécharge que celle de sa personne.
  *   Les pages sont les mêmes, au même numéro, avec les mêmes versions (« fr », « fr-lecture » : sans et avec la lecture ; c'est leur nom, pas leur langue). En arabe, la lecture en lettres latines et le sens laissent leur place vide. Une phrase qui
  *   manque, ou qui ne tient pas à la place de la française, arrête tout (moteur/langue.ts).
  * `--catalogue` : écrit le catalogue de l'application (empreinte, taille, nombre de pages de chaque fichier), et où se lit maintenant une place gardée avant que le plan du livre change (`places.json`). Puis `dart format` sur ce fichier.
@@ -19,7 +19,7 @@ const [, , adresse, dossier, ...reste] = process.argv, option = (o) => (reste.in
 const ANCIENS = JSON.parse(fs.readFileSync(path.join(__dirname, "anciens.json"), "utf8")).fichiers;
 const LARGE = 1000, HAUT = 1700, AGES = ["enfants", "adolescents", "adultes"], LECTURE = ["coran", "lettres", "voyelles", "lecture"], DESSINES = ["ablutions", "priere", "invocations"];
 /** Un fichier par livre et par taille ; pour un livre dessiné, un par taille et par personne (`h` : garçon, homme ; `f` : fille, femme), avec ses versions du texte : sans et avec la lecture et le sens. */
-const LANGUES = (option("--langues") ?? "fr,en,ar").split(","), TOUS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
+const LANGUES = (option("--langues") ?? "fr,en,ar,es,pt").split(","), TOUS = [...LECTURE.flatMap((l) => AGES.map((a) => ({ livre: l, age: a, nom: `${l}-${a}`, versions: [["", {}]] }))),
   ...DESSINES.flatMap((l) => AGES.flatMap((a) => ["h", "f"].map((q) => ({ livre: l, age: a, femme: q === "f", nom: `${l}-${a}-${q}`, versions: [["fr", {}], ["fr-lecture", { lecture: true }]] }))))], VOULUS = TOUS.filter((f) => !seul || seul.includes(f.livre) || seul.includes(f.nom));
 /** Le nom d'un fichier dans une langue : le français garde le sien, c'est celui que l'application retient partout (une place gardée, la page d'une classe). */
 const enLangue = (nom, langue) => (langue === "fr" ? nom : `${nom}-${langue}`), FICHIERS = VOULUS.flatMap((f) => LANGUES.map((langue) => ({ ...f, base: f.nom, nom: enLangue(f.nom, langue), langue })));
@@ -49,11 +49,11 @@ const dAvant = (x, nom) => x.startsWith(`classe-${nom}-`) && /^[0-9a-f]{8}\.json
     }, [F, LARGE, HAUT]);
     const texte = JSON.stringify(D), emp = crypto.createHash("sha256").update(texte).digest("hex"), nom = `classe-${F.nom}-${emp.slice(0, 8)}.json`;
     for (const x of fs.readdirSync(dossier)) if (dAvant(x, F.nom) && x !== nom && !ANCIENS.includes(x)) fs.rmSync(path.join(dossier, x));
-    fs.writeFileSync(path.join(dossier, nom), texte); const pages = Object.values(D.versions)[0].pages.length; total += texte.length; bilan.push({ nom: F.nom, langue: F.langue, fichier: nom, empreinte: emp, taille: Buffer.byteLength(texte), premier: suite[0], pages, livre: F.livre, age: F.age, ...(D.personne ? { personne: D.personne } : {}) });
+    fs.writeFileSync(path.join(dossier, nom), texte); const pages = Object.values(D.versions)[0].pages.length; total += texte.length; bilan.push({ nom: F.nom, base: F.base, langue: F.langue, fichier: nom, empreinte: emp, taille: Buffer.byteLength(texte), premier: suite[0], pages, livre: F.livre, age: F.age, ...(D.personne ? { personne: D.personne } : {}) });
     let ecart = ""; if (verif) ecart = await verifier(p, D, F, verif); console.log(`${F.nom} : ${pages} pages, ${Math.round(texte.length / 1024)} Ko, ${D.formes.length} dessins partagés${ecart}`);
   }
   const [manquantes, serrees] = await p.evaluate(() => [window.__classe.manquantes, window.__classe.serrees]); for (const [quoi, X] of [["sans traduction", manquantes], ["trop longues pour leur place", serrees]]) if (X.length) { console.log(`${X.length} phrases ${quoi} :\n${X.join("\n")}`); process.exitCode = 1; }
-  if (catalogue) fs.writeFileSync(path.join(path.dirname(catalogue), "catalogue_langues.g.dart"), langues(bilan.filter((f) => f.langue !== "fr" && f.fichier)));
+  if (catalogue) for (const l of LANGUES) if (l !== "fr") fs.writeFileSync(path.join(path.dirname(catalogue), `catalogue_${l}.g.dart`), langueDuCatalogue(l, bilan.filter((f) => f.langue === l && f.fichier)));
   if (catalogue && LANGUES.includes("fr")) fs.writeFileSync(catalogue, dart(bilan.filter((f) => f.langue === "fr"), await p.evaluate(() => { const L = window.__classe; return Object.fromEntries(["lettres", "voyelles", "lecture"].map((p) => { L.genre = p; return [p, L.unites.map((u) => u.code)]; })); }))); console.log(`EN TOUT ${bilan.length} fichiers, ${Math.round(total / 1024)} Ko`); await b.close();
 })().catch((e) => { console.log("ECHEC", e.stack.slice(0, 900)); process.exit(1); });
 
@@ -103,17 +103,18 @@ ${Object.values(L).map((c, i) => `        ${i + 1}: ${lieu(c, x.lignes)},`).join
 `;
 }
 
-/** Les fichiers des autres langues : l'empreinte et la taille, rien de plus. Le reste (les pages, leurs numéros) est celui du français. */
-function langues(B) {
-  const f = path.join(path.dirname(catalogue), "catalogue_langues.g.dart"), M = new Map(seul && fs.existsSync(f) ? [...fs.readFileSync(f, "utf8").matchAll(/^ {2}'([a-z-]+)': \(\s*'([0-9a-f]{64})',\s*(\d+),?\s*\),$/gm)].map((m) => [m[1], [m[2], m[3]]]) : []); for (const x of B) M.set(x.nom, [x.empreinte, x.taille]);
+/** Les fichiers d'une autre langue : l'empreinte et la taille, rien de plus. Le reste (les pages, leurs numéros) est celui du français. Un catalogue par langue : chacun ne télécharge que le sien. */
+function langueDuCatalogue(l, B) {
+  const f = path.join(path.dirname(catalogue), `catalogue_${l}.g.dart`), M = new Map(seul && fs.existsSync(f) ? [...fs.readFileSync(f, "utf8").matchAll(/^ {2}'([a-z-]+)': \(\s*'([0-9a-f]{64})',\s*(\d+),?\s*\),$/gm)].map((m) => [m[1], [m[2], m[3]]]) : []); for (const x of B) M.set(x.base, [x.empreinte, x.taille]);
   return `// GENERE par outils/supports-classe/livres-application.js : ne pas modifier a la main.
-// Les memes pages que \`catalogue_classe.g.dart\`, au meme numero, ecrites en
-// anglais et en arabe : web/livres/classe-<nom>-<langue>-<empreinte>.json.
+// Les memes pages que \`catalogue_classe.g.dart\`, au meme numero, dans cette
+// langue : web/livres/classe-<nom>-${l}-<empreinte>.json. Lu a la demande
+// (\`mots_des_livres.dart\`) : jamais par quelqu'un d'une autre langue.
 
-/// L'empreinte et la taille de chaque fichier d'une autre langue que le
-/// francais, sous le nom du fichier francais suivi de la langue.
-const Map<String, (String, int)> fichiersAutresLangues = <String, (String, int)>{
-${TOUS.flatMap((t) => ["en", "ar"].map((l) => enLangue(t.nom, l))).filter((n) => M.has(n)).map((n) => `  '${n}': ('${M.get(n)[0]}', ${M.get(n)[1]}),`).join("\n")}
+/// L'empreinte et la taille de chaque fichier, sous le nom du fichier
+/// francais.
+const Map<String, (String, int)> fichiers = <String, (String, int)>{
+${TOUS.map((t) => t.nom).filter((n) => M.has(n)).map((n) => `  '${n}': ('${M.get(n)[0]}', ${M.get(n)[1]}),`).join("\n")}
 };
 `;
 }

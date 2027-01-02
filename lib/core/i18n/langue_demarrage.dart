@@ -17,6 +17,7 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter/widgets.dart' show WidgetsBinding;
 
+import '../livres_classe/mots_des_livres.dart';
 import 'strings.g.dart';
 
 /// La sous-etiquette de langue de [etiquette], en minuscules, ou nul si elle
@@ -72,6 +73,16 @@ List<String> etiquettesDeLAppareil({List<Locale> Function()? lire}) {
   }
 }
 
+/// Passe l'application en [langue]. Ses textes et les noms de ses livres
+/// arrivent ensemble : aucun ecran ne montre un moment l'un sans l'autre.
+Future<void> chargerLaLangue(AppLocale langue) async {
+  await Future.wait(<Future<void>>[
+    LocaleSettings.instance.loadLocale(langue),
+    chargerMotsDesLivres(langue.languageCode),
+  ]);
+  await LocaleSettings.setLocale(langue);
+}
+
 /// Fixe la langue de l'application d'apres l'appareil, sans jamais lever.
 ///
 /// Remplace `LocaleSettings.useDeviceLocale()` au demarrage. [lire] remplace
@@ -82,6 +93,6 @@ Future<AppLocale> appliquerLangueDeLAppareil({
   final AppLocale langue = langueDepuisEtiquettes(
     etiquettesDeLAppareil(lire: lire),
   );
-  await LocaleSettings.setLocale(langue);
+  await chargerLaLangue(langue);
   return langue;
 }

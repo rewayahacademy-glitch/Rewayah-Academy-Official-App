@@ -25203,7 +25203,7 @@
       "apprendre": "Learning to read",
       "ablutions": "The ablutions",
       "priere": "The prayer",
-      "invocations": "Daily invocations"
+      "invocations": "Daily supplications"
     },
     "descriptions": {
       "coran": "Al-Fatiha and the last juz of the Quran, in large print, with few lines per page.",
@@ -25250,7 +25250,7 @@
     "ouvertAuxClassesFait": "The book is open to the classes it is assigned to.",
     "aDire": "What to say",
     "aDireTitre": "For the teacher to say",
-    "aDireStatut": "The class does not see this sheet on screen. A teacher still has to review it.",
+    "aDireStatut": "The class does not see this sheet on screen.",
     "aDireRien": "Nothing in particular to say on this page.",
     "aDireTout": "See the whole sheet",
     "aDireEchec": "The sheet did not load.",
@@ -25259,7 +25259,7 @@
     "modeActuel": "{quoi}: {choix}",
     "ageEtPersonne": "{age} · {personne}",
     "lectureEtSens": "Reading and meaning",
-    "lectureEtSensDetail": "Under each invocation: how it is read, and what it means.",
+    "lectureEtSensDetail": "Under each supplication: how it is read, and what it means.",
     "dessins": "The drawings",
     "garcon": "A boy",
     "fille": "A girl",

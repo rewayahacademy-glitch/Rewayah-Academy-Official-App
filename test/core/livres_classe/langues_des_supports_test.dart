@@ -1,6 +1,6 @@
 // Les supports dans la langue de chacun (directeur, 01/01/2027 : « la traduction
 // effective des supports, actuellement tout est en français, et rien ne suit la
-// langue de l'app »). Chaque page existe en francais, en anglais et en arabe :
+// langue de l'app »). Chaque page existe en francais et dans les autres langues :
 // le meme numero, les memes paroles arabes a la meme place ; en salle, chacun
 // lit sa langue et le pointeur montre le meme endroit.
 
@@ -24,6 +24,7 @@ import 'package:rewayah_academy/core/livres_classe/lignes_page.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart';
+import 'package:rewayah_academy/core/livres_classe/mots_des_livres.dart';
 
 File _fichier(RessourceLivre r) =>
     File('web/${(r.source as SourceWeb).chemin}');
@@ -140,13 +141,13 @@ class _Chargeur extends ChargeurLivres {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('chaque livre, en anglais et en arabe', () {
+  group('chaque livre, dans chaque langue', () {
     for (final MapEntry<String, FichierLivre> e
         in fichiersLivresClasse.entries) {
       final String nom = e.key;
       test(nom, () {
         final LivreLu fr = LivreLu.depuisJson(_json(e.value.ressource!));
-        for (final String langue in const <String>['en', 'ar']) {
+        for (final String langue in autresLanguesDesLivres) {
           final RessourceLivre r = ressourceDuLivre(nom, langue);
           final String ou = '$nom, $langue';
           expect(r.id, 'classe/$nom-$langue', reason: ou);
@@ -228,9 +229,14 @@ void main() {
                   p,
                   isNot(
                     matches(
-                      langue == 'ar'
-                          ? RegExp(r'[A-Za-z]{3}')
-                          : RegExp(r'[éèêëçàùœ«»]'),
+                      // Ce qu'une phrase restee en francais montrerait :
+                      // l'espagnol ecrit « é », le portugais « é, ê, ç, à ».
+                      switch (langue) {
+                        'ar' => RegExp(r'[A-Za-z]{3}'),
+                        'es' => RegExp(r'[èêëçàùœ]'),
+                        'pt' => RegExp(r'[èëùœ]'),
+                        _ => RegExp(r'[éèêëçàùœ«»]'),
+                      },
                     ),
                   ),
                   reason: page,
@@ -248,7 +254,10 @@ void main() {
     final FeuilleEnseignant fr = FeuilleEnseignant.depuisJson(
       _json(feuilleEnseignantClasse),
     );
-    expect(feuilleEnseignantAutresLangues.keys, <String>['en', 'ar']);
+    expect(
+      feuilleEnseignantAutresLangues.keys.toSet(),
+      autresLanguesDesLivres.toSet(),
+    );
     for (final MapEntry<String, RessourceLivre> e
         in feuilleEnseignantAutresLangues.entries) {
       final List<int> octets = _fichier(e.value).readAsBytesSync();
@@ -285,7 +294,10 @@ void main() {
         ..listen(feuilleEnseignantProvider, (_, _) {});
       await b.read(livreLuProvider('priere-adultes-h').future);
       await b.read(feuilleEnseignantProvider.future);
-      expect(c.demandes, <String>['classe/priere-adultes-h', 'classe/a-dire']);
+      expect(
+        c.demandes,
+        unorderedEquals(<String>['classe/priere-adultes-h', 'classe/a-dire']),
+      );
 
       c.demandes.clear();
       await LocaleSettings.setLocale(AppLocale.en);

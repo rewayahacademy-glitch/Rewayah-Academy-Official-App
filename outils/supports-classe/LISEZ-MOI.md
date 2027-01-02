@@ -203,7 +203,7 @@ Une unité, dans le fichier : `seance` (son rang, unique dans la partie), `code`
 
 **Ce qu'aucun contrôle ne voit : le sens.** Avant d'ajouter un verset, lire celui d'avant et celui d'après. Avant d'ajouter une phrase, la lire à voix haute.
 
-**Relu ?** L'ancien livre avait été relu par trois agents, ligne par ligne ; ce qu'il en reste ici l'est encore. Ce qui est nouveau est dans la liste du directeur (`A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`). **Un enseignant doit encore tout relire**, et une oreille wolof, poular et hassanophone.
+**Relu ?** L'ancien livre avait été relu par trois agents, ligne par ligne ; ce qu'il en reste ici l'est encore. Ce qui est nouveau est dans la liste du directeur (`A-RELIRE-APPRENDRE-A-LIRE-2026-12-24.md`). **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »), et une oreille wolof, poular et hassanophone.
 
 Ce que l'enseignant dit, sans rien changer aux pages : `docs/current/SUPPORTS-BIBLIOTHEQUE/A-DIRE-PAR-L-ENSEIGNANT.md`.
 
@@ -223,7 +223,7 @@ Ce que l'enseignant dit, sans rien changer aux pages : `docs/current/SUPPORTS-BI
 - **Selon l'âge** : la parole est plus ou moins grande, l'homme devient un garçon (sans barbe), la femme une fille ; la lecture en lettres latines et le sens sont cachés aux enfants et aux adolescents, visibles pour les adultes. Le reste est le même.
 - **La formule ﷺ** vient de `UthmanTahaNaskh`, comme les paroles : la police du français ne l'a pas.
 - **Relus le 23/12 par un second agent** : 36 remarques sur les gestes, les dessins et les phrases, corrigées le même jour (les mains sur la poitrine, les pieds dans l'assise, l'index seul, la main droite pour l'eau, les
-  pieds couverts d'une femme…). **Un enseignant doit encore les relire.**
+  pieds couverts d'une femme…). **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »).
 - **Les phrases sont en français et en anglais ; le poular attend** (pilote, 23/12). L'anglais est écrit directement en anglais, à partir du geste et de la source, jamais traduit (`anglais.py`). Les pages, les dessins, les paroles et leur
   lecture en lettres latines ne changent pas ; les deux mots écrits dans un dessin (« gauche », « droit ») changent, eux. Le sens de chaque parole a sa source : la traduction anglaise officielle du livret du cheikh Ibn Baz, celle de « Hisn
   al-Muslim », HadeethEnc, le Coran traduit par le centre Rowwad. `illustres.py` vérifie que les deux langues se suivent page à page ; l'essai refuse un mot français sur une page anglaise.
@@ -249,9 +249,9 @@ Ce que l'enseignant dit, sans rien changer aux pages : `docs/current/SUPPORTS-BI
 « La traduction effective des supports : actuellement tout est en français, et rien ne suit la langue de l'app. »
 
 - **Une page se met en place une fois, en français.** L'anglais et l'arabe écrivent leurs phrases aux mêmes places : même numéro de page, même ligne, même mot du Coran, même dessin. En salle, chacun lit sa langue et le pointeur montre le même endroit. Le détail : `../supports-vivants/moteur/langue.ts`.
-- **Les phrases** : `mots-en.json`, `mots-ar.json` (et, pour l'anglais des livres dessinés, `illustres.json` et `structure-<livre>.json`), rangées sous la phrase française. « À dire » : `a-dire-langues.json`. Elles sont écrites dans la langue, pas traduites. **Aucun enseignant ne les a encore relues.**
+- **Les phrases** : `mots-en.json`, `mots-ar.json`, `mots-es.json`, `mots-pt.json` (pour ces deux dernières, le sens des paroles aussi, sous `sens` ; et, pour l'anglais des livres dessinés, `illustres.json` et `structure-<livre>.json`), rangées sous la phrase française. « À dire » : `a-dire-langues.json`. Elles sont écrites dans la langue, pas traduites. **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »).
 - **Une phrase française ajoutée ou changée** arrête les programmes tant que l'anglais et l'arabe manquent, ou ne tiennent pas à leur place.
-- **Un fichier par langue** (`…-en`, `…-ar`) : un appareil ne télécharge que la sienne. La liste est dans `lib/core/livres_classe/catalogue_langues.g.dart`.
+- **Un fichier par langue** (`…-en`, `…-ar`, `…-es`, `…-pt`) : un appareil ne télécharge que la sienne. Ses tables aussi sont à part (`catalogue_<langue>.g.dart`, `reperes_<langue>.g.dart`), lues à la demande par `mots_des_livres.dart` : une langue de plus n'alourdit pas l'application des autres (directeur, 02/01/2027).
 - **En arabe**, la lecture en lettres latines et le sens ne s'écrivent pas : leur place reste vide.
 - **Le piège** : `livres-application.js --catalogue` enlève la table `pagesDAvant` du catalogue. Relancer `pages-davant.js` ensuite, comme dans « Refaire les livres ».
 
@@ -272,7 +272,7 @@ NODE_PATH=/opt/node22/lib/node_modules node exporter.js <adresse de la page> <do
 
 1200 sur 2040, en webp : pour une vidéo, un document, une relecture. L'application, elle, ne reçoit pas d'image.
 
-**La page de garde**, sur la page d'essai seulement, dit en une phrase ce qui est relu, ou ce qu'aucun enseignant n'a encore relu (pilote, 23/12). Quand c'est relu, la phrase se change dans `outils/supports-vivants/moteur/garde.ts`, et nulle part ailleurs.
+**La page de garde**, sur la page d'essai seulement, dit en une phrase quand le livre a été relu. Quand c'est relu, la phrase se change dans `outils/supports-vivants/moteur/garde.ts`, et nulle part ailleurs.
 
 ## Contrôler
 

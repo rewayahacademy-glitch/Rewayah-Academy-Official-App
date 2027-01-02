@@ -183,7 +183,7 @@ al-Muslim. Les leçons du cheikh Ibn Baz sont sur son site (https://binbaz.org.s
 
 Le directeur, le 02/01/2027 : « Pour les invocations : être sur que le nécessaire est complet ». Les numéros 20 à 36 sont nouveaux : rompre le jeûne, visiter un malade, se quitter, le matin et le soir, la pluie, le voyage, le malheur.
 L'arabe est comparé, voyelle par voyelle, à la page de chaque recueil dans Turath (le lien est au bout de la ligne) ; seul le petit alif de « ilâh » est ajouté, comme partout. Les versets viennent du Mushaf de l'application.
-Les lettres latines et le sens en français sont de nous. **Aucun enseignant n'a encore relu ces dix-sept lignes.**
+Les lettres latines et le sens en français sont de nous. **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »).
 
 - Le soir, la fin de « Allâhumma bika amsaynâ » est « al-masîr », comme chez Ibn Mâjah (3868). Abû Dâwûd (5068) finit par « an-nushûr » matin et soir ; at-Tirmidhî (3391) a l'ordre inverse. Un élève qui l'a appris autrement n'a rien à corriger.
 - La meilleure demande de pardon : la forme d'al-Bukhârî 6306. Une femme peut dire « wa ana amatuk » (Ta servante) ; les mots du hadith lui conviennent aussi.
@@ -199,7 +199,7 @@ qui concerne un bon petit musulman. […] ces élèves, ils résident en Occiden
 - 61 et 62, le marché : at-Tirmidhî dit ce hadith « gharîb » (rapporté par une seule voie), al-Albânî le juge bon ; d'autres savants le disent faible. Un enseignant doit dire si on le garde.
 - 59, le tonnerre : ce sont les mots d'un compagnon, pas du Prophète ﷺ.
 - 84 : Muslim écrit « باسم الله » ; la page garde l'écriture du livre.
-- **Aucun enseignant n'a encore relu ces soixante-neuf lignes**, ni en arabe, ni en français, ni en anglais.
+- **Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger »), en arabe, en français et en anglais.
 
 ## Ce qui est laissé pour plus tard, et pourquoi
 

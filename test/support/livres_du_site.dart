@@ -20,6 +20,7 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart'
     show ressourceDuLivre;
+import 'package:rewayah_academy/core/livres_classe/mots_des_livres.dart';
 
 /// Les fichiers de `web/livres/`, lus une fois (lecture synchrone : elle
 /// marche aussi dans l'horloge simulee d'un test).
@@ -60,10 +61,10 @@ final Set<String> fichiersDAvant = <String>{
     'web/livres/$f',
 };
 
-/// Les pages des livres de classe en anglais et en arabe.
+/// Les pages des livres de classe dans les autres langues.
 final List<RessourceLivre> livresAutresLangues = <RessourceLivre>[
   for (final String nom in fichiersLivresClasse.keys)
     if (fichiersLivresClasse[nom]!.ressource != null)
-      for (final String langue in const <String>['en', 'ar'])
+      for (final String langue in autresLanguesDesLivres)
         ressourceDuLivre(nom, langue),
 ];

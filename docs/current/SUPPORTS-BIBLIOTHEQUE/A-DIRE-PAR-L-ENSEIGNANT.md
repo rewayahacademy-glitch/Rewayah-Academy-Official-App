@@ -2,7 +2,7 @@
 
 Les pages ne portent que ce qu'on lit. Ce qui suit se dit, ou se montre ; cela ne s'écrit jamais sur la page. Une ligne se nomme « leçon 3, ligne 5 » : elle est la même pour tous les âges.
 
-**À relire par un enseignant** : ces remarques viennent des relectures du 23/12/2026, du plan du 24/12/2026 et de celui du 02/01/2027 (directeur : « les pages de résumé ou d'annonce des chapitres sont […] trop chargées » : les conseils et les questions qu'elles portaient sont maintenant ici) ; pas encore d'une personne qui enseigne.
+**Relu en entier par l'agent le 02/01/2027** (directeur, 12 h 39 UTC : « personne pour faire la relecture, tu dois t'en charger ») : ces remarques viennent des relectures du 23/12/2026, du plan du 24/12/2026 et de celui du 02/01/2027 (directeur : « les pages de résumé ou d'annonce des chapitres sont […] trop chargées » : les conseils et les questions qu'elles portaient sont maintenant ici) ; pas encore d'une personne qui enseigne.
 
 **Cette page est la source de l'application** (pilote, 23/12/2026, 22 h 19) : `outils/supports-classe/a-dire.py` en fait la feuille « À dire », que l'enseignant et la direction sont seuls à voir. Un titre en gras dit où la remarque se lit : une leçon,
 un chapitre, une partie, une révision, une sourate, la pratique complète, ou « Dans tout le livre ». Après un changement ici, relancer le programme.

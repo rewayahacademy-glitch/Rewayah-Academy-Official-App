@@ -14,23 +14,40 @@ const RessourceLivre feuilleEnseignantClasse = RessourceLivre(
   taille: 25622,
 );
 
-/// La meme feuille, en anglais et en arabe (`a-dire-langues.json`).
+/// La meme feuille, en anglais, en arabe, en espagnol et en
+/// portugais (`a-dire-langues.json`).
 const Map<String, RessourceLivre> feuilleEnseignantAutresLangues =
     <String, RessourceLivre>{
       'en': RessourceLivre(
         id: 'classe/a-dire-en',
         nature: NatureRessource.donnees,
-        source: SourceWeb('livres/a-dire-en-216d802b.json'),
+        source: SourceWeb('livres/a-dire-en-bbdf7ec5.json'),
         empreinte:
-            '216d802bc9008fff8cef61b871aa7663a8bc06ad95052ac034b3054ca30dd011',
-        taille: 23881,
+            'bbdf7ec542a7b47c0df8cf86b47c26afa88488afd901ea20bb2dde6ed4787abf',
+        taille: 23887,
       ),
       'ar': RessourceLivre(
         id: 'classe/a-dire-ar',
         nature: NatureRessource.donnees,
-        source: SourceWeb('livres/a-dire-ar-7067deea.json'),
+        source: SourceWeb('livres/a-dire-ar-8b1f1fbb.json'),
         empreinte:
-            '7067deea5f105c21f5e5c7a8179697d5252cd551c198cbc0a15db60934ab5b7e',
-        taille: 31206,
+            '8b1f1fbbf1d694f7aa282b0b7f4b19adab67ec74f89a140a5cbd2643ca1e1dc2',
+        taille: 31169,
+      ),
+      'es': RessourceLivre(
+        id: 'classe/a-dire-es',
+        nature: NatureRessource.donnees,
+        source: SourceWeb('livres/a-dire-es-2eda1814.json'),
+        empreinte:
+            '2eda1814629d4a0d0ed211b7cb086ab3e3a641dedb1acaefec309fca522699a8',
+        taille: 24595,
+      ),
+      'pt': RessourceLivre(
+        id: 'classe/a-dire-pt',
+        nature: NatureRessource.donnees,
+        source: SourceWeb('livres/a-dire-pt-a0cbd8b4.json'),
+        empreinte:
+            'a0cbd8b4374e5999dd648f0a14380a04ba74964d83e2d9d03c10494e55533ee6',
+        taille: 23777,
       ),
     };

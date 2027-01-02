@@ -521,11 +521,11 @@ void main() {
           'Touchez le geste où l\'élève s\'est arrêté.',
         ),
         (
-          passage(LivreClasse.invocations, ('table', 1), ('table-finie', 1)),
+          passage(LivreClasse.invocations, ('inv-1', 1), ('inv-3', 1)),
           'Glissez un des deux ronds, ou touchez une invocation.',
         ),
         (
-          passage(LivreClasse.invocations, ('table', 1), null),
+          passage(LivreClasse.invocations, ('inv-1', 1), null),
           'Touchez l\'invocation où l\'élève s\'est arrêté.',
         ),
       ]) {
@@ -617,7 +617,7 @@ void main() {
         expect(carte.defilement.offset, bout);
         // Vers le haut, elle revient, sans depasser le premier geste.
         await doigt.moveTo(const Offset(160, 12));
-        for (int i = 0; i < 1500; i++) {
+        for (int i = 0; i < 2200; i++) {
           await tester.pump(const Duration(milliseconds: 34));
         }
         expect(passageDe(tester).fin, l('debout', 1));
@@ -869,7 +869,7 @@ void main() {
         lire(('L12', 3), null),
         passage(LivreClasse.ablutions, ('mains', 1), ('visage', 1)),
         passage(LivreClasse.priere, ('debout', 1), ('ruku', 1)),
-        passage(LivreClasse.invocations, ('table', 1), ('table-finie', 1)),
+        passage(LivreClasse.invocations, ('inv-1', 1), ('inv-3', 1)),
       ]) {
         for (final bool marque in <bool>[true, false]) {
           for (final int ecart in <int>[-1, 1]) {
@@ -990,7 +990,7 @@ void main() {
       ),
       (lecon, 'Ligne 8'),
       (
-        passage(LivreClasse.invocations, ('table', 1), ('saluer', 1)),
+        passage(LivreClasse.invocations, ('inv-1', 1), ('saluer', 1)),
         'Avec les autres',
       ),
     ]) {

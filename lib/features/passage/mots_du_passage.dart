@@ -1,8 +1,8 @@
 import '../../core/coran/noms_sourates.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/livre_classe.dart';
+import '../../core/livres_classe/mots_des_livres.dart';
 import '../../core/passage/passage.dart';
-import '../../core/passage/reperes_langues.g.dart';
 import '../../core/passage/reperes_livres.g.dart';
 import '../../core/passage/suite_reperes.dart';
 import '../livres_classe/libelles_livre_classe.dart';
@@ -161,7 +161,7 @@ extension MotsDuPassage on Passage {
       final int i = codesDesPages[partie]?.indexOf(ou) ?? -1;
       if (i >= 0) {
         final String langue = LocaleSettings.currentLocale.languageCode;
-        return (momentsAutresLangues[langue] ?? momentsDesPages)[partie]![i];
+        return (motsDesLivres(langue)?.moments ?? momentsDesPages)[partie]![i];
       }
     }
     return '';
@@ -176,7 +176,7 @@ extension MotsDuPassage on Passage {
 /// Ce qui distingue chaque page d'un livre dessine, dans la langue de la
 /// personne.
 List<String> detailsDuLivre(PartieLivre partie) =>
-    (detailsAutresLangues[LocaleSettings.currentLocale.languageCode] ??
+    (motsDesLivres(LocaleSettings.currentLocale.languageCode)?.details ??
     detailsDesPages)[partie]!;
 
 /// [s] en tete de phrase : « Verset 6 ».

@@ -4,6 +4,7 @@
   python voix/kyutai.py <travail>/neuves.json <travail>/prises 2      les prises (Kyutai TTS 1.6B)
   python voix/dites.py choisir <travail>              garde la meilleure prise de chaque phrase, relue par un second modèle ; son de studio
   python voix/dites.py ranger  <travail>              écrit web/supports/voix/, application/voix.json, lib/…/voix_du_jeu.g.dart, et la liste des phrases
+  python voix/dites.py ajouter <travail> <construit>  ajoute les nouvelles à celles qui sont en ligne, sans toucher aux anciennes (quand `hf/` n'est pas là)
 
 <travail> n'est jamais versionné. Il contient aussi `hf/` : les voix du 22/12/2026 que le directeur a gardées (« les voix sont bien, sont bonnes »), prises dans le
 dépôt privé (voix/ranger.sh), et `alphabet2.mp3` (Rima Bitar, CC0).
@@ -51,6 +52,9 @@ def jeux():
     for X in (T, V): a("k", *(X[x] for x in ("ecouter", "laVoila", "mot", "formes", "phrase", "memoire"))); a("b", *(X[x] for x in ("pasElle", "proches", "suivante", "suivant")))
     fins = ("finTout", "finDeux", "finUne", "finAucune"); a("k", *(T[x] for x in fins)); a("b", *(V[x] for x in fins))
     a("b", l["etranger"])  # à la fin : les numéros des phrases déjà enregistrées ne bougent pas
+    u = P["uneLettre"]; U, W = u["tu"], u["vous"]  # le jeu d'une lettre (jeu_une_lettre.dart), à la suite
+    a("b", u["change"], u["sansSuite"]); a("k", u["combien"], u["ou"], *(u[x] for x in ("auDebut", "auMilieu", "aLaFin", "touteSeule", "estAttachee")), *u["lieux(map)"].values())
+    for X in (U, W): a("k", *(X[x] for x in ("regarde", "estCe", "trouve", "trouveMilieu", "trouveAttachee", "voirTrait", "trace", "traceDEncore", "poserPoints", "dansLeMot", "pasCa", "fini")))
     L = [{"id": f"j{i:03d}", "qui": q, "texte": t} for i, (q, t) in enumerate(dict.fromkeys(S))]
     for x in L:
         assert not muette(x["texte"]), x
@@ -186,4 +190,39 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
     print(len(phrases), "phrases dites,", len(silence), "phrases tues ;", sum(os.path.getsize(os.path.join(a, f)) for a, _, L2 in os.walk(WEB) for f in L2) // 1024, "Ko en tout")
 
 
-if __name__ == "__main__": {"liste": liste, "choisir": choisir, "ranger": ranger}[sys.argv[1]](os.path.abspath(sys.argv[2]))
+def ajouter(W, neuf):
+    """Ajoute les voix choisies à celles qui sont en ligne, sans toucher à une seule d'entre elles : ni les enregistrements d'origine ni le premier alphabet ne sont nécessaires. `neuf` : les leçons construites (application/construire.mjs)."""
+    import soundfile as sf
+    tout = lis(f"{ICI}/../application/voix.json"); ajoutees = []
+    for s in SUPPORTS:
+        h = open(f"{neuf}/web/supports/{s}.html", encoding="utf-8").read(); i = h.index("window.__LECON=") + 15; D = json.loads(h[i:h.index(";\n", i)])
+        for ton, L in D["repliques"].items():
+            X = tout[s][ton]; P = X["piste"]; f = f"{WEB}/{s}-{ton}.m4a"; N = {k: r for k, r in L.items() if k not in P["repliques"] and not muette(r["texte"]) and os.path.exists(f"{W}/choix/{k}.wav") and lis(f"{W}/choix/{k}.json")["texte"] == r["texte"]}
+            if not N: continue
+            # La suite se colle au bout du fichier, image par image : ce qui est déjà dit ne change ni de son, ni de place.
+            duree = lambda x: float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0", x], capture_output=True, text=True, check=True).stdout.strip().split("\n")[-1].split(",")[0])
+            suite, n, vide, M = [np.zeros(int(0.2 * SR), "float32")], int(0.2 * SR), np.zeros(int(0.16 * SR), "float32"), {}
+            for k, r in N.items(): y, _ = sf.read(f"{W}/choix/{k}.wav", dtype="float32"); M[k] = (n / SR, mesurer(W, k, r["texte"])); suite += [y, vide]; n += len(y) + len(vide); ajoutees.append([f"{s}, {ton}", k, r["qui"], r["texte"]])
+            bout = f"{W}/{s}-{ton}-suite.m4a"; m4a(np.concatenate(suite), bout, "40k"); debut = duree(f) + 1024 / 32000; liste = f"{W}/colle.txt"; open(liste, "w").write(f"file '{f}'\nfile '{bout}'\n"); colle = f"{W}/{s}-{ton}.m4a"
+            subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", liste, "-c", "copy", "-movflags", "+faststart", "-map_metadata", "-1", colle], check=True)
+            son = lambda x: np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", x, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, "float32")
+            A, B, C = son(f), son(colle), son(bout); ecart = float(np.abs(A[3200:len(A) - 4000] - B[3200:len(A) - 4000]).max()); assert ecart < 0.02, (s, ton, "l'ancien son a bougé", ecart)
+            # Où commence vraiment la suite : on la cherche dans le fichier collé.
+            import scipy.signal as ss
+            m = C[:16000 * 6]; z = max(0, int(debut * 16000) - 8000); q = B[z:z + len(m) + 16000]; debut = (z + int(np.argmax(ss.fftconvolve(q, m[::-1], "valid")))) / 16000
+            for k, (a, x) in M.items(): P["repliques"][k] = {"a": round(debut + a, 3), **x}
+            os.replace(colle, f); X["poids"] = os.path.getsize(f); print(f"{s}-{ton} : {len(N)} phrases de plus, {X['poids'] // 1024} Ko, écart de l'ancien {ecart:.4f}, suite à {debut:.3f} s")
+    ecris(f"{ICI}/../application/voix.json", tout, separators=(",", ":")); g = f"{RACINE}/lib/core/livres_classe/voix_du_jeu.g.dart"; t = open(g, encoding="utf-8").read(); G = []
+    for x in jeux():
+        nom = f"jeux/{x['qui']}-{x['id']}.m4a"; f = f"{W}/choix/{x['id']}.wav"
+        if os.path.exists(f"{WEB}/{nom}") or not os.path.exists(f): continue
+        y, _ = sf.read(f, dtype="float32"); m4a(y, f"{WEB}/{nom}", "40k"); G.append((f"{x['qui']}|{x['texte']}", nom)); ajoutees.append(["jeux des lettres", x["id"], x["qui"], x["texte"]])
+    k = t.index("};", t.index("phrasesDuJeu")); t = t[:k] + "".join(f"  {json.dumps(a, ensure_ascii=False)}: '{b}',\n" for a, b in G).replace("$", "\\$") + t[k:]; open(g, "w", encoding="utf-8").write(t)
+    d = f"{RACINE}/docs/current/SUPPORTS-BIBLIOTHEQUE/PHRASES-DITES.md"; t = open(d, encoding="utf-8").read(); fin = "\n## Écrites, jamais dites"
+    for o in dict.fromkeys(x[0] for x in ajoutees):
+        titre = f"\n## {o[0].upper() + o[1:]}\n\n"; lignes = "".join(f"- {'Khadija' if q == 'k' else 'Bilal'} : {x}\n" for e, _, q, x in ajoutees if e == o); i = t.find(titre); j = t.index(fin) + 1 if i < 0 else t.index("\n## ", i + 5) + 0
+        t = t[:j] + (titre.lstrip("\n") + lignes + "\n" if i < 0 else lignes) + t[j:]
+    open(d, "w", encoding="utf-8").write(t); print(len(ajoutees), "phrases ajoutées ;", sum(os.path.getsize(os.path.join(a, f)) for a, _, L2 in os.walk(WEB) for f in L2) // 1024, "Ko en tout")
+
+
+if __name__ == "__main__": {"liste": liste, "choisir": choisir, "ranger": ranger, "ajouter": ajouter}[sys.argv[1]](*map(os.path.abspath, sys.argv[2:]))

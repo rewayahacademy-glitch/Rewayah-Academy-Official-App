@@ -177,7 +177,7 @@ def traduite(langue):
     return {p: [{"ou": b["ou"], "titre": d(b["titre"]), "notes": [d(n) for n in b["notes"]]} for b in blocs] for p, blocs in feuille.items()}
 
 
-textes = {"fr": feuille, "en": traduite("en"), "ar": traduite("ar")}
+textes = {"fr": feuille, "en": traduite("en"), "ar": traduite("ar"), "es": traduite("es"), "pt": traduite("pt")}
 sortie = application / "web/livres"
 # L'application restee ouverte lit encore la feuille d'avant (anciens.json).
 anciens = json.loads((ici / "anciens.json").read_text(encoding="utf-8"))["fichiers"]
@@ -209,11 +209,14 @@ import '../livres/ressource_livre.dart';
 /// La feuille « A dire » de l'enseignant, pour tous les livres de classe.
 const RessourceLivre feuilleEnseignantClasse = {ressource("fr", "")};
 
-/// La meme feuille, en anglais et en arabe (`a-dire-langues.json`).
+/// La meme feuille, en anglais, en arabe, en espagnol et en
+/// portugais (`a-dire-langues.json`).
 const Map<String, RessourceLivre> feuilleEnseignantAutresLangues =
     <String, RessourceLivre>{{
       'en': {ressource("en", "      ")},
       'ar': {ressource("ar", "      ")},
+      'es': {ressource("es", "      ")},
+      'pt': {ressource("pt", "      ")},
     }};
 """,
     encoding="utf-8",
