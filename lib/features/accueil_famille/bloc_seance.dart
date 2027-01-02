@@ -62,6 +62,7 @@ class AffichageSeance {
     this.motifAnnulation,
     this.seanceId,
     this.enseignantEnClasse = false,
+    this.absenceAnnoncee = false,
   });
 
   /// Calcule l'affichage de [seance] a [maintenantServeurUtc].
@@ -133,6 +134,7 @@ class AffichageSeance {
       classePublic: seance.classePublic,
       classeGenre: seance.classeGenre,
       motifAnnulation: seance.motifAnnulation,
+      absenceAnnoncee: seance.absenceAnnoncee,
       seanceId: seance.seanceId,
       enseignantEnClasse: enseignantEnClasse,
       debutUtc: seance.debutUtc,
@@ -205,6 +207,22 @@ class AffichageSeance {
 
   /// Le motif de l'annulation rendu par le serveur.
   final MotifAnnulation? motifAnnulation;
+
+  /// Vrai quand l'eleve a une absence annoncee ce jour-la.
+  final bool absenceAnnoncee;
+
+  /// L'absence se dit tant que le cours n'est pas passe : ensuite, la presence
+  /// ou l'annulation la dit.
+  bool get absenceADire =>
+      absenceAnnoncee &&
+      switch (etat) {
+        EtatSeanceFamille.aVenir ||
+        EtatSeanceFamille.salleOuverte ||
+        EtatSeanceFamille.enDirect ||
+        EtatSeanceFamille.prolongee ||
+        EtatSeanceFamille.horaireIncertain => true,
+        _ => false,
+      };
 
   /// La seance montree.
   final String? seanceId;
@@ -430,6 +448,7 @@ class AffichageSeance {
   String get etatCourt {
     final e = t.tuteur.accueil.etatCourt;
     return switch (etat) {
+      _ when absenceADire => t.absenceEleve.carte,
       EtatSeanceFamille.enDirect when !enseignantEnClasse => t.etat.cestLHeure,
       EtatSeanceFamille.prolongee when !enseignantEnClasse =>
         t.classe.entree.tempsEcoule,
@@ -448,6 +467,7 @@ class AffichageSeance {
 
   /// Le point de statut du selecteur, toujours double par [etatCourt].
   PointStatut get point => switch (etat) {
+    _ when absenceADire => PointStatut.neutre,
     EtatSeanceFamille.salleOuverte when essaiSeulement => PointStatut.neutre,
     // Le point dit la meme chose que le mot : « Temps prévu écoulé ».
     EtatSeanceFamille.prolongee when !enseignantEnClasse => PointStatut.neutre,

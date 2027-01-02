@@ -384,7 +384,6 @@ import 'features/salle/position_reprise.dart';
 import 'features/salle/position_reprise_supabase.dart';
 import 'features/salle/reprise_support.dart';
 import 'features/salle/reprise_support_supabase.dart';
-import 'features/semaine/semaine_donnees.dart';
 import 'racine_reelle.dart';
 
 /// Les surcharges de l'application reelle (jamais le mode demonstration) : le
@@ -1139,10 +1138,6 @@ List<Override> _surchargesAppReelle() => <Override>[
   lectureAbsencesDeMaClasseProvider.overrideWithValue(
     (String groupeId) =>
         absencesDeMaClasseSupabase(Supabase.instance.client, groupeId),
-  ),
-  // « La semaine » : les cours ou un eleve a prevenu.
-  lectureAbsencesDeMesCoursProvider.overrideWithValue(
-    () => absencesDeMesCoursSupabase(Supabase.instance.client),
   ),
   reponseRemplacementProvider.overrideWithValue(
     ReponseRemplacementSupabase(Supabase.instance.client),

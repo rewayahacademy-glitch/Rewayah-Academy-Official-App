@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/features/semaine/lignes_semaine.dart';
 import 'package:rewayah_academy/features/semaine/modele_semaine.dart';
-import 'package:rewayah_academy/features/semaine/semaine_donnees.dart';
 import 'package:rewayah_academy/features/semaine/semaine_page.dart';
 
 import '../../router/support_routeur.dart';
@@ -128,13 +127,11 @@ void main() {
         };
     LigneSemaine ligne(
       Seance s, {
-      Set<AbsenceDuCours> absences = const <AbsenceDuCours>{},
       List<ReportFamille> reports = const <ReportFamille>[],
       bool pourSoi = false,
     }) => lignesFamille(
       <Seance>[s],
       maintenant: maintenantSemaine,
-      absences: absences,
       interlocuteurs: lus,
       reports: reports,
       pourSoi: pourSoi,
@@ -195,15 +192,12 @@ void main() {
     });
 
     test('l absence annoncee est celle de cet enfant, pas de son frere', () {
-      final Seance s = seance('s', 'g', d, eleveId: 'e', prenom: 'Mariam');
-      expect(
-        ligne(s, absences: <AbsenceDuCours>{(seance: 's', eleve: 'frere')}).ton,
-        TonLigne.calme,
-      );
-      expect(
-        ligne(s, absences: <AbsenceDuCours>{(seance: 's', eleve: 'e')}).detail,
-        t.semaine.absence,
-      );
+      final List<LigneSemaine> l = lignesFamille(<Seance>[
+        seance('s', 'g', d, eleveId: 'e', prenom: 'Mariam', absent: true),
+        seance('s', 'g', d, eleveId: 'frere', prenom: 'Yacine'),
+      ], maintenant: maintenantSemaine);
+      expect(l.first.detail, t.absenceEleve.carte);
+      expect(l.last.ton, TonLigne.calme);
     });
 
     test('l adulte lit son enseignant, pas son propre prenom', () {

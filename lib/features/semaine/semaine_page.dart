@@ -142,9 +142,6 @@ class _CorpsEnseignant extends ConsumerWidget {
       seancesEnseignantProvider,
     );
     final AsyncValue<List<Seance>> parEleve = ref.watch(coursParEleveProvider);
-    final AsyncValue<Set<AbsenceDuCours>> absences = ref.watch(
-      absencesDeMesCoursProvider,
-    );
     final AsyncValue<List<SeanceReportee>?> mesReports = ref.watch(
       mesSeancesReporteesProvider,
     );
@@ -179,15 +176,11 @@ class _CorpsEnseignant extends ConsumerWidget {
     );
     final AsyncValue<MonHorloge?> horloge = ref.watch(monHorlogeProvider);
     final FuseauVu? fuseau = horloge.value?.moi;
-    final Map<String, List<({String id, String prenom})>> eleves =
-        <String, List<({String id, String prenom})>>{};
-    for (final Seance s in parEleve.value ?? const <Seance>[]) {
-      if (s.elevePrenom.trim().isEmpty) continue;
-      eleves.putIfAbsent(s.id, () => <({String id, String prenom})>[]).add((
-        id: s.eleveId,
-        prenom: s.elevePrenom.trim(),
-      ));
-    }
+    final List<Seance> eleves = parEleve.value ?? const <Seance>[];
+    final Set<String> nommees = <String>{
+      for (final Seance s in eleves)
+        if (s.elevePrenom.trim().isNotEmpty) s.id,
+    };
     // Ou l'on reprend ne se sait que pour la prochaine seance d'une classe ;
     // une seance dont la vue ne nomme personne est un remplacement, et « a
     // savoir » est seul a dire qui s'y trouve et qui a prevenu.
@@ -196,8 +189,7 @@ class _CorpsEnseignant extends ConsumerWidget {
           for (final String id in _aLire(
             seances,
             maintenant,
-            sansNom: (String id) =>
-                parEleve.hasValue && !eleves.containsKey(id),
+            sansNom: (String id) => parEleve.hasValue && !nommees.contains(id),
           ))
             id: ref.watch(elevesASavoirProvider(id)),
         };
@@ -212,13 +204,11 @@ class _CorpsEnseignant extends ConsumerWidget {
     ];
     return _Lecture(
       valeur: lues,
-      absences: absences,
       autres: autres,
       onReessayer: () {
         ref
           ..invalidate(seancesEnseignantProvider)
           ..invalidate(coursParEleveProvider)
-          ..invalidate(absencesDeMesCoursProvider)
           ..invalidate(mesSeancesReporteesProvider)
           ..invalidate(mesAbsencesPeriodeProvider)
           ..invalidate(disponibilitesProvider)
@@ -234,7 +224,6 @@ class _CorpsEnseignant extends ConsumerWidget {
           seances,
           maintenant: a,
           eleves: eleves,
-          absences: absences.value ?? const <AbsenceDuCours>{},
           aSavoir: _valeurs(aSavoir),
           interlocuteurs: _valeurs(interlocuteurs),
           reportees: reportees,
@@ -318,9 +307,6 @@ class _CorpsFamille extends ConsumerWidget {
     final AsyncValue<List<Seance>> lues = ref.watch(
       pourSoi ? seancesProvider : coursParEleveProvider,
     );
-    final AsyncValue<Set<AbsenceDuCours>> absences = ref.watch(
-      absencesDeMesCoursProvider,
-    );
     final AsyncValue<List<ReportFamille>?> mesReports = ref.watch(
       seancesReporteesFamilleProvider,
     );
@@ -341,7 +327,6 @@ class _CorpsFamille extends ConsumerWidget {
     final GoRouter routeur = GoRouter.of(context);
     return _Lecture(
       valeur: lues,
-      absences: absences,
       // L'echec des reports se dit deja dans leur bloc, en tete.
       attendre: <AsyncValue<Object?>>[mesReports],
       autres: <AsyncValue<Object?>>[
@@ -351,7 +336,6 @@ class _CorpsFamille extends ConsumerWidget {
       onReessayer: () {
         ref
           ..invalidate(pourSoi ? seancesProvider : coursParEleveProvider)
-          ..invalidate(absencesDeMesCoursProvider)
           ..invalidate(seancesReporteesFamilleProvider);
         _relireLesHeures(ref);
       },
@@ -373,7 +357,6 @@ class _CorpsFamille extends ConsumerWidget {
         lignes: lignesFamille(
           seances,
           maintenant: a,
-          absences: absences.value ?? const <AbsenceDuCours>{},
           interlocuteurs: _valeurs(interlocuteurs),
           reports: reports,
           pourSoi: pourSoi,
@@ -399,7 +382,6 @@ class _CorpsFamille extends ConsumerWidget {
 class _Lecture extends StatelessWidget {
   const _Lecture({
     required this.valeur,
-    required this.absences,
     required this.autres,
     required this.onReessayer,
     required this.lire,
@@ -414,10 +396,7 @@ class _Lecture extends StatelessWidget {
 
   final AsyncValue<List<Object>> valeur;
 
-  /// La lecture des absences annoncees, et les autres lectures secondaires.
-  final AsyncValue<Object?> absences;
-
-  /// Voir [absences].
+  /// Les lectures secondaires.
   final List<AsyncValue<Object?>> autres;
 
   /// Attendues aussi, sans que leur echec se dise ici.
@@ -435,30 +414,22 @@ class _Lecture extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget? enTete = tete;
     final Widget? dessous = pied;
-    final List<AsyncValue<Object?>> toutes = <AsyncValue<Object?>>[
-      absences,
-      ...autres,
-    ];
     final bool enRoute = <AsyncValue<Object?>>[
-      ...toutes,
+      ...autres,
       ...attendre,
     ].any(_enRoute);
     bool echouee(AsyncValue<Object?> v) => v.hasError && !v.hasValue;
-    final String? manque = autres.any(echouee)
-        ? t.semaine.partielle
-        : echouee(absences)
-        ? t.semaine.absencesIllisibles
-        : null;
+    final bool manque = autres.any(echouee);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         // Avec la liste, jamais avant elle.
         if (!enRoute && !_enRoute(valeur)) ?enTete,
-        if (manque != null && valeur.hasValue && !enRoute) ...<Widget>[
+        if (manque && valeur.hasValue && !enRoute) ...<Widget>[
           _EchecPartiel(
-            phrase: manque,
-            enCours: toutes.any(
+            phrase: t.semaine.partielle,
+            enCours: autres.any(
               (AsyncValue<Object?> v) => v.isLoading && echouee(v),
             ),
             onReessayer: onReessayer,

@@ -19,7 +19,6 @@ import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import 'modele_semaine.dart';
-import 'semaine_donnees.dart' show AbsenceDuCours;
 
 /// Ce que l'etat ecrit d'une seance dit, pour tous les roles ; `null` : elle
 /// est a venir ou en cours. Il passe avant tout ; « En ce moment », lui, passe
@@ -69,15 +68,15 @@ String _prenoms(List<String> p) =>
 
 /// Les cours de l'enseignant.
 ///
-/// [eleves] : les eleves de chaque seance (identifiant, prenom). [aSavoir] : ce
+/// [eleves] : les lignes de `mes_seances_v`, une par eleve : son prenom, et s'il
+/// a prevenu de son absence. [aSavoir] : ce
 /// que le serveur dit de la prochaine seance de chaque classe. [reportees] :
 /// celles qui attendent une nouvelle date. [declarees] : les absences que
 /// l'enseignant vient de declarer, avant que la vue ne les porte.
 List<LigneSemaine> lignesEnseignant(
   Iterable<SeanceEnseignant> seances, {
   required DateTime maintenant,
-  required Map<String, List<({String id, String prenom})>> eleves,
-  required Set<AbsenceDuCours> absences,
+  required Iterable<Seance> eleves,
   Map<String, ElevesASavoir> aSavoir = const <String, ElevesASavoir>{},
   Map<String, InterlocuteursClasse> interlocuteurs =
       const <String, InterlocuteursClasse>{},
@@ -88,21 +87,7 @@ List<LigneSemaine> lignesEnseignant(
     _ligneEnseignant(
       s,
       maintenant: maintenant,
-      // La vue ne rend aucun eleve au remplacant : ceux que « a savoir » nomme.
-      eleves:
-          eleves[s.id] ??
-          <({String id, String prenom})>[
-            for (final EleveASavoir e
-                in aSavoir[s.id]?.eleves ?? const <EleveASavoir>[])
-              if (e.prenom.isNotEmpty) (id: e.id, prenom: e.prenom),
-          ],
-      absents: <String>{
-        for (final AbsenceDuCours a in absences)
-          if (a.seance == s.id) a.eleve,
-        for (final EleveASavoir e
-            in aSavoir[s.id]?.eleves ?? const <EleveASavoir>[])
-          if (e.fait == FaitEleve.absentPrevenu) e.id,
-      },
+      eleves: _attendus(s.id, eleves, aSavoir[s.id]),
       aSavoir: aSavoir[s.id],
       lus: interlocuteurs[s.groupeId],
       reportee: reportees.contains(s.id),
@@ -110,11 +95,44 @@ List<LigneSemaine> lignesEnseignant(
     ),
 ];
 
+/// Un eleve attendu a une seance.
+typedef _Attendu = ({String id, String prenom, bool absent});
+
+/// Les eleves de la seance [id]. La vue ne rend personne au remplacant : ceux
+/// que « a savoir » nomme alors, avec leur absence. Quand elle repond, elle
+/// seule fait foi : elle sait si l'eleve est venu quand meme.
+List<_Attendu> _attendus(
+  String id,
+  Iterable<Seance> vue,
+  ElevesASavoir? aSavoir,
+) {
+  final List<_Attendu> nommes = <_Attendu>[
+    for (final Seance s in vue)
+      if (s.id == id && s.elevePrenom.trim().isNotEmpty)
+        (
+          id: s.eleveId,
+          prenom: s.elevePrenom.trim(),
+          absent: s.absenceAnnoncee,
+        ),
+  ];
+  return nommes.isNotEmpty
+      ? nommes
+      : <_Attendu>[
+          for (final EleveASavoir e
+              in aSavoir?.eleves ?? const <EleveASavoir>[])
+            if (e.prenom.isNotEmpty)
+              (
+                id: e.id,
+                prenom: e.prenom,
+                absent: e.fait == FaitEleve.absentPrevenu,
+              ),
+        ];
+}
+
 LigneSemaine _ligneEnseignant(
   SeanceEnseignant s, {
   required DateTime maintenant,
-  required List<({String id, String prenom})> eleves,
-  required Set<String> absents,
+  required List<_Attendu> eleves,
   required ElevesASavoir? aSavoir,
   required InterlocuteursClasse? lus,
   required bool reportee,
@@ -127,8 +145,8 @@ LigneSemaine _ligneEnseignant(
       absence != null && absence != EtatAbsence.demandeAnnulee;
   // Le detail, du plus grave au plus ordinaire : une seule chose.
   final List<String> prevenus = <String>[
-    for (final ({String id, String prenom}) e in eleves)
-      if (absents.contains(e.id)) e.prenom,
+    for (final _Attendu e in eleves)
+      if (e.absent) e.prenom,
   ];
   final List<String> nouveaux = <String>[
     for (final EleveASavoir e in aSavoir?.eleves ?? const <EleveASavoir>[])
@@ -230,7 +248,6 @@ List<String> _chezLesFamilles(
 List<LigneSemaine> lignesFamille(
   Iterable<Seance> seances, {
   required DateTime maintenant,
-  required Set<AbsenceDuCours> absences,
   Map<String, InterlocuteursClasse> interlocuteurs =
       const <String, InterlocuteursClasse>{},
   List<ReportFamille> reports = const <ReportFamille>[],
@@ -240,7 +257,6 @@ List<LigneSemaine> lignesFamille(
     _ligneFamille(
       s,
       maintenant: maintenant,
-      absent: absences.contains((seance: s.id, eleve: s.eleveId)),
       lus: interlocuteurs[s.groupeId],
       report: reportDe(s, reports),
       pourSoi: pourSoi,
@@ -260,7 +276,6 @@ ReportFamille? reportDe(Seance s, Iterable<ReportFamille> reports) {
 LigneSemaine _ligneFamille(
   Seance s, {
   required DateTime maintenant,
-  required bool absent,
   required InterlocuteursClasse? lus,
   required ReportFamille? report,
   required bool pourSoi,
@@ -301,8 +316,8 @@ LigneSemaine _ligneFamille(
   } else if (etat != null) {
     fait = etat.detail;
     ton = etat.ton;
-  } else if (absent) {
-    fait = t.semaine.absence;
+  } else if (s.absenceAnnoncee) {
+    fait = t.absenceEleve.carte;
     ton = TonLigne.alerte;
   } else if (s.enCoursA(maintenant)) {
     fait = t.tc.groupe.horloges.enCeMoment;

@@ -11,6 +11,12 @@ String jourEnMots(DateTime jour) =>
     '${jour.day} ${t.commun.dates.mois[jour.month - 1]} '
     '${jour.year}';
 
+/// « Du 1 janvier 2027 au 3 janvier 2027 », ou « Le 1 janvier 2027 » : les jours
+/// d'une absence d'eleve, le dernier compris.
+String periodeEnMots(DateTime du, DateTime au) => du == au
+    ? t.absenceEleve.unJour(jour: jourEnMots(du))
+    : t.absenceEleve.periode(du: jourEnMots(du), au: jourEnMots(au));
+
 /// « décembre 2026 ».
 String moisEnMots(DateTime jour) =>
     '${t.commun.dates.mois[jour.month - 1]} ${jour.year}';
@@ -22,7 +28,7 @@ String? moisDepuisCle(Object? cle) {
 }
 
 /// « Du 3 au 22 décembre 2026 » ; « Le 3 décembre 2026 » pour un seul jour.
-String periodeEnMots(DateTime du, DateTime au) => du == au
+String periodeAbsence(DateTime du, DateTime au) => du == au
     ? t.calendrier.dates.unJour(jour: jourEnMots(du))
     : t.calendrier.dates.periode(du: jourEnMots(du), au: jourEnMots(au));
 

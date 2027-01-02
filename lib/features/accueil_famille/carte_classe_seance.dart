@@ -7,6 +7,7 @@ import '../../core/foyer/selection_eleve.dart';
 import '../../core/fraicheur/ecran_garde.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/salle_attente/ligne_absence_annoncee.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/salle_attente/ligne_remplacant_seance.dart';
 import '../../core/seance_famille/seance_famille.dart';
@@ -409,6 +410,7 @@ class RendezVousFamille extends StatelessWidget {
           finie: !quandDit,
         ),
         if (!annulee) LigneRemplacantSeance(seanceId: affichage.seanceId),
+        LigneAbsenceAnnoncee(notee: affichage.absenceADire),
         if (!quandDit) ...<Widget>[
           Ecart.vMd,
           Text(

@@ -44,8 +44,7 @@ import '../../features/ma_classe_adulte/ma_classe_adulte_page.dart'
     show maClasseAdulteProvider;
 import '../../features/notifications/notifications_page.dart'
     show notificationsTuteurProvider;
-import '../../features/semaine/semaine_donnees.dart'
-    show absencesDeMesCoursProvider, coursParEleveProvider;
+import '../../features/semaine/semaine_donnees.dart' show coursParEleveProvider;
 import '../accessibilite/port_reponse_presentation.dart'
     show demandesPresentationProvider;
 import '../admin/fiche_eleve_direction.dart' show ficheEleveDirectionProvider;
@@ -169,7 +168,6 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.invalidate(leconDuJourProvider),
     (Ref ref) => ref.invalidate(maProgressionProvider),
     (Ref ref) => ref.invalidate(coursParEleveProvider),
-    (Ref ref) => ref.invalidate(absencesDeMesCoursProvider),
     (Ref ref) => ref.invalidate(seancesProvider),
     (Ref ref) => ref.invalidate(seancesEnseignantProvider),
     (Ref ref) => ref.invalidate(rosterSeanceProvider),

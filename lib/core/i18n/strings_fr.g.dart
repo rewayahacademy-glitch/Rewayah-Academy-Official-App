@@ -7936,6 +7936,9 @@ class Traductions$absenceEleve$fr {
 	/// fr: 'Pas de cours ce jour-là : ton absence était annoncée.'
 	String get enfantNeutre => 'Pas de cours ce jour-là : ton absence était annoncée.';
 
+	/// fr: 'Absence annoncée ce jour-là.'
+	String get carte => 'Absence annoncée ce jour-là.';
+
 	late final Traductions$absenceEleve$section$fr section = Traductions$absenceEleve$section$fr.internal(_root);
 	late final Traductions$absenceEleve$feuille$fr feuille = Traductions$absenceEleve$feuille$fr.internal(_root);
 	late final Traductions$absenceEleve$corriger$fr corriger = Traductions$absenceEleve$corriger$fr.internal(_root);
@@ -7976,9 +7979,6 @@ class Traductions$semaine$fr {
 	/// fr: 'Plus tard'
 	String get plusTard => 'Plus tard';
 
-	/// fr: 'Les absences n'ont pas pu être lues.'
-	String get absencesIllisibles => 'Les absences n\'ont pas pu être lues.';
-
 	/// fr: 'Une partie des informations n'a pas pu être lue.'
 	String get partielle => 'Une partie des informations n\'a pas pu être lue.';
 
@@ -8017,9 +8017,6 @@ class Traductions$semaine$fr {
 
 	/// fr: 'Remplace votre enseignant'
 	String get remplaceLeVotre => 'Remplace votre enseignant';
-
-	/// fr: 'Absence annoncée'
-	String get absence => 'Absence annoncée';
 
 	/// fr: 'Vous remplacez l'enseignant de cette classe'
 	String get remplacement => 'Vous remplacez l\'enseignant de cette classe';
@@ -40673,8 +40670,8 @@ class Traductions$absenceEleve$feuille$fr {
 	/// fr: 'Modifier l'absence'
 	String get titreModifier => 'Modifier l\'absence';
 
-	/// fr: '{prenom} ne sera pas en cours ces jours-là. L'enseignant est prévenu si un cours a lieu dans les 24 heures.'
-	String phrase({required Object prenom}) => '${prenom} ne sera pas en cours ces jours-là. L\'enseignant est prévenu si un cours a lieu dans les 24 heures.';
+	/// fr: '{prenom} ne sera pas en cours ces jours-là. La famille reçoit un avis ; l'enseignant aussi, si un cours a lieu dans les 24 heures.'
+	String phrase({required Object prenom}) => '${prenom} ne sera pas en cours ces jours-là. La famille reçoit un avis ; l\'enseignant aussi, si un cours a lieu dans les 24 heures.';
 
 	/// fr: 'Choisissez l'élève qui a prévenu.'
 	String get phraseSeance => 'Choisissez l\'élève qui a prévenu.';
@@ -40757,8 +40754,8 @@ class Traductions$absenceEleve$corriger$fr {
 	/// fr: 'Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.'
 	String manque({required Object prenoms}) => 'Cette séance avait plusieurs élèves. Notez d\'abord l\'absence de chacun ; il manque : ${prenoms}.';
 
-	/// fr: 'La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction.'
-	String get reportAnnonce => 'La famille avait reçu l\'avis de report ; elle ne sera pas prévenue de la correction.';
+	/// fr: 'La famille avait reçu l'avis de report ; elle lira que le cours n'avait pas lieu et qu'aucune nouvelle date n'est à attendre.'
+	String get reportAnnonce => 'La famille avait reçu l\'avis de report ; elle lira que le cours n\'avait pas lieu et qu\'aucune nouvelle date n\'est à attendre.';
 }
 
 // Path: absenceEleve.planning
@@ -40816,6 +40813,33 @@ class Traductions$absenceEleve$notifications$fr {
 
 	/// fr: '{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer.'
 	String corrigeeQuand({required Object quand, required Object classe}) => '${quand}, classe ${classe} : l\'élève avait prévenu. L\'absence est retirée de votre compte et la séance n\'est plus à reprogrammer.';
+
+	/// fr: '{quand} : absence notée pour {eleve}.'
+	String foyerNotee({required Object quand, required Object eleve}) => '${quand} : absence notée pour ${eleve}.';
+
+	/// fr: '{quand} : nouvelles dates de l'absence pour {eleve}.'
+	String foyerChangee({required Object quand, required Object eleve}) => '${quand} : nouvelles dates de l\'absence pour ${eleve}.';
+
+	/// fr: '{quand} : absence annulée pour {eleve}. Les cours ont lieu comme prévu.'
+	String foyerAnnulee({required Object quand, required Object eleve}) => '${quand} : absence annulée pour ${eleve}. Les cours ont lieu comme prévu.';
+
+	/// fr: '{quand} : votre absence est notée.'
+	String soiNotee({required Object quand}) => '${quand} : votre absence est notée.';
+
+	/// fr: '{quand} : nouvelles dates de votre absence.'
+	String soiChangee({required Object quand}) => '${quand} : nouvelles dates de votre absence.';
+
+	/// fr: '{quand} : votre absence est annulée. Vos cours ont lieu comme prévu.'
+	String soiAnnulee({required Object quand}) => '${quand} : votre absence est annulée. Vos cours ont lieu comme prévu.';
+
+	/// fr: 'Une absence annoncée a changé : voyez vos cours dans l'application.'
+	String get familleSansDates => 'Une absence annoncée a changé : voyez vos cours dans l\'application.';
+
+	/// fr: 'Pas de cours : l'absence était annoncée. Aucune nouvelle date n'est à attendre.'
+	String get familleCorrigee => 'Pas de cours : l\'absence était annoncée. Aucune nouvelle date n\'est à attendre.';
+
+	/// fr: '{quand} : pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre.'
+	String familleCorrigeeQuand({required Object quand}) => '${quand} : pas de cours, l\'absence était annoncée. Aucune nouvelle date n\'est à attendre.';
 }
 
 // Path: commun.etats.recharge1

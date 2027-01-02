@@ -114,6 +114,7 @@ class Seance {
     this.aCreer = false,
     this.motifAnnulation,
     this.remplacee = false,
+    this.absenceAnnoncee = false,
   });
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
@@ -184,6 +185,7 @@ class Seance {
       code: json['motif_annulation_code'],
     ),
     remplacee: _remplacee(json),
+    absenceAnnoncee: json['absence_annoncee'] == true,
   );
 
   /// Un remplacant donne la seance (`remplacant_id`, 20261226340000).
@@ -305,6 +307,9 @@ class Seance {
 
   /// Vrai quand un remplacant donne la seance : [enseignantPrenom] est le sien.
   final bool remplacee;
+
+  /// Vrai quand l'eleve a une absence annoncee ce jour-la et n'est pas entre.
+  final bool absenceAnnoncee;
 
   /// La duree prevue.
   Duration get duree => fin.difference(debut);

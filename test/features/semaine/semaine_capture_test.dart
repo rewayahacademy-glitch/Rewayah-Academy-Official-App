@@ -148,7 +148,7 @@ void main() {
         enseignant: false,
         taille: const Size(390, 1560),
         surcharges: surchargesFoyer(
-          absencesEnPanne: const HttpException('refus'),
+          heures: const HeuresIllisibles(),
           seances: <Seance>[
             ...coursFoyer,
             seance(

@@ -141,15 +141,16 @@ void main() {
     expect(_partiel, findsNothing);
   });
 
-  testWidgets('M2 : les absences illisibles se disent, la liste reste', (
+  testWidgets('M2 : les eleves illisibles se disent, la liste reste', (
     WidgetTester tester,
   ) async {
     await _monter(
       tester,
-      surcharges: surchargesFoyer(absencesEnPanne: Exception('panne')),
+      enseignant: true,
+      surcharges: surchargesEnseignante(elevesEnPanne: Exception('panne')),
     );
-    expect(find.text(t.semaine.absencesIllisibles), findsOneWidget);
-    expect(find.text('Mariam'), findsWidgets);
+    expect(find.text(t.semaine.partielle), findsOneWidget);
+    expect(find.text('Adam'), findsWidgets);
   });
 
   testWidgets('M2 : « Réessayer » relit aussi l heure de l autre', (

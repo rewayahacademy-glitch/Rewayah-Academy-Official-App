@@ -95,6 +95,7 @@ Seance seance(
   TitreEnseignant? titre,
   bool remplacee = false,
   MotifAnnulation? motif,
+  bool absent = false,
 }) => Seance(
   id: id,
   debut: debut,
@@ -110,6 +111,7 @@ Seance seance(
   enseignantTitre: titre,
   remplacee: remplacee,
   motifAnnulation: motif,
+  absenceAnnoncee: absent,
 );
 
 DateTime _le(int jour, int heure, [int minute = 0]) =>
@@ -150,7 +152,14 @@ final List<Seance> elevesEnseignante = <Seance>[
         ('e-4', 'Zayd'),
       ],
     })
-      seance(c.id, c.groupeId!, c.debut, eleveId: id, prenom: prenom),
+      seance(
+        c.id,
+        c.groupeId!,
+        c.debut,
+        eleveId: id,
+        prenom: prenom,
+        absent: c.id == 'l2',
+      ),
 ];
 
 /// La semaine d'un foyer a Paris.
@@ -174,7 +183,14 @@ final List<Seance> coursFoyer = <Seance>[
     titre: TitreEnseignant.sayyida,
     remplacee: true,
   ),
-  seance('m2', 'g-m', _le(9, 17), eleveId: 'e-m', prenom: 'Mariam'),
+  seance(
+    'm2',
+    'g-m',
+    _le(9, 17),
+    eleveId: 'e-m',
+    prenom: 'Mariam',
+    absent: true,
+  ),
   seance(
     'y3',
     'g-y',
@@ -201,6 +217,15 @@ class Interlocuteurs implements PortInterlocuteurs {
 
   @override
   Future<InterlocuteursClasse?> lire(String groupeId) async => lus[groupeId];
+}
+
+/// L'heure de l'autre ne se lit pas.
+class HeuresIllisibles implements PortInterlocuteurs {
+  const HeuresIllisibles();
+
+  @override
+  Future<InterlocuteursClasse?> lire(String groupeId) async =>
+      throw Exception('panne');
 }
 
 InterlocuteursClasse familles(List<FuseauVu> ou) => InterlocuteursClasse(
@@ -266,6 +291,7 @@ List<Override> surchargesEnseignante({
   List<SeanceEnseignant>? seances,
   Exception? erreur,
   Future<List<Creneau>>? libres,
+  Exception? elevesEnPanne,
 }) => <Override>[
   ..._communs,
   monHorlogeProvider.overrideWith((_) async {
@@ -277,10 +303,10 @@ List<Override> surchargesEnseignante({
     if (erreur != null) throw erreur;
     return seances ?? coursEnseignante;
   }),
-  coursParEleveProvider.overrideWith((_) async => elevesEnseignante),
-  absencesDeMesCoursProvider.overrideWith(
-    (_) async => <AbsenceDuCours>{(seance: 'l2', eleve: 'e-lina')},
-  ),
+  coursParEleveProvider.overrideWith((_) async {
+    if (elevesEnPanne != null) throw elevesEnPanne;
+    return elevesEnseignante;
+  }),
   lectureElevesASavoirProvider.overrideWithValue(const ASavoir()),
   disponibilitesProvider.overrideWith(
     (_, String _) async => libres ?? heuresDeclarees,
@@ -299,7 +325,6 @@ List<Override> surchargesFoyer({
   List<Seance>? seances,
   Exception? erreur,
   Future<List<ReportFamille>?>? reports,
-  Exception? absencesEnPanne,
   PortInterlocuteurs? heures,
 }) => <Override>[
   ..._communs,
@@ -313,10 +338,6 @@ List<Override> surchargesFoyer({
     return seances ?? coursFoyer;
   }),
   seancesProvider.overrideWith((_) async => seances ?? coursFoyer),
-  absencesDeMesCoursProvider.overrideWith((_) async {
-    if (absencesEnPanne != null) throw absencesEnPanne;
-    return <AbsenceDuCours>{(seance: 'm2', eleve: 'e-m')};
-  }),
   seancesReporteesFamilleProvider.overrideWith((_) async => reports),
   portInterlocuteursProvider.overrideWithValue(
     heures ??

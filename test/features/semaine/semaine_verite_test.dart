@@ -32,10 +32,10 @@ void main() {
   }) => lignesEnseignant(
     [cours('s', 'g', debut, statut: statut)],
     maintenant: pendant,
-    eleves: {
-      if (!vueVide) 's': [(id: 'e', prenom: 'Adam')],
-    },
-    absences: {if (absent) (seance: 's', eleve: 'e')},
+    eleves: <Seance>[
+      if (!vueVide)
+        seance('s', 'g', debut, eleveId: 'e', prenom: 'Adam', absent: absent),
+    ],
     aSavoir: {'s': ?savoir},
     declarees: {'s': ?moi},
     interlocuteurs: {
@@ -62,10 +62,10 @@ void main() {
         prenom: 'Mariam',
         statut: statut,
         remplacee: remplacee,
+        absent: absent,
       ),
     ],
     maintenant: pendant,
-    absences: {if (absent) (seance: 's', eleve: 'e')},
     interlocuteurs: {
       'g': InterlocuteursClasse(
         maintenantServeur: maintenantSemaine,
@@ -98,7 +98,7 @@ void main() {
         );
       });
       test('${s.name} : l eleve, chez sa famille', () {
-        expect(famille(statut: s, absent: true).detail, t.semaine.absence);
+        expect(famille(statut: s, absent: true).detail, t.absenceEleve.carte);
       });
     }
 
@@ -146,7 +146,6 @@ void main() {
       expect(
         enseignant(
           vueVide: true,
-          absent: true,
           savoir: savoir(const <EleveASavoir>[
             absent,
             EleveASavoir(id: 'f', prenom: 'Sami'),
@@ -155,6 +154,23 @@ void main() {
         allOf(contains('Adam'), isNot(contains('Sami'))),
       );
     });
+  });
+
+  test('l eleve venu quand meme : la vue fait foi, pas « a savoir »', () {
+    expect(
+      enseignant(
+        savoir: const ElevesASavoir(
+          eleves: <EleveASavoir>[
+            EleveASavoir(
+              id: 'e',
+              prenom: 'Adam',
+              fait: FaitEleve.absentPrevenu,
+            ),
+          ],
+        ),
+      ).detail,
+      t.tc.groupe.horloges.enCeMoment,
+    );
   });
 
   group('B3 : aucune heure devinee', () {
@@ -174,10 +190,7 @@ void main() {
     final LigneSemaine l = lignesEnseignant(
       [cours('s', 'g', debut, numero: 1)],
       maintenant: maintenantSemaine,
-      eleves: {
-        's': [(id: 'e', prenom: 'Adam')],
-      },
-      absences: const {},
+      eleves: <Seance>[seance('s', 'g', debut, eleveId: 'e', prenom: 'Adam')],
     ).single;
     expect(l.detail, t.semaine.premierCours);
   });
