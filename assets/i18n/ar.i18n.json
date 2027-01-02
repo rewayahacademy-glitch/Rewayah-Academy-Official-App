@@ -27046,7 +27046,19 @@
     "videEnseignant": "ستظهر دروسك هنا يومًا بيوم. تأكّد من أن أوقاتك المتاحة محدّثة.",
     "videFamille": "ستظهر دروس أبنائكم هنا يومًا بيوم فور تحديد مواعيدها.",
     "videAdulte": "ستظهر دروسك هنا يومًا بيوم فور تحديد مواعيدها.",
-    "erreur": "تعذّر عرض دروس الأسبوع",
-    "dansLaVille": "في ⁨{ville}⁩"
+    "erreur": "تعذّر عرض دروس الأسبوع. أعيدوا المحاولة بعد لحظة.",
+    "dansLaVille": "في ⁨{ville}⁩",
+    "villes(map)": {
+      "africaAlgiers": "الجزائر",
+      "africaCairo": "القاهرة",
+      "asiaDubai": "دبي",
+      "asiaKuwait": "الكويت",
+      "asiaBeirut": "بيروت",
+      "asiaRiyadh": "الرياض",
+      "europeLondon": "لندن",
+      "europeLisbon": "لشبونة",
+      "europeBrussels": "بروكسل",
+      "americaMontreal": "مونتريال"
+    }
   }
 }

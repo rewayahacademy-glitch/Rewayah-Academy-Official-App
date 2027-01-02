@@ -4094,8 +4094,20 @@ class _Traductions$semaine$en extends Traductions$semaine$fr {
 	@override String get videEnseignant => 'Your lessons will be listed here, day by day. Make sure your free hours are up to date.';
 	@override String get videFamille => 'Your children\'s lessons will be listed here, day by day, as soon as they are set.';
 	@override String get videAdulte => 'Your lessons will be listed here, day by day, as soon as they are set.';
-	@override String get erreur => 'We could not load the week';
+	@override String get erreur => 'We could not load the week. Try again in a moment.';
 	@override String dansLaVille({required Object ville}) => 'in ${ville}';
+	@override Map<String, String> get villes => {
+		'africaAlgiers': 'Algiers',
+		'africaCairo': 'Cairo',
+		'asiaDubai': 'Dubai',
+		'asiaKuwait': 'Kuwait',
+		'asiaBeirut': 'Beirut',
+		'asiaRiyadh': 'Riyadh',
+		'europeLondon': 'London',
+		'europeLisbon': 'Lisbon',
+		'europeBrussels': 'Brussels',
+		'americaMontreal': 'Montreal',
+	};
 }
 
 // Path: commun.langue

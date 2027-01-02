@@ -8069,11 +8069,24 @@ class Traductions$semaine$fr {
 	/// fr: 'Vos cours s'écriront ici, jour par jour, dès qu'ils seront fixés.'
 	String get videAdulte => 'Vos cours s\'écriront ici, jour par jour, dès qu\'ils seront fixés.';
 
-	/// fr: 'La semaine n'a pas pu être lue'
-	String get erreur => 'La semaine n\'a pas pu être lue';
+	/// fr: 'La semaine n'a pas pu être lue. Réessayez dans un instant.'
+	String get erreur => 'La semaine n\'a pas pu être lue. Réessayez dans un instant.';
 
 	/// fr: 'à {ville}'
 	String dansLaVille({required Object ville}) => 'à ${ville}';
+
+	Map<String, String> get villes => {
+		'africaAlgiers': 'Alger',
+		'africaCairo': 'Le Caire',
+		'asiaDubai': 'Dubaï',
+		'asiaKuwait': 'Koweït',
+		'asiaBeirut': 'Beyrouth',
+		'asiaRiyadh': 'Riyad',
+		'europeLondon': 'Londres',
+		'europeLisbon': 'Lisbonne',
+		'europeBrussels': 'Bruxelles',
+		'americaMontreal': 'Montréal',
+	};
 }
 
 // Path: commun.langue
@@ -8460,14 +8473,14 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Amsterdam'
 	String get europeAmsterdam => 'Amsterdam';
 
-	/// fr: 'Lisbonne'
-	String get europeLisbon => 'Lisbonne';
+	/// fr: 'Lisbon'
+	String get europeLisbon => 'Lisbon';
 
 	/// fr: 'Istanbul'
 	String get europeIstanbul => 'Istanbul';
 
-	/// fr: 'Montréal'
-	String get americaMontreal => 'Montréal';
+	/// fr: 'Montreal'
+	String get americaMontreal => 'Montreal';
 
 	/// fr: 'Vancouver'
 	String get americaVancouver => 'Vancouver';
@@ -8475,29 +8488,29 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Chicago'
 	String get americaChicago => 'Chicago';
 
-	/// fr: 'Alger'
-	String get africaAlgiers => 'Alger';
+	/// fr: 'Algiers'
+	String get africaAlgiers => 'Algiers';
 
 	/// fr: 'Tunis'
 	String get africaTunis => 'Tunis';
 
-	/// fr: 'Le Caire'
-	String get africaCairo => 'Le Caire';
+	/// fr: 'Cairo'
+	String get africaCairo => 'Cairo';
 
-	/// fr: 'Dubaï'
-	String get asiaDubai => 'Dubaï';
+	/// fr: 'Dubai'
+	String get asiaDubai => 'Dubai';
 
 	/// fr: 'Qatar'
 	String get asiaQatar => 'Qatar';
 
-	/// fr: 'Koweït'
-	String get asiaKuwait => 'Koweït';
+	/// fr: 'Kuwait'
+	String get asiaKuwait => 'Kuwait';
 
 	/// fr: 'Amman'
 	String get asiaAmman => 'Amman';
 
-	/// fr: 'Beyrouth'
-	String get asiaBeirut => 'Beyrouth';
+	/// fr: 'Beirut'
+	String get asiaBeirut => 'Beirut';
 
 	/// fr: 'Conakry'
 	String get africaConakry => 'Conakry';
@@ -8505,11 +8518,11 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Toronto'
 	String get americaToronto => 'Toronto';
 
-	/// fr: 'Londres'
-	String get europeLondon => 'Londres';
+	/// fr: 'London'
+	String get europeLondon => 'London';
 
-	/// fr: 'Riyad'
-	String get asiaRiyadh => 'Riyad';
+	/// fr: 'Riyadh'
+	String get asiaRiyadh => 'Riyadh';
 
 	/// fr: 'Los Angeles'
 	String get americaLosAngeles => 'Los Angeles';
@@ -8541,8 +8554,8 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Nouakchott'
 	String get africaNouakchott => 'Nouakchott';
 
-	/// fr: 'Bruxelles'
-	String get europeBrussels => 'Bruxelles';
+	/// fr: 'Brussels'
+	String get europeBrussels => 'Brussels';
 }
 
 // Path: commun.dates

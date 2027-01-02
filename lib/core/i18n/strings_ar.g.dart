@@ -4237,8 +4237,20 @@ class _Traductions$semaine$ar extends Traductions$semaine$fr {
 	@override String get videEnseignant => 'ستظهر دروسك هنا يومًا بيوم. تأكّد من أن أوقاتك المتاحة محدّثة.';
 	@override String get videFamille => 'ستظهر دروس أبنائكم هنا يومًا بيوم فور تحديد مواعيدها.';
 	@override String get videAdulte => 'ستظهر دروسك هنا يومًا بيوم فور تحديد مواعيدها.';
-	@override String get erreur => 'تعذّر عرض دروس الأسبوع';
+	@override String get erreur => 'تعذّر عرض دروس الأسبوع. أعيدوا المحاولة بعد لحظة.';
 	@override String dansLaVille({required Object ville}) => 'في ⁨${ville}⁩';
+	@override Map<String, String> get villes => {
+		'africaAlgiers': 'الجزائر',
+		'africaCairo': 'القاهرة',
+		'asiaDubai': 'دبي',
+		'asiaKuwait': 'الكويت',
+		'asiaBeirut': 'بيروت',
+		'asiaRiyadh': 'الرياض',
+		'europeLondon': 'لندن',
+		'europeLisbon': 'لشبونة',
+		'europeBrussels': 'بروكسل',
+		'americaMontreal': 'مونتريال',
+	};
 }
 
 // Path: notifications.cloche

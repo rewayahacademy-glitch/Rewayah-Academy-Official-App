@@ -31,7 +31,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_card.dart';
-import '../../core/widgets/avatar_tile.dart' show AppAvatar;
+import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_groupee.dart' show FiletCarte;
 import '../../core/widgets/empty_state.dart';
@@ -491,12 +491,7 @@ class _Partie extends StatelessWidget {
                       ),
                       Ecart.vSm,
                       for (final LigneSemaine l in j.lignes)
-                        _Ligne(
-                          ligne: l,
-                          onPress: l.groupeId == null
-                              ? null
-                              : () => onOuvrir(l),
-                        ),
+                        _Ligne(ligne: l, onOuvrir: onOuvrir),
                       if (j.libre case final String libre)
                         _EnRetrait(
                           child: Text(
@@ -541,10 +536,10 @@ class _EnRetrait extends StatelessWidget {
 /// Un cours : l'heure, le portrait, le nom et la seule chose a savoir. Toucher
 /// ouvre la classe.
 class _Ligne extends StatelessWidget {
-  const _Ligne({required this.ligne, required this.onPress});
+  const _Ligne({required this.ligne, required this.onOuvrir});
 
   final LigneSemaine ligne;
-  final VoidCallback? onPress;
+  final void Function(LigneSemaine ligne) onOuvrir;
 
   @override
   Widget build(BuildContext context) {
@@ -570,44 +565,27 @@ class _Ligne extends StatelessWidget {
       ],
     );
     final String? personne = ligne.personneId;
-    final Widget qui = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        ExcludeSemantics(
-          child: PhotoEleve(
-            prenom: ligne.portrait ?? ligne.titre,
-            cleAvatar: null,
-            personneId: personne,
-            teinte: palette.teintePersonne(
-              personne ?? ligne.groupeId ?? ligne.titre,
-            ),
-            diametre: AppAvatar.petit,
-          ),
+    final Widget qui = AvatarNom.enLigne(
+      prenom: ligne.titre,
+      role: ligne.detail,
+      diametre: AppAvatar.petit,
+      cercleEnHaut: true,
+      texteEtire: true,
+      styleNom: palette.inkStrong.applyTo(
+        textes.titleSmall ?? const TextStyle(),
+      ),
+      styleRole:
+          (ligne.ton == TonLigne.alerte ? palette.inkAlert : palette.inkMuted)
+              .applyTo(textes.bodyMedium ?? const TextStyle()),
+      avatar: PhotoEleve(
+        prenom: ligne.portrait ?? ligne.titre,
+        cleAvatar: null,
+        personneId: personne,
+        teinte: palette.teintePersonne(
+          personne ?? ligne.groupeId ?? ligne.titre,
         ),
-        Ecart.hMd,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              TexteSansCoupure(
-                ligne.titre,
-                style: palette.inkStrong.applyTo(
-                  textes.titleSmall ?? const TextStyle(),
-                ),
-              ),
-              Text(
-                ligne.detail,
-                style:
-                    (ligne.ton == TonLigne.alerte
-                            ? palette.inkAlert
-                            : palette.inkMuted)
-                        .applyTo(textes.bodyMedium ?? const TextStyle()),
-              ),
-            ],
-          ),
-        ),
-      ],
+        diametre: AppAvatar.petit,
+      ),
     );
     final Widget corps = Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -626,17 +604,16 @@ class _Ligne extends StatelessWidget {
               ],
             ),
     );
-    final VoidCallback? ouvrir = onPress;
     final String? raison = ligne.raison;
     return Column(
       key: ValueKey<String>('semaine-${ligne.id}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (ouvrir == null)
+        if (ligne.groupeId == null)
           MergeSemantics(child: corps)
         else
-          Pressable(onPress: ouvrir, lien: true, child: corps),
+          Pressable(onPress: () => onOuvrir(ligne), lien: true, child: corps),
         if (raison != null)
           _EnRetrait(child: LigneRaisonSeance(raison: raison, repliable: true)),
       ],

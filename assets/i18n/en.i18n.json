@@ -25654,7 +25654,19 @@
     "videEnseignant": "Your lessons will be listed here, day by day. Make sure your free hours are up to date.",
     "videFamille": "Your children's lessons will be listed here, day by day, as soon as they are set.",
     "videAdulte": "Your lessons will be listed here, day by day, as soon as they are set.",
-    "erreur": "We could not load the week",
-    "dansLaVille": "in {ville}"
+    "erreur": "We could not load the week. Try again in a moment.",
+    "dansLaVille": "in {ville}",
+    "villes(map)": {
+      "africaAlgiers": "Algiers",
+      "africaCairo": "Cairo",
+      "asiaDubai": "Dubai",
+      "asiaKuwait": "Kuwait",
+      "asiaBeirut": "Beirut",
+      "asiaRiyadh": "Riyadh",
+      "europeLondon": "London",
+      "europeLisbon": "Lisbon",
+      "europeBrussels": "Brussels",
+      "americaMontreal": "Montreal"
+    }
   }
 }

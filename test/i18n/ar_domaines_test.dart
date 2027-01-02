@@ -61,6 +61,8 @@ const Map<String, int> _domaines = <String, int>{
   'destructif': 0,
   // L'absence annoncee d'un eleve (01/01/2027).
   'absenceEleve': 63,
+  // « La semaine » (02/01/2027).
+  'semaine': 45,
   'avatar': 0,
   'pin': 2,
   'enfant': 2,

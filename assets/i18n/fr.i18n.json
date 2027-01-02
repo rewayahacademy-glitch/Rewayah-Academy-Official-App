@@ -182,23 +182,23 @@
       "europeMadrid": "Madrid",
       "europeRome": "Rome",
       "europeAmsterdam": "Amsterdam",
-      "europeLisbon": "Lisbonne",
+      "europeLisbon": "Lisbon",
       "europeIstanbul": "Istanbul",
-      "americaMontreal": "Montréal",
+      "americaMontreal": "Montreal",
       "americaVancouver": "Vancouver",
       "americaChicago": "Chicago",
-      "africaAlgiers": "Alger",
+      "africaAlgiers": "Algiers",
       "africaTunis": "Tunis",
-      "africaCairo": "Le Caire",
-      "asiaDubai": "Dubaï",
+      "africaCairo": "Cairo",
+      "asiaDubai": "Dubai",
       "asiaQatar": "Qatar",
-      "asiaKuwait": "Koweït",
+      "asiaKuwait": "Kuwait",
       "asiaAmman": "Amman",
-      "asiaBeirut": "Beyrouth",
+      "asiaBeirut": "Beirut",
       "africaConakry": "Conakry",
       "americaToronto": "Toronto",
-      "europeLondon": "Londres",
-      "asiaRiyadh": "Riyad",
+      "europeLondon": "London",
+      "asiaRiyadh": "Riyadh",
       "americaLosAngeles": "Los Angeles",
       "africaLagos": "Lagos",
       "africaAbidjan": "Abidjan",
@@ -209,7 +209,7 @@
       "africaDakar": "Dakar",
       "africaBamako": "Bamako",
       "africaNouakchott": "Nouakchott",
-      "europeBrussels": "Bruxelles"
+      "europeBrussels": "Brussels"
     },
     "dates": {
       "moisAnnee": "{mois} {annee}",
@@ -25642,7 +25642,19 @@
     "videEnseignant": "Vos cours s'écriront ici, jour par jour. Vérifiez que vos heures libres sont à jour.",
     "videFamille": "Les cours de vos enfants s'écriront ici, jour par jour, dès qu'ils seront fixés.",
     "videAdulte": "Vos cours s'écriront ici, jour par jour, dès qu'ils seront fixés.",
-    "erreur": "La semaine n'a pas pu être lue",
-    "dansLaVille": "à {ville}"
+    "erreur": "La semaine n'a pas pu être lue. Réessayez dans un instant.",
+    "dansLaVille": "à {ville}",
+    "villes(map)": {
+      "africaAlgiers": "Alger",
+      "africaCairo": "Le Caire",
+      "asiaDubai": "Dubaï",
+      "asiaKuwait": "Koweït",
+      "asiaBeirut": "Beyrouth",
+      "asiaRiyadh": "Riyad",
+      "europeLondon": "Londres",
+      "europeLisbon": "Lisbonne",
+      "europeBrussels": "Bruxelles",
+      "americaMontreal": "Montréal"
+    }
   }
 }

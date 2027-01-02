@@ -231,7 +231,8 @@ String lieuDesHeures(DateTime maintenant) {
 String dansLaVille(String iana) {
   final String ville = iana == 'Asia/Riyadh'
       ? t.tc.groupe.horloges.laMecque
-      : villeDuFuseauLibelle(iana);
+      // Le nom usuel : la table commune dit encore « London » en francais.
+      : t.semaine.villes[cleVilleFuseau(iana)] ?? villeDuFuseauLibelle(iana);
   return LocaleSettings.currentLocale == AppLocale.fr && ville.startsWith('Le ')
       ? 'au\u00A0${ville.substring(3)}'
       : t.semaine.dansLaVille(ville: ville);
