@@ -134,6 +134,12 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   /// la liste, meme sans « Fermer », la relit et retire la selection.
   bool _groupeEcrit = false;
 
+  /// Les demandes dont l'e-mail est parti : elles ne restent pas cochees.
+  final Set<String> _servies = <String>{};
+
+  /// Un envoi groupe est en cours : la page ne se quitte pas au milieu.
+  bool _envoiGroupe = false;
+
   @override
   void didUpdateWidget(InscriptionsPage ancien) {
     super.didUpdateWidget(ancien);
@@ -232,9 +238,9 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   /// partiel) ou un envoi non fait est un echec, jamais une coche.
   void _apresGeste(RetourAvis retour) {
     setState(() {
+      _relacherServies(tout: _mode == _Mode.placer);
       _mode = _Mode.liste;
       _groupeEcrit = false;
-      _choisies.clear();
       _numeroRetour++;
       _retour = retour.message;
       _natureRetour = retour.nature;
@@ -245,12 +251,18 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   /// Le retour de la page d'une operation groupee. Si un placement a deja
   /// ete ecrit, la liste et la selection d'avant sont perimees : on relit et
   /// on retire la selection ; sinon la selection reste, rien n'a change.
+  /// Seules les demandes qui n'ont rien recu restent cochees.
+  void _relacherServies({required bool tout}) {
+    tout ? _choisies.clear() : _servies.forEach(_choisies.remove);
+    _servies.clear();
+  }
+
   void _revenirALaListe() {
     final bool ecrit = _groupeEcrit;
     setState(() {
       _mode = _Mode.liste;
       _groupeEcrit = false;
-      if (ecrit) _choisies.clear();
+      _relacherServies(tout: ecrit);
     });
     if (ecrit) relireInscriptions(ref);
   }
@@ -815,11 +827,11 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
 
   Widget _pageGroupe(CapacitesDirection cap) {
     final List<LigneArrivee> lignes = _choisies.values.toList();
-    return PageShell(
+    final Widget page = PageShell(
       titre: _mode == _Mode.placer
           ? t.ge.placement.titreGroupe(n: _aPlacerRetenus)
           : t.ge.inscriptions.ecrire.groupe(n: lignes.length),
-      onRetour: _revenirALaListe,
+      onRetour: _envoiGroupe ? null : _revenirALaListe,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
@@ -830,9 +842,16 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
                   onFait: _apresGeste,
                   onEcrit: () => _groupeEcrit = true,
                 )
-              : PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
+              : PanneauEcrireGroupe(
+                  demandes: lignes,
+                  onFait: _apresGeste,
+                  onServie: _servies.add,
+                  onEnvoi: (bool enCours) =>
+                      setState(() => _envoiGroupe = enCours),
+                ),
         ),
       ),
     );
+    return _envoiGroupe ? PopScope<Object?>(canPop: false, child: page) : page;
   }
 }

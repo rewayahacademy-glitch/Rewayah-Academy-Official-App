@@ -501,7 +501,13 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
   /// sont nommes.
   Future<void> _supprimer() async {
     if (_suppressionEnCours) return;
-    final List<LigneEnseignant>? choisis = await _lireChoisis();
+    // Une page deja lue porte la reference du dossier : rien a relire.
+    final Map<String, LigneCandidature> connues = _selection.lignes;
+    final List<LigneCandidature>? choisis = _retenues.every(connues.containsKey)
+        ? <LigneCandidature>[for (final String id in _retenues) connues[id]!]
+        : (await _lireChoisis())
+              ?.map((LigneEnseignant l) => l.dossier)
+              .toList();
     if (choisis == null || !mounted) return;
     final ({List<CompteAdmin> comptes, List<Exclue> sans})? lus =
         await lireLesChoisis(() => comptesDesEnseignants(ref, choisis));
@@ -615,7 +621,8 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         if (page.lignes.isNotEmpty)
           LienExporter(
             sujet: SujetExport.candidat,
-            liste: () => _source(page, _selection.lignes.values),
+            // Coche par « Tout cocher », hors de la page : lu d'abord.
+            liste: () => _sourceCochee(page),
           ),
       ],
     );

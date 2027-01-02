@@ -1330,23 +1330,43 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage>
     final ({List<LigneEnseignant> lus, List<Exclue> sans})? d =
         await _dossiersChoisis();
     if (d == null || !mounted) return;
+    final bool trop = d.lus.length > plafondLotCandidatures;
     final bool oui = await annoncerExclues(
       context,
       titre: t.choisir.actions.ecrire,
-      faisables: d.lus.length,
-      exclues: d.sans,
+      faisables: trop ? 0 : d.lus.length,
+      exclues: trop ? const <Exclue>[] : d.sans,
+      note: trop
+          ? t.choisir.tropDeMessages(
+              max: '$plafondLotCandidatures',
+              n: '${d.lus.length}',
+            )
+          : null,
     );
     if (!oui || !mounted) return;
+    final Map<String, String> profils = <String, String>{
+      for (final MapEntry<String, String> r in _references.entries)
+        r.value: r.key,
+    };
     await ouvrirFeuilleLot(
       context,
       geste: GesteLot.ecrire,
-      ids: <String>[
-        for (final LigneEnseignant l in d.lus.take(plafondLotCandidatures))
-          l.id,
-      ],
+      ids: <String>[for (final LigneEnseignant l in d.lus) l.id],
       capacites: caps,
-      onRapport: (RapportLot _) {
-        if (mounted) setState(_choisis.clear);
+      // Seuls ceux qui ont recu le message se decochent.
+      onRapport: (RapportLot rapport) {
+        if (!mounted) return;
+        final Set<String> servis = <String>{
+          for (final LigneRapportLot l in rapport.lignes)
+            if (l.issue == IssueLigneLot.reussie) l.id,
+        };
+        setState(() {
+          for (final LigneEnseignant l in d.lus) {
+            if (servis.contains(l.id)) {
+              _choisis.remove(profils[l.dossier.reference]);
+            }
+          }
+        });
       },
     );
   }

@@ -49,6 +49,9 @@ const Key cleFermerBilanSuppression = ValueKey<String>('comptes-bilan-fermer');
 /// Une suppression porte sur ce nombre de comptes au plus.
 const int plafondSuppressionComptes = 200;
 
+/// La confirmation nomme ces premiers comptes, puis compte les autres.
+const int nomsMontresSuppression = 5;
+
 /// Etape (f) point 2 : les profils dont on demande la reference de dossier
 /// (ceux qui peuvent porter une candidature d'enseignant).
 ProfilsDemandes profilsAvecDossierPossible(List<CompteAdmin> comptes) =>
@@ -293,7 +296,9 @@ Future<BilanSuppression?> supprimerComptes(
     question: nomDuCompte != null
         ? r.questionUn(deNom: deDevant(nomDuCompte))
         : r.questionPlusieurs(n: comptes.length),
-    consequence: r.consequence,
+    consequence: un
+        ? r.consequence
+        : '${_quiPart(comptes)}\n\n${r.consequence}',
     libelleConfirmer: un
         ? r.confirmerUn
         : r.supprimerSelection(n: comptes.length),
@@ -329,6 +334,17 @@ Future<BilanSuppression?> supprimerComptes(
   // signal part apres la reponse du serveur (geste sensible).
   ref.read(personnesModifieesProvider.notifier).signaler();
   return bilan;
+}
+
+/// Les premiers noms, puis le nombre des autres : on relit qui part avant de
+/// confirmer.
+String _quiPart(List<CompteAdmin> comptes) {
+  final String noms = comptes
+      .take(nomsMontresSuppression)
+      .map((CompteAdmin c) => c.libelle)
+      .join(LocaleSettings.currentLocale == AppLocale.ar ? '، ' : ', ');
+  final int autres = comptes.length - nomsMontresSuppression;
+  return autres > 0 ? t.choisir.nomsEtAutres(n: autres, noms: noms) : '$noms.';
 }
 
 /// Ce que la derniere suppression a donne : les comptes supprimes, et pour

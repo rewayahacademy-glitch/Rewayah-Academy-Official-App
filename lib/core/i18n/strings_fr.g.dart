@@ -8116,6 +8116,15 @@ class Traductions$choisir$fr {
 	late final Traductions$choisir$pourQui$fr pourQui = Traductions$choisir$pourQui$fr.internal(_root);
 	late final Traductions$choisir$raisons$fr raisons = Traductions$choisir$raisons$fr.internal(_root);
 
+	/// fr: 'Un message part à {max} personnes au plus, et vous en avez choisi {n}. Rien n'est parti. Retirez-en de la sélection.'
+	String tropDeMessages({required Object max, required Object n}) => 'Un message part à ${max} personnes au plus, et vous en avez choisi ${n}. Rien n\'est parti. Retirez-en de la sélection.';
+
+	/// fr: '(one) {{noms} et {n} autre.} (other) {{noms} et {n} autres.}'
+	String nomsEtAutres({required num n, required Object noms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${noms} et ${n} autre.',
+		other: '${noms} et ${n} autres.',
+	);
+
 	/// fr: 'Une suppression porte sur {max} comptes au plus, et vous en avez choisi {n}. Retirez-en de la sélection.'
 	String tropDeComptes({required Object max, required Object n}) => 'Une suppression porte sur ${max} comptes au plus, et vous en avez choisi ${n}. Retirez-en de la sélection.';
 

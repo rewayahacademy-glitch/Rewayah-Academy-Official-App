@@ -25721,6 +25721,11 @@
       "sansCompte": "aucun compte d'enseignant n'est relié à ce dossier.",
       "sansDossier": "aucun dossier d'enseignant n'est lié à ce compte."
     },
+    "tropDeMessages": "Un message part à {max} personnes au plus, et vous en avez choisi {n}. Rien n'est parti. Retirez-en de la sélection.",
+    "nomsEtAutres(param=n)": {
+      "one": "{noms} et {n} autre.",
+      "other": "{noms} et {n} autres."
+    },
     "tropDeComptes": "Une suppression porte sur {max} comptes au plus, et vous en avez choisi {n}. Retirez-en de la sélection.",
     "lecture": "Lecture des personnes choisies.",
     "lectureEchec": "Les personnes choisies n'ont pas pu être lues. Rien n'a été fait. Réessayez.",

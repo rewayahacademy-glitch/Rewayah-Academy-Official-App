@@ -150,7 +150,8 @@ void main() {
       expect(find.text(t.choisir.ecrire.partis(n: 2)), findsOneWidget);
       await tester.tap(find.byKey(FeuilleEcrireFamilles.cleFermer));
       await laisser(tester);
-      expect(find.byKey(ElevesPage.cleBarreSelection), findsNothing);
+      // Celle qui n'a rien recu reste seule cochee.
+      expect(find.text(t.ge.eleves.choisis(n: 1)), findsOneWidget);
     });
 
     testWidgets('eleves, $ou : « Ajouter a une classe » nomme ceux qui en ont '

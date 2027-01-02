@@ -178,7 +178,8 @@ const int plafondListe = 500;
 const int plafondFiches = 100;
 
 /// Le tableau pour un tableur : UTF-8 avec sa marque (Excel lit alors les
-/// accents et l'arabe), point-virgule, et jamais une cellule prise pour une
+/// accents et l'arabe), point-virgule, guillemets aussi autour d'une virgule
+/// (un tableur regle sur la virgule couperait la cellule), et jamais une cellule prise pour une
 /// formule.
 Uint8List tableauPourTableur(
   List<String> entetes,
@@ -188,7 +189,7 @@ Uint8List tableauPourTableur(
     // `+33…` et `-` ouvrent une formule dans un tableur ; l'espace les garde
     // en texte.
     final String c = RegExp(r'^[=+\-@\t\r]').hasMatch(brut) ? ' $brut' : brut;
-    return RegExp(r'[;"\r\n]').hasMatch(c) || c != c.trim()
+    return RegExp(r'[;,"\t\r\n]').hasMatch(c) || c != c.trim()
         ? '"${c.replaceAll('"', '""')}"'
         : c;
   }

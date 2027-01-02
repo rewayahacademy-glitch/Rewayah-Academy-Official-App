@@ -261,6 +261,9 @@ class FauxContactFamille implements PortContactFamille {
   /// Fige l'envoi.
   final Completer<void>? retenue;
 
+  /// Ce qui se passe avant de repondre, par foyer (attendre, refuser).
+  Future<void> Function(String foyer)? avant;
+
   /// Les envois recus : foyer, sujet, message, cle.
   final List<({String foyer, String sujet, String message, String cle})>
   envois = <({String foyer, String sujet, String message, String cle})>[];
@@ -274,6 +277,7 @@ class FauxContactFamille implements PortContactFamille {
   }) async {
     envois.add((foyer: foyer, sujet: sujet, message: message, cle: cle));
     await retenue?.future;
+    await avant?.call(foyer);
     if (erreur != null) {
       Error.throwWithStackTrace(erreur!, StackTrace.current);
     }

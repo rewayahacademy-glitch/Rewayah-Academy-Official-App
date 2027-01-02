@@ -436,7 +436,9 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
   /// retrouver ; ceux qui n'en ont pas sont nommes.
   Future<void> _supprimer() async {
     if (_suppressionEnCours) return;
-    final List<LigneEnseignant> choisis = _selection.lignes.values.toList();
+    final List<LigneCandidature> choisis = <LigneCandidature>[
+      for (final LigneEnseignant l in _selection.lignes.values) l.dossier,
+    ];
     final ({List<CompteAdmin> comptes, List<Exclue> sans})? lus =
         await lireLesChoisis(() => comptesDesEnseignants(ref, choisis));
     if (lus == null || !mounted) return;

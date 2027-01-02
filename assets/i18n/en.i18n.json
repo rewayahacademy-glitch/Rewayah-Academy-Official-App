@@ -25733,6 +25733,11 @@
       "sansCompte": "no teacher account is linked to this file.",
       "sansDossier": "no teacher file is linked to this account."
     },
+    "tropDeMessages": "You can write to up to {max} people at a time, and you selected {n}. Nothing was sent. Remove some from the selection.",
+    "nomsEtAutres(param=n)": {
+      "one": "{noms} and {n} other.",
+      "other": "{noms} and {n} others."
+    },
     "tropDeComptes": "You can delete up to {max} accounts at a time, and you selected {n}. Remove some from the selection.",
     "lecture": "Loading the people you selected.",
     "lectureEchec": "We could not load the people you selected. Nothing was done. Please try again.",

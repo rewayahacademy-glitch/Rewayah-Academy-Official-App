@@ -4283,6 +4283,15 @@ class _Traductions$choisir$ar extends Traductions$choisir$fr {
 	@override late final _Traductions$choisir$actions$ar actions = _Traductions$choisir$actions$ar._(_root);
 	@override late final _Traductions$choisir$pourQui$ar pourQui = _Traductions$choisir$pourQui$ar._(_root);
 	@override late final _Traductions$choisir$raisons$ar raisons = _Traductions$choisir$raisons$ar._(_root);
+	@override String tropDeMessages({required Object max, required Object n}) => 'يمكنك مراسلة ⁨${max}⁩ شخص على الأكثر في المرة الواحدة، وقد اخترت ⁨${n}⁩. لم تُرسل أي رسالة. أزل بعضهم من الاختيار.';
+	@override String nomsEtAutres({required num n, required Object noms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${noms}⁩ فقط.',
+		one: '⁨${noms}⁩ وشخص آخر.',
+		two: '⁨${noms}⁩ وشخصان آخران.',
+		few: '⁨${noms}⁩ و⁨${n}⁩ أشخاص آخرين.',
+		many: '⁨${noms}⁩ و⁨${n}⁩ شخصًا آخر.',
+		other: '⁨${noms}⁩ و⁨${n}⁩ شخص آخر.',
+	);
 	@override String tropDeComptes({required Object max, required Object n}) => 'الحد الأعلى للحذف ⁨${max}⁩ حساب في المرة الواحدة، وقد اخترت ⁨${n}⁩. أزل بعضها من الاختيار.';
 	@override String get lecture => 'جارٍ تحميل بيانات من اخترت.';
 	@override String get lectureEchec => 'تعذّر تحميل بيانات من اخترت، ولم يُنفَّذ شيء. أعد المحاولة.';
