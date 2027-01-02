@@ -31,6 +31,7 @@ import '../../core/gestion_eleves/corrections_dossier.dart'
     show faitsCorrectionsProvider;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
+import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/magasin/version_magasin.dart';
 import '../../core/offres/offre_horaire.dart'
@@ -255,15 +256,17 @@ class _Corps extends ConsumerWidget {
 String _dateHeure(DateTime d) =>
     t.commun.formats.dateHeure(date: _date(d), heure: heureMinute(d));
 
-String _date(DateTime d) =>
-    enTeteArabe(
-      t.commun.dates.jourDate(
-        jour: t.commun.dates.jours[d.weekday - 1],
-        numero: d.day,
-        mois: t.commun.dates.mois[d.month - 1],
-      ),
-    ) +
-    LibellesGroupe.insecable(' ${d.year}');
+String _date(DateTime d) {
+  final String jour = enTeteArabe(
+    t.commun.dates.jourDate(
+      jour: t.commun.dates.jours[d.weekday - 1],
+      numero: d.day,
+      mois: t.commun.dates.mois[d.month - 1],
+    ),
+  );
+  return jour +
+      LibellesGroupe.insecable(avecAnnee(jour, d.year).substring(jour.length));
+}
 
 /// Une ligne cle / valeur d'une carte ; `null` ou vide : la ligne n'existe pas.
 Widget? _ligne(String cle, String? valeur, {bool chiffres = false}) =>
@@ -501,6 +504,8 @@ String? _langueCompte(String? code) => switch (code) {
   'fr' => nomLangue('francais'),
   'en' => nomLangue('english'),
   'ar' => nomLangue('ar'),
+  'es' => t.commun.langue.espagnol,
+  'pt' => t.commun.langue.portugais,
   _ => null,
 };
 

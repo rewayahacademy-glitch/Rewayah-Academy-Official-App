@@ -47,7 +47,7 @@ String? indicatifDuPays(String? iso) => _parPays[iso?.toUpperCase()];
 /// `XK` comme pays de residence. Il n'existe donc **que pour l'indicatif** : le
 /// serveur ne recoit jamais `XK`, seulement le numero `+383...`.
 const List<PaysIso> paysHorsIsoAvecIndicatif = <PaysIso>[
-  PaysIso('XK', 'Kosovo', 'كوسوفو', 'Kosovo'),
+  PaysIso('XK', 'Kosovo', 'كوسوفو', 'Kosovo', 'Kosovo', 'Kosovo'),
 ];
 
 /// Les pays qui ont un indicatif, dans l'ordre de `pays_iso.dart`, puis

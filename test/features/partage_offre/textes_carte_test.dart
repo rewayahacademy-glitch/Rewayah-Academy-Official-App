@@ -33,7 +33,7 @@ final RegExp _arabe = RegExp('[؀-ۿ]');
 void main() {
   test('une entree par langue de la carte, et pas une de plus', () {
     expect(textesCarte.keys.toSet(), LangueCarte.values.toSet());
-    expect(textesCarte, hasLength(4));
+    expect(textesCarte, hasLength(5));
   });
 
   group('chaque langue a tous ses textes', () {
@@ -56,17 +56,14 @@ void main() {
       });
     }
 
-    test(
-      'les memes champs, donc les memes textes, dans les quatre langues',
-      () {
-        final Set<String> reference = _champs(
-          textesCarte[LangueCarte.francais]!,
-        ).keys.toSet();
-        for (final LangueCarte langue in LangueCarte.values) {
-          expect(_champs(textesCarte[langue]!).keys.toSet(), reference);
-        }
-      },
-    );
+    test('les memes champs, donc les memes textes, dans les cinq langues', () {
+      final Set<String> reference = _champs(textesCarte[LangueCarte.francais]!)
+          .keys
+          .toSet();
+      for (final LangueCarte langue in LangueCarte.values) {
+        expect(_champs(textesCarte[langue]!).keys.toSet(), reference);
+      }
+    });
 
     test('un texte propre a sa langue : deux langues ne se recopient pas', () {
       for (final String champ in <String>[
@@ -93,7 +90,7 @@ void main() {
   });
 
   test('la signature de la marque et le hadith sont ceux du directeur, '
-      'identiques dans les quatre langues', () {
+      'identiques dans les cinq langues', () {
     expect(signatureArabe, _signature);
     expect(hadithArabe, _hadith);
   });
@@ -226,6 +223,19 @@ void main() {
               'trial',
               'group',
             ],
+            LangueCarte.espagnol: <String>[
+              'precio',
+              'tarifa',
+              'gratis',
+              'gratuit',
+              'garantiz',
+              'certificad',
+              'reembols',
+              'descuento',
+              'beca',
+              'prueba',
+              'grupo',
+            ],
             LangueCarte.portugais: <String>[
               'preço',
               'preco',
@@ -309,6 +319,12 @@ void main() {
               'soutenez',
             ],
             LangueCarte.anglais: <String>['help', 'share', 'support', 'spread'],
+            LangueCarte.espagnol: <String>[
+              'ayude',
+              'comparta',
+              'apoye',
+              'difunda',
+            ],
             LangueCarte.portugais: <String>[
               'ajude',
               'compartilhe',

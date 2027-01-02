@@ -386,7 +386,7 @@ void main() {
     expect(m.port.gestes.single['enseignant'], 'e-a');
   });
 
-  for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+  for (final AppLocale langue in AppLocale.values) {
     _essai('320 px, texte a 200 % (${langue.languageCode}) : la carte et '
         'la feuille tiennent', (WidgetTester tester) async {
       await tester.runAsync(() => LocaleSettings.setLocale(langue));

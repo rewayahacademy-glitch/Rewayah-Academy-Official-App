@@ -291,6 +291,8 @@ class _CarteState extends ConsumerState<_Carte> {
         AppLocale.fr => LangueCarte.fr,
         AppLocale.en => LangueCarte.en,
         AppLocale.ar => LangueCarte.ar,
+        AppLocale.es => LangueCarte.es,
+        AppLocale.pt => LangueCarte.pt,
       };
 
   bool get _lecture => widget.dossier.droit == DroitCarte.lecture;
@@ -938,18 +940,8 @@ class _Choix extends StatelessWidget {
               rectangle: true,
               valeur: langue,
               segments: <Segment<LangueCarte>>[
-                Segment<LangueCarte>(
-                  valeur: LangueCarte.fr,
-                  libelle: k.langues.fr,
-                ),
-                Segment<LangueCarte>(
-                  valeur: LangueCarte.en,
-                  libelle: k.langues.en,
-                ),
-                Segment<LangueCarte>(
-                  valeur: LangueCarte.ar,
-                  libelle: k.langues.ar,
-                ),
+                for (final LangueCarte l in LangueCarte.values)
+                  Segment<LangueCarte>(valeur: l, libelle: nomLangueCarte(l)),
               ],
               onChange: onLangue,
             ),

@@ -1,6 +1,36 @@
-# À faire : langues de l'application (directeur, 07/11/2026)
+# Langues de l'application (directeur, 07/11/2026 ; relancé le 02/01/2027)
 
-Lot **LANGUES**, en attente sur ordre du directeur : « Ne lance pas pour l'instant ces lots-là,
+**Ordre du 02/01/2027** : « Je veux aussi que l'app soit traduite dans ces 2 langues comme le site public. On a déjà des users en
+espagnol », puis « à chaque fois que tu traduis tu obliges l'app à télécharger toutes les langues alors que le user n'en a besoin
+que d'une ». Lot ESPAGNOL-PORTUGAIS, branche `claude/project-thread-046ncd`.
+
+| Ce que la personne lit | Espagnol et portugais |
+| :-- | :-- |
+| Écrans de l'application (17 000 textes) | Écrits |
+| Notifications du téléphone, courriels, courriels de connexion | Écrits |
+| Messages WhatsApp de l'académie, cartes, reçus, relevés, pays, villes, dates | Écrits |
+| Livres, jeux de lettres, « À dire » | PR #1237 |
+| Contrats de l'enseignant, code d'engagement, guide du candidat | **Restent en français, anglais ou arabe** : des textes signés ou longs, à écrire à part |
+| Annonces écrites par la direction | Affichées dans la langue où elles sont écrites |
+
+Variantes : espagnol neutre, « usted » pour l'adulte et « tú » pour l'enfant ; portugais du Portugal, « tu » pour l'enfant.
+
+**Poids du code à l'ouverture**, construction de production, compressé, lu dans un vrai navigateur :
+
+| Langue | Avant | Après |
+| :-- | --: | --: |
+| Français | 3,99 Mo | 4,02 Mo |
+| Espagnol | 4,34 Mo | 4,00 Mo |
+| Portugais | 4,34 Mo | 4,00 Mo |
+| Anglais | 4,34 Mo | 4,00 Mo |
+| Arabe | 4,47 Mo | 4,12 Mo |
+
+Comment : `tool/i18n/alleger_traductions.dart` sort le français du paquet commun ; il arrive à la demande comme les autres. Un
+texte absent d'une langue garde son français, lui seul. Changer de langue dans les réglages télécharge celle-là, une fois.
+
+Le reste de cette page est la demande d'origine.
+
+Lot **LANGUES**, mis en attente le 07/11/2026 (attente levée le 02/01/2027) : « Ne lance pas pour l'instant ces lots-là,
 le lot des langues. On attend après. » Il ne démarre que sur un nouvel ordre daté du directeur.
 Ce fichier garde ce qui doit y entrer, pour que rien ne se perde.
 

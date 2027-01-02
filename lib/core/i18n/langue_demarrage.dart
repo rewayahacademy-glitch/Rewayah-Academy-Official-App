@@ -72,16 +72,59 @@ List<String> etiquettesDeLAppareil({List<Locale> Function()? lire}) {
   }
 }
 
-/// Fixe la langue de l'application d'apres l'appareil, sans jamais lever.
+/// Une langue est deja a l'ecran.
+bool _langueEnPlace = false;
+
+/// Les attentes entre deux essais de telechargement d'une langue. Les tests les
+/// raccourcissent.
+List<Duration> attentesLangue = const <Duration>[
+  Duration(seconds: 1),
+  Duration(seconds: 3),
+];
+
+/// Passe l'application en [langue], le seul chemin pour en changer.
+///
+/// Chaque langue, le francais compris, est un fichier a part : une personne ne
+/// telecharge que la sienne (directeur, 02/01/2027). Un telechargement
+/// interrompu est repris deux fois ; s'il echoue encore, l'erreur remonte et la
+/// langue a l'ecran ne change pas.
+Future<void> chargerLaLangue(AppLocale langue) async {
+  for (int essai = 0; ; essai++) {
+    try {
+      // `build` avant `setLocale` : slang garde « en cours » une langue dont le
+      // telechargement a echoue, et ne la redemande plus jamais.
+      await langue.build();
+      break;
+    } on Object {
+      if (essai >= attentesLangue.length) rethrow;
+      await Future<void>.delayed(attentesLangue[essai]);
+    }
+  }
+  if (!_langueEnPlace) langueDeDepart = langue;
+  await LocaleSettings.setLocale(langue);
+  _langueEnPlace = true;
+}
+
+/// Fixe la langue de l'application d'apres l'appareil.
 ///
 /// Remplace `LocaleSettings.useDeviceLocale()` au demarrage. [lire] remplace
-/// la lecture des langues de l'appareil (tests).
+/// la lecture des langues de l'appareil (tests). Une langue qui n'arrive pas
+/// laisse celle qui est a l'ecran ; au premier ecran, le francais est essaye.
+/// Rien ne leve, sauf si aucune langue n'arrive avant le premier ecran : la
+/// page d'ouverture propose alors « Recharger ».
 Future<AppLocale> appliquerLangueDeLAppareil({
   List<Locale> Function()? lire,
 }) async {
   final AppLocale langue = langueDepuisEtiquettes(
     etiquettesDeLAppareil(lire: lire),
   );
-  await LocaleSettings.setLocale(langue);
-  return langue;
+  try {
+    await chargerLaLangue(langue);
+    return langue;
+  } on Object {
+    if (_langueEnPlace) return LocaleSettings.currentLocale;
+    if (langue == AppLocale.fr) rethrow;
+    await chargerLaLangue(AppLocale.fr);
+    return AppLocale.fr;
+  }
 }

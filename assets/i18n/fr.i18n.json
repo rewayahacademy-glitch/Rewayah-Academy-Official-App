@@ -6,7 +6,9 @@
       "systeme": "Système",
       "francais": "Français",
       "arabe": "العربية",
-      "anglais": "English"
+      "anglais": "English",
+      "espagnol": "Español",
+      "portugais": "Português"
     },
     "formats": {
       "dateHeure": "{date} à {heure}",
@@ -2027,7 +2029,13 @@
       "arabeExemple": "les boutons, les explications et les messages s'affichent de droite à gauche.",
       "anglais": "English",
       "anglaisExplication": "L'application et les messages de l'académie sont écrits en anglais.",
-      "anglaisExemple": "les boutons, les explications et les messages s'affichent de gauche à droite."
+      "anglaisExemple": "les boutons, les explications et les messages s'affichent de gauche à droite.",
+      "espagnol": "Español",
+      "espagnolExplication": "L'application et les messages de l'académie sont écrits en espagnol.",
+      "espagnolExemple": "les boutons, les explications et les messages s'affichent de gauche à droite.",
+      "portugais": "Português",
+      "portugaisExplication": "L'application et les messages de l'académie sont écrits en portugais.",
+      "portugaisExemple": "les boutons, les explications et les messages s'affichent de gauche à droite."
     },
     "confidentialite": {
       "case": "J'ai lu et j'accepte la politique de confidentialité.",
@@ -20623,7 +20631,9 @@
       "langues": {
         "fr": "Français",
         "en": "Anglais",
-        "ar": "Arabe"
+        "ar": "Arabe",
+        "es": "Espagnol",
+        "pt": "Portugais"
       }
     },
     "ecrire": "Écrire sur WhatsApp",
@@ -24026,7 +24036,9 @@
     "langues": {
       "fr": "Français",
       "en": "English",
-      "ar": "العربية"
+      "ar": "العربية",
+      "es": "Español",
+      "pt": "Português"
     },
     "actions": {
       "creer": "Créer la carte",

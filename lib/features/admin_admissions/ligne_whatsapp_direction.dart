@@ -604,6 +604,8 @@ class _EtatFeuille extends ConsumerState<FeuilleModelesWhatsapp> {
             Segment<String>(valeur: 'fr', libelle: m.langues.fr),
             Segment<String>(valeur: 'en', libelle: m.langues.en),
             Segment<String>(valeur: 'ar', libelle: m.langues.ar),
+            Segment<String>(valeur: 'es', libelle: m.langues.es),
+            Segment<String>(valeur: 'pt', libelle: m.langues.pt),
           ],
           valeur: l.langue,
           onChange: (String v) => setState(() {

@@ -26,8 +26,9 @@ void main() {
   group('captures', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
-      await LocaleSettings.setLocale(AppLocale.ar);
-      await LocaleSettings.setLocale(AppLocale.en);
+      for (final AppLocale langue in AppLocale.values) {
+        await LocaleSettings.setLocale(langue);
+      }
       await LocaleSettings.setLocale(AppLocale.fr);
     });
     tearDown(() {
@@ -92,7 +93,12 @@ void main() {
           ),
         );
       }
-      for (final AppLocale langue in <AppLocale>[AppLocale.ar, AppLocale.en]) {
+      for (final AppLocale langue in <AppLocale>[
+        AppLocale.ar,
+        AppLocale.en,
+        AppLocale.es,
+        AppLocale.pt,
+      ]) {
         testWidgets(
           '$qui 390 ${langue.name}',
           (WidgetTester tester) => prendre(

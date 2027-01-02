@@ -716,7 +716,7 @@ void main() {
     });
   });
 
-  group('la langue de la carte : quatre puces, la langue d\'enseignement par '
+  group('la langue de la carte : cinq puces, la langue d\'enseignement par '
       'defaut', () {
     /// Les puces, dans l'ordre, avec ce qu'elles disent et si elles sont
     /// retenues.
@@ -738,8 +738,8 @@ void main() {
         );
 
     testWidgets(
-      'les quatre langues, chacune ecrite dans sa langue : Francais, English, '
-      'Portugues, l\'arabe',
+      'les cinq langues, chacune ecrite dans sa langue : Francais, English, '
+      'Portugues, Espanol, l\'arabe',
       (WidgetTester tester) async {
         await monterPartage(tester);
         expect(_cle('partage-langues'), findsOneWidget);
@@ -747,12 +747,14 @@ void main() {
           ('Français', true),
           ('English', false),
           ('Português', false),
+          ('Español', false),
           ('العربية', false),
         ]);
         for (final String nom in <String>[
           'Français',
           'English',
           'Português',
+          'Español',
           'العربية',
         ]) {
           expect(find.text(nom), findsOneWidget, reason: nom);

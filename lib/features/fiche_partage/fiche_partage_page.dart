@@ -348,9 +348,11 @@ class _FicheState extends ConsumerState<_Fiche> {
   Future<void> _preparerMessage() async {
     final DestinataireFiche? d = widget.destinataire;
     if (d == null) return;
-    final AppLocale langue = switch (d.langue) {
+    AppLocale langue = switch (d.langue) {
       'en' => AppLocale.en,
       'ar' => AppLocale.ar,
+      'es' => AppLocale.es,
+      'pt' => AppLocale.pt,
       _ => AppLocale.fr,
     };
     Traductions textes;
@@ -359,7 +361,9 @@ class _FicheState extends ConsumerState<_Fiche> {
           ? t
           : await langue.build();
     } on Object {
-      textes = AppLocale.fr.buildSync();
+      // Sa langue n'est pas arrivee : le message s'ecrit dans celle de l'ecran.
+      langue = LocaleSettings.currentLocale;
+      textes = t;
     }
     if (!mounted) return;
     // « de » s'elide selon la langue du message, pas celle de l'ecran.

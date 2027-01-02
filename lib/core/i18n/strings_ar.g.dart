@@ -4758,6 +4758,8 @@ class _Traductions$commun$langue$ar extends Traductions$commun$langue$fr {
 	@override String get francais => 'Français';
 	@override String get arabe => 'العربية';
 	@override String get anglais => 'English';
+	@override String get espagnol => 'Español';
+	@override String get portugais => 'Português';
 }
 
 // Path: commun.formats
@@ -12041,6 +12043,12 @@ class _Traductions$inscription$langue$ar extends Traductions$inscription$langue$
 	@override String get anglais => 'English';
 	@override String get anglaisExplication => 'يُكتب التطبيق ورسائل الأكاديمية بالإنجليزية.';
 	@override String get anglaisExemple => 'تظهر الأزرار والشروح والرسائل من اليسار إلى اليمين.';
+	@override String get espagnol => 'Español';
+	@override String get espagnolExplication => 'يُكتب التطبيق ورسائل الأكاديمية بالإسبانية.';
+	@override String get espagnolExemple => 'تظهر الأزرار والشروح والرسائل من اليسار إلى اليمين.';
+	@override String get portugais => 'Português';
+	@override String get portugaisExplication => 'يُكتب التطبيق ورسائل الأكاديمية بالبرتغالية.';
+	@override String get portugaisExemple => 'تظهر الأزرار والشروح والرسائل من اليسار إلى اليمين.';
 }
 
 // Path: inscription.confidentialite
@@ -18901,6 +18909,8 @@ class _Traductions$carteMembre$langues$ar extends Traductions$carteMembre$langue
 	@override String get fr => 'Français';
 	@override String get en => 'English';
 	@override String get ar => 'العربية';
+	@override String get es => 'Español';
+	@override String get pt => 'Português';
 }
 
 // Path: carteMembre.actions
@@ -34206,6 +34216,8 @@ class _Traductions$whatsapp$modeles$langues$ar extends Traductions$whatsapp$mode
 	@override String get fr => 'الفرنسية';
 	@override String get en => 'الإنجليزية';
 	@override String get ar => 'العربية';
+	@override String get es => 'الإسبانية';
+	@override String get pt => 'البرتغالية';
 }
 
 // Path: ge.vitrine.file

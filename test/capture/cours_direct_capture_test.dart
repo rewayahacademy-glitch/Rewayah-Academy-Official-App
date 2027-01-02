@@ -32,6 +32,8 @@ void main() {
           ('1280', const Size(1280, 800), 1, AppLocale.fr),
           ('1280_ar', const Size(1280, 800), 1, AppLocale.ar),
           ('390', const Size(390, 844), 1, AppLocale.fr),
+          ('390_es', const Size(390, 844), 1, AppLocale.es),
+          ('390_pt', const Size(390, 844), 1, AppLocale.pt),
           ('320', const Size(320, 640), 1, AppLocale.fr),
           ('320_x2', const Size(320, 640), 2, AppLocale.fr),
         ]) {

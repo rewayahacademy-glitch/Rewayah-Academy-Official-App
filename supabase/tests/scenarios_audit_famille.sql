@@ -117,8 +117,8 @@ SELECT pg_temp.vrai(
   '2. une langue inconnue est ignoree, sans refus');
 SELECT pg_temp.vrai(
   (SELECT langue_communication FROM public.profiles WHERE id = 'af000000-0000-4000-8000-000000000005') = 'es'
-  AND (SELECT langue FROM public.candidatures WHERE profile_id = 'af000000-0000-4000-8000-000000000005') IS NULL,
-  '2. l''espagnol : langue du compte, mais la demande ne porte que fr, ar ou en');
+  AND (SELECT langue FROM public.candidatures WHERE profile_id = 'af000000-0000-4000-8000-000000000005') = 'es',
+  '2. l''espagnol (20261227100400) : la langue du compte et de la demande');
 SELECT pg_temp.vrai(
   (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public' AND p.proname = 'inscrire_titulaire') = 1

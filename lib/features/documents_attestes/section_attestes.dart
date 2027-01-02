@@ -31,7 +31,7 @@ import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../carte_membre/preparation_carte.dart' show motsCarteProvider;
-import '../carte_membre/textes_carte.dart' show dateCarte;
+import '../carte_membre/textes_carte.dart' show dateCarte, nomLangueCarte;
 import '../contrats/contrat_signe.dart' show aSesChamps, champsDuPapier;
 import '../contrats/ligne_contrat.dart' show contratFermeEnMagasin;
 import '../contrats/texte_contrat.dart' show nomPiece;
@@ -331,7 +331,8 @@ class SectionDocumentsAttestes extends ConsumerWidget {
     onPress: () => ouvrirFeuilleDocument(
       context,
       titre: titre,
-      langues: LangueCarte.values,
+      // Ces papiers reprennent les mots du contrat.
+      langues: languesContrat,
       champsPossibles: _sesChamps,
       depuis: depuis,
       emettre: (ChoixDocument x) => port.papier(
@@ -485,7 +486,6 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
   Widget build(BuildContext context) {
     final k = t.documentsAttestes;
     final TextTheme textes = Theme.of(context).textTheme;
-    final langues = t.carteMembre.langues;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -497,14 +497,7 @@ class _EtatFeuilleDocument extends ConsumerState<_FeuilleDocument> {
             valeur: _langue,
             segments: <Segment<LangueCarte>>[
               for (final LangueCarte l in widget.langues)
-                Segment<LangueCarte>(
-                  valeur: l,
-                  libelle: switch (l) {
-                    LangueCarte.fr => langues.fr,
-                    LangueCarte.en => langues.en,
-                    LangueCarte.ar => langues.ar,
-                  },
-                ),
+                Segment<LangueCarte>(valeur: l, libelle: nomLangueCarte(l)),
             ],
             onChange: (LangueCarte l) => setState(() => _langue = l),
           ),

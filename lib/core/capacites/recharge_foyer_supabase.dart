@@ -237,9 +237,7 @@ class RechargeFoyerSupabase
         ...corps,
         'retour': adresseRetour(),
         // La langue des lignes de paiement.
-        'langue': LocaleSettings.instance.currentLocale == AppLocale.ar
-            ? 'ar'
-            : 'fr',
+        'langue': LocaleSettings.instance.currentLocale.languageCode,
       }),
       'paiement',
     );

@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/isolation_bidi.dart';
+import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/pays_du_fuseau.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/prepositions_pays.dart';
@@ -68,14 +69,14 @@ String? nomLangueVitrine(String code) =>
 String languesVitrine(List<String> codes) =>
     codes.map(nomLangueVitrine).nonNulls.join(', ');
 
-/// Le nom d'une langue pose dans une phrase : « arabe » en francais (sans
-/// majuscule ni article), « Arabic » en anglais. `null` pour « une autre
+/// Le nom d'une langue pose dans une phrase : « arabe » en francais, « árabe » en
+/// espagnol et en portugais (sans majuscule ni article), « Arabic » en anglais. `null` pour « une autre
 /// langue » ou un code sans texte : la phrase ne la nomme pas.
 String? langueDansPhrase(String? code) {
   if (code == null || code == 'autre') return null;
   final String? nom = nomDeLangue(code);
   if (nom == null) return null;
-  return LocaleSettings.currentLocale == AppLocale.fr ? minuscule(nom) : nom;
+  return languesEnMinuscule ? minuscule(nom) : nom;
 }
 
 /// Les langues des cours, nommees, sans doublon ni « une autre langue ».
@@ -101,7 +102,8 @@ String? lieuDuPays(String? code) {
   final FormeLieu forme = switch (LocaleSettings.currentLocale) {
     AppLocale.fr => formeLieuFrancaise(pays.code),
     AppLocale.en => formeLieuAnglaise(pays.code),
-    AppLocale.ar => FormeLieu.en,
+    AppLocale.pt => formeLieuPortugaise(pays.code),
+    AppLocale.ar || AppLocale.es => FormeLieu.en,
   };
   final lieu = t.nosEnseignants.fiche.lieu;
   final String nom = pays.nom;

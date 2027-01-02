@@ -67,7 +67,7 @@ export const ADMISSION_PLACEE_PT: MotsAdmissionPlacee = {
   rejoint: (prenom, classe) => prenom === null
     ? (classe ? `Entra na turma «${classe}».` : 'Entra na sua turma.')
     : (classe ? `${prenom} entra na turma «${classe}».` : `${prenom} entra na sua turma.`),
-  sansEnseignant: 'Falta atribuir-lhe o docente; será avisado.',
+  sansEnseignant: 'Falta atribuir-lhe um professor; será avisado.',
   aPlacer: (noms, soi) => `${noms === null ? 'Para as suas próprias aulas' : soi ? `Para si e para ${noms}` : `Para ${noms}`}, escolha um horário na aplicação, entre os que estão abertos; avisamos assim que uma turma estiver pronta.`,
   paiement: 'O primeiro pagamento faz-se no início, antes da primeira aula.',
   voirClasse: 'Ver a turma',
@@ -79,7 +79,7 @@ const RAISON: Record<string, string> = {
   compte: 'Recebe este e-mail porque diz respeito à sua conta da Rewayah Academy.',
   inscription: 'Recebe este e-mail porque diz respeito a um pedido feito na Rewayah Academy.',
   classes: 'Recebe este e-mail porque diz respeito a uma turma que frequenta ou leciona.',
-  facturation: 'Recebe este e-mail porque diz respeito à faturação do seu agregado familiar.',
+  facturation: 'Recebe este e-mail porque diz respeito aos pagamentos da sua família.',
   recrutement: 'Recebe este e-mail porque está em contacto com o nosso recrutamento.',
   direction: 'Recebe este e-mail da direção da Rewayah Academy.',
   nouvelles: 'Recebe este e-mail porque acompanha as novidades da Rewayah Academy.',
@@ -87,10 +87,10 @@ const RAISON: Record<string, string> = {
 
 export const MOTS_CHANGEMENT_HEURE_PT: MotsChangementHeure = {
   locale: 'pt-PT',
-  un: (date, jour, avant, apres, foyer) => `A partir de ${date}, ${foyer ? 'a aula da turma' : 'a sua aula'} de ${jour} passa das ${avant} para as ${apres}.`,
-  plusieurs: (date, liste, foyer) => `A partir de ${date}, a hora ${foyer ? 'das aulas da turma' : 'das suas aulas'} muda: ${liste}.`,
+  un: (date, jour, avant, apres, foyer) => `A partir de ${date}, ${foyer ? 'a aula da família' : 'a sua aula'} de ${jour} passa das ${avant} para as ${apres}.`,
+  plusieurs: (date, liste, foyer) => `A partir de ${date}, a hora ${foyer ? 'das aulas da família' : 'das suas aulas'} muda: ${liste}.`,
   ligne: (jour, avant, apres) => `${jour}, das ${avant} às ${apres}`,
-  unJour: (date, ja, avant, jb, apres, foyer) => `A partir de ${date}, ${foyer ? 'a aula da turma' : 'a sua aula'} passa de ${ja} às ${avant} para ${jb} às ${apres}.`,
+  unJour: (date, ja, avant, jb, apres, foyer) => `A partir de ${date}, ${foyer ? 'a aula da família' : 'a sua aula'} passa de ${ja} às ${avant} para ${jb} às ${apres}.`,
   ligneJour: (ja, avant, jb, apres) => `de ${ja} às ${avant} para ${jb} às ${apres}`,
   mecque: 'A aula mantém a mesma hora em Meca: o que muda é a hora da sua cidade.',
   separateur: '; ',
@@ -123,7 +123,7 @@ const DECISION_CANDIDAT_PT: Record<string, string> = {
   refus_besoins: 'A academia não dá seguimento à sua candidatura por agora: hoje não precisa deste perfil.',
   refus_sans_reponse: 'A academia não dá seguimento à sua candidatura: não recebeu resposta à sua última mensagem.',
   pause_attente_besoin: 'A academia deixa a sua candidatura de lado: hoje não precisa deste perfil.',
-  pause_attente_informations: 'A academia aguarda uma informação sua para continuar. Escreva-lhe a partir do separador «Messages» da aplicação.',
+  pause_attente_informations: 'A academia aguarda uma informação sua para continuar. Escreva-lhe a partir do separador «Mensagens» da aplicação.',
   pause_demande_candidat: 'A sua candidatura está em pausa, a seu pedido.',
   pause_general: 'A academia colocou a sua candidatura em pausa.',
 }
@@ -141,7 +141,7 @@ const MODELES: Record<string, Fabrique> = {
     'Abrir o pedido', '/tuteur/demandes'),
   classe_validee: (d) => d.format === 'individuel'
     ? avis(d, 'As suas aulas individuais estão prontas', 'As suas aulas individuais estão prontas',
-      'Já há docente: as suas aulas individuais estão prontas. O nome e o horário estão na aplicação.',
+      'Já há professor: as suas aulas individuais estão prontas. O nome e o horário estão na aplicação.',
       'Ver as aulas', '/tuteur/demandes')
     : avis(d, 'A sua turma está pronta', 'A sua turma está pronta',
     'A turma correspondente ao seu pedido está pronta. Será avisado a cada nova etapa.',
@@ -160,8 +160,8 @@ const MODELES: Record<string, Fabrique> = {
           + ' Apresente-se às famílias a partir da aplicação: já existe uma mensagem redigida e pode modificá-la.',
         'Apresentar-me', '/enseignant/classes')
     }
-    return avis(d, 'Foi atribuído um docente à turma', 'A sua turma já tem docente',
-    'Foi atribuído um docente à turma. Encontra o nome e os horários na aplicação.',
+    return avis(d, 'Foi atribuído um professor à turma', 'A sua turma já tem professor',
+    'Foi atribuído um professor à turma. Encontra o nome e os horários na aplicação.',
     'Ver a turma', '/tuteur/demandes')
   },
   // SUIVI-ATTENTE (12/11/2026): «Tudo pronto» (etapa 5), para a família ou o aluno
@@ -187,15 +187,15 @@ const MODELES: Record<string, Fabrique> = {
     if (d.portee === 'soi') {
       return avis(d, 'Tudo pronto para a sua primeira aula', 'Tudo pronto',
         avec(seul
-          ? 'Tudo pronto: as suas aulas individuais, o seu docente e o seu horário estão confirmados.'
-          : 'Tudo pronto: a sua turma, o seu docente e o seu horário estão confirmados.', dit)
+          ? 'Tudo pronto: as suas aulas individuais, o seu professor e o seu horário estão confirmados.'
+          : 'Tudo pronto: a sua turma, o seu professor e o seu horário estão confirmados.', dit)
           + ' Pode acompanhar na aplicação.',
         'Ver o acompanhamento', '/eleve')
     }
     return avis(d, 'Tudo pronto para a primeira aula', 'Tudo pronto',
       avec(seul
-          ? 'Tudo pronto: as aulas individuais, o docente e o horário estão confirmados.'
-          : 'Tudo pronto: a turma, o docente e o horário estão confirmados.', dit)
+          ? 'Tudo pronto: as aulas individuais, o professor e o horário estão confirmados.'
+          : 'Tudo pronto: a turma, o professor e o horário estão confirmados.', dit)
         + ' Pode acompanhar na aplicação.',
       'Ver o acompanhamento', '/tuteur/demandes')
   },
@@ -203,7 +203,7 @@ const MODELES: Record<string, Fabrique> = {
     'O seu pedido de horário foi encerrado. A resposta da direção está na aplicação.',
     'Ler a resposta', '/tuteur/demandes'),
   classe_changee: (d) => avis(d, 'Mudança de turma, mesmo horário', 'Mudança de turma',
-    'Um aluno do seu agregado familiar passou para outra turma, no mesmo horário.',
+    'Um aluno da sua família passou para outra turma, no mesmo horário.',
     'Ver o detalhe', '/tuteur/demandes'),
   // Ficha de 27/10/2026, linha 15: os nove eventos de turmas e sessões.
   // COURRIELS-UX (UX-026, FN-108) : la classe, l'enfant, la premiere seance et son fuseau.
@@ -214,7 +214,7 @@ const MODELES: Record<string, Fabrique> = {
         'Ver as minhas turmas', '/enseignant/classes')
     }
     return avis(d, 'A sua turma está criada', 'A sua turma está criada',
-      avec(d.portee === 'foyer' ? 'É criada uma turma para o seu agregado familiar.' : 'A sua turma está criada.', precisions(d, PRECISIONS_PT, { premiere: true })) + ' O professor e todo o horário estão na aplicação.',
+      avec(d.portee === 'foyer' ? 'É criada uma turma para a sua família.' : 'A sua turma está criada.', precisions(d, PRECISIONS_PT, { premiere: true })) + ' O professor e todo o horário estão na aplicação.',
       'Ver o horário', '/tuteur')
   },
   enseignant_change: (d) => avis(d, 'O professor da turma muda', 'O professor da turma muda',
@@ -223,7 +223,7 @@ const MODELES: Record<string, Fabrique> = {
   eleve_inscrit: (d) => {
     if (d.portee === 'foyer') {
       return avis(d, 'Uma inscrição numa turma', 'Uma inscrição numa turma',
-        avec('Um aluno do seu agregado familiar junta-se a uma turma.', precisions(d, PRECISIONS_PT, { premiere: true })) + ' O professor e todo o horário estão na aplicação.',
+        avec('Um aluno da sua família junta-se a uma turma.', precisions(d, PRECISIONS_PT, { premiere: true })) + ' O professor e todo o horário estão na aplicação.',
         'Ver a turma', '/tuteur')
     }
     if (d.portee === 'soi') {
@@ -264,11 +264,11 @@ const MODELES: Record<string, Fabrique> = {
     const quand = quandSeance(d, 'pt-PT', 'às')
     return avecMotifAnnulation(avis(d, 'Uma sessão está anulada', 'Uma sessão está anulada',
       avec(quand ? `A sessão de ${quand} está anulada.` : d.format === 'individuel' ? 'Uma sessão está anulada.' : 'Uma sessão da turma está anulada.', precisions(d, PRECISIONS_PT)),
-      'Ver o planeamento', '/tuteur'), d, MOTIF_ANNULATION_PT, '/tuteur')
+      'Ver o calendário', '/tuteur'), d, MOTIF_ANNULATION_PT, '/tuteur')
   },
   seance_deplacee: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
-    return avis(d, 'Uma sessão foi adiada', 'Uma sessão foi adiada',
+    return avis(d, 'Uma sessão mudou de data', 'Uma sessão mudou de data',
       quand ? `Uma sessão passa para ${quand}.` : 'Uma sessão passa para outro horário. O novo horário está na aplicação.',
       'Ver o novo horário', '/tuteur')
   },
@@ -277,20 +277,20 @@ const MODELES: Record<string, Fabrique> = {
     return avis(d, 'O professor está ausente numa sessão', 'O professor está ausente numa sessão',
       (quand ? `O professor está ausente na sessão de ${quand}.` : 'O professor está ausente numa sessão.')
         + ' A direção mantém-no informado.',
-      'Ver o planeamento', '/tuteur')
+      'Ver o calendário', '/tuteur')
   },
   // A3 (31/10/2026) : le titulaire n’est pas entré dans la salle.
   remplacement_avertissement: (d) => avis(d, 'Não está na sala', 'Não está na sala',
     (typeof d.minutes === 'string' ? `Entre nos próximos ${d.minutes} minutos` : 'Entre o quanto antes') + ': depois desse prazo, se um professor se tiver oferecido para o substituir, perde o acesso à sessão de hoje.',
     'Ver o meu dia', '/enseignant/journee'),
   remplacement_pre_alerte: (d) => avis(d, 'Está a preparar-se uma substituição', 'Está a preparar-se uma substituição',
-    'Um professor ainda não está na sua sala. Indique que está pronto em Substituições.',
+    'Um professor ainda não está na sua sala. Indique se está disponível em «Substituições».',
     'Ver as substituições', '/enseignant/journee/remplacements'),
   remplacement_inutile: (d) => avis(d, 'A substituição já não é necessária', 'A substituição já não é necessária',
-    'O professor chegou. Obrigado por ter estado pronto.',
+    'O professor chegou. Obrigado pela sua disponibilidade.',
     'Ver as substituições', '/enseignant/journee/remplacements'),
   titulaire_en_retard: (d) => avis(d, 'O professor titular não está na sala', 'O professor titular não está na sala',
-    d.portee === 'direction' ? 'Um professor titular não está na sua sala. Procura-se um substituto.' : 'A academia procura um substituto: fiquem na sala.',
+    d.portee === 'direction' ? 'Um professor titular não está na sua sala. Procura-se um substituto.' : 'A academia procura um substituto: fique na sala.',
     'Abrir a aplicação', '/tuteur'),
   // A3-bis (02/11/2026).
   // SNT (03/11/2026).
@@ -299,14 +299,14 @@ const MODELES: Record<string, Fabrique> = {
     return avis(d, 'Uma sessão é adiada', 'Uma sessão é adiada',
       (quand ? `A sessão de ${quand} não se realizou: é adiada.` : 'Uma sessão não se realizou: é adiada.')
         + ' A nova data será indicada na aplicação.',
-      'Ver o planeamento', '/tuteur')
+      'Ver o calendário', '/tuteur')
   },
   seance_reportee_fixee: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
     return avis(d, 'A sessão adiada tem nova data', 'A sessão adiada tem nova data',
-      avec(quand ? `A sessão adiada realiza-se a ${quand}.` : 'A sessão adiada tem nova data: está na aplicação.',
+      avec(quand ? `A nova data da sessão adiada: ${quand}.` : 'A sessão adiada tem nova data: está na aplicação.',
         precisions(d, PRECISIONS_PT)),
-      'Ver o planeamento', '/tuteur')
+      'Ver o calendário', '/tuteur')
   },
   seance_reportee_direction: (d) => {
     const quand = quandSeance(d, 'pt-PT', 'às')
@@ -339,7 +339,7 @@ const MODELES: Record<string, Fabrique> = {
       'Ver o calendário', '/admin/operations/planning')
   },
   remplacant_arrive: (d) => avis(d, 'Chega um professor substituto', 'Chega um professor substituto',
-    'Chega um professor substituto: fiquem na sala.',
+    'Chega um professor substituto: fique na sala.',
     'Abrir a aplicação', '/tuteur'),
   classe_supprimee: (d) => avis(d, 'A turma está encerrada', 'A turma está encerrada',
     avec('A turma está encerrada.', precisions(d, PRECISIONS_PT)) + ' A direção entra em contacto consigo sobre o que se segue.',
@@ -348,8 +348,8 @@ const MODELES: Record<string, Fabrique> = {
   remplacement_propose: (d) => {
     const quand = quandSeance(d, PRECISIONS_PT.locale, PRECISIONS_PT.a)
     return avis(d, 'É-lhe proposta uma substituição', 'É-lhe proposta uma substituição',
-      (quand ? `É-lhe proposta a substituição de uma aula a ${quand}.` : 'É-lhe proposta a substituição de uma aula.')
-        + ' Responda na aplicação para que a aula fique assegurada.',
+      (quand ? `É-lhe proposta a substituição da sessão de ${quand}.` : 'É-lhe proposta a substituição de uma sessão.')
+        + ' Responda na aplicação para que a sessão fique assegurada.',
       'Ver a substituição', '/enseignant/journee/remplacements')
   },
   // H17 (18/12/2026) : a frase própria do substituto (ver modeles_fr.ts).
@@ -360,16 +360,16 @@ const MODELES: Record<string, Fabrique> = {
     : d.portee === 'remplacant'
       ? avis(d, 'É-lhe confiada uma sessão', 'É-lhe confiada uma sessão',
         (quandSeance(d, PRECISIONS_PT.locale, PRECISIONS_PT.a)
-          ? `É-lhe confiada uma sessão como substituto, a ${quandSeance(d, PRECISIONS_PT.locale, PRECISIONS_PT.a)}.`
+          ? `É-lhe confiada uma sessão como substituto: ${quandSeance(d, PRECISIONS_PT.locale, PRECISIONS_PT.a)}.`
           : 'É-lhe confiada uma sessão como substituto.') + ' Encontra-a no seu dia.',
         'Ver o meu dia', '/enseignant/journee')
       : avis(d, 'A substituição foi atribuída', 'A substituição foi atribuída',
         'A substituição da aula foi atribuída.',
         'Ver o meu dia', '/enseignant/journee/remplacements'),
-  controle_mission_attribuee: (d) => avis(d, 'Foi-lhe atribuída uma missão de controlo', 'Nova missão de controlo',
-    'Foi-lhe atribuída uma missão de controlo.', 'Abrir a missão', '/controleur'),
-  controle_mission_non_controlee: (d) => avis(d, 'Uma missão ficou sem verificação', 'Missão sem verificação',
-    'Uma missão de controlo ficou sem verificação.', 'Ver os sorteios', '/admin/securite-audit/tirages'),
+  controle_mission_attribuee: (d) => avis(d, 'Foi-lhe atribuída uma missão de supervisão', 'Nova missão de supervisão',
+    'Foi-lhe atribuída uma missão de supervisão.', 'Abrir a missão', '/controleur'),
+  controle_mission_non_controlee: (d) => avis(d, 'Uma missão de supervisão não foi feita', 'Missão por fazer',
+    'Uma missão de supervisão não foi feita.', 'Ver os sorteios', '/admin/securite-audit/tirages'),
   paiement_relance: (d) => {
     if (d.premier === true) {
       const dias = typeof d.remboursement_jours === 'number' && d.remboursement_jours > 0 ? `${d.remboursement_jours} dias` : 'dias'
@@ -453,12 +453,12 @@ const MODELES: Record<string, Fabrique> = {
     const lien = `${APP}/#/connexion${code ? `?mode=creer&foyer=1&code=${code}` : ''}`
     const fin = dateLongue(d.expire_le, PAROLE.locale)
     return {
-      sujet: `${qui} enviou-lhe um convite para o agregado familiar na Rewayah Academy`,
+      sujet: `${qui} convida-o a juntar-se à família na Rewayah Academy`,
       apercu: `${qui} enviou-lhe um convite para acompanharem juntos as aulas da família.`,
-      titre: 'Tem um convite para um agregado familiar',
+      titre: 'Tem um convite para se juntar a uma família',
       blocs: [
         { type: 'texte', texte: PAROLE.salutSeul },
-        { type: 'texte', texte: `${qui} enviou-lhe um convite para se juntar ao respetivo agregado familiar na Rewayah Academy, para acompanharem juntos as aulas da família.` },
+        { type: 'texte', texte: `${qui} enviou-lhe um convite para se juntar à sua família na Rewayah Academy, para acompanharem juntos as aulas da família.` },
         ...(code
           ? [{ type: 'texte', texte: 'Crie a sua conta com este endereço de e-mail, ou inicie sessão se já tiver uma. O seu código de convite:' } as const, { type: 'code', code } as const]
           : [{ type: 'texte', texte: 'Inicie sessão com este endereço de e-mail: o convite está à sua espera na aplicação.' } as const]),
@@ -498,10 +498,10 @@ const MODELES: Record<string, Fabrique> = {
       { type: 'texte', texte: bonjour(d, PAROLE) },
       { type: 'texte', texte: 'Recebemos a sua candidatura para ensinar o Alcorão na Rewayah Academy. Obrigado pela sua confiança.' },
       { type: 'texte', texte: 'A direção lê cada processo, um a um. A sua candidatura ainda não está aceite: não lhe podemos dar um prazo, porque depende do número de candidaturas e das turmas que abrimos.' },
-      { type: 'texte', texte: 'O que se segue:\n1. A direção analisa o seu processo.\n2. Se o seu processo for aceite, receberá um e-mail. A academia só chama para a entrevista por vídeo, «Vamos conhecer-nos», as pessoas de que precisa; escolherá então o seu momento na aplicação.\n3. Pode acompanhar a sua candidatura a qualquer momento na aplicação, separador «Dossier».' },
+      { type: 'texte', texte: 'O que se segue:\n1. A direção analisa o seu processo.\n2. Se o seu processo for aceite, receberá um e-mail. A academia só chama para a entrevista por vídeo, «Vamos conhecer-nos», as pessoas de que precisa; escolherá então o seu momento na aplicação.\n3. Pode acompanhar a sua candidatura a qualquer momento na aplicação, separador «Processo».' },
       { type: 'texte', texte: 'Entretanto, leia o guia do professor: a remuneração, as horas, a espera por uma turma e as nossas regras. Responde à maioria das perguntas.' },
       { type: 'bouton', libelle: GUIDE_PT.libelle, href: GUIDE },
-      { type: 'texte', texte: 'Uma pergunta ou uma dificuldade? Escreva à direção a partir do separador «Messages» da aplicação.' },
+      { type: 'texte', texte: 'Uma pergunta ou uma dificuldade? Escreva à direção a partir do separador «Mensagens» da aplicação.' },
       { type: 'texte', texte: 'Não há nada a pagar, em nenhuma etapa.' },
       { type: 'note', texte: 'O guia abre-se na aplicação, depois de iniciar sessão com este endereço.' },
     ],
@@ -684,7 +684,7 @@ const MODELES: Record<string, Fabrique> = {
     blocs: [
       { type: 'texte', texte: bonjour(d, PAROLE) },
       { type: 'texte', texte: 'A sua família já está inscrita na Rewayah Academy. O que se segue passa-se na aplicação: a direção já registou lá a sua família.' },
-      { type: 'texte', texte: 'Inicie sessão com este endereço de e-mail: encontrará o seu agregado familiar sem ter de voltar a escrever nada.' },
+      { type: 'texte', texte: 'Inicie sessão com este endereço de e-mail: encontrará a sua família sem ter de voltar a escrever nada.' },
       { type: 'bouton', libelle: 'Abrir o meu espaço', href: `${APP}/#/connexion` },
       { type: 'note', texte: 'Nunca lhe pediremos uma palavra-passe nem um pagamento por mensagem. A ligação conduz ao nosso endereço oficial, app.rewayahacademy.com. Se não conhece a Rewayah Academy, ignore esta mensagem.' },
     ],

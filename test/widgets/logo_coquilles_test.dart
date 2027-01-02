@@ -355,7 +355,9 @@ void main() {
     expect(page.contains('aria-label="Ouverture de Rewayah"'), isTrue);
     expect(
       page.contains(
-        "ouverture.setAttribute('aria-label', arabe ? 'جارٍ فتح Rewayah' : 'Opening Rewayah');",
+        "ouverture.setAttribute('aria-label', ({ ar: 'جارٍ فتح Rewayah', "
+        "es: 'Abriendo Rewayah', pt: 'A abrir a Rewayah' })[langue] "
+        "|| 'Opening Rewayah');",
       ),
       isTrue,
     );

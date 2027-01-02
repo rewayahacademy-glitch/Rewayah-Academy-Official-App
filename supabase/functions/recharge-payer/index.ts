@@ -63,6 +63,7 @@ import {
   formulaireIntegrePossible,
   type LignePaiement,
   MARQUE_INTEGRE,
+  langueLigne,
   nomLigne,
   parametresSession,
   retourAutorise,
@@ -336,7 +337,7 @@ export async function gerer(requete: Request): Promise<Response> {
   }
   const retourBase = typeof corps.retour === 'string' ? corps.retour : ''
   // PAY-UX : la langue des lignes de paiement.
-  const langue = corps.langue === 'ar' ? 'ar' : 'fr'
+  const langue = langueLigne(corps.langue)
   // P3 : une seule forme de formulaire ; sans cle publiable du meme mode, aucune commande n'est ouverte.
   if (!integre) return refus('paiement indisponible', 503)
   if (!UUID.test(recapitulatif) || !UUID.test(cle)) return refus('recapitulatif ou cle invalide')

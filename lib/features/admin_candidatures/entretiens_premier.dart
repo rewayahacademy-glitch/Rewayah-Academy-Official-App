@@ -27,6 +27,7 @@ import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
+import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -56,7 +57,7 @@ import '../candidature/libelles_parcours.dart' show nomDeLangue;
 /// L'arabe est une langue de cours.
 String nomLangueEntretien(String code) {
   final String nom = nomDeLangue(code) ?? code;
-  if (LocaleSettings.currentLocale != AppLocale.fr || nom.isEmpty) return nom;
+  if (!languesEnMinuscule || nom.isEmpty) return nom;
   return nom[0].toLowerCase() + nom.substring(1);
 }
 

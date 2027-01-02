@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/appairage/service_appairage.dart';
+import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
@@ -114,9 +115,8 @@ AppIcon iconePlateforme(String plateforme) =>
 /// Une date lisible, a l'heure du profil : « 18 septembre 2026, 14:20 ».
 String dateLisible(DateTime quand) {
   final DateTime local = chezMoi(quand);
-  final String mois = t.commun.dates.mois[local.month - 1];
   final String heure = heureChezMoi(quand);
-  return '${local.day} $mois ${local.year}, $heure';
+  return '${jourMoisAnnee(local)}, $heure';
 }
 
 /// Le resume des appareils d'un profil, pour sa ligne dans les appareils du

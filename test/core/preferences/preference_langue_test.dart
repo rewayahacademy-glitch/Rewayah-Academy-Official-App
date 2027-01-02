@@ -1,4 +1,3 @@
-
 import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,7 +29,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized()
         .platformDispatcher
         .localesTestValue = const <Locale>[
-      Locale('es'),
+      Locale('it'),
     ];
   });
   tearDown(() async {
@@ -50,11 +49,13 @@ void main() {
     expect(PreferenceLangue.arabe.langue, AppLocale.ar);
     expect(PreferenceLangue.francais.langue, AppLocale.fr);
     expect(PreferenceLangue.anglais.langue, AppLocale.en);
+    expect(PreferenceLangue.espagnol.langue, AppLocale.es);
+    expect(PreferenceLangue.portugais.langue, AppLocale.pt);
   });
 
   test('un appareil en anglais suit l anglais (LANGUES-1)', () async {
     expect(langueDepuisEtiquettes(<String>['en-GB', 'fr']), AppLocale.en);
-    expect(langueDepuisEtiquettes(<String>['es']), AppLocale.fr);
+    expect(langueDepuisEtiquettes(<String>['it']), AppLocale.fr);
     await LocaleSettings.setLocale(AppLocale.en);
     expect(t.commun.langue.anglais, 'English');
     expect(t.connexion.titre, 'Sign in');

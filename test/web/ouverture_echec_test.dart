@@ -243,7 +243,7 @@ console.log(JSON.stringify({
 
   test('attente longue (30 s) : une seule phrase, celle de la scene '
       'Flutter dans le meme etat (hors ligne : « Vous etes hors ligne »), '
-      'en fr, en et ar ; ni barre ni phrase d ouverture', () async {
+      'dans les cinq langues ; ni barre ni phrase d ouverture', () async {
     if (!await _nodePresent()) {
       markTestSkipped('Node absent : harnais non rejoue ici.');
       return;
@@ -269,14 +269,14 @@ function essai(langue, enLigne) {
   return [span.textContent, annonce.textContent];
 }
 const r = {};
-for (const l of ['fr', 'en', 'ar']) {
+for (const l of ['fr', 'en', 'ar', 'es', 'pt']) {
   r[l + '-en-ligne'] = essai(l, true);
   r[l + '-hors-ligne'] = essai(l, false);
 }
 console.log(JSON.stringify(r));
 ''';
     final Map<String, Object?> r = await _rejouer(script);
-    for (final String l in <String>['fr', 'en', 'ar']) {
+    for (final String l in <String>['fr', 'en', 'ar', 'es', 'pt']) {
       final Map<String, Object?> i18n = jsonDecode(
         File('assets/i18n/$l.i18n.json').readAsStringSync(),
       ) as Map<String, Object?>;
@@ -303,7 +303,9 @@ console.log(JSON.stringify(r));
       blocLent,
       contains(
         '<p id="ouverture-lent-phrase" data-ar="الفتح يستغرق وقتًا أطول من '
-        'المعتاد" data-en="Opening is taking longer than usual">Ouverture '
+        'المعتاد" data-en="Opening is taking longer than usual" '
+        'data-es="Tarda en abrirse más de lo habitual" '
+        'data-pt="Está a demorar a abrir mais do que o habitual">Ouverture '
         "plus longue que d'habitude</p>",
       ),
     );
@@ -311,7 +313,10 @@ console.log(JSON.stringify(r));
     expect(RegExp('<p').allMatches(blocLent).length, 1);
     expect(
       blocLent,
-      contains('data-ar="إعادة التحميل" data-en="Reload">Recharger</button>'),
+      contains(
+        'data-ar="إعادة التحميل" data-en="Reload" data-es="Recargar" '
+        'data-pt="Recarregar">Recharger</button>',
+      ),
     );
     // Ni la barre ni la phrase d'ouverture pendant l'attente longue.
     expect(

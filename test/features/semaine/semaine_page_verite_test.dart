@@ -232,16 +232,15 @@ void main() {
   group('320 px, vraies polices : aucun mot coupe', () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
-      // Chargee hors du temps simule des essais.
-      await LocaleSettings.setLocale(AppLocale.ar);
+      // Chargees hors du temps simule des essais.
+      for (final AppLocale langue in AppLocale.values) {
+        await LocaleSettings.setLocale(langue);
+      }
       await LocaleSettings.setLocale(AppLocale.fr);
     });
     for (final bool enseignant in <bool>[true, false]) {
       for (final double echelle in <double>[1, 2]) {
-        for (final AppLocale langue in <AppLocale>[
-          AppLocale.fr,
-          AppLocale.ar,
-        ]) {
+        for (final AppLocale langue in AppLocale.values) {
           testWidgets('${enseignant ? 'enseignant' : 'famille'}, '
               'texte x$echelle, ${langue.name}', (WidgetTester tester) async {
             await _monter(

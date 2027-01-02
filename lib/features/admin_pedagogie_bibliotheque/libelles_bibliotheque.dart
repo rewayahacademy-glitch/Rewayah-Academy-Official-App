@@ -30,6 +30,8 @@ String libelleLangue(String code) => switch (code) {
   'fr' => t.admin.bibliotheque.libelles.langue.fr,
   'ar' => t.admin.bibliotheque.libelles.langue.ar,
   'en' => t.admin.bibliotheque.libelles.langue.en,
+  'es' => t.commun.langue.espagnol,
+  'pt' => t.commun.langue.portugais,
   _ => code,
 };
 

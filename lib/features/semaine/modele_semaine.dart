@@ -244,9 +244,14 @@ String dansLaVille(String iana) {
       ? t.tc.groupe.horloges.laMecque
       // Le nom usuel : la table commune dit encore « London » en francais.
       : t.semaine.villes[cleVilleFuseau(iana)] ?? villeDuFuseauLibelle(iana);
-  return LocaleSettings.currentLocale == AppLocale.fr && ville.startsWith('Le ')
-      ? 'au\u00A0${ville.substring(3)}'
-      : t.semaine.dansLaVille(ville: ville);
+  return switch (LocaleSettings.currentLocale) {
+    AppLocale.fr when ville.startsWith('Le ') =>
+      'au\u00A0${ville.substring(3)}',
+    // « o Cairo » : « no Cairo ».
+    AppLocale.pt when ville.startsWith('o ') =>
+      'no\u00A0${ville.substring(2)}',
+    _ => t.semaine.dansLaVille(ville: ville),
+  };
 }
 
 /// L'heure dans une phrase : « 18 h », « 19 h 45 » en francais, « 18:00 »

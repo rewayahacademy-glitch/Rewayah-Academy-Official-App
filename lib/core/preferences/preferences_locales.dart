@@ -61,7 +61,9 @@ enum PreferenceLangue {
   systeme,
   francais,
   arabe,
-  anglais;
+  anglais,
+  espagnol,
+  portugais;
 
   /// La langue imposee, ou `null` pour suivre l'appareil.
   AppLocale? get langue => switch (this) {
@@ -69,6 +71,8 @@ enum PreferenceLangue {
     PreferenceLangue.francais => AppLocale.fr,
     PreferenceLangue.arabe => AppLocale.ar,
     PreferenceLangue.anglais => AppLocale.en,
+    PreferenceLangue.espagnol => AppLocale.es,
+    PreferenceLangue.portugais => AppLocale.pt,
   };
 
   /// Relit une valeur persistee ; `null` si elle est absente ou inconnue.
@@ -512,7 +516,7 @@ Future<AppLocale> _appliquerLangue(AppLocale? imposee) async {
     return appliquerLangueDeLAppareil();
   }
   try {
-    await LocaleSettings.setLocale(imposee);
+    await chargerLaLangue(imposee);
     return imposee;
   } on Object catch (erreur) {
     journalDev('Langue $imposee non chargee, langue de l appareil : $erreur');
@@ -698,18 +702,22 @@ void _persisterParCompte<T extends Enum>({
 }
 
 /// Les langues proposees par la ligne « Langue » du compte, dans l'ordre : le
-/// francais, l'arabe et l'anglais. « Systeme » n'existe pas au serveur : une
+/// francais, l'arabe, l'anglais, l'espagnol et le portugais. « Systeme » n'existe pas au serveur : une
 /// fois connecte, la langue est celle du compte.
 const List<PreferenceLangue> languesDuCompte = <PreferenceLangue>[
   PreferenceLangue.francais,
   PreferenceLangue.arabe,
   PreferenceLangue.anglais,
+  PreferenceLangue.espagnol,
+  PreferenceLangue.portugais,
 ];
 
 /// Le code serveur d'une langue du compte.
 String codeLangueCompte(PreferenceLangue langue) => switch (langue) {
   PreferenceLangue.arabe => 'ar',
   PreferenceLangue.anglais => 'en',
+  PreferenceLangue.espagnol => 'es',
+  PreferenceLangue.portugais => 'pt',
   _ => 'fr',
 };
 
@@ -720,6 +728,8 @@ PreferenceLangue? langueCompteDepuis(String? code) => switch (code) {
   'fr' => PreferenceLangue.francais,
   'ar' => PreferenceLangue.arabe,
   'en' => PreferenceLangue.anglais,
+  'es' => PreferenceLangue.espagnol,
+  'pt' => PreferenceLangue.portugais,
   _ => null,
 };
 

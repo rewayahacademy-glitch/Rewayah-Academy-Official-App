@@ -11,7 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/contrats/contrats.dart';
-import '../../core/documents/carte_membre.dart' show LangueCarte;
+import '../../core/documents/carte_membre.dart'
+    show LangueCarte, languesContrat;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -20,14 +21,15 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/selection_racine.dart';
-import '../carte_membre/textes_carte.dart' show dateCarte;
+import '../carte_membre/textes_carte.dart' show dateCarte, nomLangueCarte;
 
 /// Largeur a partir de laquelle les pages des contrats se posent en deux
 /// colonnes.
 const double largeurColonnesContrat = 900;
 
-/// La langue dans laquelle un contrat s'ouvre : celle de l'interface.
-LangueCarte langueDeLecture() => LangueCarte.values.firstWhere(
+/// La langue dans laquelle un contrat s'ouvre : celle de l'interface
+/// quand le contrat y est redige, sinon le francais.
+LangueCarte langueDeLecture() => languesContrat.firstWhere(
   (LangueCarte l) => l.name == LocaleSettings.currentLocale.languageCode,
   orElse: () => LangueCarte.fr,
 );
@@ -211,7 +213,6 @@ class ChoixLangueContrat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l = t.carteMembre.langues;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -223,14 +224,7 @@ class ChoixLangueContrat extends StatelessWidget {
           valeur: valeur,
           segments: <Segment<LangueCarte>>[
             for (final LangueCarte x in langues)
-              Segment<LangueCarte>(
-                valeur: x,
-                libelle: switch (x) {
-                  LangueCarte.fr => l.fr,
-                  LangueCarte.en => l.en,
-                  LangueCarte.ar => l.ar,
-                },
-              ),
+              Segment<LangueCarte>(valeur: x, libelle: nomLangueCarte(x)),
           ],
           onChange: onChange,
         ),

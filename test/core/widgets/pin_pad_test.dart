@@ -1,7 +1,6 @@
 // PinPad : chaque touche est un bouton a son propre noeud, nomme une seule fois
 // par son chiffre ; « Effacer » est nomme ; un appui saisit le chiffre.
 
-import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -59,8 +58,10 @@ void main() {
   testWidgets('en arabe, le pave garde 1 2 3 de gauche a droite', (
     WidgetTester tester,
   ) async {
-    unawaited(LocaleSettings.setLocale(AppLocale.ar));
-    addTearDown(() => unawaited(LocaleSettings.setLocale(AppLocale.fr)));
+    await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.ar));
+    addTearDown(
+      () => tester.runAsync(() => LocaleSettings.setLocale(AppLocale.fr)),
+    );
     final SemanticsHandle semantique = tester.ensureSemantics();
     await tester.pumpWidget(
       hote(

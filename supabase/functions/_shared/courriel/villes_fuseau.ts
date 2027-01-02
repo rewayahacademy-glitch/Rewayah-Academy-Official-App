@@ -88,12 +88,33 @@ export const VILLES_FUSEAU_AR: Record<string, string> = {
   'Europe/Zurich': 'زيورخ',
 }
 
+/// Les villes qui ont un nom propre en espagnol ou en portugais ; les autres
+/// s'ecrivent comme dans la table commune.
+const VILLES_FUSEAU_PROPRES: Record<string, Record<string, string>> = {
+  es: {
+    'Africa/Conakry': 'Conakri', 'Europe/London': 'Londres', 'Asia/Riyadh': 'Riad', 'Africa/Abidjan': 'Abiyán',
+    'America/New_York': 'Nueva York', 'Asia/Tokyo': 'Tokio', 'Africa/Nouakchott': 'Nuakchot',
+    'Europe/Brussels': 'Bruselas', 'Africa/Algiers': 'Argel', 'Africa/Cairo': 'El Cairo', 'Africa/Tunis': 'Túnez',
+    'Asia/Amman': 'Amán', 'Asia/Dubai': 'Dubái', 'Asia/Qatar': 'Catar', 'Europe/Amsterdam': 'Ámsterdam',
+    'Europe/Berlin': 'Berlín', 'Europe/Istanbul': 'Estambul', 'Europe/Lisbon': 'Lisboa',
+    'Europe/Luxembourg': 'Luxemburgo', 'Europe/Rome': 'Roma', 'Europe/Zurich': 'Zúrich',
+  },
+  pt: {
+    'Africa/Conakry': 'Conacri', 'Europe/London': 'Londres', 'Asia/Riyadh': 'Riade', 'Africa/Abidjan': 'Abidjã',
+    'America/New_York': 'Nova Iorque', 'Asia/Tokyo': 'Tóquio', 'Africa/Nouakchott': 'Nouakchott',
+    'Europe/Brussels': 'Bruxelas', 'Africa/Algiers': 'Argel', 'Africa/Cairo': 'Cairo', 'Africa/Tunis': 'Tunes',
+    'Asia/Amman': 'Amã', 'Asia/Beirut': 'Beirute', 'Asia/Qatar': 'Catar', 'Europe/Amsterdam': 'Amesterdão',
+    'Europe/Berlin': 'Berlim', 'Europe/Istanbul': 'Istambul', 'Europe/Lisbon': 'Lisboa',
+    'Europe/Luxembourg': 'Luxemburgo', 'Europe/Madrid': 'Madrid', 'Europe/Rome': 'Roma', 'Europe/Zurich': 'Zurique',
+  },
+}
+
 /// La ville du fuseau `iana` dans la langue `langue` (code court : fr, ar, en,
 /// es, pt) ; nul pour un identifiant vide ou mal forme.
 export function villeDuFuseau(iana: unknown, langue: string): string | null {
   if (typeof iana !== 'string' || !/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(iana)) return null
   const table = langue === 'ar' ? VILLES_FUSEAU_AR : VILLES_FUSEAU_FR
-  const connue = table[iana]
+  const connue = VILLES_FUSEAU_PROPRES[langue]?.[iana] ?? table[iana]
   if (connue) return connue
   const nom = iana.split('/').pop()!.replaceAll('_', ' ').trim()
   if (!nom) return null

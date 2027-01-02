@@ -23,6 +23,18 @@ String roleCarte(Traductions t, FaitsCarte f) {
   };
 }
 
+/// Le nom d'une langue de papier, ecrit dans cette langue.
+String nomLangueCarte(LangueCarte langue) {
+  final l = t.carteMembre.langues;
+  return switch (langue) {
+    LangueCarte.fr => l.fr,
+    LangueCarte.en => l.en,
+    LangueCarte.ar => l.ar,
+    LangueCarte.es => l.es,
+    LangueCarte.pt => l.pt,
+  };
+}
+
 /// « décembre 2026 ».
 String moisCarte(Traductions t, DateTime d) => _dansUnePhrase(
   t.carteMembre.carte.mois(

@@ -1285,7 +1285,7 @@ class _RecapitulatifEtapeState extends ConsumerState<RecapitulatifEtape> {
 }
 
 /// Le choix de la langue de l'application : une carte par langue chargee dans
-/// l'application ([AppLocale.values] : francais, arabe, anglais), la langue
+/// l'application ([AppLocale.values]), la langue
 /// active deja retenue (deduite, jamais imposee).
 ///
 /// Cause : la carte changeait la langue d'affichage seule
@@ -1312,6 +1312,8 @@ class _ChoixLangue extends ConsumerWidget {
     AppLocale.fr => PreferenceLangue.francais,
     AppLocale.ar => PreferenceLangue.arabe,
     AppLocale.en => PreferenceLangue.anglais,
+    AppLocale.es => PreferenceLangue.espagnol,
+    AppLocale.pt => PreferenceLangue.portugais,
   };
 
   @override
@@ -1340,6 +1342,20 @@ class _ChoixLangue extends ConsumerWidget {
         explication: r.anglaisExplication,
         exemple: r.anglaisExemple,
       ),
+      AppLocale.es => OptionChoix(
+        cle: carteKey('es'),
+        valeur: 'es',
+        libelle: r.espagnol,
+        explication: r.espagnolExplication,
+        exemple: r.espagnolExemple,
+      ),
+      AppLocale.pt => OptionChoix(
+        cle: carteKey('pt'),
+        valeur: 'pt',
+        libelle: r.portugais,
+        explication: r.portugaisExplication,
+        exemple: r.portugaisExemple,
+      ),
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1361,7 +1377,7 @@ class _ChoixLangue extends ConsumerWidget {
               for (final AppLocale l in AppLocale.values) {
                 if (reponse.valeurs.contains(l.languageCode) && l != active) {
                   // La preference applique la langue (chargee a la demande
-                  // pour l'arabe et l'anglais : l'ecran se reconstruit a son
+                  // pour toute langue autre que le francais : l'ecran se reconstruit a son
                   // arrivee) et la garde pour le compte qui va naitre.
                   ref
                       .read(preferencesLocalesProvider.notifier)

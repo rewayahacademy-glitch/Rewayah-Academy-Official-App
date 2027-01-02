@@ -227,7 +227,10 @@ void main() {
             rendus.add(png);
           }
         }
-        expect(rendus, hasLength(8));
+        expect(
+          rendus,
+          hasLength(VarianteCarte.values.length * LangueCarte.values.length),
+        );
       },
     );
 

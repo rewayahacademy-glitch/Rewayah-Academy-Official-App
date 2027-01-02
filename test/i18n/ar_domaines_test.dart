@@ -274,6 +274,8 @@ const Set<String> _latins = <String>{
   // Le nom de chaque langue, dans sa langue (carte de membre).
   'carteMembre.langues.fr',
   'carteMembre.langues.en',
+  'carteMembre.langues.es',
+  'carteMembre.langues.pt',
   'carteMembre.langues.ar',
   // Des dates faites de leurs seuls parametres.
   'carteMembre.carte.mois',
@@ -303,6 +305,8 @@ const Set<String> _latins = <String>{
   'inscription.langue.francais',
   'inscription.langue.arabe',
   'inscription.langue.anglais',
+  'inscription.langue.espagnol',
+  'inscription.langue.portugais',
   'salle.seance.rail.marque',
   'salle.seance.rail.sousMarque',
   'tc.bibliotheque.type.pdf',
@@ -322,6 +326,8 @@ const Set<String> _latins = <String>{
   'commun.langue.francais',
   'commun.langue.arabe',
   'commun.langue.anglais',
+  'commun.langue.espagnol',
+  'commun.langue.portugais',
   // La couverture du Coran est toujours en arabe, quelle que soit la langue de
   // l'interface.
   'salle.etagere.coranCouverture.titre',

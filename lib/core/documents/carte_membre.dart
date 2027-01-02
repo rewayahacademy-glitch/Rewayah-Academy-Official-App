@@ -56,7 +56,8 @@ enum DroitCarte {
   direction,
 }
 
-/// Les langues d'une carte.
+/// Les langues d'un papier. Les contrats n'existent que dans les trois
+/// premieres ([languesContrat]).
 enum LangueCarte {
   /// Francais.
   fr,
@@ -66,7 +67,21 @@ enum LangueCarte {
 
   /// Arabe.
   ar,
+
+  /// Espagnol.
+  es,
+
+  /// Portugais du Portugal.
+  pt,
 }
+
+/// Les langues dans lesquelles un contrat est redige. Un texte qui se signe ne
+/// se propose que la ou il existe.
+const List<LangueCarte> languesContrat = <LangueCarte>[
+  LangueCarte.fr,
+  LangueCarte.en,
+  LangueCarte.ar,
+];
 
 /// Ce qui est ecrit sur une carte.
 @immutable

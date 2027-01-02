@@ -147,42 +147,106 @@ const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet
   'octobre', 'novembre', 'décembre']
 const MOIS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر',
   'أكتوبر', 'نوفمبر', 'ديسمبر']
+const MOIS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
+  'October', 'November', 'December']
+const MOIS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre',
+  'octubre', 'noviembre', 'diciembre']
+const MOIS_PT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro',
+  'outubro', 'novembro', 'dezembro']
+
+/// Les langues des lignes de paiement : celles de l'application.
+export type LangueLigne = 'fr' | 'ar' | 'en' | 'es' | 'pt'
+
+/// La langue demandee par l'application ; le francais pour toute autre valeur.
+export function langueLigne(brute: unknown): LangueLigne {
+  return brute === 'ar' || brute === 'en' || brute === 'es' || brute === 'pt' ? brute : 'fr'
+}
+
+/// Les mots d'une ligne de paiement, ecrits dans chaque langue.
+const MOTS_LIGNE: Record<LangueLigne, {
+  mois: (rang: number, an: string) => string
+  mensualite: string
+  avance: (n: number) => string
+  annee: string
+  trimestre: string
+  cours: string
+  dette: string
+}> = {
+  fr: {
+    mois: (i, an) => `Mensualité ${/^[aeiouyâàéèêëîïôûù]/i.test(MOIS_FR[i]) ? 'd’' : 'de '}${MOIS_FR[i]} ${an}`,
+    mensualite: 'Mensualité',
+    avance: (n) => n === 1 ? 'Un mois payé d’avance' : `${n} mois payés d’avance`,
+    annee: 'Une année payée d’avance',
+    trimestre: 'Trois mois payés d’avance',
+    cours: 'Paiement des cours',
+    dette: 'Frais dus par la famille',
+  },
+  ar: {
+    mois: (i, an) => `رسوم شهر ${MOIS_AR[i]} ${an}`,
+    mensualite: 'رسوم الشهر',
+    avance: (n) => n === 1 ? 'شهر مدفوع مسبقًا' : `${n} أشهر مدفوعة مسبقًا`,
+    annee: 'سنة مدفوعة مسبقًا',
+    trimestre: 'ثلاثة أشهر مدفوعة مسبقًا',
+    cours: 'رسوم الدروس',
+    dette: 'رسوم مستحقة على الأسرة',
+  },
+  en: {
+    mois: (i, an) => `Classes for ${MOIS_EN[i]} ${an}`,
+    mensualite: 'Monthly fee',
+    avance: (n) => n === 1 ? 'One month paid in advance' : `${n} months paid in advance`,
+    annee: 'One year paid in advance',
+    trimestre: 'Three months paid in advance',
+    cours: 'Class fees',
+    dette: 'Amount owed by the family',
+  },
+  es: {
+    mois: (i, an) => `Mensualidad de ${MOIS_ES[i]} de ${an}`,
+    mensualite: 'Mensualidad',
+    avance: (n) => n === 1 ? 'Un mes pagado por adelantado' : `${n} meses pagados por adelantado`,
+    annee: 'Un año pagado por adelantado',
+    trimestre: 'Tres meses pagados por adelantado',
+    cours: 'Pago de las clases',
+    dette: 'Importe pendiente de la familia',
+  },
+  pt: {
+    mois: (i, an) => `Mensalidade de ${MOIS_PT[i]} de ${an}`,
+    mensualite: 'Mensalidade',
+    avance: (n) => n === 1 ? 'Um mês pago antecipadamente' : `${n} meses pagos antecipadamente`,
+    annee: 'Um ano pago antecipadamente',
+    trimestre: 'Três meses pagos antecipadamente',
+    cours: 'Pagamento das aulas',
+    dette: 'Valor em dívida da família',
+  },
+}
 
 /// PAY-UX (constat du directeur du 02/11/2026 : « Rewayah Academy · H ») : le
 /// nom d'une ligne chez Stripe dit seulement ce qu'on paie, jamais un
 /// prenom ; le montant est affiche par Stripe a cote. Le mois vient du
 /// serveur (`private.fac_mois_courant()`), jamais de l'horloge de la fonction.
-export function nomLigne(l: LignePaiement, langue = 'fr'): string {
+export function nomLigne(l: LignePaiement, langue: LangueLigne = 'fr'): string {
+  const mots = MOTS_LIGNE[langue]
   const m = typeof l.mois === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.mois)
     ? { an: l.mois.slice(0, 4), i: Number(l.mois.slice(5, 7)) - 1 }
     : null
-  const ar = langue === 'ar'
   switch (l.formule) {
     case 'mois':
-      if (m && m.i >= 0 && m.i < 12) {
-        if (ar) return `رسوم شهر ${MOIS_AR[m.i]} ${m.an}`
-        const mois = MOIS_FR[m.i]
-        return `Mensualité ${/^[aeiouyâàéèêëîïôûù]/i.test(mois) ? 'd’' : 'de '}${mois} ${m.an}`
-      }
-      return ar ? 'رسوم الشهر' : 'Mensualité'
+      return m && m.i >= 0 && m.i < 12 ? mots.mois(m.i, m.an) : mots.mensualite
     case 'avance':
     case 'trimestriel':
     case 'annuel': {
       const n = l.nbMois
       if (typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 12) {
-        if (n === 12) return ar ? 'سنة مدفوعة مسبقًا' : 'Une année payée d’avance'
-        if (n === 1) return ar ? 'شهر مدفوع مسبقًا' : 'Un mois payé d’avance'
-        return ar ? `${n} أشهر مدفوعة مسبقًا` : `${n} mois payés d’avance`
+        return n === 12 ? mots.annee : mots.avance(n)
       }
-      if (l.formule === 'annuel') return ar ? 'سنة مدفوعة مسبقًا' : 'Une année payée d’avance'
-      if (l.formule === 'trimestriel') return ar ? 'ثلاثة أشهر مدفوعة مسبقًا' : 'Trois mois payés d’avance'
-      return ar ? 'رسوم الدروس' : 'Paiement des cours'
+      if (l.formule === 'annuel') return mots.annee
+      if (l.formule === 'trimestriel') return mots.trimestre
+      return mots.cours
     }
     case 'dette_famille':
       // PAIEMENT-CORRECTIF (28/11/2026) : la dette de la famille payee avec les mois d'avance.
-      return ar ? 'رسوم مستحقة على الأسرة' : 'Frais dus par la famille'
+      return mots.dette
     default:
-      return ar ? 'رسوم الدروس' : 'Paiement des cours'
+      return mots.cours
   }
 }
 

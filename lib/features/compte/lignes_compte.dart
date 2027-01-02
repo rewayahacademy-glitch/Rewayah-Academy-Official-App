@@ -56,24 +56,28 @@ final FutureProvider<CanalSupport?> canalAideCompteProvider =
       }
     }, retry: (int _, Object _) => null);
 
-/// La langue de l'interface en ce moment, francais ou arabe : celle qui
+/// La langue de l'interface en ce moment : celle qui
 /// s'affiche, meme quand la preference suit l'appareil (« Systeme »).
 PreferenceLangue langueEffective(BuildContext context) =>
     switch (TranslationProvider.of(context).locale) {
       AppLocale.ar => PreferenceLangue.arabe,
       AppLocale.en => PreferenceLangue.anglais,
       AppLocale.fr => PreferenceLangue.francais,
+      AppLocale.es => PreferenceLangue.espagnol,
+      AppLocale.pt => PreferenceLangue.portugais,
     };
 
 /// Le nom d'une langue du compte, ecrit dans cette langue.
 String nomLangueCompte(PreferenceLangue langue) => switch (langue) {
   PreferenceLangue.arabe => t.commun.langue.arabe,
   PreferenceLangue.anglais => t.commun.langue.anglais,
+  PreferenceLangue.espagnol => t.commun.langue.espagnol,
+  PreferenceLangue.portugais => t.commun.langue.portugais,
   _ => t.commun.langue.francais,
 };
 
 /// « Langue » : la langue du compte, pour l'interface ET les e-mails. Ouvre le
-/// choix entre le francais et l'arabe.
+/// choix entre les langues de l'application ([languesDuCompte]).
 LigneRubrique ligneLangueCompte(BuildContext context) => LigneRubrique(
   icone: AppIcons.langue,
   libelle: t.compte.langue,

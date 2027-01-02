@@ -13,3 +13,23 @@ targets:
     builders:
       slang_build_runner:
         enabled: false
+      # Les textes de l'application : un fichier par langue, le francais compris
+      # (`tool/i18n/alleger_traductions.dart`). Il lit ce que slang vient
+      # d'ecrire dans `tool/i18n/brut/`.
+      rewayah_academy:textes_par_langue:
+        enabled: true
+
+builders:
+  textes_par_langue:
+    import: "tool/i18n/constructeur.dart"
+    builder_factories: ["constructeurTextes"]
+    build_extensions:
+      "^tool/i18n/brut/strings.g.dart":
+        - "lib/core/i18n/strings.g.dart"
+        - "lib/core/i18n/strings_fr.g.dart"
+        - "lib/core/i18n/strings_ar.g.dart"
+        - "lib/core/i18n/strings_en.g.dart"
+        - "lib/core/i18n/strings_es.g.dart"
+        - "lib/core/i18n/strings_pt.g.dart"
+    auto_apply: none
+    build_to: source

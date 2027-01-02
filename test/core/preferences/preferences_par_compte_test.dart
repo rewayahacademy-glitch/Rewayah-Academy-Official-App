@@ -107,7 +107,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized()
         .platformDispatcher
         .localesTestValue = const <Locale>[
-      Locale('es'),
+      Locale('it'),
     ];
   });
   tearDown(() async {
@@ -351,18 +351,24 @@ void main() {
     expect(lirePreferenceImmediate(appareil, clefPreferenceTheme), 'clair');
   });
 
-  test('la langue du compte : francais, arabe et anglais (LANGUES-1)', () {
+  test('la langue du compte : les cinq langues (LANGUES-1)', () {
     expect(langueCompteDepuis('fr'), PreferenceLangue.francais);
     expect(langueCompteDepuis('ar'), PreferenceLangue.arabe);
     expect(langueCompteDepuis('en'), PreferenceLangue.anglais);
-    expect(langueCompteDepuis('es'), isNull);
+    expect(langueCompteDepuis('es'), PreferenceLangue.espagnol);
+    expect(langueCompteDepuis('pt'), PreferenceLangue.portugais);
+    expect(langueCompteDepuis('it'), isNull);
     expect(langueCompteDepuis(null), isNull);
     expect(languesDuCompte, <PreferenceLangue>[
       PreferenceLangue.francais,
       PreferenceLangue.arabe,
       PreferenceLangue.anglais,
+      PreferenceLangue.espagnol,
+      PreferenceLangue.portugais,
     ]);
     expect(codeLangueCompte(PreferenceLangue.anglais), 'en');
+    expect(codeLangueCompte(PreferenceLangue.espagnol), 'es');
+    expect(codeLangueCompte(PreferenceLangue.portugais), 'pt');
     expect(codeLangueCompte(PreferenceLangue.arabe), 'ar');
     expect(codeLangueCompte(PreferenceLangue.francais), 'fr');
   });

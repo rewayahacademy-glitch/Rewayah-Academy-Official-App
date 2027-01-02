@@ -90,6 +90,8 @@ final FutureProviderFamily<Traductions, LangueDemandee> motsCarteProvider =
         LangueCarte.fr => AppLocale.fr,
         LangueCarte.en => AppLocale.en,
         LangueCarte.ar => AppLocale.ar,
+        LangueCarte.es => AppLocale.es,
+        LangueCarte.pt => AppLocale.pt,
       };
       final (Traductions mots, bool _) = await (
         locale.build(),

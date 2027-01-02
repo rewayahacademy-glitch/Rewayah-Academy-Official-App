@@ -29,11 +29,11 @@ import '../../core/partage_offre/personnalisation_carte.dart';
 /// tenant au retour a la ligne.
 const String _nbsp = '\u00a0';
 
-/// La signature arabe de la marque, identique dans les quatre langues : « ta
+/// La signature arabe de la marque, identique dans toutes les langues : « ta
 /// porte vers le Coran ».
 const String signatureArabe = 'بوّابتك نحو القرآن';
 
-/// Le hadith, identique dans les quatre langues : at-Tirmidhi, d'apres Anas.
+/// Le hadith, identique dans toutes les langues : at-Tirmidhi, d'apres Anas.
 const String hadithArabe = 'الدال على الخير كفاعله';
 
 /// Les textes de la carte dans une langue.
@@ -98,6 +98,14 @@ const Map<LangueCarte, TextesCarte> textesCarte = <LangueCarte, TextesCarte>{
     decouvrir: 'Conheça a oferta',
     traduction: '“Quem indica o bem é como quem o pratica.”',
     reference: 'Narrado por at-Tirmidhi',
+  ),
+  LangueCarte.espagnol: TextesCarte(
+    nomPropre: 'Español',
+    titre: 'Aprender el Corán, en${_nbsp}una${_nbsp}clase${_nbsp}pequeña.',
+    sousTitre: 'Con el mismo profesor.',
+    decouvrir: 'Conozca la oferta',
+    traduction: '«Quien indica el bien es como quien${_nbsp}lo${_nbsp}hace.»',
+    reference: 'Transmitido por at-Tirmidhi',
   ),
   LangueCarte.arabe: TextesCarte(
     nomPropre: 'العربية',
