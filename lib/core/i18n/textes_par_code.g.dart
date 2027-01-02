@@ -65,11 +65,15 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
   'ge.antifuite.traiter.envoyer' => t.ge.antifuite.traiter.envoyer,
   'ge.antifuite.traiter.ok' => t.ge.antifuite.traiter.ok,
   'ge.antifuite.traiter.choixManquant' => t.ge.antifuite.traiter.choixManquant,
+  'ge.codes.sans_langue_commune' => t.ge.codes.sans_langue_commune,
   'ge.codes.cours_individuel' => t.ge.codes.cours_individuel,
   'ge.codes.classe_a_un_enseignant' => t.ge.codes.classe_a_un_enseignant,
   'ge.codes.reunion_en_cours' => t.ge.codes.reunion_en_cours,
   'ge.codes.reunion_fermee' => t.ge.codes.reunion_fermee,
   'ge.codes.reunion_perimee' => t.ge.codes.reunion_perimee,
+  'ge.codes.langue_non_enseignee' => t.ge.codes.langue_non_enseignee,
+  'ge.codes.langue_changee' => t.ge.codes.langue_changee,
+  'ge.codes.meme_langue' => t.ge.codes.meme_langue,
   'ge.codes.classe_plus_en_attente' => t.ge.codes.classe_plus_en_attente,
   'ge.codes.deja_propose' => t.ge.codes.deja_propose,
   'ge.codes.famille_reflechit' => t.ge.codes.famille_reflechit,
@@ -286,6 +290,8 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
     t.ge.eleves.dossier.journal.gestes.propositionAutomatique,
   'ge.eleves.dossier.journal.gestes.propositionSansReponse' =>
     t.ge.eleves.dossier.journal.gestes.propositionSansReponse,
+  'ge.eleves.dossier.journal.gestes.noterLangueSecours' =>
+    t.ge.eleves.dossier.journal.gestes.noterLangueSecours,
   'ge.eleves.dossier.journal.gestes.placementSansPersonne' =>
     t.ge.eleves.dossier.journal.gestes.placementSansPersonne,
   'ge.eleves.dossier.journal.gestes.autre' =>

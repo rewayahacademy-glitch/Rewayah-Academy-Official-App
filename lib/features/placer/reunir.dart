@@ -86,6 +86,9 @@ class SectionReunir extends StatelessWidget {
           null => t.placer.existante.sans,
           final PersonnePlacer e => t.placer.existante.avec(nom: e.nomComplet),
         }),
+        if (phraseLangue(r.langue, seconde: r.seconde, plusieurs: true)
+            case final String l)
+          PhrasePlacer(l, forte: r.seconde),
         for (final VenantReunir v in r.venants) ...<Widget>[
           Ecart.vMd,
           PhrasePlacer(

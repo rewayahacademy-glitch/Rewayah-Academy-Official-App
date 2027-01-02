@@ -1163,7 +1163,9 @@ declare
     -- pour SON eleve (public.peut_decrire_apprenant), a une demande encore ouverte. Aucun effacement.
     'reunir_eleves(uuid,uuid[],uuid[],text,uuid)',
     'annuler_reunion(uuid,text,uuid)',
-    'repondre_reunion(uuid,uuid,boolean)'
+    'repondre_reunion(uuid,uuid,boolean)',
+    -- 20261226402705 : la direction note la deuxieme langue (private.ge_ouvrir, capacite comptes.corriger).
+    'noter_langue_secours(uuid,text,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

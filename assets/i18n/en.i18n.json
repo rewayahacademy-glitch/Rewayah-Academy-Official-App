@@ -21259,11 +21259,15 @@
       }
     },
     "codes": {
+      "sans_langue_commune": "These students don’t share a language, so they can’t be in the same class.",
       "cours_individuel": "A one-to-one class can’t be shared.",
       "classe_a_un_enseignant": "This class already has a teacher: the students stay there.",
       "reunion_en_cours": "There is already a request open for these students. Withdraw it first.",
       "reunion_fermee": "This request is no longer open. Nothing has changed.",
       "reunion_perimee": "That time is no longer available. Nothing changes for you.",
+      "langue_non_enseignee": "This teacher doesn’t speak any of this student’s languages.",
+      "langue_changee": "The student’s languages have changed since then: this class is no longer in a language they follow.",
+      "meme_langue": "This is already their first language: choose another one.",
       "classe_plus_en_attente": "This class already has its teacher.",
       "deja_propose": "This student has already been offered to a teacher: withdraw that request first.",
       "famille_reflechit": "The family is thinking about another time: wait for their answer.",
@@ -21426,7 +21430,6 @@
         "other": "{n} classes"
       },
       "compteParHoraire": "by schedule and category",
-      "creer": "Create a class",
       "rechercheAide": "Name, number, teacher",
       "vues": "Class views",
       "vue": {
@@ -22092,6 +22095,7 @@
             "placementAutomatique": "Placed automatically",
             "propositionAutomatique": "Offered to a teacher automatically",
             "propositionSansReponse": "The teacher did not answer in time",
+            "noterLangueSecours": "Second language recorded",
             "placementSansPersonne": "No teacher at these times",
             "autre": "Other action"
           }
@@ -25080,7 +25084,6 @@
     "familleReflechit": "We’ve suggested another time to the family and are waiting for their answer.",
     "personneLibre": "No one is free at {heure}.",
     "personneLibreCesHeures": "No one is free at these times.",
-    "personne": "No teacher speaks this student’s language yet.",
     "trouverHeure": "Find another time",
     "direHeures": "Enter their times",
     "changerHeures": "Change the times",
@@ -25238,7 +25241,8 @@
       "familles": "The families have been asked. Nothing changes until they say yes.",
       "reunisEtFamilles": "Those with the same time are together. The other families need to answer first.",
       "demandeRetiree": "Request withdrawn. Nothing has changed.",
-      "motifReunir": "Brought together by the management"
+      "motifReunir": "Brought together by the management",
+      "langue": "Second language saved."
     },
     "reglages": {
       "titre": "Classes and placement",
@@ -25324,6 +25328,32 @@
       "avec": "{prenom} is learning with {nom}",
       "propose": "{nom} was asked automatically",
       "allume": "After {duree} of waiting, the app finds a teacher on its own. You can change anything."
+    },
+    "langue": {
+      "cours": "Taught in {langue}.",
+      "seconde": "Taught in {langue}, their second language.",
+      "secondeTous": "Taught in {langue}, a second language for some of the students.",
+      "carteSeconde": "In {langue}, their second language",
+      "ou": "{a} or {b}",
+      "aucunEnseignant": "No male teacher speaks {langues}.",
+      "aucuneEnseignante": "No female teacher speaks {langues}.",
+      "inconnue": "We don’t know their second language.",
+      "inconnueTous": "We don’t know the second language of some students.",
+      "premiereInconnue": "We don’t know their language. Ask the family which language they want the class in.",
+      "noter": "Add their second language",
+      "noterDe": "Add {dePrenom}’s second language",
+      "noterPremiere": "Add their language",
+      "titre": "{dePrenom}’s second language",
+      "titrePremiere": "{dePrenom}’s language",
+      "phrase": "Which other language can they follow the class in? Ask the family before you save it.",
+      "phraseFeminin": "Which other language can they follow the class in? Ask the family before you save it.",
+      "phrasePremiere": "Which language does the family want the class in?",
+      "aucune": "No other language",
+      "enregistrer": "Save",
+      "choisir": "Choose a language.",
+      "lecture": "We can’t load the languages right now. Close this and try again.",
+      "motif": "Told by the family",
+      "ecrite": "When signing up, the family wrote: “{texte}”."
     }
   }
 }

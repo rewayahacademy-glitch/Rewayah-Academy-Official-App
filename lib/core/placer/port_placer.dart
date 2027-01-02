@@ -74,6 +74,14 @@ abstract interface class PortPlacer {
     required String cle,
   });
 
+  /// Direction : note la deuxieme langue d'un eleve ; « aucune » s'il n'en a
+  /// pas.
+  Future<ReponseGeste> noterDeuxiemeLangue(
+    String eleve,
+    String langue, {
+    required String cle,
+  });
+
   /// Enseignant : les eleves qu'on lui propose.
   Future<List<EleveRecu>> mesElevesProposes();
 
@@ -276,6 +284,18 @@ class PlacerSupabase implements PortPlacer {
     'p_eleve': eleve,
     'p_classe': classe,
     'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> noterDeuxiemeLangue(
+    String eleve,
+    String langue, {
+    required String cle,
+  }) => appelerGeste(_client, 'noter_langue_secours', <String, Object?>{
+    'p_eleve': eleve,
+    'p_langue': langue,
+    'p_motif': null,
     'p_cle': cle,
   });
 

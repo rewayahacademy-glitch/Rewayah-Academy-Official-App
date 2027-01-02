@@ -8106,9 +8106,6 @@ class Traductions$placer$fr {
 	/// fr: 'Personne n'est libre à ces heures.'
 	String get personneLibreCesHeures => 'Personne n\'est libre à ces heures.';
 
-	/// fr: 'Aucun enseignant ne parle sa langue pour l'instant.'
-	String get personne => 'Aucun enseignant ne parle sa langue pour l\'instant.';
-
 	/// fr: 'Trouver une autre heure'
 	String get trouverHeure => 'Trouver une autre heure';
 
@@ -8207,6 +8204,7 @@ class Traductions$placer$fr {
 	late final Traductions$placer$reunir$fr reunir = Traductions$placer$reunir$fr.internal(_root);
 	late final Traductions$placer$reunion$fr reunion = Traductions$placer$reunion$fr.internal(_root);
 	late final Traductions$placer$auto$fr auto = Traductions$placer$auto$fr.internal(_root);
+	late final Traductions$placer$langue$fr langue = Traductions$placer$langue$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -34383,6 +34381,9 @@ class Traductions$ge$codes$fr {
 
 	// Translations
 
+	/// fr: 'Ces élèves n'ont pas de langue commune : ils ne peuvent pas suivre le même cours.'
+	String get sans_langue_commune => 'Ces élèves n\'ont pas de langue commune : ils ne peuvent pas suivre le même cours.';
+
 	/// fr: 'Un cours individuel ne se partage pas.'
 	String get cours_individuel => 'Un cours individuel ne se partage pas.';
 
@@ -34397,6 +34398,15 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Ce n'est plus possible à cette heure. Rien ne change pour vous.'
 	String get reunion_perimee => 'Ce n\'est plus possible à cette heure. Rien ne change pour vous.';
+
+	/// fr: 'Cet enseignant ne parle aucune des langues de cet élève.'
+	String get langue_non_enseignee => 'Cet enseignant ne parle aucune des langues de cet élève.';
+
+	/// fr: 'Les langues de l'élève ont changé depuis : ce cours n'est plus dans une langue qu'il comprend.'
+	String get langue_changee => 'Les langues de l\'élève ont changé depuis : ce cours n\'est plus dans une langue qu\'il comprend.';
+
+	/// fr: 'C'est déjà sa première langue : choisissez une autre langue.'
+	String get meme_langue => 'C\'est déjà sa première langue : choisissez une autre langue.';
 
 	/// fr: 'Cette classe a déjà son enseignant.'
 	String get classe_plus_en_attente => 'Cette classe a déjà son enseignant.';
@@ -34866,9 +34876,6 @@ class Traductions$ge$classes$fr {
 
 	/// fr: 'par horaire et catégorie'
 	String get compteParHoraire => 'par horaire et catégorie';
-
-	/// fr: 'Créer une classe'
-	String get creer => 'Créer une classe';
 
 	/// fr: 'Nom, numéro, enseignant'
 	String get rechercheAide => 'Nom, numéro, enseignant';
@@ -40230,6 +40237,9 @@ class Traductions$placer$fait$fr {
 
 	/// fr: 'Réunis par la direction'
 	String get motifReunir => 'Réunis par la direction';
+
+	/// fr: 'Deuxième langue notée.'
+	String get langue => 'Deuxième langue notée.';
 }
 
 // Path: placer.reglages
@@ -40503,6 +40513,87 @@ class Traductions$placer$auto$fr {
 
 	/// fr: 'Après {duree} d'attente, l'application propose elle-même l'élève. Vous pouvez tout changer.'
 	String allume({required Object duree}) => 'Après ${duree} d\'attente, l\'application propose elle-même l\'élève. Vous pouvez tout changer.';
+}
+
+// Path: placer.langue
+class Traductions$placer$langue$fr {
+	Traductions$placer$langue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cours en {langue}.'
+	String cours({required Object langue}) => 'Cours en ${langue}.';
+
+	/// fr: 'Cours en {langue}, sa deuxième langue.'
+	String seconde({required Object langue}) => 'Cours en ${langue}, sa deuxième langue.';
+
+	/// fr: 'Cours en {langue}, la deuxième langue de certains élèves.'
+	String secondeTous({required Object langue}) => 'Cours en ${langue}, la deuxième langue de certains élèves.';
+
+	/// fr: 'En {langue}, sa deuxième langue'
+	String carteSeconde({required Object langue}) => 'En ${langue}, sa deuxième langue';
+
+	/// fr: '{a} ni {b}'
+	String ou({required Object a, required Object b}) => '${a} ni ${b}';
+
+	/// fr: 'Aucun enseignant ne parle {langues}.'
+	String aucunEnseignant({required Object langues}) => 'Aucun enseignant ne parle ${langues}.';
+
+	/// fr: 'Aucune enseignante ne parle {langues}.'
+	String aucuneEnseignante({required Object langues}) => 'Aucune enseignante ne parle ${langues}.';
+
+	/// fr: 'Sa deuxième langue n'est pas connue.'
+	String get inconnue => 'Sa deuxième langue n\'est pas connue.';
+
+	/// fr: 'La deuxième langue de certains élèves n'est pas connue.'
+	String get inconnueTous => 'La deuxième langue de certains élèves n\'est pas connue.';
+
+	/// fr: 'Sa langue n'est pas connue. Demandez à sa famille dans quelle langue elle veut le cours.'
+	String get premiereInconnue => 'Sa langue n\'est pas connue. Demandez à sa famille dans quelle langue elle veut le cours.';
+
+	/// fr: 'Noter sa deuxième langue'
+	String get noter => 'Noter sa deuxième langue';
+
+	/// fr: 'Noter la deuxième langue {dePrenom}'
+	String noterDe({required Object dePrenom}) => 'Noter la deuxième langue ${dePrenom}';
+
+	/// fr: 'Noter sa langue'
+	String get noterPremiere => 'Noter sa langue';
+
+	/// fr: 'La deuxième langue {dePrenom}'
+	String titre({required Object dePrenom}) => 'La deuxième langue ${dePrenom}';
+
+	/// fr: 'La langue {dePrenom}'
+	String titrePremiere({required Object dePrenom}) => 'La langue ${dePrenom}';
+
+	/// fr: 'Dans quelle autre langue peut-il suivre le cours ? Demandez-le à sa famille avant de le noter.'
+	String get phrase => 'Dans quelle autre langue peut-il suivre le cours ? Demandez-le à sa famille avant de le noter.';
+
+	/// fr: 'Dans quelle autre langue peut-elle suivre le cours ? Demandez-le à sa famille avant de le noter.'
+	String get phraseFeminin => 'Dans quelle autre langue peut-elle suivre le cours ? Demandez-le à sa famille avant de le noter.';
+
+	/// fr: 'Dans quelle langue sa famille veut-elle le cours ?'
+	String get phrasePremiere => 'Dans quelle langue sa famille veut-elle le cours ?';
+
+	/// fr: 'Aucune autre langue'
+	String get aucune => 'Aucune autre langue';
+
+	/// fr: 'Noter'
+	String get enregistrer => 'Noter';
+
+	/// fr: 'Choisissez une langue.'
+	String get choisir => 'Choisissez une langue.';
+
+	/// fr: 'Les langues ne se lisent pas pour le moment. Fermez, puis réessayez.'
+	String get lecture => 'Les langues ne se lisent pas pour le moment. Fermez, puis réessayez.';
+
+	/// fr: 'Dit par la famille'
+	String get motif => 'Dit par la famille';
+
+	/// fr: 'À l'inscription, sa famille a écrit : « {texte} ».'
+	String ecrite({required Object texte}) => 'À l\'inscription, sa famille a écrit : « ${texte} ».';
 }
 
 // Path: commun.etats.recharge1
@@ -80353,6 +80444,9 @@ class Traductions$ge$eleves$dossier$journal$gestes$fr {
 
 	/// fr: 'L'enseignant n'a pas répondu à temps'
 	String get propositionSansReponse => 'L\'enseignant n\'a pas répondu à temps';
+
+	/// fr: 'Deuxième langue notée'
+	String get noterLangueSecours => 'Deuxième langue notée';
 
 	/// fr: 'Aucun enseignant à ces heures'
 	String get placementSansPersonne => 'Aucun enseignant à ces heures';

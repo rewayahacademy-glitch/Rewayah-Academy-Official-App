@@ -21250,11 +21250,15 @@
       }
     },
     "codes": {
+      "sans_langue_commune": "Ces élèves n'ont pas de langue commune : ils ne peuvent pas suivre le même cours.",
       "cours_individuel": "Un cours individuel ne se partage pas.",
       "classe_a_un_enseignant": "Cette classe a déjà son enseignant : ses élèves restent avec lui.",
       "reunion_en_cours": "Une demande est déjà en cours pour ces élèves. Retirez-la d'abord.",
       "reunion_fermee": "Cette demande n'est plus ouverte. Rien n'a changé.",
       "reunion_perimee": "Ce n'est plus possible à cette heure. Rien ne change pour vous.",
+      "langue_non_enseignee": "Cet enseignant ne parle aucune des langues de cet élève.",
+      "langue_changee": "Les langues de l'élève ont changé depuis : ce cours n'est plus dans une langue qu'il comprend.",
+      "meme_langue": "C'est déjà sa première langue : choisissez une autre langue.",
       "classe_plus_en_attente": "Cette classe a déjà son enseignant.",
       "deja_propose": "Cet élève est déjà proposé à un enseignant : retirez d'abord cette proposition.",
       "famille_reflechit": "Une autre heure est proposée à sa famille : attendez sa réponse.",
@@ -21417,7 +21421,6 @@
         "other": "{n} classes"
       },
       "compteParHoraire": "par horaire et catégorie",
-      "creer": "Créer une classe",
       "rechercheAide": "Nom, numéro, enseignant",
       "vues": "Vues des classes",
       "vue": {
@@ -22083,6 +22086,7 @@
             "placementAutomatique": "Placé automatiquement",
             "propositionAutomatique": "Proposé automatiquement à un enseignant",
             "propositionSansReponse": "L'enseignant n'a pas répondu à temps",
+            "noterLangueSecours": "Deuxième langue notée",
             "placementSansPersonne": "Aucun enseignant à ces heures",
             "autre": "Autre geste"
           }
@@ -25071,7 +25075,6 @@
     "familleReflechit": "Une autre heure est proposée à sa famille. Nous attendons sa réponse.",
     "personneLibre": "Personne n'est libre à {heure}.",
     "personneLibreCesHeures": "Personne n'est libre à ces heures.",
-    "personne": "Aucun enseignant ne parle sa langue pour l'instant.",
     "trouverHeure": "Trouver une autre heure",
     "direHeures": "Dire ses heures",
     "changerHeures": "Changer les heures",
@@ -25229,7 +25232,8 @@
       "familles": "La question est posée aux familles. Rien ne change avant leur oui.",
       "reunisEtFamilles": "Ceux qui ont la même heure sont ensemble. Les autres familles répondent d'abord.",
       "demandeRetiree": "Demande retirée. Rien n'a changé.",
-      "motifReunir": "Réunis par la direction"
+      "motifReunir": "Réunis par la direction",
+      "langue": "Deuxième langue notée."
     },
     "reglages": {
       "titre": "Classes et placement",
@@ -25315,6 +25319,32 @@
       "avec": "{prenom} apprend avec {nom}",
       "propose": "Proposé automatiquement à {nom}",
       "allume": "Après {duree} d'attente, l'application propose elle-même l'élève. Vous pouvez tout changer."
+    },
+    "langue": {
+      "cours": "Cours en {langue}.",
+      "seconde": "Cours en {langue}, sa deuxième langue.",
+      "secondeTous": "Cours en {langue}, la deuxième langue de certains élèves.",
+      "carteSeconde": "En {langue}, sa deuxième langue",
+      "ou": "{a} ni {b}",
+      "aucunEnseignant": "Aucun enseignant ne parle {langues}.",
+      "aucuneEnseignante": "Aucune enseignante ne parle {langues}.",
+      "inconnue": "Sa deuxième langue n'est pas connue.",
+      "inconnueTous": "La deuxième langue de certains élèves n'est pas connue.",
+      "premiereInconnue": "Sa langue n'est pas connue. Demandez à sa famille dans quelle langue elle veut le cours.",
+      "noter": "Noter sa deuxième langue",
+      "noterDe": "Noter la deuxième langue {dePrenom}",
+      "noterPremiere": "Noter sa langue",
+      "titre": "La deuxième langue {dePrenom}",
+      "titrePremiere": "La langue {dePrenom}",
+      "phrase": "Dans quelle autre langue peut-il suivre le cours ? Demandez-le à sa famille avant de le noter.",
+      "phraseFeminin": "Dans quelle autre langue peut-elle suivre le cours ? Demandez-le à sa famille avant de le noter.",
+      "phrasePremiere": "Dans quelle langue sa famille veut-elle le cours ?",
+      "aucune": "Aucune autre langue",
+      "enregistrer": "Noter",
+      "choisir": "Choisissez une langue.",
+      "lecture": "Les langues ne se lisent pas pour le moment. Fermez, puis réessayez.",
+      "motif": "Dit par la famille",
+      "ecrite": "À l'inscription, sa famille a écrit : « {texte} »."
     }
   }
 }

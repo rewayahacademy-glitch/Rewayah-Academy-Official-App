@@ -5,7 +5,8 @@
 --   4 d'abord une classe qui existe, aux mêmes heures ; à d'autres heures, jamais sans la famille ;
 --   5 la direction retire : elle a la main, le délai repart ; elle place elle-même : rien n'est dit « automatique » ;
 --   6 une classe qui attend son enseignant ; une photo manquante ; un cours individuel ;
---   7 les droits et les bornes ; la nuit chez l'enseignant ; deux passages.
+--   7 les droits et les bornes ; la nuit chez l'enseignant ; deux passages ;
+--   8 par sa deuxième langue quand personne ne parle la première ; jamais par l'arabe non demandé.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
@@ -181,6 +182,23 @@ DO $cas$ DECLARE a uuid; x record; r jsonb; h integer := extract(hour FROM now()
   PERFORM pg_temp.verifier(NOT has_function_privilege('authenticated', 'private.auto_passer()', 'EXECUTE'), '7 personne ne lance le passage');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('7', SQLERRM); END $cas$;
+
+-- ===== 8
+DO $cas$ DECLARE s text; a uuid; f uuid; e uuid; d uuid; t uuid; r jsonb; BEGIN
+ FOREACH s IN ARRAY ARRAY['female', 'male'] LOOP
+  a := pg_temp.allumer(); f := pg_temp.mk_foyer(); e := pg_temp.mk_eleve('Enfant', s, 'minor', 'enfant_6_9', 'poular', 'lecture_lente', f, true); PERFORM pg_temp.photo(e);
+  UPDATE households SET primary_guardian_id = pg_temp.mk_tuteur(f) WHERE id = f; UPDATE student_profiles SET langue_secours = 'francais' WHERE profile_id = e;
+  d := pg_temp.mk_demande(e, ARRAY[1,3,5], ARRAY[18,18,18], 'Europe/Paris', 'enfant', 'poular', 'lecture_lente'); PERFORM pg_temp.vieillir(d, 30); t := pg_temp.ens_dispo(s, ARRAY['ar', 'francais']);
+  r := pg_temp.passer();
+  PERFORM pg_temp.verifier(pg_temp.chez(e) = t AND (SELECT voeu ->> 'langue' = 'francais' AND (voeu ->> 'seconde')::boolean FROM private.propositions_placement WHERE id = pg_temp.attente(e)), s || ' 8 par le francais : ' || r::text);
+  PERFORM pg_temp.agir(t, 'teacher'); r := public.repondre_proposition_eleve(pg_temp.attente(e), true);
+  PERFORM pg_temp.verifier((SELECT langue_code = 'francais' FROM groupes WHERE id = pg_temp.classe_de(e)), s || ' 8 classe en francais : ' || r::text);
+  a := pg_temp.allumer(); e := pg_temp.mk_eleve('Vieux', s, 'autonomous', 'adulte_18_plus', 'ar', 'lecture_lente', NULL, true); d := pg_temp.mk_demande(e, ARRAY[1,3,5], ARRAY[18,18,18], 'Europe/Paris', 'adulte', 'ar', 'lecture_lente');
+  PERFORM pg_temp.vieillir(d, 30); t := pg_temp.ens_dispo(s, ARRAY['ar', 'francais']); r := pg_temp.passer();
+  PERFORM pg_temp.verifier(pg_temp.chez(e) IS NULL, s || ' 8 jamais par l''arabe non demande : ' || r::text);
+ END LOOP;
+ RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('8', SQLERRM); END $cas$;
 
 DO $$ DECLARE v text; BEGIN
   SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;

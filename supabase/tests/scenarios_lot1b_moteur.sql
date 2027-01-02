@@ -231,7 +231,7 @@ DO $cas$ DECLARE ad uuid; f uuid; e uuid; s uuid; o uuid; o2 uuid; g uuid; l jso
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('C2', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
--- ===== C3 : langue de secours (M3) : reserve, note reglable, jamais conseillee ; une autre langue reste « differente »
+-- ===== C3 : langue de secours (M3, revu le 02/01/2027) : dite, note reglable, conseillee comme la premiere ; une autre langue reste « differente »
 DO $cas$ DECLARE e uuid; cs uuid; ca uuid; r jsonb; l jsonb; BEGIN
   PERFORM pg_temp.admin();
   e := pg_temp.eleve_e();
@@ -247,7 +247,7 @@ DO $cas$ DECLARE e uuid; cs uuid; ca uuid; r jsonb; l jsonb; BEGIN
   l := pg_temp.ligne(r, cs);
   PERFORM pg_temp.verifier(pg_temp.critere(l, 'langue') ->> 'code' = 'LANGUE_DE_SECOURS'
     AND (pg_temp.critere(l, 'langue') ->> 'note')::numeric = 0.5, 'C3 : note 0,5 : ' || pg_temp.critere(l, 'langue')::text);
-  PERFORM pg_temp.verifier('LANGUE_DE_SECOURS' = ANY (pg_temp.codes(l, 'reserves')) AND l ->> 'bande' <> 'conseille', 'C3 : reserve, pas conseillee');
+  PERFORM pg_temp.verifier('LANGUE_DE_SECOURS' = ANY (pg_temp.codes(l, 'reserves')) AND l ->> 'bande' = 'conseille', 'C3 : la deuxieme langue se dit et se conseille (directeur, 02/01/2027)');
   PERFORM pg_temp.verifier(pg_temp.critere(pg_temp.ligne(r, ca), 'langue') ->> 'code' = 'LANGUE_DIFFERENTE', 'C3 : ar reste differente');
   PERFORM pg_temp.regler('moteur.classes.note_langue_secours', '0.25');
   l := pg_temp.ligne(public.classes_conseillees(p_eleve_id => e), cs);
@@ -261,7 +261,7 @@ DO $cas$ DECLARE e uuid; cs uuid; ca uuid; r jsonb; l jsonb; BEGIN
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('C3', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);
 END $cas$;
 
--- ===== C4 : cote famille, la langue de secours est ecartee par defaut, montree quand le reglage est allume
+-- ===== C4 : cote famille, la langue de secours est montree (02/01/2027), ecartee quand le reglage est eteint
 DO $cas$ DECLARE e uuid; cs uuid; v1 jsonb; v2 jsonb; BEGIN
   PERFORM pg_temp.admin();
   e := pg_temp.eleve_e();
@@ -272,6 +272,7 @@ DO $cas$ DECLARE e uuid; cs uuid; v1 jsonb; v2 jsonb; BEGIN
   VALUES ('c4000000-0000-4000-8000-000000000001', 1, 'Eleve', 8, 'female', 'francais', 'english', e);
   PERFORM set_config('session_replication_role', 'origin', true);
   cs := pg_temp.classe_c(18, 3, NULL, 'enfant_6_9', 0, 'english');
+  PERFORM pg_temp.regler('moteur.classes.langue_secours_famille', 'false');
   v1 := private.moteur_classer(e, NULL, 'placement', '{"famille": true}'::jsonb);
   PERFORM pg_temp.regler('moteur.classes.langue_secours_famille', 'true');
   v2 := private.moteur_classer(e, NULL, 'placement', '{"famille": true}'::jsonb);
@@ -491,7 +492,7 @@ END $cas$;
 -- ===== M1 : migrations sans effacement ; reglages par defaut poses
 DO $cas$ BEGIN
   PERFORM pg_temp.verifier((SELECT value FROM public.app_config WHERE key = 'moteur.classes.note_langue_secours') = '0.5'::jsonb
-    AND (SELECT value FROM public.app_config WHERE key = 'moteur.classes.langue_secours_famille') = 'false'::jsonb
+    AND (SELECT value FROM public.app_config WHERE key = 'moteur.classes.langue_secours_famille') = 'true'::jsonb
     AND (SELECT value FROM public.app_config WHERE key = 'moteur.enseignants.candidats') = 'true'::jsonb, 'M1 : reglages');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN INSERT INTO pg_temp.resultats VALUES ('M1', SQLERRM = 'CAS_OK', CASE WHEN SQLERRM = 'CAS_OK' THEN NULL ELSE SQLERRM END);

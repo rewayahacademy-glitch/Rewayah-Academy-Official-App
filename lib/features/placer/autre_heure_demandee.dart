@@ -130,6 +130,8 @@ class _EtatCarte extends ConsumerState<_Carte> {
           PhrasePlacer(m.fuseau(ville: villeDuFuseauLibelle(a.fuseau))),
           if (a.enseignant case final e?)
             PhrasePlacer(m.enseignant(nom: e.prenom)),
+          if (phraseLangue(a.langue, seconde: a.seconde) case final String l)
+            PhrasePlacer(l),
           Ecart.vLg,
           if (a.repondu)
             PhrasePlacer(m.attendent, encre: palette.inkSuccess)

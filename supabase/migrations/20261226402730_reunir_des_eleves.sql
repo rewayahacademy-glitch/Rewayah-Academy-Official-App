@@ -107,6 +107,25 @@ AS $$ SELECT g.seuil_max - (SELECT pg_catalog.count(*)::integer FROM public.grou
             WHERE r.cible_id = g.id AND r.etat = 'en_attente' AND r.id IS DISTINCT FROM p_sauf)
         FROM public.groupes g WHERE g.id = p_classe $$;
 
+-- La langue ou tous se retrouvent (20261226402705) : celle de la classe si chacun l'a, sinon, tant qu'elle n'a pas d'enseignant, une
+-- langue que tous ont parmi leurs deux. NULL : aucune. p_arrivants : ceux qui rejoignent.
+CREATE OR REPLACE FUNCTION private.reu_langue(p_cible uuid, p_arrivants uuid[])
+RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  WITH g AS (SELECT x.langue_code, x.teacher_id FROM public.groupes x WHERE x.id = p_cible),
+  arrive AS MATERIALIZED (SELECT private.pla_langues(a) -> 'langues' AS l FROM pg_catalog.unnest(p_arrivants) a),
+  la AS MATERIALIZED (SELECT private.pla_langues(m.student_id) -> 'langues' AS l FROM public.groupe_membres m WHERE m.groupe_id = p_cible AND m.left_at IS NULL)
+  SELECT q.code FROM (
+    -- La langue de la classe vaut pour ceux qui y sont deja.
+    SELECT g.langue_code AS code, 0 AS rang FROM g WHERE g.langue_code IS NOT NULL AND NOT EXISTS (SELECT 1 FROM arrive a WHERE NOT a.l ? g.langue_code)
+    UNION ALL
+    SELECT c.code, 1 + c.ordre FROM public.langues_cours c, g WHERE c.actif AND g.teacher_id IS NULL AND EXISTS (SELECT 1 FROM la)
+       AND NOT EXISTS (SELECT 1 FROM arrive a WHERE NOT a.l ? c.code) AND NOT EXISTS (SELECT 1 FROM la a WHERE NOT a.l ? c.code)) q
+   ORDER BY q.rang LIMIT 1 $$;
+CREATE OR REPLACE FUNCTION private.reu_eleves(p_classe uuid)
+RETURNS uuid[] LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$ SELECT coalesce(pg_catalog.array_agg(m.student_id ORDER BY m.joined_at, m.student_id), '{}') FROM public.groupe_membres m WHERE m.groupe_id = p_classe AND m.left_at IS NULL $$;
+
 -- Ce qui empeche une classe d'en rejoindre une autre : la porte de tout placement, pour chacun de ses eleves.
 CREATE OR REPLACE FUNCTION private.reu_refus(p_source uuid, p_cible uuid, p_sauf uuid DEFAULT NULL)
 RETURNS text LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
@@ -130,6 +149,7 @@ BEGIN
     IF v_r IS NOT NULL THEN RETURN v_r; END IF;
   END LOOP;
   IF v_n = 0 THEN RETURN 'introuvable'; END IF;
+  IF private.reu_langue(p_cible, private.reu_eleves(p_source)) IS NULL THEN RETURN 'sans_langue_commune'; END IF;
   IF v_n > private.reu_places(p_cible, p_sauf) THEN RETURN 'classe_pleine'; END IF;
   RETURN NULL;
 END $$;
@@ -148,6 +168,17 @@ BEGIN
   PERFORM 1 FROM public.groupes g WHERE g.id = ANY (p_classes) ORDER BY g.id FOR UPDATE;
 END $$;
 
+-- La classe prend la langue ou tous se retrouvent.
+CREATE OR REPLACE FUNCTION private.reu_poser_langue(p_cible uuid, p_arrivants uuid[])
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE v_l text := private.reu_langue(p_cible, p_arrivants);
+BEGIN
+  IF v_l IS NULL THEN RAISE EXCEPTION 'pla:sans_langue_commune'; END IF;
+  UPDATE public.groupes g SET langue_code = v_l WHERE g.id = p_cible AND g.langue_code IS DISTINCT FROM v_l;
+  IF FOUND THEN PERFORM public.log_sensitive_access('langue_classe_changee', 'groupes', p_cible::text, pg_catalog.jsonb_build_object('langue', v_l, 'par', 'reunir')); END IF;
+END $$;
+
 -- La reunion elle-meme, tout ou rien. Un refus leve 'pla:<code>'.
 CREATE OR REPLACE FUNCTION private.reu_executer(p_source uuid, p_cible uuid, p_acteur uuid, p_sauf uuid DEFAULT NULL)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
@@ -155,6 +186,7 @@ AS $$
 DECLARE v_r text := private.reu_refus(p_source, p_cible, p_sauf); v_m uuid; v_n integer := 0; f jsonb;
 BEGIN
   IF v_r IS NOT NULL THEN RAISE EXCEPTION 'pla:%', v_r; END IF;
+  PERFORM private.reu_poser_langue(p_cible, private.reu_eleves(p_source));
   IF p_acteur = auth.uid() AND coalesce(private.a_capacite('classes.gerer'), false)
      AND (SELECT n.cle FROM app_private.classes_numerotees() n WHERE n.groupe_id = p_source) = (SELECT n.cle FROM app_private.classes_numerotees() n WHERE n.groupe_id = p_cible) THEN
     f := public.fusionner_classes(p_source, p_cible, 'reunir:' || p_source::text);
@@ -240,6 +272,7 @@ BEGIN
       END IF;
       IF EXISTS (SELECT 1 FROM private.propositions_placement x WHERE x.etat = 'en_attente' AND x.eleve_id = v_x) THEN RAISE EXCEPTION 'pla:deja_propose'; END IF;
       IF private.reu_places(p_cible) < 1 THEN RAISE EXCEPTION 'pla:classe_pleine'; END IF;
+      PERFORM private.reu_poser_langue(p_cible, ARRAY[v_x]);
       IF private.reu_heures(v_v -> 'creneaux', v_v ->> 'fuseau') = v_h THEN
         r := public.placer_eleve(v_x, p_cible, v_motif, pg_catalog.gen_random_uuid());
         v_faits := v_faits + 1;
@@ -329,11 +362,13 @@ BEGIN
   RETURN coalesce((SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', r.id, 'eleve', p.id, 'prenom', p.first_name, 'moi', p.id = auth.uid(), 'fuseau', z.f, 'repondu', a.accepte,
        'avant', private.pla_ailleurs(private.reu_creneaux(r.source_id), s.timezone_iana, z.f), 'apres', private.pla_ailleurs(private.reu_creneaux(r.cible_id), c.timezone_iana, z.f),
        'enseignant', CASE WHEN c.teacher_id IS NOT NULL THEN private.pla_enseignant_json(c.teacher_id) - 'nom' - 'photo' END,
+       'langue', lg.l, 'seconde', lg.l IS NOT NULL AND private.pla_est_seconde(p.id, NULL, lg.l),
        'autres', (SELECT pg_catalog.count(*) FROM public.groupe_membres m WHERE m.groupe_id = c.id AND m.left_at IS NULL)) ORDER BY r.proposee_le, p.first_name)
     FROM private.reunions_accords a JOIN private.reunions_classes r ON r.id = a.reunion_id AND r.etat = 'en_attente'
     JOIN public.groupes s ON s.id = r.source_id AND s.ended_at IS NULL JOIN public.groupes c ON c.id = r.cible_id AND c.ended_at IS NULL
     JOIN public.profiles p ON p.id = a.eleve_id LEFT JOIN public.households h ON h.id = p.household_id
     CROSS JOIN LATERAL (SELECT coalesce(h.timezone, 'Europe/Paris') AS f) z
+    CROSS JOIN LATERAL (SELECT private.reu_langue(r.cible_id, private.reu_eleves(r.source_id)) AS l) lg
    WHERE (p.id = auth.uid() OR (p.household_id IS NOT NULL AND p.household_id = public.app_household_id())) AND public.peut_decrire_apprenant(p.id)), '[]'::jsonb);
 END $$;
 
@@ -355,18 +390,19 @@ AS $$
     SELECT (o.l ->> 'classe_id')::uuid AS id, o.n
       FROM pg_catalog.jsonb_array_elements(private.moteur_classer(p_eleve, NULL, 'placement', '{}'::jsonb) -> 'ordre') WITH ORDINALITY o(l, n)
       CROSS JOIN regle
-      CROSS JOIN LATERAL (SELECT private.moteur_score((SELECT coalesce(pg_catalog.jsonb_agg(k.c), '[]'::jsonb) FROM pg_catalog.jsonb_array_elements(o.l -> '_crit') k(c) WHERE k.c ->> 'critere' <> 'horaire'), regle.neutre) AS s) x
+      CROSS JOIN LATERAL (SELECT private.moteur_score((SELECT coalesce(pg_catalog.jsonb_agg(k.c), '[]'::jsonb) FROM pg_catalog.jsonb_array_elements(o.l -> '_crit') k(c) WHERE k.c ->> 'critere' NOT IN ('horaire', 'langue')), regle.neutre) AS s) x
       JOIN public.groupes g ON g.id = (o.l ->> 'classe_id')::uuid AND g.format = 'groupe' AND g.ended_at IS NULL
      WHERE o.l ->> '_sorte' = 'classe' AND pg_catalog.jsonb_array_length(o.l -> 'blocages') = 0 AND g.id IS DISTINCT FROM p_source
        AND (x.s ->> 'score')::numeric >= regle.seuil AND (x.s ->> 'completude')::numeric >= regle.complet
-       -- Une reserve de niveau, de langue ou d'heure de nuit ne se propose pas ; l'heure eloignee est justement la question posee.
-       AND NOT EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(o.l -> 'reserves') v(r) WHERE v.r ->> 'code' NOT IN ('HORAIRE_ELOIGNE', 'HORAIRE_SANS_RAPPORT', 'HORAIRE_DECALE_SELON_SAISON', 'HORAIRE_INCONNU'))) q $$;
+       -- Une reserve de niveau ou d'heure de nuit ne se propose pas ; l'heure eloignee est justement la question posee, et la langue se
+       -- juge sur les deux langues de chacun (private.reu_langue).
+       AND NOT EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(o.l -> 'reserves') v(r) WHERE v.r ->> 'code' NOT IN ('HORAIRE_ELOIGNE', 'HORAIRE_SANS_RAPPORT', 'HORAIRE_DECALE_SELON_SAISON', 'HORAIRE_INCONNU', 'LANGUE_DE_SECOURS', 'LANGUE_DIFFERENTE'))) q $$;
 
 CREATE OR REPLACE FUNCTION public.reunions_possibles(p_taille integer DEFAULT 12)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = 'off'
 AS $$
 DECLARE
-  v_l jsonb := '[]'::jsonb; v_out jsonb := '[]'::jsonb; v_s record; v_c uuid; v_ok uuid[]; v_v jsonb; v_pris uuid[] := '{}'; v_places integer; v_de jsonb; v_x jsonb; v_foyers uuid[]; v_f uuid[]; v_h text[];
+  v_l jsonb := '[]'::jsonb; v_out jsonb := '[]'::jsonb; v_s record; v_c uuid; v_ok uuid[]; v_v jsonb; v_pris uuid[] := '{}'; v_places integer; v_de jsonb; v_x jsonb; v_foyers uuid[]; v_f uuid[]; v_h text[]; v_tous uuid[];
 BEGIN
   PERFORM private.exiger_capacite('classes.placer');
   FOR v_s IN
@@ -395,7 +431,7 @@ BEGIN
       IF v_s.classe IS NOT NULL THEN
         CONTINUE WHEN private.reu_refus(v_s.classe, v_c) IS NOT NULL;
       ELSE
-        CONTINUE WHEN private.reu_places(v_c) < 1 OR pg_catalog.cardinality(private.ge_placement_refus(v_s.eleve, v_c)) > 0;
+        CONTINUE WHEN private.reu_places(v_c) < 1 OR private.reu_langue(v_c, ARRAY[v_s.eleve]) IS NULL OR pg_catalog.cardinality(private.ge_placement_refus(v_s.eleve, v_c)) > 0;
       END IF;
       v_ok := v_ok || v_c;
       EXIT WHEN pg_catalog.cardinality(v_ok) >= 6;
@@ -411,20 +447,23 @@ BEGIN
         WHERE NOT (coalesce(s.x ->> 'classe', s.x ->> 'eleve')::uuid = ANY (v_pris)) AND NOT ((k.x #>> '{}')::uuid = ANY (v_pris)) GROUP BY 1) q JOIN public.groupes g ON g.id = q.c
      ORDER BY q.n DESC, g.teacher_id IS NULL, private.reu_places(g.id), g.created_at, g.id LIMIT 1;
     EXIT WHEN v_c IS NULL;
-    v_places := private.reu_places(v_c); v_de := '[]'::jsonb; v_h := private.reu_heures_classe(v_c);
+    v_places := private.reu_places(v_c); v_de := '[]'::jsonb; v_tous := '{}'; v_h := private.reu_heures_classe(v_c);
     v_foyers := ARRAY(SELECT p.household_id FROM public.groupe_membres m JOIN public.profiles p ON p.id = m.student_id WHERE m.groupe_id = v_c AND m.left_at IS NULL AND p.household_id IS NOT NULL);
     FOR v_x IN SELECT s.x FROM pg_catalog.jsonb_array_elements(v_l) WITH ORDINALITY s(x, n) WHERE s.x -> 'cibles' ? v_c::text AND NOT (coalesce(s.x ->> 'classe', s.x ->> 'eleve')::uuid = ANY (v_pris))
                 ORDER BY (s.x -> 'heures') = pg_catalog.to_jsonb(v_h) DESC, s.n LOOP
       v_ok := CASE WHEN v_x ->> 'classe' IS NULL THEN ARRAY[(v_x ->> 'eleve')::uuid] ELSE ARRAY(SELECT m.student_id FROM public.groupe_membres m WHERE m.groupe_id = (v_x ->> 'classe')::uuid AND m.left_at IS NULL) END;
       v_f := ARRAY(SELECT p.household_id FROM public.profiles p WHERE p.id = ANY (v_ok) AND p.household_id IS NOT NULL);
-      CONTINUE WHEN pg_catalog.cardinality(v_ok) > v_places OR v_f && v_foyers;
+      -- Une langue commune a tout le monde, pas deux a deux.
+      CONTINUE WHEN pg_catalog.cardinality(v_ok) > v_places OR v_f && v_foyers OR private.reu_langue(v_c, v_tous || v_ok) IS NULL;
+      v_tous := v_tous || v_ok;
       v_places := v_places - pg_catalog.cardinality(v_ok); v_foyers := v_foyers || v_f; v_pris := v_pris || coalesce(v_x ->> 'classe', v_x ->> 'eleve')::uuid;
       v_de := v_de || pg_catalog.jsonb_build_object('classe', CASE WHEN v_x ->> 'classe' IS NOT NULL THEN private.reu_classe_json((v_x ->> 'classe')::uuid) END,
         'eleve', CASE WHEN v_x ->> 'classe' IS NULL THEN private.pla_eleve_json((v_x ->> 'eleve')::uuid, true) END, 'academie', v_x -> 'academie', 'memes_heures', (v_x -> 'heures') = pg_catalog.to_jsonb(v_h));
     END LOOP;
     v_pris := v_pris || v_c;
     IF pg_catalog.jsonb_array_length(v_de) > 0 THEN
-      v_out := v_out || pg_catalog.jsonb_build_object('cible', private.reu_classe_json(v_c), 'ensemble', v_de);
+      v_out := v_out || pg_catalog.jsonb_build_object('cible', private.reu_classe_json(v_c), 'ensemble', v_de, 'langue', private.reu_langue(v_c, v_tous),
+        'seconde', EXISTS (SELECT 1 FROM pg_catalog.unnest(v_tous || private.reu_eleves(v_c)) z(e) WHERE private.pla_est_seconde(z.e, NULL, private.reu_langue(v_c, v_tous))));
     END IF;
   END LOOP;
   RETURN pg_catalog.jsonb_build_object('fuseau', private.fuseau_academie(), 'possibles', v_out,
@@ -439,7 +478,7 @@ END $$;
 
 REVOKE ALL ON FUNCTION private.reu_heures(jsonb, text), private.reu_creneaux(uuid), private.reu_heures_classe(uuid), private.reu_places(uuid, uuid), private.reu_refus(uuid, uuid, uuid),
   private.reu_verrouiller(uuid[], uuid[]), private.reu_executer(uuid, uuid, uuid, uuid), private.reu_avis_familles(uuid), private.reu_avis_clos(), private.reu_classe_json(uuid),
-  private.reu_cibles(uuid, uuid) FROM PUBLIC, anon, authenticated;
+  private.reu_cibles(uuid, uuid), private.reu_langue(uuid, uuid[]), private.reu_eleves(uuid), private.reu_poser_langue(uuid, uuid[]) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.reunir_eleves(uuid, uuid[], uuid[], text, uuid), public.annuler_reunion(uuid, text, uuid), public.repondre_reunion(uuid, uuid, boolean),
   public.mes_reunions_proposees(), public.reunions_possibles(integer) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.reunir_eleves(uuid, uuid[], uuid[], text, uuid), public.annuler_reunion(uuid, text, uuid), public.repondre_reunion(uuid, uuid, boolean),

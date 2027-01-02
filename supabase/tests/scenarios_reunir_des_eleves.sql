@@ -6,7 +6,8 @@
 --   5 les refus : droits, classe pleine, fratrie, enseignant déjà là, proposition en cours, heures changées entre-temps ;
 --   6 un élève sans classe : ses heures, tout de suite ; d'autres heures, sa famille répond d'abord par le geste existant ;
 --   7 l'avis à la famille : éteint, puis allumé par son réglage ;
---   8 la famille ne lit ni nom ni visage d'un autre élève.
+--   8 la famille ne lit ni nom ni visage d'un autre élève ;
+--   9 une langue commune parmi les deux de chacun (filles, puis garçons) ; aucune : pas ensemble.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
 
@@ -190,6 +191,31 @@ DO $cas$ DECLARE a uuid; x record; y record; l text; BEGIN
   PERFORM pg_temp.verifier(l NOT LIKE '%Prenomdautrui%' AND l NOT LIKE '%' || x.e::text || '%' AND l::jsonb #>> '{0,autres}' = '1', '8 le nombre, jamais le nom : ' || l);
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('8', SQLERRM); END $cas$;
+
+-- ===== 9
+CREATE FUNCTION pg_temp.petite_l(p_g text, p_jour integer, p_l1 text, p_l2 text, OUT c uuid, OUT e uuid, OUT g uuid) LANGUAGE plpgsql AS $$
+DECLARE f uuid := pg_temp.mk_foyer(); r jsonb; BEGIN
+  e := pg_temp.mk_eleve('Enfant', p_g, 'minor', 'enfant_6_9', p_l1, 'lecture_lente', f, true); PERFORM pg_temp.photo(e); g := pg_temp.mk_tuteur(f); UPDATE public.households SET primary_guardian_id = g WHERE id = f;
+  UPDATE public.student_profiles SET langue_secours = p_l2 WHERE profile_id = e;
+  r := public.placer_sans_enseignant(e, jsonb_build_array(jsonb_build_object('jour', p_jour, 'heure', 18, 'minute', 0, 'duree', 45)), 'Europe/Paris', NULL, gen_random_uuid());
+  c := pg_temp.classe_de(e); IF c IS NULL THEN RAISE EXCEPTION 'petite classe : %', r; END IF;
+END $$;
+DO $cas$ DECLARE s text; a uuid; x record; y record; z record; l jsonb; r jsonb; t uuid; BEGIN
+ FOREACH s IN ARRAY ARRAY['female', 'male'] LOOP
+  a := pg_temp.seul(); SELECT * INTO x FROM pg_temp.petite_l(s, 5, 'poular', 'francais'); SELECT * INTO y FROM pg_temp.petite_l(s, 5, 'francais', 'aucune'); SELECT * INTO z FROM pg_temp.petite_l(s, 5, 'english', NULL);
+  l := public.reunions_possibles();
+  PERFORM pg_temp.verifier(jsonb_array_length(l -> 'possibles') = 1 AND jsonb_array_length(l #> '{possibles,0,ensemble}') = 1 AND l #>> '{possibles,0,langue}' = 'francais' AND (l #>> '{possibles,0,seconde}')::boolean
+    AND position(z.c::text in l::text) = 0, s || ' 9 le francais les reunit, l''anglais reste seul : ' || l::text);
+  r := public.reunir_eleves(x.c, ARRAY[y.c], NULL, NULL, gen_random_uuid());
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND pg_temp.classe_de(y.e) = x.c AND (SELECT langue_code = 'francais' FROM groupes WHERE id = x.c), s || ' 9 la classe passe en francais : ' || r::text);
+  PERFORM pg_temp.verifier(public.reunir_eleves(x.c, ARRAY[z.c], NULL, NULL, gen_random_uuid()) ->> 'code' = 'sans_langue_commune', s || ' 9 aucune langue commune');
+  -- Une classe qui a son enseignant ne change pas de langue pour un arrivant.
+  a := pg_temp.seul(); SELECT * INTO x FROM pg_temp.petite_l(s, 5, 'poular', 'francais'); SELECT * INTO y FROM pg_temp.petite_l(s, 6, 'francais', NULL); t := pg_temp.ens_dispo(s, ARRAY['poular', 'francais']);
+  PERFORM public.placer_chez_enseignant(x.e, t, NULL, NULL, NULL, gen_random_uuid());
+  PERFORM pg_temp.verifier(public.reunir_eleves(x.c, ARRAY[y.c], NULL, NULL, gen_random_uuid()) ->> 'code' = 'sans_langue_commune', s || ' 9 son enseignant garde sa langue');
+ END LOOP;
+ RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('9', SQLERRM); END $cas$;
 
 DO $$ DECLARE v text; BEGIN
   SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;

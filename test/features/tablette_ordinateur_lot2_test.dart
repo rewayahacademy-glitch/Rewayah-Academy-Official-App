@@ -376,7 +376,7 @@ void main() {
         final Rect creer = tester.getRect(find.byKey(ClassesPage.cleCreer));
         final List<Rect> lignes = _lignes(tester, _Page.classes, taille);
         expect(creer.bottom, lessThan(lignes.first.top));
-        expect(find.text(t.ge.classes.creer).hitTestable(), findsOneWidget);
+        expect(find.text(t.placer.titre).hitTestable(), findsOneWidget);
       });
     }
 
@@ -387,7 +387,7 @@ void main() {
       final Rect creer = tester.getRect(find.byKey(ClassesPage.cleCreer));
       expect(creer.right, _telephone.width - 16);
       expect(creer.top, greaterThan(_telephone.height / 2));
-      expect(find.text(t.ge.classes.creer), findsNothing);
+      expect(find.text(t.placer.titre), findsNothing);
     });
   });
 

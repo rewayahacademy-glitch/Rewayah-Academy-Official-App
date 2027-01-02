@@ -4110,7 +4110,6 @@ class _Traductions$placer$en extends Traductions$placer$fr {
 	@override String get familleReflechit => 'We’ve suggested another time to the family and are waiting for their answer.';
 	@override String personneLibre({required Object heure}) => 'No one is free at ${heure}.';
 	@override String get personneLibreCesHeures => 'No one is free at these times.';
-	@override String get personne => 'No teacher speaks this student’s language yet.';
 	@override String get trouverHeure => 'Find another time';
 	@override String get direHeures => 'Enter their times';
 	@override String get changerHeures => 'Change the times';
@@ -4154,6 +4153,7 @@ class _Traductions$placer$en extends Traductions$placer$fr {
 	@override late final _Traductions$placer$reunir$en reunir = _Traductions$placer$reunir$en._(_root);
 	@override late final _Traductions$placer$reunion$en reunion = _Traductions$placer$reunion$en._(_root);
 	@override late final _Traductions$placer$auto$en auto = _Traductions$placer$auto$en._(_root);
+	@override late final _Traductions$placer$langue$en langue = _Traductions$placer$langue$en._(_root);
 }
 
 // Path: commun.langue
@@ -16625,11 +16625,15 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get sans_langue_commune => 'These students don’t share a language, so they can’t be in the same class.';
 	@override String get cours_individuel => 'A one-to-one class can’t be shared.';
 	@override String get classe_a_un_enseignant => 'This class already has a teacher: the students stay there.';
 	@override String get reunion_en_cours => 'There is already a request open for these students. Withdraw it first.';
 	@override String get reunion_fermee => 'This request is no longer open. Nothing has changed.';
 	@override String get reunion_perimee => 'That time is no longer available. Nothing changes for you.';
+	@override String get langue_non_enseignee => 'This teacher doesn’t speak any of this student’s languages.';
+	@override String get langue_changee => 'The student’s languages have changed since then: this class is no longer in a language they follow.';
+	@override String get meme_langue => 'This is already their first language: choose another one.';
 	@override String get classe_plus_en_attente => 'This class already has its teacher.';
 	@override String get deja_propose => 'This student has already been offered to a teacher: withdraw that request first.';
 	@override String get famille_reflechit => 'The family is thinking about another time: wait for their answer.';
@@ -16801,7 +16805,6 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 		other: '${n} classes',
 	);
 	@override String get compteParHoraire => 'by schedule and category';
-	@override String get creer => 'Create a class';
 	@override String get rechercheAide => 'Name, number, teacher';
 	@override String get vues => 'Class views';
 	@override late final _Traductions$ge$classes$vue$en vue = _Traductions$ge$classes$vue$en._(_root);
@@ -19625,6 +19628,7 @@ class _Traductions$placer$fait$en extends Traductions$placer$fait$fr {
 	@override String get reunisEtFamilles => 'Those with the same time are together. The other families need to answer first.';
 	@override String get demandeRetiree => 'Request withdrawn. Nothing has changed.';
 	@override String get motifReunir => 'Brought together by the management';
+	@override String get langue => 'Second language saved.';
 }
 
 // Path: placer.reglages
@@ -19752,6 +19756,39 @@ class _Traductions$placer$auto$en extends Traductions$placer$auto$fr {
 	@override String avec({required Object prenom, required Object nom}) => '${prenom} is learning with ${nom}';
 	@override String propose({required Object nom}) => '${nom} was asked automatically';
 	@override String allume({required Object duree}) => 'After ${duree} of waiting, the app finds a teacher on its own. You can change anything.';
+}
+
+// Path: placer.langue
+class _Traductions$placer$langue$en extends Traductions$placer$langue$fr {
+	_Traductions$placer$langue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String cours({required Object langue}) => 'Taught in ${langue}.';
+	@override String seconde({required Object langue}) => 'Taught in ${langue}, their second language.';
+	@override String secondeTous({required Object langue}) => 'Taught in ${langue}, a second language for some of the students.';
+	@override String carteSeconde({required Object langue}) => 'In ${langue}, their second language';
+	@override String ou({required Object a, required Object b}) => '${a} or ${b}';
+	@override String aucunEnseignant({required Object langues}) => 'No male teacher speaks ${langues}.';
+	@override String aucuneEnseignante({required Object langues}) => 'No female teacher speaks ${langues}.';
+	@override String get inconnue => 'We don’t know their second language.';
+	@override String get inconnueTous => 'We don’t know the second language of some students.';
+	@override String get premiereInconnue => 'We don’t know their language. Ask the family which language they want the class in.';
+	@override String get noter => 'Add their second language';
+	@override String noterDe({required Object dePrenom}) => 'Add ${dePrenom}’s second language';
+	@override String get noterPremiere => 'Add their language';
+	@override String titre({required Object dePrenom}) => '${dePrenom}’s second language';
+	@override String titrePremiere({required Object dePrenom}) => '${dePrenom}’s language';
+	@override String get phrase => 'Which other language can they follow the class in? Ask the family before you save it.';
+	@override String get phraseFeminin => 'Which other language can they follow the class in? Ask the family before you save it.';
+	@override String get phrasePremiere => 'Which language does the family want the class in?';
+	@override String get aucune => 'No other language';
+	@override String get enregistrer => 'Save';
+	@override String get choisir => 'Choose a language.';
+	@override String get lecture => 'We can’t load the languages right now. Close this and try again.';
+	@override String get motif => 'Told by the family';
+	@override String ecrite({required Object texte}) => 'When signing up, the family wrote: “${texte}”.';
 }
 
 // Path: commun.etats.recharge1
@@ -40459,6 +40496,7 @@ class _Traductions$ge$eleves$dossier$journal$gestes$en extends Traductions$ge$el
 	@override String get placementAutomatique => 'Placed automatically';
 	@override String get propositionAutomatique => 'Offered to a teacher automatically';
 	@override String get propositionSansReponse => 'The teacher did not answer in time';
+	@override String get noterLangueSecours => 'Second language recorded';
 	@override String get placementSansPersonne => 'No teacher at these times';
 	@override String get autre => 'Other action';
 }

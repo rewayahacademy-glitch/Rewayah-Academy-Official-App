@@ -35,6 +35,7 @@ import '../../core/widgets/skeleton.dart';
 import 'classes_existantes.dart';
 import 'composants_placer.dart';
 import 'gestes_placer.dart';
+import 'noter_langue.dart';
 import 'phrases_placer.dart';
 import 'places_automatiquement.dart';
 import 'reunir.dart';
@@ -319,7 +320,14 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             PhrasePlacer(t.placer.cherche)
           else if (heures.isEmpty)
             _ouvrirBouton(e, t.placer.direHeures)
-          else if (e.empechement case final String x) ...<Widget>[
+          else if (v.code == 'langue_inconnue') ...<Widget>[
+            PhrasePlacer(
+              t.placer.langue.premiereInconnue,
+              encre: palette.inkAlert,
+            ),
+            Ecart.vLg,
+            NoterLangue(eleve: e.eleve, premiere: true, onFait: relire),
+          ] else if (e.empechement case final String x) ...<Widget>[
             PhrasePlacer(
               phraseDuCode(t, x, const <String, Object?>{}),
               encre: palette.inkAlert,
@@ -356,6 +364,15 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
               ligne: voisinCandidat(c),
               diametre: AppAvatar.moyen,
             ),
+            if (phraseLangue(
+                  c.langue,
+                  seconde: c.seconde,
+                  plusieurs: (e.classe?.eleves.length ?? 1) > 1,
+                )
+                case final String l) ...<Widget>[
+              Ecart.vMd,
+              PhrasePlacer(l, forte: c.seconde),
+            ],
             Ecart.vLg,
             ActionPrincipale(
               key: ValueKey<String>('placer-proposer-${e.eleve.id}'),
@@ -391,6 +408,15 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
                 ),
               ],
             ),
+          ] else if (_trouves[e.eleve.id]?.sansLangue ?? false) ...<Widget>[
+            SansLangue(
+              voeu: v,
+              eleves: e.classe?.eleves ?? <PersonnePlacer>[e.eleve],
+              feminin: e.eleve.feminin,
+              onFait: relire,
+            ),
+            Ecart.vXs,
+            _ouvrirBouton(e, t.placer.titreEleve(prenom: e.eleve.prenom)),
           ] else if (_trouves[e.eleve.id] == null)
             // La recherche n'a pas abouti : on ne dit pas « personne ».
             _ouvrirBouton(e, t.placer.voirEnseignants)

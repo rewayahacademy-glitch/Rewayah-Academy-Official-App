@@ -262,6 +262,7 @@ class CarteVitrine {
     this.sorte = SorteCarteVitrine.autre,
     this.conseillee = false,
     this.langue,
+    this.deuxiemeLangue = false,
     this.cote,
     this.titrePublic,
     this.raisons = const <RaisonVitrine>[],
@@ -289,6 +290,9 @@ class CarteVitrine {
 
   /// Le code de la langue du cours.
   final String? langue;
+
+  /// Vrai quand c'est la deuxieme langue de l'eleve (cle `langue_secours`).
+  final bool deuxiemeLangue;
 
   /// Le cote de la classe.
   final CoteVitrine? cote;
@@ -335,6 +339,7 @@ class CarteVitrine {
           if (c is Map) CreneauVitrine.depuisJson(_carte(c)),
       ],
       langue: json['langue'] as String?,
+      deuxiemeLangue: json['langue_secours'] == true,
       cote: CoteVitrine.depuisSql(json['cote']),
       dernieresPlaces: json['dernieres_places'] == true,
       ouvrePlusVite: json['ouvre_plus_vite'] == true,

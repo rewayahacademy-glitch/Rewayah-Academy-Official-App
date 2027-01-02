@@ -41,11 +41,15 @@ Map<String, Object?> voeu(
   'fuseau_academie': 'Asia/Riyadh',
   'creneaux': heures(jours, h, m),
   'academie': heures(jours, h + 2, m),
+  'langue': 'poular',
+  'langues': <String>['poular', 'francais'],
+  'a_demander': const <String>[],
 };
 
 Map<String, Object?> enseignant(
   String prenom, {
   String etat = 'libre',
+  bool seconde = false,
   int classes = 2,
   int minutes = 225,
   int? attente,
@@ -63,6 +67,8 @@ Map<String, Object?> enseignant(
   'genre': 'male',
   'fuseau': 'Africa/Conakry',
   'etat': etat,
+  'langue': seconde ? 'francais' : 'poular',
+  'seconde': seconde,
   'classes': classes,
   'minutes': minutes,
   'attente': attente,
@@ -200,6 +206,8 @@ Map<String, Object?> listeAPlacer() => <String, Object?>{
         'libelle': 'Al-Asr',
         'places': 3,
         'conseillee': true,
+        'langue': 'francais',
+        'seconde': true,
         'enseignant': null,
         'eleves': <Object?>[
           <String, Object?>{
@@ -252,6 +260,8 @@ Map<String, Object?> reunionsPossibles({bool memes = false}) =>
       'possibles': <Object?>[
         <String, Object?>{
           'cible': _petite('r1', 'Al-Fajr', 'Moussa', 5),
+          'langue': 'francais',
+          'seconde': true,
           'ensemble': <Object?>[
             for (final (String id, String nom, int jour)
                 in const <(String, String, int)>[
@@ -298,6 +308,8 @@ Map<String, Object?> autreHeure({bool moi = false, bool? repondu}) =>
       'avant': heures(<int>[6], 18, 0, 45),
       'apres': heures(<int>[5], 18, 0, 45),
       'enseignant': null,
+      'langue': 'francais',
+      'seconde': true,
       'autres': 2,
     };
 
@@ -346,6 +358,7 @@ Map<String, Object?> choixEnseignant({
           ),
           enseignant(
             'Omar',
+            seconde: true,
             classes: 0,
             minutes: 0,
             refus: <String, Object?>{'raison': 'autre', 'mot': 'Je voyage.'},
@@ -520,6 +533,13 @@ class FauxPlacer implements PortPlacer {
   @override
   Future<ReponseGeste> retirerProposition(String id, {required String cle}) =>
       _geste('retirer $id', cle);
+
+  @override
+  Future<ReponseGeste> noterDeuxiemeLangue(
+    String eleve,
+    String langue, {
+    required String cle,
+  }) => _geste('langue $eleve $langue', cle);
 
   @override
   Future<ReponseGeste> annulerPlacement(

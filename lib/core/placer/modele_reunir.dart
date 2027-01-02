@@ -50,7 +50,12 @@ class VenantReunir {
 /// Ceux qui pourraient etre ensemble, dans la classe [cible].
 @immutable
 class ReunionPossible {
-  const ReunionPossible({required this.cible, required this.venants});
+  const ReunionPossible({
+    required this.cible,
+    required this.venants,
+    this.langue,
+    this.seconde = false,
+  });
 
   factory ReunionPossible.depuisJson(Map<Object?, Object?> j) =>
       ReunionPossible(
@@ -59,10 +64,16 @@ class ReunionPossible {
           for (final Map<Object?, Object?> v in _liste(j['ensemble']))
             VenantReunir.depuisJson(v),
         ],
+        langue: j['langue'] as String?,
+        seconde: j['seconde'] == true,
       );
 
   final ClassePlacer cible;
   final List<VenantReunir> venants;
+
+  /// La langue que tous comprennent ; vrai si c'est la deuxieme de l'un d'eux.
+  final String? langue;
+  final bool seconde;
 
   List<PersonnePlacer> get personnes => <PersonnePlacer>[
     ...cible.eleves,
@@ -153,6 +164,8 @@ class AutreHeureDemandee {
     this.moi = false,
     this.repondu = false,
     this.enseignant,
+    this.langue,
+    this.seconde = false,
   });
 
   factory AutreHeureDemandee.depuisJson(Map<Object?, Object?> j) =>
@@ -163,6 +176,8 @@ class AutreHeureDemandee {
         moi: j['moi'] == true,
         fuseau: j['fuseau'] as String? ?? 'Europe/Paris',
         repondu: j['repondu'] == true,
+        langue: j['langue'] as String?,
+        seconde: j['seconde'] == true,
         avant: HeureCours.liste(j['avant']),
         apres: HeureCours.liste(j['apres']),
         enseignant: j['enseignant'] is Map
@@ -188,6 +203,10 @@ class AutreHeureDemandee {
   final List<HeureCours> avant;
   final List<HeureCours> apres;
   final PersonnePlacer? enseignant;
+
+  /// La langue du cours ; vrai si c'est la deuxieme de l'eleve.
+  final String? langue;
+  final bool seconde;
 }
 
 /// Un eleve que l'application a place seule.

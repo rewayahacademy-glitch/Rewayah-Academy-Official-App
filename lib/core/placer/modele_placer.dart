@@ -18,6 +18,10 @@ List<Map<String, Object?>> _liste(Object? v) => <Map<String, Object?>>[
       if (x is Map) _objet(x),
 ];
 
+List<String> _textes(Object? v) => <String>[
+  if (v is List) ...v.whereType<String>(),
+];
+
 int? _entier(Object? v) => v is num ? v.toInt() : null;
 
 DateTime? _instant(Object? v) => v is String ? DateTime.tryParse(v) : null;
@@ -105,6 +109,11 @@ class VoeuPlacer {
     this.individuel = false,
     this.creneaux = const <HeureCours>[],
     this.academie = const <HeureCours>[],
+    this.langue,
+    this.seconde = false,
+    this.langues = const <String>[],
+    this.aDemander = const <String>[],
+    this.langueAutre,
   });
 
   factory VoeuPlacer.depuisJson(Object? json) {
@@ -117,12 +126,30 @@ class VoeuPlacer {
       fuseauAcademie: j['fuseau_academie'] as String? ?? 'Asia/Riyadh',
       creneaux: HeureCours.liste(j['creneaux']),
       academie: HeureCours.liste(j['academie']),
+      langue: j['langue'] as String?,
+      seconde: j['seconde'] == true,
+      langues: _textes(j['langues']),
+      aDemander: _textes(j['a_demander']),
+      langueAutre: j['langue_autre'] as String?,
     );
   }
 
   /// Ce qui manque (`creneau_manquant`, `famille_reflechit`), ou `null`.
   final String? code;
   final String? demande;
+
+  /// La langue du cours propose, et si c'est la deuxieme de l'eleve.
+  final String? langue;
+  final bool seconde;
+
+  /// Les langues de l'eleve (de tous, pour une classe), dans l'ordre.
+  final List<String> langues;
+
+  /// Les eleves dont la deuxieme langue n'est pas connue.
+  final List<String> aDemander;
+
+  /// La langue que la famille a ecrite elle-meme, absente de la liste.
+  final String? langueAutre;
   final bool individuel;
   final String fuseau;
   final String fuseauAcademie;
@@ -163,6 +190,8 @@ class CandidatPlacer {
     this.motRefus,
     this.autreHeure = const <HeureCours>[],
     this.autreHeureAcademie = const <HeureCours>[],
+    this.langue,
+    this.seconde = false,
   });
 
   factory CandidatPlacer.depuisJson(Object? json) {
@@ -188,12 +217,18 @@ class CandidatPlacer {
       motRefus: refus['mot'] as String?,
       autreHeure: HeureCours.liste(autre['creneaux']),
       autreHeureAcademie: HeureCours.liste(autre['academie']),
+      langue: j['langue'] as String?,
+      seconde: j['seconde'] == true,
     );
   }
 
   final PersonnePlacer personne;
   final EtatCandidat etat;
   final int classes;
+
+  /// La langue qu'il partage avec l'eleve ; vrai si c'est sa deuxieme.
+  final String? langue;
+  final bool seconde;
 
   /// Les minutes de cours qu'il donne deja par semaine.
   final int minutes;
@@ -290,6 +325,7 @@ class EleveAPlacer {
     this.classeProposee,
     this.empechement,
     this.classe,
+    this.sansLangue = false,
   });
 
   factory EleveAPlacer.depuisJson(Object? json) {
@@ -306,12 +342,16 @@ class EleveAPlacer {
           : null,
       empechement: j['empechement'] as String?,
       classe: ClasseEnAttente.depuisJson(j['classe']),
+      sansLangue: j['sans_langue'] == true,
     );
   }
 
   final PersonnePlacer eleve;
   final VoeuPlacer voeu;
   final PropositionPlacer? proposition;
+
+  /// Vrai si aucun enseignant ne parle l'une de ses langues.
+  final bool sansLangue;
 
   /// L'enseignant qui convient le mieux, ou `null`.
   final CandidatPlacer? candidat;
@@ -370,6 +410,8 @@ class ClassePlacer {
     this.reserves = const <String>[],
     this.choisie = false,
     this.conseillee = false,
+    this.langue,
+    this.seconde = false,
   });
 
   factory ClassePlacer.depuisJson(Object? json) {
@@ -390,6 +432,8 @@ class ClassePlacer {
       reserves: <String>[if (reserves is List) ...reserves.whereType<String>()],
       choisie: c['choisie'] == true,
       conseillee: c['conseillee'] == true,
+      langue: c['langue'] as String?,
+      seconde: c['seconde'] == true,
     );
   }
 
@@ -410,6 +454,10 @@ class ClassePlacer {
 
   /// Vrai si le moteur la conseille.
   final bool conseillee;
+
+  /// La langue du cours ; vrai si c'est la deuxieme de l'eleve.
+  final String? langue;
+  final bool seconde;
 }
 
 /// Un eleve et tous ceux qui pourraient lui enseigner.
@@ -538,6 +586,8 @@ class EleveRecu {
     required this.chezVous,
     required this.jours,
     this.eleves = const <PersonnePlacer>[],
+    this.langue,
+    this.seconde = false,
   });
 
   factory EleveRecu.depuisJson(Object? json) {
@@ -554,6 +604,8 @@ class EleveRecu {
       chezLui: HeureCours.liste(j['chez_lui']),
       chezVous: HeureCours.liste(j['chez_vous']),
       jours: JourJournee.liste(j['jours']),
+      langue: j['langue'] as String?,
+      seconde: j['seconde'] == true,
     );
   }
 
@@ -571,6 +623,10 @@ class EleveRecu {
   final List<HeureCours> chezLui;
   final List<HeureCours> chezVous;
   final List<JourJournee> jours;
+
+  /// La langue du cours ; vrai si c'est la deuxieme de l'eleve.
+  final String? langue;
+  final bool seconde;
 }
 
 /// L'enseignant d'un eleve, tel que sa famille le lit.
@@ -585,6 +641,8 @@ class EnseignantDeLEleve {
     required this.chezEnseignant,
     this.premier,
     this.dejaCommence = false,
+    this.langue,
+    this.seconde = false,
   });
 
   static EnseignantDeLEleve? depuisJson(Object? json) {
@@ -599,6 +657,8 @@ class EnseignantDeLEleve {
       dejaCommence: j['deja_commence'] == true,
       chezVous: HeureCours.liste(j['chez_vous']),
       chezEnseignant: HeureCours.liste(j['chez_enseignant']),
+      langue: j['langue'] as String?,
+      seconde: j['seconde'] == true,
     );
   }
 
@@ -610,4 +670,8 @@ class EnseignantDeLEleve {
   final bool dejaCommence;
   final List<HeureCours> chezVous;
   final List<HeureCours> chezEnseignant;
+
+  /// La langue du cours ; vrai si c'est la deuxieme de l'eleve.
+  final String? langue;
+  final bool seconde;
 }

@@ -110,7 +110,7 @@ DO $cas$ DECLARE a uuid; t uuid; h uuid; x record; y record; r jsonb; n integer;
   r := public.placer_chez_enseignant(y.e, h, NULL, NULL, NULL, gen_random_uuid());
   PERFORM pg_temp.verifier(r ->> 'code' = 'enseignant_incompatible', '3 genre : ' || r::text);
   h := pg_temp.ens_dispo('female', ARRAY['anglais']);
-  PERFORM pg_temp.verifier(public.placer_chez_enseignant(y.e, h, NULL, NULL, NULL, gen_random_uuid()) ->> 'code' = 'enseignant_incompatible', '3 langue');
+  PERFORM pg_temp.verifier(public.placer_chez_enseignant(y.e, h, NULL, NULL, NULL, gen_random_uuid()) ->> 'code' = 'langue_non_enseignee', '3 langue');
   h := pg_temp.ens_dispo('female'); PERFORM pg_temp.charger(h, public.app_config_int('enseignant.classes_max', 3));
   r := public.placer_chez_enseignant(y.e, h, NULL, NULL, NULL, gen_random_uuid());
   PERFORM pg_temp.verifier(r ->> 'code' = 'enseignant_classes_pleines' AND (r -> 'params' ->> 'maximum')::integer = public.app_config_int('enseignant.classes_max', 3), '3 plafond : ' || r::text);

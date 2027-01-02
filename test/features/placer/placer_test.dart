@@ -10,6 +10,10 @@ import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/offres/offre_horaire.dart'
+    show LangueCours;
+import 'package:rewayah_academy/core/offres/service_offres.dart'
+    show languesCoursProvider;
 import 'package:rewayah_academy/core/placer/modele_placer.dart';
 import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
@@ -168,6 +172,8 @@ Map<String, Object?> _trouve() => <String, Object?>{
     'genre': 'female',
     'fuseau': 'Asia/Riyadh',
   },
+  'langue': 'francais',
+  'seconde': true,
   'fuseau': 'Europe/Paris',
   'premier': '2027-01-06T19:45',
   'deja_commence': false,
@@ -676,6 +682,10 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(
+      _dit('Cours en français, la deuxième langue de certains élèves.'),
+      findsOneWidget,
+    );
     expect(find.text(t.placer.reunir.action), findsNothing);
     await tester.tap(_cle('placer-reunir-action-r1'));
     await tester.pumpAndSettle();
@@ -793,6 +803,95 @@ void main() {
     expect(_cle('autre-heure-oui-issa'), findsNothing);
   });
 
+  testWidgets('la langue du cours se dit, et sa deuxieme langue en clair', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      FauxPlacer(choix: choixEnseignant()),
+      const PlacerElevePage(eleveId: 'yacine'),
+      taille: const Size(390, 3600),
+    );
+    expect(_dit('Cours en peul.'), findsWidgets);
+    expect(_dit('Cours en français, sa deuxième langue.'), findsOneWidget);
+  });
+
+  for (final bool fille in <bool>[true, false]) {
+    testWidgets('personne ne parle sa langue (${fille ? 'fille' : 'garcon'}) : '
+        'l\'ecran le dit et porte le geste', (WidgetTester tester) async {
+      final FauxPlacer port = FauxPlacer(
+        liste: <String, Object?>{
+          'total': 1,
+          'eleves': <Object?>[
+            <String, Object?>{
+              'eleve': <String, Object?>{
+                ...yacine(),
+                'id': 'x',
+                'prenom': 'Aïcha',
+                'genre': fille ? 'female' : 'male',
+              },
+              'voeu': <String, Object?>{
+                ...voeu(<int>[1], 18, 0),
+                'langues': <String>['poular'],
+                'a_demander': <String>['x'],
+              },
+              'sans_langue': true,
+            },
+          ],
+        },
+      );
+      await _monter(
+        tester,
+        port,
+        const ElevesAPlacerPage(),
+        plus: <Override>[
+          languesCoursProvider.overrideWith(
+            (_) async => const <LangueCours>[
+              LangueCours(code: 'poular', nom: 'Poular'),
+              LangueCours(code: 'francais', nom: 'Français'),
+            ],
+          ),
+        ],
+      );
+      expect(
+        _dit(
+          fille
+              ? "Aucune enseignante ne parle peul. Sa deuxième langue n'est pas "
+                    'connue.'
+              : "Aucun enseignant ne parle peul. Sa deuxième langue n'est pas "
+                    'connue.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(_cle('placer-langue-x'));
+      await tester.pumpAndSettle();
+      await tester.tap(_cle('placer-langue-noter'));
+      await tester.pumpAndSettle();
+      expect(find.text(t.placer.langue.choisir), findsOneWidget);
+      await tester.tap(_cle('placer-langue-choix-francais'));
+      await tester.pumpAndSettle();
+      await tester.tap(_cle('placer-langue-noter'));
+      await tester.pumpAndSettle();
+      expect(port.gestes, <String>['langue x francais']);
+      expect(find.text(t.placer.fait.langue), findsOneWidget);
+    });
+  }
+
+  testWidgets('l\'enseignant accepte en sachant la langue', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      FauxPlacer(
+        recus: <Object?>[
+          <String, Object?>{..._recu(), 'langue': 'francais', 'seconde': true},
+        ],
+      ),
+      _accueil(),
+    );
+    expect(_dit('Cours en français, sa deuxième langue.'), findsOneWidget);
+  });
+
   testWidgets('sans proposition, l\'accueil ne montre rien', (
     WidgetTester tester,
   ) async {
@@ -807,6 +906,7 @@ void main() {
     expect(_dit('Salma est l\'enseignante de Yacine'), findsOneWidget);
     expect(_dit('19 h 45'), findsNWidgets(3));
     expect(_dit('21 h 45 chez Salma'), findsNWidgets(3));
+    expect(_dit('Cours en français, sa deuxième langue.'), findsOneWidget);
     await _monter(tester, FauxPlacer(), _famille());
     expect(_dit('en attente'), findsOneWidget);
   });

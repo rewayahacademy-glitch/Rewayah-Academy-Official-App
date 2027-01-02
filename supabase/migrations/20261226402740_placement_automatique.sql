@@ -45,7 +45,7 @@ CREATE OR REPLACE TRIGGER propositions_placement_auto AFTER UPDATE OF etat ON pr
 CREATE OR REPLACE FUNCTION private.auto_un(p_eleve uuid)
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' SET jit = 'off'
 AS $$
-DECLARE v jsonb; v_c uuid; v_t uuid; r jsonb; v_id uuid; v_cle text; v_h text[]; v_p uuid;
+DECLARE v jsonb; v_l jsonb; v_c uuid; v_t uuid; r jsonb; v_id uuid; v_cle text; v_h text[]; v_p uuid;
 BEGIN
   PERFORM private.ge_verrouiller('foyer', coalesce(private.ge_foyer_de(p_eleve), p_eleve));
   PERFORM private.ge_verrouiller('eleve', p_eleve);
@@ -82,12 +82,15 @@ BEGIN
                 AND NOT EXISTS (SELECT 1 FROM private.propositions_placement x WHERE x.enseignant_id = c.enseignant AND x.etat IN ('refusee', 'expiree')
                       AND (x.eleve_id = p_eleve OR x.voeu ->> 'classe' = v ->> 'classe') AND x.voeu -> 'creneaux' = v -> 'creneaux')
               ORDER BY c.rang LOOP
-    r := private.pla_tenter(p_eleve, v_t, v, NULL, 'essai', true);
+    -- Dans la langue qui les relie : sa premiere, sinon sa deuxieme (20261226402705).
+    v_l := private.pla_avec_langue(p_eleve, v, v_t);
+    CONTINUE WHEN v_l ->> 'code' IS NOT NULL;
+    r := private.pla_tenter(p_eleve, v_t, v_l, NULL, 'essai', true);
     CONTINUE WHEN r ? 'code';
     -- Chez lui c'est la nuit (moteur.enseignants.plage_confort) : on attend son matin, son telephone ne sonne pas.
     IF NOT (SELECT pg_catalog.date_part('hour', pg_catalog.now() AT TIME ZONE coalesce((SELECT tp.timezone_iana FROM public.teacher_profiles tp WHERE tp.profile_id = v_t), private.fuseau_academie()))
                    BETWEEN (c.j ->> 0)::integer AND (c.j ->> 1)::integer - 1 FROM (SELECT private.moteur_reglage('moteur.enseignants.plage_confort') AS j) c) THEN RETURN NULL; END IF;
-    INSERT INTO private.propositions_placement (eleve_id, enseignant_id, demande_id, voeu, proposee_par) VALUES (p_eleve, v_t, (v ->> 'demande')::uuid, v, NULL) RETURNING id INTO v_id;
+    INSERT INTO private.propositions_placement (eleve_id, enseignant_id, demande_id, voeu, proposee_par) VALUES (p_eleve, v_t, (v ->> 'demande')::uuid, v_l, NULL) RETURNING id INTO v_id;
     PERFORM private.pla_avis_proposition(v_id);
     PERFORM private.auto_noter(p_eleve, 'propose', pg_catalog.jsonb_build_object('proposition', v_id, 'enseignant', v_t));
     RETURN 'propose';

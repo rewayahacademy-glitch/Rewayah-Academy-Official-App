@@ -33,6 +33,7 @@ import 'composants_placer.dart';
 import 'feuille_fermer_demande.dart';
 import 'feuille_heures.dart';
 import 'gestes_placer.dart';
+import 'noter_langue.dart';
 import 'phrases_placer.dart';
 
 /// La page d'un eleve a placer.
@@ -198,6 +199,22 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                 _carteProposition(c, p)
               else if (c.code == 'famille_reflechit')
                 AppCard(child: PhrasePlacer(t.placer.familleReflechit))
+              else if (c.code == 'langue_inconnue')
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      PhrasePlacer(t.placer.langue.premiereInconnue),
+                      Ecart.vLg,
+                      NoterLangue(
+                        eleve: c.eleve,
+                        premiere: true,
+                        onFait: relire,
+                      ),
+                    ],
+                  ),
+                )
               else if (c.voeu.creneaux.isNotEmpty)
                 _enseignants(c),
               if (c.proposition == null && c.classe == null) ...<Widget>[
@@ -372,6 +389,13 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
           PhrasePlacer(
             '${joursEtHeures(p.voeu.academie)}. ${villeEnTete(p.voeu.fuseauAcademie)}.',
           ),
+          if (phraseLangue(
+                p.voeu.langue,
+                seconde: p.voeu.seconde,
+                plusieurs: (c.classe?.eleves.length ?? 1) > 1,
+              )
+              case final String l)
+            PhrasePlacer(l, forte: p.voeu.seconde),
           Ecart.vLg,
           if (!p.perimee) ...<Widget>[
             ActionPrincipale(
@@ -417,7 +441,12 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
         SectionHeader(titre: t.placer.enseignants),
         Ecart.vLg,
         if (c.candidats.isEmpty)
-          PhrasePlacer(t.placer.personne, encre: palette.inkAlert)
+          SansLangue(
+            voeu: c.voeu,
+            eleves: c.classe?.eleves ?? <PersonnePlacer>[c.eleve],
+            feminin: c.eleve.feminin,
+            onFait: relire,
+          )
         else if (personne) ...<Widget>[
           PhrasePlacer(
             memeHeure(a)
@@ -465,6 +494,15 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
             titre: titreCandidat(x),
             ligne: chargeCandidat(x),
           ),
+          if (phraseLangue(
+                x.langue,
+                seconde: x.seconde,
+                plusieurs: (c.classe?.eleves.length ?? 1) > 1,
+              )
+              case final String l) ...<Widget>[
+            Ecart.vMd,
+            PhrasePlacer(l, forte: x.seconde),
+          ],
           if (voisin != null) ...<Widget>[
             Ecart.vMd,
             PhrasePlacer(
