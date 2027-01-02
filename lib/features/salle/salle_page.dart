@@ -4337,6 +4337,16 @@ class _SallePageEtat extends ConsumerState<SallePage> {
             if (_panneau == PanneauOuvert.commandes) {
               setState(() => _panneau = PanneauOuvert.aucun);
             }
+            if (synchro.monMicro.value) {
+              _annoncer(
+                AnnonceGeste(
+                  cle: const ValueKey<String>('salle-classe-entend-le-jeu'),
+                  titre: t.livresClasse.jeuLettres.classeEntend,
+                  message: t.livresClasse.jeuLettres.classeEntendPourquoi,
+                  ton: TonEtat.accent,
+                ),
+              );
+            }
           };
   }
 

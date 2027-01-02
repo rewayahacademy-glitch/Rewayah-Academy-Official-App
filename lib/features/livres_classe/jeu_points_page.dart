@@ -108,8 +108,7 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
   ({int etape, List<String> aRevoir})? _garde;
 
   /// Ses etapes ; un autre jeu que le sien ([JeuPointsPage.jeu]) n'en a pas.
-  int get _nombre =>
-      widget.jeu == null ? etapesDuJeu(widget.lecon).length : 0;
+  int get _nombre => widget.jeu == null ? etapesDuJeu(widget.lecon).length : 0;
 
   /// L'etape de cette partie ; en seance, celle que l'enseignant a ouverte.
   int get _rang => (widget.salle?.partie.value?.etape ?? _garde?.etape ?? 0)

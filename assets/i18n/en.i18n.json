@@ -25281,6 +25281,8 @@
       "reecouter": "Listen again",
       "couperSon": "Turn sound off",
       "remettreSon": "Turn sound on",
+      "classeEntend": "The class can hear Bilal and Khadija",
+      "classeEntendPourquoi": "Your microphone is on, so they stay silent on this device. Otherwise everyone would hear them twice.",
       "jeSuisPret": "Let's go",
       "jaiLu": "I've read it",
       "avance": "Question {rang} of {total}",

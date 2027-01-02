@@ -20394,6 +20394,8 @@ class _Traductions$livresClasse$jeuLettres$ar extends Traductions$livresClasse$j
 	@override String get reecouter => 'اسمع مرة أخرى';
 	@override String get couperSon => 'إيقاف الصوت';
 	@override String get remettreSon => 'تشغيل الصوت';
+	@override String get classeEntend => 'الصف يسمع بلالًا وخديجة';
+	@override String get classeEntendPourquoi => 'ميكروفونك مفتوح، فلا يُسمع صوتهما على جهازك، وإلا سمعهما الجميع مرتين.';
 	@override String get jeSuisPret => 'هيا بنا';
 	@override String get jaiLu => 'قرأت';
 	@override String avance({required Object rang, required Object total}) => 'السؤال ⁨${rang}⁩ من ⁨${total}⁩';

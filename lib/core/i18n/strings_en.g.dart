@@ -19570,6 +19570,8 @@ class _Traductions$livresClasse$jeuLettres$en extends Traductions$livresClasse$j
 	@override String get reecouter => 'Listen again';
 	@override String get couperSon => 'Turn sound off';
 	@override String get remettreSon => 'Turn sound on';
+	@override String get classeEntend => 'The class can hear Bilal and Khadija';
+	@override String get classeEntendPourquoi => 'Your microphone is on, so they stay silent on this device. Otherwise everyone would hear them twice.';
 	@override String get jeSuisPret => 'Let\'s go';
 	@override String get jaiLu => 'I\'ve read it';
 	@override String avance({required Object rang, required Object total}) => 'Question ${rang} of ${total}';

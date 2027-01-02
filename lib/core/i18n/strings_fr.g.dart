@@ -40286,6 +40286,12 @@ class Traductions$livresClasse$jeuLettres$fr {
 	/// fr: 'Remettre le son'
 	String get remettreSon => 'Remettre le son';
 
+	/// fr: 'La classe entend Bilal et Khadija'
+	String get classeEntend => 'La classe entend Bilal et Khadija';
+
+	/// fr: 'Votre micro est ouvert : ici, leurs voix se taisent, sinon tout le monde les entendrait deux fois.'
+	String get classeEntendPourquoi => 'Votre micro est ouvert : ici, leurs voix se taisent, sinon tout le monde les entendrait deux fois.';
+
 	/// fr: 'C'est parti'
 	String get jeSuisPret => 'C\'est parti';
 

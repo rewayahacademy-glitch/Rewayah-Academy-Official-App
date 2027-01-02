@@ -120,10 +120,10 @@ export class Troupe {
   }
   /** La leçon se ferme : plus rien ne tourne derrière. */
   fermer: () => void;
-  private reprise: ReturnType<typeof setTimeout> | undefined; /** Les fins de phrase qui sonnent encore quand la suivante du même personnage est déjà lancée : la lettre les fait taire aussi. */ private queues = new Set<Lecture>();
+  private reprise: ReturnType<typeof setTimeout> | undefined; /** Les fins de phrase qui sonnent encore quand la suivante du même personnage est déjà lancée : la lettre les fait taire aussi. */ private queues = new Set<Lecture>(); /** Quand la dernière d'entre elles aura dit son dernier mot : la suite l'attend, même si une phrase prévue entre les deux ne s'est jamais dite. */ private finQueues = 0;
   /** Le lecteur dit une lettre, un mot, une parole : on se tait, et on reprend quand il a fini. */
   private laisser(reste: number) {
-    clearTimeout(this.reprise); this.queues.forEach((l) => l.arreter(0, 0.05)); (['k', 'b'] as Qui[]).forEach((q) => {
+    clearTimeout(this.reprise); this.queues.forEach((l) => l.arreter(0, 0.05)); this.finQueues = 0; (['k', 'b'] as Qui[]).forEach((q) => {
       const P = this.voix[q]; if (!P) return; /* Un élève qui touche des lettres sans arrêt : au quatrième son, la phrase en attente est abandonnée, sinon l'histoire ne repartirait jamais. */ const assez = (P.coupee = (P.coupee ?? 0) + 1) > 3; if (P.l.attend && !assez) return; const t = P.l.temps(); if (P.genre === "aparte" || P.rendue || P.finMots - t < 0.3 || assez) { P.entre = null; this.joueCles(P); P.rendue = true; P.ok(); P.l.arreter(0, 0.05); return; }
       const mot = P.mots.reduce((a, [d]) => (d <= t + 0.02 ? d : a), P.de); P.l.suspendre(t < P.de ? P.de : Math.max(P.de, mot - 0.04)); this.a[q].parole = null; this.a[q].vers = "scene";
     });
@@ -197,9 +197,9 @@ export class Troupe {
     if (genre === "aparte" && (this.voix[q] || this.reaction || lecteurReste())) return Promise.resolve();
     // Une réplique qui s'achève va jusqu'au bout ; celle qu'on interrompt s'arrête à son prochain souffle ; et la suivante attend son dernier mot.
     for (const x of ["k", "b"] as Qui[]) { const P = this.voix[x]; if (!P) continue; const attend = P.rendue || P.genre === "aparte" || genre === "aparte"; if (!attend && o.tard !== undefined && this.coupure(P, 0.95) > o.tard) return Promise.resolve(); retard = Math.max(retard, (attend ? P.finMots - P.l.temps() : this.finirMot(x, genre === "reaction" ? 0.95 : 0.6)) + (r.vif ? 0.05 : genre === "reaction" ? 0.08 : 0.16) - tete); }
-    retard = Math.max(0, retard, lecteurReste()); if (o.tard !== undefined && retard > o.tard) return Promise.resolve();
+    retard = Math.max(0, retard, this.finQueues - maintenant() + 0.08 - tete, lecteurReste()); if (o.tard !== undefined && retard > o.tard) return Promise.resolve();
     const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard, [me.m[i0]?.[0] ?? debut, finMots]), { p, ok } = promesse();
-    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], souffles: new Set(), points: new Set(), bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const vieux = this.voix[q]?.l; if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
+    const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], souffles: new Set(), points: new Set(), bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const avant = this.voix[q], vieux = avant?.l; if (avant && vieux && !vieux.attend && vieux.temps() >= avant.de) this.finQueues = Math.max(this.finQueues, maintenant() + avant.finMots - vieux.temps()); if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
     for (let i = i0; i < i1; i++) if (js[i] !== "|") { if (/[.,;:!?…»]$/.test(js[i])) P.souffles.add(P.mots.length); if (/[.!?…](\u00a0»)?$/.test(js[i])) P.points.add(P.mots.length); P.mots.push(me.m[i] ?? [0, 0]); }
     const quandEllePart = (f: () => void) => { if (retard < 0.05) f(); else P.entre = f; };
     // Le jeu : visages, mains, regards, calés sur les mots.

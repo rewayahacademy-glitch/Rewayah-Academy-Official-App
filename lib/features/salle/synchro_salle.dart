@@ -26,6 +26,7 @@ import '../../core/tc_realtime/port_realtime_pedagogique.dart';
 import '../../core/tc_realtime/service_realtime_pedagogique.dart';
 import '../../core/tc_realtime/types_message.dart';
 import '../../core/theme/app_mouvement.dart';
+import '../../core/video/publication_differee.dart' show roleQuiConduit;
 import '../../core/video/video_session_provider.dart';
 import '../salle_seance/relais_salle.dart';
 
@@ -168,11 +169,17 @@ class SynchroSalle {
         onError: erreurDe('participants'),
       );
     }
+    _abonnementVoix = moteur.participants.listen(
+      _ecouterLesMicros,
+      // Dite une fois : l'enseignant ecoute deja ce flux.
+      onError: _peutDiffuser ? (Object _) {} : erreurDe('participants'),
+    );
   }
 
   final VideoSessionProvider _moteur;
   StreamSubscription<ContenuPresente>? _abonnementPage;
   StreamSubscription<List<ParticipantSalle>>? _abonnementArrivees;
+  late final StreamSubscription<List<ParticipantSalle>> _abonnementVoix;
 
   /// La page que l'enseignant presente (il la lit par le meme flux que la
   /// classe), ou `null`.
@@ -346,10 +353,28 @@ class SynchroSalle {
     );
   }
 
-  /// Ce que la salle donne au jeu : la partie, et le droit de la mener.
+  /// Vrai pendant que celui qui conduit la seance parle (directeur, 02/01/2027 :
+  /// « le chevauchement entre les paroles des 2 personnages [...] et la parole du
+  /// prof ») : les personnages du jeu se taisent sur chaque appareil.
+  final ValueNotifier<bool> professeurParle = ValueNotifier<bool>(false);
+
+  /// Vrai quand le micro de cet appareil est ouvert.
+  final ValueNotifier<bool> monMicro = ValueNotifier<bool>(false);
+
+  void _ecouterLesMicros(List<ParticipantSalle> liste) {
+    professeurParle.value = liste.any(
+      (ParticipantSalle p) => p.role == roleQuiConduit && p.micro && p.parle,
+    );
+    monMicro.value = liste.any((ParticipantSalle p) => p.estLocal && p.micro);
+  }
+
+  /// Ce que la salle donne au jeu : la partie, le droit de la mener, et qui
+  /// parle.
   late final JeuDeLaSalle jeuDeLaSalle = JeuDeLaSalle(
     partie: jeu,
     mener: _peutDiffuser ? diffuserJeu : null,
+    professeurParle: professeurParle,
+    micOuvert: _peutDiffuser ? monMicro : null,
   );
 
   /// Le rappel discret : le nombre de rappels recus par cet appareil. Le paquet
@@ -537,12 +562,15 @@ class SynchroSalle {
       _abonnementTableau.cancel(),
       ?_abonnementPage?.cancel(),
       ?_abonnementArrivees?.cancel(),
+      _abonnementVoix.cancel(),
       _reception.liberer(),
     ];
     pointeurDistant.dispose();
     tableauOuvert.dispose();
     parole.dispose();
     jeu.dispose();
+    professeurParle.dispose();
+    monMicro.dispose();
     rappelsRecus.dispose();
     await Future.wait(fins);
     await _transport.liberer();
