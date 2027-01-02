@@ -277,7 +277,13 @@ void main() {
     testWidgets('« Placer dans une classe » ouvre le placement, pas le '
         'dossier', (tester) async {
       await _monterVolet(tester);
-      await _toucher(tester, find.byKey(VoletEleve.cleGeste('classe')));
+      // Le volet s'ouvre par-dessus la liste, comme en vrai : il se ferme, puis
+      // la page du placement s'ouvre.
+      unawaited(
+        ouvrirVoletEleve(tester.element(find.byType(VoletEleve)), _eleve()),
+      );
+      await tester.pumpAndSettle();
+      await _toucher(tester, find.byKey(VoletEleve.cleGeste('classe')).last);
       expect(find.text('temoin:/admin/eleves/:eleveId/placer'), findsOneWidget);
       expect(find.text(_dossier), findsNothing);
     });
