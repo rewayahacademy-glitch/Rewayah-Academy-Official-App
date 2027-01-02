@@ -25540,7 +25540,9 @@
       "resteLaVotre": "Votre classe reste la vôtre.",
       "remplacantDetail": "Merci pour le temps donné à cette classe\u00a0: il est compté.",
       "finAvant": "Tant que la salle est ouverte, vous pouvez y revenir. Une fois le cours fini, un avis vous ouvre le point de fin de séance.",
-      "finPoint": "Vous avez donné ce cours\u00a0: le point de fin de séance est à écrire."
+      "finPoint": "Vous avez donné ce cours\u00a0: le point de fin de séance est à écrire.",
+      "visiteTitre": "Cette visite est terminée",
+      "visiteDetail": "Une enseignante donne maintenant ce cours. Seule une femme de l'équipe peut le regarder sans être vue. Vous pouvez le rejoindre sous le nom «\u00a0Direction\u00a0»."
     },
     "feuille": {
       "titre": "Remplacer l'enseignant {deClasse}",

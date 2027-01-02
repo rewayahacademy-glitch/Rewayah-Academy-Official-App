@@ -20639,6 +20639,8 @@ class _Traductions$coursDirect$salle$ar extends Traductions$coursDirect$salle$fr
 	@override String get remplacantDetail => 'شكرًا على الوقت الذي منحته لهذا الفصل، وقد احتُسب لك.';
 	@override String get finAvant => 'يمكنك العودة إلى القاعة ما دامت مفتوحة. وعند انتهاء الدرس يصلك إشعار يفتح لك ملخّص نهاية الحصة.';
 	@override String get finPoint => 'أنت من قدّم هذا الدرس، فملخّص نهاية الحصة في انتظارك.';
+	@override String get visiteTitre => 'انتهت هذه المشاهدة';
+	@override String get visiteDetail => 'تقدّم معلّمة هذا الدرس الآن، ولا تشاهده دون ظهور إلا امرأة من الفريق. ويمكنك الانضمام إليه باسم «الإدارة».';
 }
 
 // Path: coursDirect.feuille

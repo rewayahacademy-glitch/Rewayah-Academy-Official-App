@@ -40696,6 +40696,12 @@ class Traductions$coursDirect$salle$fr {
 
 	/// fr: 'Vous avez donné ce cours : le point de fin de séance est à écrire.'
 	String get finPoint => 'Vous avez donné ce cours : le point de fin de séance est à écrire.';
+
+	/// fr: 'Cette visite est terminée'
+	String get visiteTitre => 'Cette visite est terminée';
+
+	/// fr: 'Une enseignante donne maintenant ce cours. Seule une femme de l'équipe peut le regarder sans être vue. Vous pouvez le rejoindre sous le nom « Direction ».'
+	String get visiteDetail => 'Une enseignante donne maintenant ce cours. Seule une femme de l\'équipe peut le regarder sans être vue. Vous pouvez le rejoindre sous le nom « Direction ».';
 }
 
 // Path: coursDirect.feuille

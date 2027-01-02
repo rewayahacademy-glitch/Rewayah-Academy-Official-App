@@ -22,6 +22,8 @@ cours » la changent.
 
 1. L'entrée visible ouvre toutes les salles, dès vingt minutes avant l'heure. **« Regarder sans être vu » garde la règle A7** :
    chez une enseignante, seulement une femme.
+   **La règle suit le cours (02/01/2027)** : quand le cours passe à une enseignante, un homme qui regardait sans être vu sort
+   aussitôt et lit pourquoi. Il peut revenir, visible, sous le nom « Direction ». Une femme reste.
 2. Une décision de la direction est ferme : le premier entré ne la défait plus.
 3. L'enseignant remplacé sort, lit qui tient le cours et que sa classe reste la sienne. Son temps réel est payé.
 4. Un enseignant nommé qui n'est pas entré après `remplacement.entree_attendue_minutes` (2) : la carte propose un autre nom.
@@ -34,6 +36,9 @@ cours » la changent.
 
 - Base : `supabase/migrations/20261227100000` à `100030` (`direction_cours_en_direct`, quatre morceaux qui se vérifient eux-mêmes) (journal `remplacements_seance`, colonnes
   `decision_direction` et `motif`) ; `20261227100100_guide_direction_visible.sql` (le guide de l'enseignant, partie 10).
+- La visite sans être vu chez une enseignante : `20261227100110_visite_regle_femmes.sql` (le jeton, `visites_hors_regle`, la
+  seconde entrée de la direction), `_shared/visites_hors_regle.ts`, rejoué chaque minute par `observation-coupure`. Scénario :
+  `supabase/tests/scenarios_visite_regle_femmes.sql`.
 - Serveur : `create-room-token` (place `admin_visible`, nom « Direction »), `salle-gestes`, `livekit-webhook`, `_shared/`.
 - Application : `lib/core/cours_direct/`, `lib/features/cours_direct/`, la salle (`lib/features/salle/salle_page.dart`).
 - Supprimés : `feuille_remplacant.dart`, `feuille_reaffectation.dart`, `options_entree_observation.dart` (la feuille et la
@@ -43,7 +48,7 @@ cours » la changent.
 
 1. `20261226402200` à `402500` sont en production (lu le 02/01/2027) ; les 29 fonctions, la vue et la partie 10 du guide
    que ce lot retouche y sont identiques à la base d'essai. **Jamais pendant un cours.**
-2. Les cinq fichiers `20261227100000`, `100010`, `100020`, `100030`, `100100`, dans cet ordre, puis les trois fonctions Edge, puis l'application. L'application d'avant marche avec la base d'après.
+2. Les six fichiers `20261227100000`, `100010`, `100020`, `100030`, `100100`, `100110`, dans cet ordre, puis les fonctions Edge, puis l'application. L'application d'avant marche avec la base d'après.
 3. `supabase/tests/scenarios_cours_en_direct.sql` est rejoué par la CI (`scenarios_rattrapes.txt`, seul sur une copie).
 
 ## Les preuves (pile locale, 01/01/2027)

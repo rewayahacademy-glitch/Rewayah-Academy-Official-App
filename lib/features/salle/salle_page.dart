@@ -7424,6 +7424,10 @@ class _Impasse extends StatelessWidget {
             ? t.coursDirect.salle.resteLaVotre
             : t.coursDirect.salle.remplacantDetail,
       ),
+      MotifServeurSalle.visiteTerminee => (
+        t.coursDirect.salle.visiteTitre,
+        t.coursDirect.salle.visiteDetail,
+      ),
       // SNT : la seance n'a pas ete tenue, elle est reportee.
       MotifServeurSalle.seanceReportee => (
         t.snt.salle.reporteeTitre,

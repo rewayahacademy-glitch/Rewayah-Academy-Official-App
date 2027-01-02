@@ -19811,6 +19811,8 @@ class _Traductions$coursDirect$salle$en extends Traductions$coursDirect$salle$fr
 	@override String get remplacantDetail => 'Thank you for the time you gave this class: it has been counted.';
 	@override String get finAvant => 'You can come back for as long as the room is open. When the class is over, a notification will take you to the end-of-session check.';
 	@override String get finPoint => 'You taught this class, so the end-of-session check is yours to write.';
+	@override String get visiteTitre => 'This visit has ended';
+	@override String get visiteDetail => 'A woman is now teaching this class. Only a woman from the team can watch it without being seen. You can still join it under the name “Management”.';
 }
 
 // Path: coursDirect.feuille

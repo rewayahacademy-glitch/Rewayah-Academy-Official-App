@@ -178,7 +178,41 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
               .interrompre(),
         );
       }
+      if (etat == EtatSalle.retire && _enSalle) unawaited(_retiree());
     });
+  }
+
+  /// Vrai quand une enseignante donne maintenant ce cours : la visite sans etre
+  /// vu d'un homme de la direction est finie.
+  bool _visiteTerminee = false;
+
+  /// Le serveur a sorti cette personne de la salle. La direction lit pourquoi :
+  /// une nouvelle demande d'entree, qu'il refuse avec sa raison. Aucun jeton
+  /// rendu n'est employe. Le parent, dont le temps est compte, suit son budget.
+  Future<void> _retiree() async {
+    if (ref.read(sessionProvider).observeEnFamille) return;
+    final MoteurVisiteObservation visite = ref.read(
+      moteurVisiteObservationProvider(widget.seanceId),
+    );
+    try {
+      await ref.read(serviceVideoProvider).acces(widget.seanceId);
+    } on EchecSalle catch (echec) {
+      if (_finirSiHorsRegle(echec, visite)) return;
+    } on Object catch (erreur) {
+      journalDev('motif de la sortie illisible : $erreur');
+    }
+    if (mounted) await visite.interrompre();
+  }
+
+  /// Le refus dit que la regle n'autorise plus cette visite : elle se clot, et
+  /// la page le dit.
+  bool _finirSiHorsRegle(EchecSalle echec, MoteurVisiteObservation visite) {
+    if (!mounted || echec.detail?.motif != MotifServeurSalle.visiteTerminee) {
+      return false;
+    }
+    setState(() => _visiteTerminee = true);
+    unawaited(visite.sortir());
+    return true;
   }
 
   @override
@@ -293,6 +327,12 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
         PhaseVisite.horsVisite => _choix(options),
         PhaseVisite.demande => _choix(options, enCours: true),
         PhaseVisite.enVisite => _panneau(etat),
+        PhaseVisite.terminee when _visiteTerminee => EmptyState(
+          message: t.coursDirect.salle.visiteTitre,
+          invitation: t.coursDirect.salle.visiteDetail,
+          icone: AppIcons.pause,
+          registre: RegistreVide.subi,
+        ),
         PhaseVisite.terminee => EmptyState(
           message: libelleFinVisite(etat.fin ?? FinDeVisite.sortieVolontaire),
           invitation: etat.sortieConfirmee
@@ -1077,6 +1117,12 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     } on EchecSalle catch (echec) {
       journalDev('jeton video d\'observation refuse : ${echec.motif}');
       _poserEchecSalle();
+      if (mounted) {
+        _finirSiHorsRegle(
+          echec,
+          ref.read(moteurVisiteObservationProvider(widget.seanceId)),
+        );
+      }
       return;
     }
 
@@ -1214,7 +1260,10 @@ class _EntreeObservationPageEtat extends ConsumerState<EntreeObservationPage> {
     }
     // Une nouvelle demande efface l'echec de la precedente : sans cela, un
     // tuteur qui reessaye lirait encore le mot d'un echec deja passe.
-    setState(() => _salleIndisponible = false);
+    setState(() {
+      _salleIndisponible = false;
+      _visiteTerminee = false;
+    });
     final MoteurVisiteObservation moteur = ref.read(
       moteurVisiteObservationProvider(widget.seanceId),
     );

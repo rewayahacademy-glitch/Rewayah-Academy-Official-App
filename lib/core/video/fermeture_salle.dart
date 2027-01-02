@@ -75,6 +75,8 @@ const Set<String> motifsDefinitifs = <String>{
   'confiee_autre',
   // La direction a confie ce cours a quelqu'un d'autre.
   'confiee_direction',
+  // Une enseignante donne maintenant le cours : la visite sans etre vu finit.
+  'visite_terminee',
 };
 
 /// Un refus passager : la salle n'est pas encore ouverte.

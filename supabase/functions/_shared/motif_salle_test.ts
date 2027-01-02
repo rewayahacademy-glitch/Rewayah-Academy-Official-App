@@ -96,6 +96,15 @@ Deno.test('confiee_direction passe, avec qui tient le cours', () => {
   )
 })
 
+// VISITE-REGLE-FEMMES (02/01/2027).
+Deno.test('la visite que la regle n\'autorise plus dit sa raison, et n\'est pas une panne', () => {
+  const raison = "visite du cours d'une enseignante reservee a une femme"
+  const attendu = { motif: 'visite_terminee' as const, fin_utc: null, ouverture_utc: null, grace_minutes: null }
+  assertEquals(motifPersonnel(raison), attendu)
+  assertEquals(lireMotifSalle(attendu), attendu)
+  assertEquals(estPanne({ code: '42501' }), false)
+})
+
 // SITUATIONS-GRAVES (11/11/2026) : chaque refus dit sa vraie raison.
 Deno.test('les refus qui ne concernent que l\'appelant ont leur motif', () => {
   const vide = { fin_utc: null, ouverture_utc: null, grace_minutes: null }

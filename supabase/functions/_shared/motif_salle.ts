@@ -27,10 +27,12 @@
 // son absence, au lieu du refus generique « pas inscrit ».
 // `confiee_direction` (01/01/2027) : la direction a confie ce cours a quelqu'un
 // d'autre ; celui qui le tenait lit qui le tient (`tenu_par`, ou la direction).
+// `visite_terminee` (02/01/2027) : le cours est donne par une enseignante ; un
+// homme de la direction n'y reste plus sans etre vu.
 export const MOTIFS_SALLE = [
   'pas_encore_ouverte', 'terminee', 'annulee', 'acces_perdu', 'titulaire_entre', 'remplacant_entre',
   'seance_reportee', 'non_inscrit', 'acces_suspendu', 'sorti', 'observation_terminee',
-  'compte_invalide', 'confiee_autre', 'confiee_direction',
+  'compte_invalide', 'confiee_autre', 'confiee_direction', 'visite_terminee',
 ] as const
 export type MotifSalle = (typeof MOTIFS_SALLE)[number]
 
@@ -100,6 +102,7 @@ export function motifPersonnel(raison: string | null | undefined): DetailRefusSa
   if (r.startsWith('acces suspendu pour paiement')) return sansHeures('acces_suspendu')
   if (r.startsWith("sorti de la seance par l'enseignant")) return sansHeures('sorti')
   if (r.startsWith("quota d'observation atteint")) return sansHeures('observation_terminee')
+  if (r.startsWith("visite du cours d'une enseignante")) return sansHeures('visite_terminee')
   return null
 }
 

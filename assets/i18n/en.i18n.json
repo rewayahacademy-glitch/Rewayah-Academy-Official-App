@@ -25552,7 +25552,9 @@
       "resteLaVotre": "Your class is still yours.",
       "remplacantDetail": "Thank you for the time you gave this class: it has been counted.",
       "finAvant": "You can come back for as long as the room is open. When the class is over, a notification will take you to the end-of-session check.",
-      "finPoint": "You taught this class, so the end-of-session check is yours to write."
+      "finPoint": "You taught this class, so the end-of-session check is yours to write.",
+      "visiteTitre": "This visit has ended",
+      "visiteDetail": "A woman is now teaching this class. Only a woman from the team can watch it without being seen. You can still join it under the name “Management”."
     },
     "feuille": {
       "titre": "Replace the teacher: {deClasse}",

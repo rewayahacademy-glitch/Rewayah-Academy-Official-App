@@ -109,6 +109,10 @@ enum MotifServeurSalle {
   /// La direction a confie ce cours a quelqu'un d'autre ; celui qui le tenait
   /// lit qui le tient ([DetailRefusSalle.tenuPar]).
   confieeDirection,
+
+  /// Une enseignante donne maintenant ce cours : un homme de la direction ne le
+  /// regarde plus sans etre vu (regle A7).
+  visiteTerminee,
 }
 
 /// Le motif d'un refus et les heures du serveur qui l'accompagnent.
@@ -144,6 +148,7 @@ class DetailRefusSalle {
       'compte_invalide' => MotifServeurSalle.compteInvalide,
       'confiee_autre' => MotifServeurSalle.confieeAutre,
       'confiee_direction' => MotifServeurSalle.confieeDirection,
+      'visite_terminee' => MotifServeurSalle.visiteTerminee,
       _ => null,
     };
     if (motif == null) return null;

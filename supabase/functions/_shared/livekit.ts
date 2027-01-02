@@ -295,6 +295,21 @@ export async function appliquerGeste(route: RouteGeste, geste: GesteSalle): Prom
   return pistes.length > 0
 }
 
+/// Fait sortir une personne de la salle, en un temps borne. Rend `false` quand
+/// elle n'y est plus : ce n'est pas une erreur.
+export async function sortirDeLaSalle(route: RouteGeste): Promise<boolean> {
+  try {
+    await borne(
+      serviceSalle(route).removeParticipant(route.room_name, route.identity),
+      'sortie d une visite hors regle',
+    )
+    return true
+  } catch (e) {
+    if (introuvable(e)) return false
+    throw e
+  }
+}
+
 /// COURS EN DIRECT (directeur, 01/01/2027) : la direction a confie ce cours a
 /// [enseignant]. Celui qui le tenait avant sort de la salle ; lui seul, et
 /// seulement s'il y est encore. Rend les identites sorties.
