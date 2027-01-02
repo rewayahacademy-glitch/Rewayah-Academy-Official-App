@@ -41,10 +41,7 @@ Map<String, Object?> carteProfilJson(
 class VitrineDirectionFausse implements PortVitrineDirection {
   /// Cree le port.
   VitrineDirectionFausse({
-    List<Map<String, Object?>> lignes = const <Map<String, Object?>>[],
-    this.refus,
     this.erreurFile = false,
-    this.erreurPlacement = false,
     this.branche = false,
     this.actif = false,
     List<Map<String, Object?>>? cartesProfil,
@@ -62,10 +59,7 @@ class VitrineDirectionFausse implements PortVitrineDirection {
              ),
              carteProfilJson('k-offre', sorte: 'offre', offre: 'o1'),
              carteProfilJson('k-cellule', jours: <int>[1, 3, 5], heure: 19),
-           ],
-       _lignes = List<Map<String, Object?>>.of(lignes);
-
-  final List<Map<String, Object?>> _lignes;
+           ];
 
   /// Le serveur sait placer directement.
   final bool branche;
@@ -73,17 +67,8 @@ class VitrineDirectionFausse implements PortVitrineDirection {
   /// Le reglage est allume.
   bool actif;
 
-  /// Un refus de la porte du placement (code), ou `null` : le placement reussit.
-  final GesteRefuse? refus;
-
   /// La lecture de la file echoue.
   bool erreurFile;
-
-  /// L'ecriture n'aboutit pas (reseau).
-  bool erreurPlacement;
-
-  /// Les demandes placees (identifiant, cle).
-  final List<(String, String)> places = <(String, String)>[];
 
   /// Les reglages demandes.
   final List<bool> reglages_ = <bool>[];
@@ -116,19 +101,6 @@ class VitrineDirectionFausse implements PortVitrineDirection {
         'curseur_suivant': '$fin',
       },
     });
-  }
-
-  @override
-  Future<ReponseGeste> placer(
-    String demande, {
-    required String motif,
-    required String cle,
-  }) async {
-    if (erreurPlacement) throw StateError('reseau');
-    if (refus != null) throw refus!;
-    places.add((demande, cle));
-    _lignes.removeWhere((Map<String, Object?> l) => l['demande_id'] == demande);
-    return const ReponseGeste(ok: true, code: 'fait');
   }
 
   @override

@@ -135,7 +135,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
       titre: lu == null || lu.eleve.prenom.isEmpty
           ? t.placer.titre
           : lu.classe != null
-          ? t.placer.enseignantDeClasse(classe: lu.classe!.libelle)
+          ? t.placer.enseignantDeClasse(classe: nomDeClasse(lu.classe!))
           : t.placer.titreEleve(prenom: lu.eleve.prenom),
       onRetour: () => retourBureau(context, repli: RoutesGestionEleves.aPlacer),
       child: Column(
@@ -169,6 +169,27 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              // D'abord une classe qui existe et qui lui convient.
+              if (c.proposition == null &&
+                  c.classe == null &&
+                  c.classes.isNotEmpty) ...<Widget>[
+                ClassesExistantes(
+                  classes: c.classes,
+                  fuseau: c.voeu.fuseauAcademie,
+                  principale: _classeDAbord(c),
+                  enCours: c.classes
+                      .where(
+                        (ClassePlacer x) =>
+                            enCours == 'classe-${c.eleve.id}-${x.id}',
+                      )
+                      .firstOrNull
+                      ?.id,
+                  onMettre: enCours == null
+                      ? (ClassePlacer x) => unawaited(mettre(c.eleve, x))
+                      : null,
+                ),
+                Ecart.vSection,
+              ],
               if (c.proposition case final PropositionPlacer p)
                 _carteProposition(c, p)
               else if (c.code == 'famille_reflechit')
@@ -176,29 +197,6 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
               else if (c.voeu.creneaux.isNotEmpty)
                 _enseignants(c),
               if (c.proposition == null && c.classe == null) ...<Widget>[
-                Ecart.vSection,
-                ClassesExistantes(
-                  classes: c.classes,
-                  fuseau: c.voeu.fuseauAcademie,
-                  enCours: enCours,
-                  onMettre: (ClassePlacer x) => unawaited(
-                    faire(
-                      'classe-${x.id}',
-                      (String cle) => mettreDansClasse(
-                        ref,
-                        eleve: c.eleve.id,
-                        classe: x.id,
-                        cle: cle,
-                      ),
-                      fait: (_) => t.placer.fait.misEnClasse(
-                        prenom: c.eleve.prenom,
-                        classe: x.libelle,
-                      ),
-                      defaire: (_) =>
-                          () => unawaited(defaire(c.eleve, x.id)),
-                    ),
-                  ),
-                ),
                 if (c.code == null && c.empechement == null) ...<Widget>[
                   Ecart.vSection,
                   _sansEnseignant(c),
@@ -226,6 +224,14 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
       },
     );
   }
+
+  /// Vrai si la premiere classe lui convient vraiment : elle porte alors le
+  /// bouton plein, a la place du premier enseignant.
+  static bool _classeDAbord(ChoixEnseignant c) =>
+      c.empechement == null &&
+      c.classe == null &&
+      c.classes.isNotEmpty &&
+      (c.classes.first.choisie || c.classes.first.conseillee);
 
   Widget _carteEleve(ChoixEnseignant c) {
     final VoeuPlacer v = c.voeu;
@@ -423,7 +429,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
           maximum: 2,
           enfants: <Widget>[
             for (final (int i, CandidatPlacer x) in c.candidats.indexed)
-              _carteCandidat(c, x, premier: i == 0),
+              _carteCandidat(c, x, premier: i == 0 && !_classeDAbord(c)),
           ],
         ),
       ],
@@ -440,7 +446,6 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
     final String? refus = refusCandidat(x);
     final String? voisin = voisinCandidat(x);
     final List<HeureCours> autre = x.autreHeure;
-    final bool longue = (x.attente ?? 0) > attenteLongue;
     final bool demandable =
         c.voeu.demande != null &&
         memeHeure(autre) &&
@@ -460,7 +465,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
             Ecart.vMd,
             PhrasePlacer(
               voisin,
-              encre: longue
+              encre: x.longue
                   ? palette.inkWarning
                   : x.attente != null
                   ? palette.inkSuccess
@@ -552,7 +557,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
   /// L'autre heure, a l'heure de la famille : celle du bouton qui suit.
   String _phraseAutre(CandidatPlacer x) {
     final bool f = x.personne.feminin;
-    final String heure = heureEtVille(
+    final String heure = heureDansVille(
       x.autreHeure,
       _choix.requireValue.voeu.fuseau,
     );

@@ -128,7 +128,6 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
     required VoidCallback refuser,
     VoidCallback? journee,
   }) {
-    final bool libre = _enCours == null;
     return <Widget>[
       ActionPrincipale(
         key: ValueKey<String>('placer-accepter-${e.id}'),
@@ -136,7 +135,7 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
             ? t.placer.moi.accepterTous
             : t.placer.moi.accepter(prenom: e.eleve.prenom),
         enCours: _enCours == e.id,
-        onPress: libre ? accepter : null,
+        onPress: _enCours == null ? accepter : null,
       ),
       if (journee != null) ...<Widget>[
         Ecart.vMd,
@@ -148,7 +147,7 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
               ? t.placer.femme.voirMaJournee
               : t.placer.homme.voirMaJournee,
           niveau: NiveauAction.secondaire,
-          onPress: libre ? journee : null,
+          onPress: _enCours == null ? journee : null,
         ),
       ],
       Ecart.vXs,
@@ -156,7 +155,7 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
         key: ValueKey<String>('placer-refuser-${e.id}'),
         libelle: t.placer.moi.nePeuxPas,
         niveau: NiveauAction.tertiaire,
-        onPress: libre ? refuser : null,
+        onPress: _enCours == null ? refuser : null,
       ),
     ];
   }
@@ -188,7 +187,7 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
   Widget _carte(EleveRecu e) {
     final AppPalette palette = AppPalette.of(context);
     final String? voisin = phraseVoisine(e.jours);
-    final int? attente = attenteDe(e.jours);
+    final bool? longue = attendLongtemps(e.jours);
     return AppCard(
       key: ValueKey<String>('placer-propose-${e.id}'),
       entete: Semantics(
@@ -241,9 +240,9 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
             Ecart.vMd,
             PhrasePlacer(
               voisin,
-              encre: attente == null
+              encre: longue == null
                   ? null
-                  : attente > attenteLongue
+                  : longue
                   ? palette.inkWarning
                   : palette.inkSuccess,
             ),
@@ -300,17 +299,17 @@ class _CarteAccepte extends StatelessWidget {
   }
 }
 
-/// L'attente, en minutes, entre le cours de l'eleve et son voisin le plus
-/// proche, le premier jour qui en a un ; `null` sinon.
-int? attenteDe(List<JourJournee> jours) => _voisin(jours)?.minutes;
+/// Vrai si l'attente entre le cours de l'eleve et son voisin le plus proche
+/// est longue ; `null` sans voisin.
+bool? attendLongtemps(List<JourJournee> jours) => _voisin(jours)?.longue;
 
 /// « C'est juste apres votre cours avec Lina. »
 String? phraseVoisine(List<JourJournee> jours) {
   if (jours.isEmpty) return null;
-  final ({int minutes, bool apres, String noms})? v = _voisin(jours);
+  final _Voisin? v = _voisin(jours);
   if (v == null) return t.placer.moi.vide;
-  if (v.minutes > attenteLongue || v.noms.isEmpty) {
-    return v.minutes > attenteLongue
+  if (v.longue || v.noms.isEmpty) {
+    return v.longue
         ? t.placer.moi.attente(duree: dureeMinutes(v.minutes))
         : null;
   }
@@ -319,7 +318,9 @@ String? phraseVoisine(List<JourJournee> jours) {
       : t.placer.moi.avant(noms: v.noms);
 }
 
-({int minutes, bool apres, String noms})? _voisin(List<JourJournee> jours) {
+typedef _Voisin = ({int minutes, bool longue, bool apres, String noms});
+
+_Voisin? _voisin(List<JourJournee> jours) {
   for (final JourJournee j in jours) {
     final int i = j.cours.indexWhere((CoursJournee c) => c.nouveau);
     if (i < 0) continue;
@@ -330,10 +331,20 @@ String? phraseVoisine(List<JourJournee> jours) {
         ? j.cours[i + 1].debut - j.cours[i].fin
         : null;
     if (avant != null && (apres == null || avant <= apres)) {
-      return (minutes: avant, apres: true, noms: noms(j.cours[i - 1]));
+      return (
+        minutes: avant,
+        longue: avant > j.attenteLongue,
+        apres: true,
+        noms: noms(j.cours[i - 1]),
+      );
     }
     if (apres != null) {
-      return (minutes: apres, apres: false, noms: noms(j.cours[i + 1]));
+      return (
+        minutes: apres,
+        longue: apres > j.attenteLongue,
+        apres: false,
+        noms: noms(j.cours[i + 1]),
+      );
     }
   }
   return null;

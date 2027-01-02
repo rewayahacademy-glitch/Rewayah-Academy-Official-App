@@ -1146,7 +1146,16 @@ declare
     -- (private.fac_direction()), avec la capacite classes.gerer. Ecrit public.classes_reglages ; eteint, annule (jamais
     -- n'efface) les factures encore a payer du mois en cours ou a venir des eleves de la classe, rouvre leur entree
     -- (private.fac_retablir_acces) ; une ligne de journal. Rien si la valeur ne change pas.
-    'regler_paiement_classe(uuid,boolean)'
+    'regler_paiement_classe(uuid,boolean)',
+    -- PLACER UN ELEVE (20261226402700, 02/01) : proposer, placer, placer sans enseignant, retirer et annuler passent par
+    -- private.ge_ouvrir (capacite classes.placer, compte valide, cle d'idempotence, journal) ; l'enseignant connecte ne
+    -- repond qu'a SA proposition encore en attente. Predicat d'affectation avant toute ecriture. Aucun effacement.
+    'proposer_eleve(uuid,uuid,jsonb,text,text,uuid)',
+    'placer_chez_enseignant(uuid,uuid,jsonb,text,text,uuid)',
+    'placer_sans_enseignant(uuid,jsonb,text,text,uuid)',
+    'annuler_proposition_eleve(uuid,text,uuid)',
+    'annuler_placement_eleve(uuid,uuid,text,uuid)',
+    'repondre_proposition_eleve(uuid,boolean,text,text)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

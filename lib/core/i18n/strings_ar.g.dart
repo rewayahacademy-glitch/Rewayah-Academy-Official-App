@@ -4215,7 +4215,7 @@ class _Traductions$placer$ar extends Traductions$placer$fr {
 	@override String dejaPlace({required Object prenom}) => '${prenom} في فصل بالفعل.';
 	@override String get nonAccepte => 'لم يُقبل هذا التسجيل بعد.';
 	@override String get voirDossier => 'فتح الملف';
-	@override String get erreur => 'تعذّر عرض الطلاب الآن.';
+	@override String get erreur => 'تعذّر عرض الطلاب الآن. أعيدوا المحاولة.';
 	@override String get sansDonnees => 'الطلاب بانتظار معلّم';
 	@override late final _Traductions$placer$etat$ar etat = _Traductions$placer$etat$ar._(_root);
 	@override late final _Traductions$placer$homme$ar homme = _Traductions$placer$homme$ar._(_root);
@@ -4226,6 +4226,7 @@ class _Traductions$placer$ar extends Traductions$placer$fr {
 	@override late final _Traductions$placer$raison$ar raison = _Traductions$placer$raison$ar._(_root);
 	@override late final _Traductions$placer$existante$ar existante = _Traductions$placer$existante$ar._(_root);
 	@override late final _Traductions$placer$fait$ar fait = _Traductions$placer$fait$ar._(_root);
+	@override late final _Traductions$placer$reglages$ar reglages = _Traductions$placer$reglages$ar._(_root);
 	@override late final _Traductions$placer$avis$ar avis = _Traductions$placer$avis$ar._(_root);
 	@override late final _Traductions$placer$famille$ar famille = _Traductions$placer$famille$ar._(_root);
 }
@@ -19945,8 +19946,8 @@ class _Traductions$placer$sansEnseignant$ar extends Traductions$placer$sansEnsei
 
 	// Translations
 	@override String get titre => 'لا معلّم بعد';
-	@override String phrase({required Object prenom}) => 'يُفتح فصل يضمّ ${prenom}، وينتظر معلّمه هنا.';
-	@override String action({required Object prenom}) => 'فتح فصل لـ${prenom} دون معلّم';
+	@override String phrase({required Object prenom}) => 'تُحفظ مواعيد ${prenom} هنا إلى أن يقبل معلّم.';
+	@override String action({required Object prenom}) => 'تثبيت مواعيد ${prenom} دون معلّم';
 }
 
 // Path: placer.etat
@@ -20096,9 +20097,12 @@ class _Traductions$placer$existante$ar extends Traductions$placer$existante$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'أو فصل قائم';
+	@override String get titre => 'مع طلاب آخرين';
+	@override String get choisie => 'هذا الفصل اختارته الأسرة.';
 	@override String get mettre => 'الإلحاق بهذا الفصل';
-	@override String get aucune => 'لا يوجد حاليًا فصل مناسب.';
+	@override String mettreAvec({required Object prenom}) => 'الإلحاق بحصص ${prenom}';
+	@override String avecEleve({required Object prenom}) => 'مع ${prenom}';
+	@override String get autres => 'خيارات أخرى';
 	@override String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا مكان شاغر',
 		one: 'مكان واحد شاغر',
@@ -20107,7 +20111,7 @@ class _Traductions$placer$existante$ar extends Traductions$placer$existante$fr {
 		many: '${n} مكانًا شاغرًا',
 		other: '${n} مكان شاغر',
 	);
-	@override String avec({required Object nom}) => 'مع ${nom}';
+	@override String avec({required Object nom}) => 'التدريس: ${nom}';
 	@override String get sans => 'بلا معلّم حاليًا';
 }
 
@@ -20121,12 +20125,32 @@ class _Traductions$placer$fait$ar extends Traductions$placer$fait$fr {
 	@override String propose({required Object nom}) => 'تمّ العرض، وسيظهر لـ${nom} في الصفحة الرئيسية.';
 	@override String place({required Object prenom, required Object deNom}) => '${prenom} الآن في فصل ${deNom}.';
 	@override String misEnClasse({required Object prenom, required Object classe}) => '${prenom} الآن في فصل ${classe}.';
-	@override String sansEnseignant({required Object dePrenom}) => 'فُتح فصل ${dePrenom}، وهو بانتظار معلّمه.';
+	@override String sansEnseignant({required Object prenom}) => 'تمّ. حُفظت مواعيد ${prenom} بانتظار المعلّم.';
+	@override String misAvec({required Object prenom, required Object avec}) => '${prenom} الآن مع ${avec}.';
 	@override String annule({required Object prenom}) => 'أُلغي الإلحاق، وعاد ${prenom} إلى الانتظار.';
 	@override String get retire => 'سُحب العرض.';
 	@override String get demande => 'سُئلت الأسرة.';
 	@override String get motifAnnuler => 'أُلغي بعد الإلحاق مباشرة';
 	@override String get motifPlacer => 'موافقة شفهية';
+}
+
+// Path: placer.reglages
+class _Traductions$placer$reglages$ar extends Traductions$placer$reglages$fr {
+	_Traductions$placer$reglages$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الفصول وتوزيع الطلاب';
+	@override String get avis => 'إشعار المعلّم';
+	@override String get avisAide => 'عند عرض طالب عليه يصل المعلّمَ إشعار في التطبيق وعلى هاتفه.';
+	@override String get longue => 'انتظار طويل بين حصتين';
+	@override String get longueAide => 'إذا زاد الانتظار على هذه المدة ذُكر صراحة، وتأخر المعلّم في الترتيب.';
+	@override String get journee => 'حصص اليوم نفسه';
+	@override String get journeeAide => 'إذا زاد الفاصل على هذه المدة فلا تُعدّ الحصتان متتاليتين.';
+	@override String get ecart => 'البحث عن موعد آخر';
+	@override String get ecartAide => 'إذا كان الموعد المطلوب مشغولًا: مدى البحث قبله أو بعده.';
+	@override String bornes({required Object min, required Object max}) => 'من ${min} إلى ${max} دقيقة.';
 }
 
 // Path: placer.avis

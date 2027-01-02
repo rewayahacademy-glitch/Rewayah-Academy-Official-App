@@ -4088,7 +4088,7 @@ class _Traductions$placer$en extends Traductions$placer$fr {
 	@override String dejaPlace({required Object prenom}) => '${prenom} already has a class.';
 	@override String get nonAccepte => 'This enrolment hasn’t been accepted yet.';
 	@override String get voirDossier => 'Open the file';
-	@override String get erreur => 'We can’t load the students right now.';
+	@override String get erreur => 'We can’t load the students right now. Please try again.';
 	@override String get sansDonnees => 'Students waiting for a teacher';
 	@override late final _Traductions$placer$etat$en etat = _Traductions$placer$etat$en._(_root);
 	@override late final _Traductions$placer$homme$en homme = _Traductions$placer$homme$en._(_root);
@@ -4099,6 +4099,7 @@ class _Traductions$placer$en extends Traductions$placer$fr {
 	@override late final _Traductions$placer$raison$en raison = _Traductions$placer$raison$en._(_root);
 	@override late final _Traductions$placer$existante$en existante = _Traductions$placer$existante$en._(_root);
 	@override late final _Traductions$placer$fait$en fait = _Traductions$placer$fait$en._(_root);
+	@override late final _Traductions$placer$reglages$en reglages = _Traductions$placer$reglages$en._(_root);
 	@override late final _Traductions$placer$avis$en avis = _Traductions$placer$avis$en._(_root);
 	@override late final _Traductions$placer$famille$en famille = _Traductions$placer$famille$en._(_root);
 }
@@ -19260,7 +19261,7 @@ class _Traductions$placer$sansEnseignant$en extends Traductions$placer$sansEnsei
 
 	// Translations
 	@override String get titre => 'No teacher yet';
-	@override String phrase({required Object prenom}) => 'A class is created with ${prenom} in it. It waits here for its teacher.';
+	@override String phrase({required Object prenom}) => 'The times are kept. ${prenom} stays here until a teacher accepts.';
 	@override String action({required Object prenom}) => 'Place ${prenom} without a teacher';
 }
 
@@ -19411,14 +19412,17 @@ class _Traductions$placer$existante$en extends Traductions$placer$existante$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Or a class that already exists';
+	@override String get titre => 'With other students';
+	@override String get choisie => 'The family chose this class.';
 	@override String get mettre => 'Add to this class';
-	@override String get aucune => 'No open class is suitable right now.';
+	@override String mettreAvec({required Object prenom}) => 'Put with ${prenom}';
+	@override String avecEleve({required Object prenom}) => 'With ${prenom}';
+	@override String get autres => 'See other options';
 	@override String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '1 place left',
 		other: '${n} places left',
 	);
-	@override String avec({required Object nom}) => 'With ${nom}';
+	@override String avec({required Object nom}) => 'Taught by ${nom}';
 	@override String get sans => 'No teacher yet';
 }
 
@@ -19432,12 +19436,32 @@ class _Traductions$placer$fait$en extends Traductions$placer$fait$fr {
 	@override String propose({required Object nom}) => 'Done. ${nom} will see it on their home page.';
 	@override String place({required Object prenom, required Object deNom}) => '${prenom} is now in ${deNom}’s class.';
 	@override String misEnClasse({required Object prenom, required Object classe}) => '${prenom} is now in the class ${classe}.';
-	@override String sansEnseignant({required Object dePrenom}) => '${dePrenom}’s class is ready. It is waiting for a teacher.';
+	@override String sansEnseignant({required Object prenom}) => 'Done. ${prenom} is waiting for a teacher, and the times are kept.';
+	@override String misAvec({required Object prenom, required Object avec}) => '${prenom} is now with ${avec}.';
 	@override String annule({required Object prenom}) => 'Undone. ${prenom} is waiting again.';
 	@override String get retire => 'The request has been withdrawn.';
 	@override String get demande => 'The family has been asked.';
 	@override String get motifAnnuler => 'Undone right after placing';
 	@override String get motifPlacer => 'Agreed in person';
+}
+
+// Path: placer.reglages
+class _Traductions$placer$reglages$en extends Traductions$placer$reglages$fr {
+	_Traductions$placer$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Classes and placement';
+	@override String get avis => 'Notify the teacher';
+	@override String get avisAide => 'When a student is offered to a teacher, the teacher gets a notice in the app and on their phone.';
+	@override String get longue => 'Long wait between two classes';
+	@override String get longueAide => 'Beyond this, the wait is shown in words and the teacher comes after the others.';
+	@override String get journee => 'Classes on the same day';
+	@override String get journeeAide => 'Two classes further apart than this do not follow each other.';
+	@override String get ecart => 'Look for another time';
+	@override String get ecartAide => 'When the requested time is not free: how far to look, before or after.';
+	@override String bornes({required Object min, required Object max}) => 'From ${min} to ${max} minutes.';
 }
 
 // Path: placer.avis

@@ -25017,7 +25017,7 @@
     "limite": "That is the limit set by “{reglage}”.",
     "sansEnseignant": {
       "titre": "No teacher yet",
-      "phrase": "A class is created with {prenom} in it. It waits here for its teacher.",
+      "phrase": "The times are kept. {prenom} stays here until a teacher accepts.",
       "action": "Place {prenom} without a teacher"
     },
     "enseignants": "Possible teachers",
@@ -25028,7 +25028,7 @@
     "dejaPlace": "{prenom} already has a class.",
     "nonAccepte": "This enrolment hasn’t been accepted yet.",
     "voirDossier": "Open the file",
-    "erreur": "We can’t load the students right now.",
+    "erreur": "We can’t load the students right now. Please try again.",
     "sansDonnees": "Students waiting for a teacher",
     "etat": {
       "libre": "{nom} is free",
@@ -25127,26 +25127,42 @@
       "autre": "another reason"
     },
     "existante": {
-      "titre": "Or a class that already exists",
+      "titre": "With other students",
+      "choisie": "The family chose this class.",
       "mettre": "Add to this class",
-      "aucune": "No open class is suitable right now.",
+      "mettreAvec": "Put with {prenom}",
+      "avecEleve": "With {prenom}",
+      "autres": "See other options",
       "places": {
         "one": "1 place left",
         "other": "{n} places left"
       },
-      "avec": "With {nom}",
+      "avec": "Taught by {nom}",
       "sans": "No teacher yet"
     },
     "fait": {
       "propose": "Done. {nom} will see it on their home page.",
       "place": "{prenom} is now in {deNom}’s class.",
       "misEnClasse": "{prenom} is now in the class {classe}.",
-      "sansEnseignant": "{dePrenom}’s class is ready. It is waiting for a teacher.",
+      "sansEnseignant": "Done. {prenom} is waiting for a teacher, and the times are kept.",
+      "misAvec": "{prenom} is now with {avec}.",
       "annule": "Undone. {prenom} is waiting again.",
       "retire": "The request has been withdrawn.",
       "demande": "The family has been asked.",
       "motifAnnuler": "Undone right after placing",
       "motifPlacer": "Agreed in person"
+    },
+    "reglages": {
+      "titre": "Classes and placement",
+      "avis": "Notify the teacher",
+      "avisAide": "When a student is offered to a teacher, the teacher gets a notice in the app and on their phone.",
+      "longue": "Long wait between two classes",
+      "longueAide": "Beyond this, the wait is shown in words and the teacher comes after the others.",
+      "journee": "Classes on the same day",
+      "journeeAide": "Two classes further apart than this do not follow each other.",
+      "ecart": "Look for another time",
+      "ecartAide": "When the requested time is not free: how far to look, before or after.",
+      "bornes": "From {min} to {max} minutes."
     },
     "avis": {
       "nomme": "You have been offered a new student, {prenom}: see the times and answer.",

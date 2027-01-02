@@ -154,6 +154,7 @@ class CandidatPlacer {
     this.classes = 0,
     this.minutes = 0,
     this.attente,
+    this.longue = false,
     this.avant,
     this.apres,
     this.finitA,
@@ -178,6 +179,7 @@ class CandidatPlacer {
       classes: _entier(j['classes']) ?? 0,
       minutes: _entier(j['minutes']) ?? 0,
       attente: _entier(j['attente']),
+      longue: j['longue'] == true,
       avant: _entier(j['avant']),
       apres: _entier(j['apres']),
       finitA: _entier(j['finit_a']),
@@ -199,6 +201,9 @@ class CandidatPlacer {
   /// La plus longue attente, en minutes, entre ce cours et son voisin ;
   /// `null` sans cours voisin.
   final int? attente;
+
+  /// Vrai si cette attente est longue (reglage de la direction).
+  final bool longue;
   final int? avant;
   final int? apres;
 
@@ -277,6 +282,7 @@ class EleveAPlacer {
     required this.voeu,
     this.proposition,
     this.candidat,
+    this.classeProposee,
     this.empechement,
     this.classe,
   });
@@ -290,6 +296,9 @@ class EleveAPlacer {
       candidat: j['enseignant'] is Map
           ? CandidatPlacer.depuisJson(j['enseignant'])
           : null,
+      classeProposee: j['classe_proposee'] is Map
+          ? ClassePlacer.depuisJson(j['classe_proposee'])
+          : null,
       empechement: j['empechement'] as String?,
       classe: ClasseEnAttente.depuisJson(j['classe']),
     );
@@ -301,6 +310,9 @@ class EleveAPlacer {
 
   /// L'enseignant qui convient le mieux, ou `null`.
   final CandidatPlacer? candidat;
+
+  /// La classe qui existe et qui lui convient deja : elle passe avant.
+  final ClassePlacer? classeProposee;
 
   /// Ce qui empeche tout placement (`photo_manquante`), ou `null`.
   final String? empechement;
@@ -349,13 +361,50 @@ class ClassePlacer {
     required this.places,
     this.enseignant,
     this.academie = const <HeureCours>[],
+    this.eleves = const <PersonnePlacer>[],
+    this.reserves = const <String>[],
+    this.choisie = false,
+    this.conseillee = false,
   });
+
+  factory ClassePlacer.depuisJson(Object? json) {
+    final Map<String, Object?> c = _objet(json);
+    final Object? reserves = c['reserves'];
+    return ClassePlacer(
+      id: c['id'] as String? ?? '',
+      libelle: c['libelle'] as String? ?? '',
+      places: _entier(c['places']) ?? 0,
+      enseignant: c['enseignant'] is Map
+          ? PersonnePlacer.depuisJson(c['enseignant'])
+          : null,
+      academie: HeureCours.liste(c['academie']),
+      eleves: <PersonnePlacer>[
+        for (final Map<String, Object?> e in _liste(c['eleves']))
+          PersonnePlacer.depuisJson(e),
+      ],
+      reserves: <String>[if (reserves is List) ...reserves.whereType<String>()],
+      choisie: c['choisie'] == true,
+      conseillee: c['conseillee'] == true,
+    );
+  }
 
   final String id;
   final String libelle;
   final int places;
   final PersonnePlacer? enseignant;
   final List<HeureCours> academie;
+
+  /// Ceux qui y sont deja.
+  final List<PersonnePlacer> eleves;
+
+  /// Ce qui ne va pas tout a fait (codes du moteur).
+  final List<String> reserves;
+
+  /// Vrai si sa famille a choisi cette classe.
+  final bool choisie;
+
+  /// Vrai si le moteur la conseille.
+  final bool conseillee;
 }
 
 /// Un eleve et tous ceux qui pourraient lui enseigner.
@@ -385,15 +434,7 @@ class ChoixEnseignant {
       total: _entier(j['total']) ?? 0,
       classes: <ClassePlacer>[
         for (final Map<String, Object?> c in _liste(j['classes']))
-          ClassePlacer(
-            id: c['id'] as String? ?? '',
-            libelle: c['libelle'] as String? ?? '',
-            places: _entier(c['places']) ?? 0,
-            enseignant: c['enseignant'] is Map
-                ? PersonnePlacer.depuisJson(c['enseignant'])
-                : null,
-            academie: HeureCours.liste(c['academie']),
-          ),
+          ClassePlacer.depuisJson(c),
       ],
       candidats: <CandidatPlacer>[
         for (final Map<String, Object?> e in _liste(j['enseignants']))
@@ -446,6 +487,7 @@ class JourJournee {
   const JourJournee({
     required this.jour,
     required this.cours,
+    required this.attenteLongue,
     this.libreJusqua,
   });
 
@@ -453,6 +495,7 @@ class JourJournee {
     for (final Map<String, Object?> j in _liste(json))
       JourJournee(
         jour: _entier(j['jour']) ?? 1,
+        attenteLongue: _entier(j['attente_longue']) ?? 0,
         libreJusqua: _entier(j['libre_jusqua']),
         cours: <CoursJournee>[
           for (final Map<String, Object?> c in _liste(j['cours']))
@@ -472,6 +515,9 @@ class JourJournee {
 
   final int jour;
   final List<CoursJournee> cours;
+
+  /// Au dela de ces minutes, une attente se signale (reglage).
+  final int attenteLongue;
   final int? libreJusqua;
 }
 

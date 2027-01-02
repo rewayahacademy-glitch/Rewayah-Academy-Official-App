@@ -1,7 +1,7 @@
--- PLACER UN ELEVE, L'AVIS A L'ENSEIGNANT (suite de 20261226402710) : ECRIT, ETEINT. Accord du directeur attendu.
--- Quand la direction lui propose un eleve, l'enseignant recevrait une ligne dans sa cloche et une notification sur son telephone,
--- qui ouvrent son accueil, ou la proposition l'attend. Aucun courriel. Aucun nom sur l'ecran verrouille.
--- POUR L'ALLUMER, UN SEUL REGLAGE : placement.avis_proposition passe a true (et a false pour l'eteindre).
+-- PLACER UN ELEVE, L'AVIS A L'ENSEIGNANT (suite de 20261226402710). Accord du directeur le 02/01/2027.
+-- Quand un eleve lui est propose, l'enseignant recoit une ligne dans sa cloche et une notification sur son telephone, qui ouvrent
+-- son accueil, ou la proposition l'attend. Aucun courriel. Aucun nom sur l'ecran verrouille.
+-- Un reglage l'eteint (page des reglages, « Classes et placement ») : placement.avis_proposition.
 -- Retirer la proposition, ou y repondre, ecarte l'avis : il ne dit plus vrai. Un CHECK est reecrit (seule exception admise) ; rien ne s'efface. Rejouable.
 SET LOCAL lock_timeout = '5s';
 DO $checks$
@@ -20,13 +20,13 @@ END
 $checks$;
 INSERT INTO private.notification_courriel (evenement, portee, courriel) VALUES ('eleve_propose', '*', false) ON CONFLICT (evenement, portee) DO NOTHING;
 INSERT INTO private.push_evenements (evenement, categorie) VALUES ('eleve_propose', 'classes') ON CONFLICT (evenement) DO NOTHING;
-INSERT INTO public.app_config (key, value) VALUES ('placement.avis_proposition', 'false'::jsonb) ON CONFLICT (key) DO NOTHING;
+INSERT INTO public.app_config (key, value) VALUES ('placement.avis_proposition', 'true'::jsonb) ON CONFLICT (key) DO NOTHING;
 
 CREATE OR REPLACE FUNCTION private.pla_avis_proposition(p_proposition uuid)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
 BEGIN
-  IF NOT coalesce((SELECT c.value = 'true'::jsonb FROM public.app_config c WHERE c.key = 'placement.avis_proposition'), false) THEN
+  IF NOT coalesce((SELECT c.value = 'true'::jsonb FROM public.app_config c WHERE c.key = 'placement.avis_proposition'), true) THEN
     RETURN;
   END IF;
   BEGIN

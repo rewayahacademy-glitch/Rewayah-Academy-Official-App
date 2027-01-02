@@ -312,7 +312,7 @@ void main() {
     await tester.tap(_cle('placer-sans-enseignant'));
     await tester.pumpAndSettle();
     expect(port.gestes, contains('sans enseignant yacine demande'));
-    expect(find.textContaining('Elle attend son enseignant'), findsWidgets);
+    expect(find.textContaining('ses heures sont gardées'), findsWidgets);
     await tester.tap(find.text(t.commun.annuler));
     await tester.pumpAndSettle();
     expect(port.gestes, contains('annuler yacine g9'));
@@ -471,7 +471,10 @@ void main() {
     expect(find.textContaining('attend de nouveau'), findsOneWidget);
   });
 
-  testWidgets('une classe qui existe deja', (WidgetTester tester) async {
+  testWidgets('une classe qui lui convient passe avant un nouvel enseignant : '
+      'on nomme l\'eleve, pas la classe ; ce qui va moins bien se dit', (
+    WidgetTester tester,
+  ) async {
     final _FauxPlacement placement = _FauxPlacement();
     await _monter(
       tester,
@@ -480,11 +483,40 @@ void main() {
       taille: const Size(390, 4000),
       placement: placement,
     );
+    expect(_dit('Avec Adam'), findsOneWidget);
+    expect(find.text('Zubayr'), findsNothing);
     expect(_dit('4 places libres'), findsOneWidget);
+    expect(_dit('Sa famille a choisi cette classe.'), findsOneWidget);
+    expect(_dit('Niveau éloigné'), findsOneWidget);
+    expect(
+      tester.getTopLeft(_cle('placer-mettre-g1')).dy,
+      lessThan(tester.getTopLeft(_cle('placer-proposer-idris')).dy),
+    );
     await tester.tap(_cle('placer-mettre-g1'));
     await tester.pumpAndSettle();
     expect(placement.gestes, <String>['yacine g1']);
-    expect(find.textContaining('dans la classe Zubayr'), findsOneWidget);
+    expect(_dit('Yacine est avec Adam.'), findsOneWidget);
+  });
+
+  testWidgets('la liste propose d\'abord la classe qui convient', (
+    WidgetTester tester,
+  ) async {
+    final _FauxPlacement placement = _FauxPlacement();
+    final Map<String, Object?> liste = listeAPlacer();
+    final List<Object?> eleves = liste['eleves']! as List<Object?>;
+    (eleves.first! as Map<String, Object?>)['classe_proposee'] =
+        (choixEnseignant()['classes']! as List<Object?>).first;
+    await _monter(
+      tester,
+      FauxPlacer(liste: liste),
+      const ElevesAPlacerPage(),
+      taille: const Size(390, 3400),
+      placement: placement,
+    );
+    expect(_cle('placer-proposer-yacine'), findsNothing);
+    await tester.tap(_cle('placer-mettre-g1'));
+    await tester.pumpAndSettle();
+    expect(placement.gestes, <String>['yacine g1']);
   });
 
   testWidgets('une proposition en attente : retirer, ou placer', (
@@ -642,7 +674,7 @@ void main() {
         'direction-liste': (
           () => const ElevesAPlacerPage(),
           () => FauxPlacer(liste: listeAPlacer()),
-          1900,
+          2700,
         ),
         'direction-classe': (
           () => const PlacerElevePage(eleveId: 'adam'),

@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../core/gestion_eleves/port_placement.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -117,6 +118,30 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     defaire: classeEnAttente ? null : (ReponseGeste r) => _defaire(eleve, r),
   );
 
+  /// Met [eleve] dans une classe qui existe.
+  Future<void> mettre(PersonnePlacer eleve, ClassePlacer classe) => faire(
+    'classe-${eleve.id}-${classe.id}',
+    (String cle) => ref
+        .read(portPlacementProvider)
+        .placer(
+          eleve.id,
+          classe.id,
+          motif: t.placer.fait.motifPlacer,
+          cle: cle,
+        ),
+    fait: (_) => classe.eleves.length == 1
+        ? t.placer.fait.misAvec(
+            prenom: eleve.prenom,
+            avec: classe.eleves.single.prenom,
+          )
+        : t.placer.fait.misEnClasse(
+            prenom: eleve.prenom,
+            classe: classe.libelle,
+          ),
+    defaire: (_) =>
+        () => unawaited(defaire(eleve, classe.id)),
+  );
+
   VoidCallback? _defaire(PersonnePlacer eleve, ReponseGeste r) {
     final Object? classe = r.donnees['classe'];
     final Object? id = classe is Map ? classe['id'] : null;
@@ -136,7 +161,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       creneaux: creneaux,
       fuseau: fuseau,
     ),
-    fait: (_) => t.placer.fait.sansEnseignant(dePrenom: deDevant(eleve.prenom)),
+    fait: (_) => t.placer.fait.sansEnseignant(prenom: eleve.prenom),
     defaire: (ReponseGeste r) => _defaire(eleve, r),
   );
 

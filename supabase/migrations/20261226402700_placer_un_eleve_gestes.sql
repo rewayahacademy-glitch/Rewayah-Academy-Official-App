@@ -9,9 +9,34 @@
 --   . une proposition est verifiee par un essai complet, annule aussitot : ce qui est propose est possible a cet instant, puis
 --     tout est reverifie a l'accord.
 -- Paiement : regles inchangees ; l'affectation n'attend pas le paiement (directeur, 01/01/2027).
--- Avis : ceux d'une classe creee, existants. Aucun nouveau message : la proposition se lit dans l'application.
+-- Avis : ceux d'une classe creee, existants ; celui de la proposition, a l'enseignant, est dans 20261226402720.
 -- 0 effacement, rejouable.
 SET LOCAL lock_timeout = '5s';
+
+-- Les reglages du placement (page des reglages, « Classes et placement ») : aucun nombre n'est ecrit dans un ecran.
+INSERT INTO public.app_config (key, value) VALUES
+  ('placement.attente_longue_minutes', '30'::jsonb),     -- entre deux cours, au-dela : une attente longue, dite telle quelle
+  ('placement.meme_journee_minutes', '360'::jsonb),      -- deux cours plus eloignes ne sont plus voisins
+  ('placement.autre_heure_ecart_minutes', '240'::jsonb)  -- jusqu'ou chercher une autre heure, avant ou apres
+ON CONFLICT (key) DO NOTHING;
+CREATE OR REPLACE FUNCTION app_private.app_config_placement_bornes()
+RETURNS trigger LANGUAGE plpgsql SET search_path = ''
+AS $$
+DECLARE v_min integer; v_max integer;
+BEGIN
+  SELECT b.mini, b.maxi INTO v_min, v_max FROM (VALUES ('placement.attente_longue_minutes', 5, 180), ('placement.meme_journee_minutes', 60, 720),
+    ('placement.autre_heure_ecart_minutes', 15, 720)) b(cle, mini, maxi) WHERE b.cle = NEW.key;
+  IF v_min IS NOT NULL AND NOT (pg_catalog.jsonb_typeof(NEW.value) = 'number' AND (NEW.value #>> '{}') ~ '^[0-9]{1,4}$' AND (NEW.value #>> '{}')::integer BETWEEN v_min AND v_max) THEN
+    RAISE EXCEPTION 'reglage du placement hors bornes : % (de % a %)', NEW.key, v_min, v_max USING ERRCODE = '22023';
+  END IF;
+  IF NEW.key = 'placement.avis_proposition' AND pg_catalog.jsonb_typeof(NEW.value) <> 'boolean' THEN
+    RAISE EXCEPTION 'reglage du placement : oui ou non attendu' USING ERRCODE = '22023';
+  END IF;
+  RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION app_private.app_config_placement_bornes() FROM PUBLIC;
+CREATE OR REPLACE TRIGGER app_config_placement_bornes BEFORE INSERT OR UPDATE OF key, value ON public.app_config
+  FOR EACH ROW WHEN (NEW.key LIKE 'placement.%') EXECUTE FUNCTION app_private.app_config_placement_bornes();
 
 CREATE TABLE IF NOT EXISTS private.propositions_placement (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

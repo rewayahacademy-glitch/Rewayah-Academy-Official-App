@@ -8075,8 +8075,8 @@ class Traductions$placer$fr {
 	/// fr: 'Voir son dossier'
 	String get voirDossier => 'Voir son dossier';
 
-	/// fr: 'Les élèves ne se lisent pas pour le moment.'
-	String get erreur => 'Les élèves ne se lisent pas pour le moment.';
+	/// fr: 'Les élèves ne se lisent pas pour le moment. Réessayez.'
+	String get erreur => 'Les élèves ne se lisent pas pour le moment. Réessayez.';
 
 	/// fr: 'Les élèves à placer'
 	String get sansDonnees => 'Les élèves à placer';
@@ -8090,6 +8090,7 @@ class Traductions$placer$fr {
 	late final Traductions$placer$raison$fr raison = Traductions$placer$raison$fr.internal(_root);
 	late final Traductions$placer$existante$fr existante = Traductions$placer$existante$fr.internal(_root);
 	late final Traductions$placer$fait$fr fait = Traductions$placer$fait$fr.internal(_root);
+	late final Traductions$placer$reglages$fr reglages = Traductions$placer$reglages$fr.internal(_root);
 	late final Traductions$placer$avis$fr avis = Traductions$placer$avis$fr.internal(_root);
 	late final Traductions$placer$famille$fr famille = Traductions$placer$famille$fr.internal(_root);
 }
@@ -39456,8 +39457,8 @@ class Traductions$placer$sansEnseignant$fr {
 	/// fr: 'Pas encore d'enseignant'
 	String get titre => 'Pas encore d\'enseignant';
 
-	/// fr: 'Une classe se crée, {prenom} dedans. Elle attend ici son enseignant.'
-	String phrase({required Object prenom}) => 'Une classe se crée, ${prenom} dedans. Elle attend ici son enseignant.';
+	/// fr: 'Ses heures sont gardées. {prenom} reste ici jusqu'à ce qu'un enseignant l'accepte.'
+	String phrase({required Object prenom}) => 'Ses heures sont gardées. ${prenom} reste ici jusqu\'à ce qu\'un enseignant l\'accepte.';
 
 	/// fr: 'Placer {prenom} sans enseignant'
 	String action({required Object prenom}) => 'Placer ${prenom} sans enseignant';
@@ -39764,14 +39765,23 @@ class Traductions$placer$existante$fr {
 
 	// Translations
 
-	/// fr: 'Ou une classe qui existe déjà'
-	String get titre => 'Ou une classe qui existe déjà';
+	/// fr: 'Avec d'autres élèves'
+	String get titre => 'Avec d\'autres élèves';
+
+	/// fr: 'Sa famille a choisi cette classe.'
+	String get choisie => 'Sa famille a choisi cette classe.';
 
 	/// fr: 'Mettre dans cette classe'
 	String get mettre => 'Mettre dans cette classe';
 
-	/// fr: 'Aucune classe ouverte ne lui convient pour l'instant.'
-	String get aucune => 'Aucune classe ouverte ne lui convient pour l\'instant.';
+	/// fr: 'Mettre avec {prenom}'
+	String mettreAvec({required Object prenom}) => 'Mettre avec ${prenom}';
+
+	/// fr: 'Avec {prenom}'
+	String avecEleve({required Object prenom}) => 'Avec ${prenom}';
+
+	/// fr: 'Voir les autres choix'
+	String get autres => 'Voir les autres choix';
 
 	/// fr: '(one) {1 place libre} (other) {{n} places libres}'
 	String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -39779,8 +39789,8 @@ class Traductions$placer$existante$fr {
 		other: '${n} places libres',
 	);
 
-	/// fr: 'Avec {nom}'
-	String avec({required Object nom}) => 'Avec ${nom}';
+	/// fr: '{nom} enseigne'
+	String avec({required Object nom}) => '${nom} enseigne';
 
 	/// fr: 'Sans enseignant pour l'instant'
 	String get sans => 'Sans enseignant pour l\'instant';
@@ -39803,8 +39813,11 @@ class Traductions$placer$fait$fr {
 	/// fr: '{prenom} est dans la classe {classe}.'
 	String misEnClasse({required Object prenom, required Object classe}) => '${prenom} est dans la classe ${classe}.';
 
-	/// fr: 'La classe {dePrenom} est créée. Elle attend son enseignant.'
-	String sansEnseignant({required Object dePrenom}) => 'La classe ${dePrenom} est créée. Elle attend son enseignant.';
+	/// fr: 'C'est fait. {prenom} attend son enseignant, ses heures sont gardées.'
+	String sansEnseignant({required Object prenom}) => 'C\'est fait. ${prenom} attend son enseignant, ses heures sont gardées.';
+
+	/// fr: '{prenom} est avec {avec}.'
+	String misAvec({required Object prenom, required Object avec}) => '${prenom} est avec ${avec}.';
 
 	/// fr: 'Placement annulé. {prenom} attend de nouveau.'
 	String annule({required Object prenom}) => 'Placement annulé. ${prenom} attend de nouveau.';
@@ -39820,6 +39833,45 @@ class Traductions$placer$fait$fr {
 
 	/// fr: 'Accord donné de vive voix'
 	String get motifPlacer => 'Accord donné de vive voix';
+}
+
+// Path: placer.reglages
+class Traductions$placer$reglages$fr {
+	Traductions$placer$reglages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classes et placement'
+	String get titre => 'Classes et placement';
+
+	/// fr: 'Prévenir l'enseignant'
+	String get avis => 'Prévenir l\'enseignant';
+
+	/// fr: 'Quand un élève lui est proposé, l'enseignant reçoit un avis dans sa cloche et sur son téléphone.'
+	String get avisAide => 'Quand un élève lui est proposé, l\'enseignant reçoit un avis dans sa cloche et sur son téléphone.';
+
+	/// fr: 'Attente longue entre deux cours'
+	String get longue => 'Attente longue entre deux cours';
+
+	/// fr: 'Au-delà, l'attente se dit en toutes lettres, et l'enseignant passe après les autres.'
+	String get longueAide => 'Au-delà, l\'attente se dit en toutes lettres, et l\'enseignant passe après les autres.';
+
+	/// fr: 'Cours de la même journée'
+	String get journee => 'Cours de la même journée';
+
+	/// fr: 'Deux cours plus éloignés que cela ne se suivent pas.'
+	String get journeeAide => 'Deux cours plus éloignés que cela ne se suivent pas.';
+
+	/// fr: 'Chercher une autre heure'
+	String get ecart => 'Chercher une autre heure';
+
+	/// fr: 'Quand l'heure demandée n'est pas libre : jusqu'où chercher, avant ou après.'
+	String get ecartAide => 'Quand l\'heure demandée n\'est pas libre : jusqu\'où chercher, avant ou après.';
+
+	/// fr: 'De {min} à {max} minutes.'
+	String bornes({required Object min, required Object max}) => 'De ${min} à ${max} minutes.';
 }
 
 // Path: placer.avis

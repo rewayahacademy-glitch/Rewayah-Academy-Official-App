@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/fraicheur/avis_ephemere.dart' show NatureAvis;
 import '../../core/gestion_eleves/reponse_geste.dart' show phraseDuCode;
 import '../../core/i18n/elision.dart';
@@ -28,6 +30,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
+import 'classes_existantes.dart';
 import 'composants_placer.dart';
 import 'gestes_placer.dart';
 import 'phrases_placer.dart';
@@ -138,6 +141,10 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
 
   @override
   Widget build(BuildContext context) => PageShell(
+    entete: const SousNavigationDuDomaine(
+      domaine: AdminDomaine.elevesFamilles,
+      chemin: RoutesGestionEleves.aPlacer,
+    ),
     titre: t.placer.titre,
     onRetour: () => retourBureau(context, repli: RoutesGestionEleves.eleves),
     child: Column(
@@ -206,7 +213,7 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
 
   static bool _proposable(EleveAPlacer e) =>
       e.proposition == null &&
-      e.candidat != null &&
+      (e.candidat != null || e.classeProposee != null) &&
       e.voeu.code == null &&
       e.empechement == null;
 
@@ -273,7 +280,26 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             _ouvrirBouton(e, t.placer.titreEleve(prenom: e.eleve.prenom)),
           ] else if (v.code == 'famille_reflechit')
             PhrasePlacer(t.placer.familleReflechit)
-          else if (c != null) ...<Widget>[
+          else if (e.classeProposee case final ClassePlacer g) ...<Widget>[
+            const FiletCarte(),
+            Ecart.vLg,
+            ClasseExistante(
+              classe: g,
+              fuseau: v.fuseauAcademie,
+              principale: premier,
+              enCours: enCours == 'classe-${e.eleve.id}-${g.id}',
+              onMettre: enCours == null
+                  ? () => unawaited(mettre(e.eleve, g))
+                  : null,
+            ),
+            Ecart.vXs,
+            ActionPrincipale(
+              key: ValueKey<String>('placer-autres-${e.eleve.id}'),
+              libelle: t.placer.existante.autres,
+              niveau: NiveauAction.tertiaire,
+              onPress: () => _ouvrir(e),
+            ),
+          ] else if (c != null) ...<Widget>[
             const FiletCarte(),
             Ecart.vLg,
             TetePersonne(

@@ -64,7 +64,7 @@ DO $cas$ DECLARE a uuid; t uuid; x record; r jsonb; k uuid := gen_random_uuid();
   -- Le paiement se demande comme a toute entree en classe, meme quand c'est l'enseignant qui accepte ; il n'a rien bloque.
   PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM factures_mensuelles WHERE profile_id = x.e AND statut = 'a_financer' AND total_mineur > 0)
     AND (SELECT count(*) = 1 FROM notifications WHERE destinataire = x.g AND evenement = 'paiement_relance'), '1 le premier paiement est demande');
-  PERFORM pg_temp.verifier((SELECT array_agg(evenement ORDER BY evenement) = ARRAY['classe_creee', 'enseignant_affecte'] FROM notifications WHERE destinataire = t), '1 l''enseignant recoit les avis d''une classe creee, rien de plus : '
+  PERFORM pg_temp.verifier((SELECT array_agg(evenement ORDER BY evenement) = ARRAY['classe_creee', 'enseignant_affecte'] FROM notifications WHERE destinataire = t AND ecartee_le IS NULL), '1 l''enseignant recoit les avis d''une classe creee, rien de plus : '
     || coalesce((SELECT string_agg(evenement, ',') FROM notifications WHERE destinataire = t), 'rien'));
   r := public.repondre_proposition_eleve(pg_temp.attente(x.e), true);
   PERFORM pg_temp.verifier(r ->> 'code' = 'introuvable', '1 plus rien en attente');
@@ -247,6 +247,13 @@ DO $cas$ DECLARE a uuid; t uuid; t2 uuid; h uuid; x record; y record; z record; 
   PERFORM pg_temp.verifier(jsonb_array_length(r -> 'classes') >= 1 AND (r -> 'classes' -> 0 ->> 'places')::integer = 4 AND r -> 'classes' -> 0 -> 'academie' -> 0 ->> 'minute' = '15'
     AND r -> 'classes' -> 0 -> 'enseignant' ->> 'prenom' = 'Salma', '8 une classe qui existe : ' || (r -> 'classes')::text);
   PERFORM pg_temp.photo(w.e); PERFORM pg_temp.verifier(jsonb_array_length(public.enseignants_pour_eleve(w.e) -> 'classes') >= 1, '8 sans heure dite aussi');
+  -- La classe que sa famille a choisie vient en premier, et le dit.
+  PERFORM pg_temp.verifier(NOT (r -> 'classes' -> 0 ->> 'choisie')::boolean, '8 rien de choisi');
+  UPDATE demandes_horaires_famille SET source = 'classe', groupe_souhaite_id = (r -> 'classes' -> 0 ->> 'id')::uuid WHERE id = x.d;
+  PERFORM pg_temp.verifier((public.enseignants_pour_eleve(x.e) -> 'classes' -> 0 ->> 'choisie')::boolean, '8 la classe choisie');
+  PERFORM pg_temp.verifier((SELECT l -> 'classe_proposee' ->> 'id' = r -> 'classes' -> 0 ->> 'id' AND jsonb_array_length(l -> 'classe_proposee' -> 'eleves') = 1
+    FROM jsonb_array_elements(public.eleves_a_placer(0, 30) -> 'eleves') l WHERE l -> 'eleve' ->> 'id' = x.e::text), '8 la liste dit d''abord la classe');
+  UPDATE demandes_horaires_famille SET source = 'personnalisee', groupe_souhaite_id = NULL WHERE id = x.d;
   -- 20 h 15 laisse une heure et demie ; 18 h 45 (ou 19 h) l'evite.
   r := public.enseignants_pour_eleve(x.e, pg_temp.cr(20, 15), 'Europe/Paris');
   SELECT l INTO q FROM jsonb_array_elements(r -> 'enseignants') l WHERE l ->> 'id' = t::text;
@@ -345,16 +352,18 @@ EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('9', SQLERRM); END $cas$;
 -- ===== 10
 DO $cas$ DECLARE a uuid; t uuid; x record; n integer; BEGIN
   a := pg_temp.admin(); SELECT * INTO x FROM pg_temp.famille(); t := pg_temp.ens_dispo('female');
-  PERFORM pg_temp.verifier((SELECT value = 'false'::jsonb FROM app_config WHERE key = 'placement.avis_proposition'), '10 eteint a l''installation');
-  PERFORM public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid());
-  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM notifications WHERE destinataire = t), '10 eteint : rien ne part');
-  PERFORM public.annuler_proposition_eleve(pg_temp.attente(x.e), NULL, gen_random_uuid());
-  PERFORM pg_temp.regler('placement.avis_proposition', 'true');
+  PERFORM pg_temp.verifier((SELECT value = 'true'::jsonb FROM app_config WHERE key = 'placement.avis_proposition'), '10 allume a l''installation');
   PERFORM public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid());
   SELECT count(*) INTO n FROM notifications WHERE destinataire = t AND evenement = 'eleve_propose' AND destination = '/enseignant/journee' AND ecartee_le IS NULL;
   PERFORM pg_temp.verifier(n = 1, '10 allume : un avis, ' || n);
   PERFORM public.annuler_proposition_eleve(pg_temp.attente(x.e), NULL, gen_random_uuid());
   PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM notifications WHERE destinataire = t AND ecartee_le IS NULL), '10 retiree : l''avis est ecarte');
+  PERFORM pg_temp.regler('placement.avis_proposition', 'false');
+  PERFORM public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid());
+  PERFORM pg_temp.verifier((SELECT count(*) = 1 FROM notifications WHERE destinataire = t), '10 eteint : rien ne part');
+  -- Les bornes des reglages : une valeur absurde est refusee, avec sa raison.
+  BEGIN PERFORM pg_temp.regler('placement.attente_longue_minutes', '9999'); RAISE EXCEPTION 'PASSE';
+  EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.verifier(SQLERRM LIKE 'reglage du placement hors bornes%', '10 les bornes : ' || SQLERRM); END;
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('10', SQLERRM); END $cas$;
 

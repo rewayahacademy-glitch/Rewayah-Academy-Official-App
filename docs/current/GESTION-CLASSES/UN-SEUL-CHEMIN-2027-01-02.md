@@ -14,6 +14,10 @@
 - Un élève à placer peut n'avoir aucune demande : la file le montre aussi.
 - « Nouvelle classe » est aujourd'hui le seul moyen d'ouvrir une classe d'un élève avec des places libres. Elle ne part qu'après la preuve du nouveau bouton en production.
 
+**Mise à jour du 02/01/2027, soir (lot B1)** : le nouveau chemin existe sur la branche `claude/placer-un-eleve` : « Élèves à placer », « Placer {prénom} », la carte de l'enseignant, l'attente et l'annonce de la famille. Fonctions : `proposer_eleve`, `placer_chez_enseignant`, `placer_sans_enseignant`, `repondre_proposition_eleve`, `annuler_proposition_eleve`, `annuler_placement_eleve` (`20261226402700` à `402720`, pas encore installées). Une classe ne se crée plus vide. Restent dans B1 : un seul « Retirer », une seule feuille de transfert, les visages de « Changer l'enseignant ». Captures : `docs/current/captures/E2E/PLACER-UN-ELEVE/`.
+
+Deviennent sans appel, à ajouter à A2 : `creer_classe_creneaux_admin`, `creer_cours_individuel`, `creer_classe_depuis_demandes`, `creer_cours_individuel_depuis_demande`, `accepter_et_placer`, `apercu_vitrine_eleve`, `placer_choix_classe`, `classes_conseillees`, `enseignants_conseilles`, `eleves_proposables_classe` (vérifier chaque nom dans la base d'abord).
+
 ## Une case par porte
 
 Cochée : fait. Le lot est entre parenthèses. « Garder » : nécessaire et distinct.
@@ -22,16 +26,16 @@ Cochée : fait. Le lot est entre parenthèses. « Garder » : nécessaire et dis
 - [x] (A1) Créer depuis un regroupement de demandes (C11 bis), sa liste par pages et sa fonction `regroupements-pages` : aucun écran ne les lisait.
 - [x] (A1) `ServiceGroupes.creer` (`creer_groupe`) et son repli : l'application crée par `creer_classe_creneaux_admin`.
 - [ ] (A2) `publier_groupe_depuis_offre` : aucune porte dans l'application, encore appelée par `creer_classe`.
-- [ ] (B1) « Nouvelle classe » (feuille de la page Classes), avec ou sans prix individuel.
-- [ ] (B1) « Créer la classe avec ces demandes ». À reprendre : plusieurs élèves à la même heure.
-- [ ] (B1) « Créer le cours individuel ». À reprendre : jamais plus cher que le prix montré à la famille.
+- [x] (B1, branche `claude/placer-un-eleve`) « Nouvelle classe » (feuille de la page Classes), avec ou sans prix individuel.
+- [x] (B1, branche `claude/placer-un-eleve`) « Créer la classe avec ces demandes ». À reprendre : plusieurs élèves à la même heure.
+- [x] (B1, branche `claude/placer-un-eleve`) « Créer le cours individuel ». À reprendre : jamais plus cher que le prix montré à la famille.
 
 ### Placer, déplacer, retirer
-- [ ] (B1) « Placer ici » du dossier et du volet de l'élève. À reprendre : une classe qui a déjà une place, avec ses raisons.
-- [ ] (B1) « Accepter et placer » d'une inscription. Accepter reste.
-- [ ] (B1) « Placer » un ou plusieurs acceptés.
-- [ ] (B1) « Placer dans la classe choisie » par la famille. À reprendre : la classe choisie d'abord, et la demande close.
-- [ ] (B1) « Ajouter un élève » depuis une classe.
+- [x] (B1, branche `claude/placer-un-eleve`) « Placer ici » du dossier et du volet de l'élève. À reprendre : une classe qui a déjà une place, avec ses raisons.
+- [x] (B1, branche `claude/placer-un-eleve`) « Accepter et placer » d'une inscription. Accepter reste.
+- [x] (B1, branche `claude/placer-un-eleve`) « Placer » un ou plusieurs acceptés.
+- [x] (B1, branche `claude/placer-un-eleve`) « Placer dans la classe choisie » par la famille. À reprendre : la classe choisie d'abord, et la demande close.
+- [x] (B1, branche `claude/placer-un-eleve`) « Ajouter un élève » depuis une classe.
 - [ ] (B1) « Retirer » depuis une classe (`retirer_eleve_groupe`) : un seul retrait, celui du dossier (`retirer_de_classe`).
 - [ ] (B1) « Envoyer les horaires ouverts » aux élèves à placer. À reprendre dans la file.
 - [ ] (B1) Transférer : garder le geste, réduire ses deux feuilles à une.
@@ -47,8 +51,8 @@ Cochée : fait. Le lot est entre parenthèses. « Garder » : nécessaire et dis
 - [x] (A1) Ancien matching (`demander`) et ancienne décision d'une demande (`decider_demande`, `demandes_en_attente`).
 - [x] (A1) File « choix de classe » (`choix_classe_vitrine`) : jamais affichée.
 - [x] (A1) Pilotage (`pilotage_admin_page`) : la vue « Par horaire » lit `lister_classes`.
-- [ ] (B1) « Demandes de créneaux » : les deux vues, le dossier d'un créneau, la page d'une demande, la prise en charge, l'invitation, l'aperçu de la vitrine.
-- [ ] (B1) « Proposer un autre créneau » : la feuille part, `contre_proposer` reste.
+- [x] (B1, branche `claude/placer-un-eleve`) « Demandes de créneaux » : les deux vues, le dossier d'un créneau, la page d'une demande, la prise en charge, l'invitation, l'aperçu de la vitrine.
+- [x] (B1, branche `claude/placer-un-eleve`) « Proposer un autre créneau » : la feuille part, `contre_proposer` reste.
 - [ ] (B2) « Créneaux vitrine », « Nouveau créneau », « Retirer », et le réglage du placement direct.
 - Garder : fermer une demande, réglages des classes (mixité, photo), horaires, genre, capacité et fermeture d'une classe, nouvelle date d'une séance, niveau pédagogique.
 

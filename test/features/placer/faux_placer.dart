@@ -65,6 +65,7 @@ Map<String, Object?> enseignant(
   'classes': classes,
   'minutes': minutes,
   'attente': attente,
+  'longue': (attente ?? 0) > 30,
   'avant': avant,
   'apres': apres,
   'finit_a': finit,
@@ -95,6 +96,7 @@ List<Map<String, Object?>> journees({int decalage = 0}) =>
       for (final int j in <int>[3, 5, 7])
         <String, Object?>{
           'jour': j,
+          'attente_longue': 30,
           'libre_jusqua': 1350 + decalage,
           'cours': <Object?>[
             cours(1200 + decalage, 1245 + decalage, 'Adam'),
@@ -124,7 +126,7 @@ Map<String, Object?> classeQuiAttend() => <String, Object?>{
 /// Ceux qui attendent : un libre, personne de libre, une proposition, sans
 /// heures, et une classe qui attend son enseignant.
 Map<String, Object?> listeAPlacer() => <String, Object?>{
-  'total': 5,
+  'total': 6,
   'suite': null,
   'eleves': <Object?>[
     <String, Object?>{
@@ -183,6 +185,39 @@ Map<String, Object?> listeAPlacer() => <String, Object?>{
       'proposition': null,
       'enseignant': enseignant('Idris', attente: 15, avant: 15, finit: 1080),
     },
+    <String, Object?>{
+      'eleve': <String, Object?>{
+        ...yacine(),
+        'id': 'sara',
+        'prenom': 'Sara',
+        'genre': 'female',
+      },
+      'voeu': voeu(<int>[5, 6, 7], 20, 0),
+      'proposition': null,
+      'classe_proposee': <String, Object?>{
+        'id': 'g3',
+        'libelle': 'Al-Asr',
+        'places': 3,
+        'conseillee': true,
+        'enseignant': null,
+        'eleves': <Object?>[
+          <String, Object?>{
+            ...yacine(),
+            'id': 'amina',
+            'prenom': 'Amina',
+            'genre': 'female',
+          },
+          <String, Object?>{
+            ...yacine(),
+            'id': 'khadija',
+            'prenom': 'Khadija',
+            'genre': 'female',
+          },
+        ],
+        'academie': heures(<int>[5, 6, 7], 22),
+      },
+      'enseignant': null,
+    },
   ],
 };
 
@@ -224,6 +259,12 @@ Map<String, Object?> choixEnseignant({
       'id': 'g1',
       'libelle': 'Zubayr',
       'places': 4,
+      'choisie': true,
+      'conseillee': true,
+      'reserves': <Object?>['NIVEAU_ELOIGNE'],
+      'eleves': <Object?>[
+        <String, Object?>{...yacine(), 'id': 'adam', 'prenom': 'Adam'},
+      ],
       'enseignant': enseignant('Idris'),
       'academie': heures(<int>[3, 5, 7], 21, 30),
     },

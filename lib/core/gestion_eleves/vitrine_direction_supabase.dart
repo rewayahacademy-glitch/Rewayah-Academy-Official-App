@@ -12,17 +12,6 @@ class VitrineDirectionSupabase implements PortVitrineDirection {
   final SupabaseClient _client;
 
   @override
-  Future<ReponseGeste> placer(
-    String demande, {
-    required String motif,
-    required String cle,
-  }) => appelerGeste(_client, 'placer_choix_classe', <String, Object?>{
-    'p_demande': demande,
-    'p_motif': motif,
-    'p_cle': cle,
-  });
-
-  @override
   Future<PageVitrineDirection> vitrineProfil(
     ProfilVitrine profil, {
     String? curseur,

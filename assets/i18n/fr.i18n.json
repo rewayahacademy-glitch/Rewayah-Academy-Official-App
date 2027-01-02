@@ -25008,7 +25008,7 @@
     "limite": "C'est le maximum du réglage « {reglage} ».",
     "sansEnseignant": {
       "titre": "Pas encore d'enseignant",
-      "phrase": "Une classe se crée, {prenom} dedans. Elle attend ici son enseignant.",
+      "phrase": "Ses heures sont gardées. {prenom} reste ici jusqu'à ce qu'un enseignant l'accepte.",
       "action": "Placer {prenom} sans enseignant"
     },
     "enseignants": "Ses enseignants possibles",
@@ -25019,7 +25019,7 @@
     "dejaPlace": "{prenom} a déjà une classe.",
     "nonAccepte": "Son inscription n'est pas encore acceptée.",
     "voirDossier": "Voir son dossier",
-    "erreur": "Les élèves ne se lisent pas pour le moment.",
+    "erreur": "Les élèves ne se lisent pas pour le moment. Réessayez.",
     "sansDonnees": "Les élèves à placer",
     "etat": {
       "libre": "{nom} est libre",
@@ -25118,26 +25118,42 @@
       "autre": "une autre raison"
     },
     "existante": {
-      "titre": "Ou une classe qui existe déjà",
+      "titre": "Avec d'autres élèves",
+      "choisie": "Sa famille a choisi cette classe.",
       "mettre": "Mettre dans cette classe",
-      "aucune": "Aucune classe ouverte ne lui convient pour l'instant.",
+      "mettreAvec": "Mettre avec {prenom}",
+      "avecEleve": "Avec {prenom}",
+      "autres": "Voir les autres choix",
       "places": {
         "one": "1 place libre",
         "other": "{n} places libres"
       },
-      "avec": "Avec {nom}",
+      "avec": "{nom} enseigne",
       "sans": "Sans enseignant pour l'instant"
     },
     "fait": {
       "propose": "C'est proposé. {nom} le lit sur son accueil.",
       "place": "{prenom} est dans la classe {deNom}.",
       "misEnClasse": "{prenom} est dans la classe {classe}.",
-      "sansEnseignant": "La classe {dePrenom} est créée. Elle attend son enseignant.",
+      "sansEnseignant": "C'est fait. {prenom} attend son enseignant, ses heures sont gardées.",
+      "misAvec": "{prenom} est avec {avec}.",
       "annule": "Placement annulé. {prenom} attend de nouveau.",
       "retire": "Proposition retirée.",
       "demande": "La question est posée à sa famille.",
       "motifAnnuler": "Annulé juste après le placement",
       "motifPlacer": "Accord donné de vive voix"
+    },
+    "reglages": {
+      "titre": "Classes et placement",
+      "avis": "Prévenir l'enseignant",
+      "avisAide": "Quand un élève lui est proposé, l'enseignant reçoit un avis dans sa cloche et sur son téléphone.",
+      "longue": "Attente longue entre deux cours",
+      "longueAide": "Au-delà, l'attente se dit en toutes lettres, et l'enseignant passe après les autres.",
+      "journee": "Cours de la même journée",
+      "journeeAide": "Deux cours plus éloignés que cela ne se suivent pas.",
+      "ecart": "Chercher une autre heure",
+      "ecartAide": "Quand l'heure demandée n'est pas libre : jusqu'où chercher, avant ou après.",
+      "bornes": "De {min} à {max} minutes."
     },
     "avis": {
       "nomme": "La direction vous propose {prenom} : lisez ses heures et répondez.",

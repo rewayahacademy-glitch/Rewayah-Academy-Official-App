@@ -14,6 +14,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/avatar_tile.dart' show AppAvatar;
 import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/rangee_filtres.dart';
 import '../foyer/photo_eleve.dart';
 import '../parcours_offres/libelles_vitrine.dart' show majuscule;
 import 'phrases_placer.dart';
@@ -71,7 +72,8 @@ class TetePersonne extends StatelessWidget {
   }
 }
 
-/// Une classe qui attend son enseignant : ses visages, puis ses prenoms.
+/// Une classe qui attend son enseignant : on parle de ses eleves. Un seul :
+/// son visage et son prenom ; plusieurs : les visages et le nom de la classe.
 class TeteClasse extends StatelessWidget {
   const TeteClasse({required this.classe, super.key, this.ligne});
 
@@ -79,11 +81,17 @@ class TeteClasse extends StatelessWidget {
   final String? ligne;
 
   @override
-  Widget build(BuildContext context) => TetePersonnes(
-    personnes: classe.eleves,
-    titre: t.placer.classeAttend(classe: classe.libelle),
-    ligne: ligne,
-  );
+  Widget build(BuildContext context) => classe.eleves.length == 1
+      ? TetePersonne(
+          personne: classe.eleves.single,
+          titre: t.placer.famille.attend(prenom: classe.eleves.single.prenom),
+          ligne: ligne,
+        )
+      : TetePersonnes(
+          personnes: classe.eleves,
+          titre: t.placer.classeAttend(classe: classe.libelle),
+          ligne: ligne,
+        );
 }
 
 /// Plusieurs visages, un titre, leurs prenoms.
@@ -301,7 +309,7 @@ class _EtatJournee extends State<JourneeAvecEleve> {
       if (i > 0) {
         final int trou = c.debut - jour.cours[i - 1].fin;
         if (trou > 0) {
-          lignes.add(_Entre(minutes: trou, long: trou > attenteLongue));
+          lignes.add(_Entre(minutes: trou, long: trou > jour.attenteLongue));
         }
       }
       lignes.add(_Cours(cours: c, siAccepte: widget.siAccepte));
@@ -311,10 +319,9 @@ class _EtatJournee extends State<JourneeAvecEleve> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (widget.jours.length > 1) ...<Widget>[
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
+          RangeeFiltres(
+            replier: false,
+            filtres: <Widget>[
               for (final (int i, JourJournee j) in widget.jours.indexed)
                 FilterPill(
                   key: ValueKey<String>('placer-jour-${j.jour}'),

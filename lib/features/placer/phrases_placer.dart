@@ -4,6 +4,7 @@ library;
 
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/offres/offre_horaire.dart' show NiveauDeclare;
 import '../../core/placer/modele_placer.dart';
@@ -73,7 +74,7 @@ String nomEtAge(PersonnePlacer p, {bool complet = false}) {
   final int? age = p.age;
   return p.adulte || age == null
       ? nom
-      : t.placer.prenomAge(prenom: nom, age: '$age');
+      : LibellesGroupe.insecable(t.placer.prenomAge(prenom: nom, age: '$age'));
 }
 
 /// Le niveau en mots, ou `null`.
@@ -82,6 +83,19 @@ String? niveauDe(PersonnePlacer p) =>
       null => null,
       final NiveauDeclare n => libelleNiveau(n),
     };
+
+/// Une classe se nomme par son eleve quand il est seul.
+String nomDeClasse(ClasseEnAttente c) =>
+    c.eleves.length == 1 ? c.eleves.single.prenom : c.libelle;
+
+/// Ce qui ne va pas tout a fait dans une classe, en mots ; un code sans texte
+/// ne se montre pas.
+List<String> reservesDe(ClassePlacer c) => <String>[
+  for (final String r in c.reserves)
+    if (texteParCode(t, 'ge.moteurs.raisons.${r.toLowerCase()}')
+        case final String mots)
+      mots,
+];
 
 /// La verite d'un enseignant a ces heures, en titre.
 String titreCandidat(CandidatPlacer c) {
@@ -112,7 +126,7 @@ String? voisinCandidat(CandidatPlacer c) {
   if (attente == null) {
     return f ? t.placer.femme.journeeVide : t.placer.homme.journeeVide;
   }
-  if (attente > attenteLongue) return phraseAttente(c);
+  if (c.longue) return phraseAttente(c);
   final int? avant = c.avant;
   final int? apres = c.apres;
   final int? finit = c.finitA;
@@ -128,9 +142,6 @@ String? voisinCandidat(CandidatPlacer c) {
       ? t.placer.femme.commence(heure: heureMinutes(commence))
       : t.placer.homme.commence(heure: heureMinutes(commence));
 }
-
-/// Au dela, l'attente entre deux cours se signale.
-const int attenteLongue = 30;
 
 /// « Elle attendrait 1 h 30 entre deux cours. »
 String phraseAttente(CandidatPlacer c) {
@@ -188,7 +199,7 @@ String chezEleve(PersonnePlacer p, String fuseau) => p.feminin
     : t.placer.homme.chezLui(ville: villeDuFuseauLibelle(fuseau));
 
 /// « 19 h, heure de Paris », dans une phrase.
-String heureEtVille(List<HeureCours> c, String fuseau) {
+String heureDansVille(List<HeureCours> c, String fuseau) {
   return '${memeHeure(c) ? heureDe(c.first) : joursEtHeures(c)}'
       '${t.vitrine.virgule}${villeDansPhrase(fuseau)}';
 }

@@ -1,8 +1,6 @@
-// VT-D : ce que la direction lit et fait sur la vitrine. Le placement dans la
-// classe choisie par la famille, « ce que la famille voit
-// » et l'interrupteur du placement direct. Le serveur decide de tout (la porte
-// du placement, la projection de la vitrine) ; l'ecran montre ce qu'il rend et
-// ne classe rien.
+// VT-D : ce que la direction lit et regle sur la vitrine : la vitrine d'un
+// profil de famille et l'interrupteur du placement direct. Le serveur decide de
+// tout ; l'ecran montre ce qu'il rend et ne classe rien.
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -153,15 +151,6 @@ class PageVitrineDirection {
 
 /// Ce que la direction lit et fait sur la vitrine.
 abstract interface class PortVitrineDirection {
-  /// Place l'eleve dans la classe que sa famille a choisie (un clic). Leve
-  /// [GesteRefuse] quand la porte du placement refuse, [CapaciteManquante]
-  /// sans la capacite.
-  Future<ReponseGeste> placer(
-    String demande, {
-    required String motif,
-    required String cle,
-  });
-
   /// La vitrine telle qu'une famille de [profil] la voit
   /// (`vitrine_profil_direction`), page par page.
   Future<PageVitrineDirection> vitrineProfil(
