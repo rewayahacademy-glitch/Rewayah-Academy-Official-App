@@ -19,7 +19,6 @@ import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
 import 'package:rewayah_academy/core/priere/service_priere.dart';
 import 'package:rewayah_academy/core/recrutement/port_signature_contrat.dart';
@@ -188,9 +187,6 @@ void main() {
                         groupeLibelle: 'An-Nour',
                       ),
                     ],
-                ),
-                serviceMatchingProvider.overrideWithValue(
-                  FauxServiceMatching(),
                 ),
                 serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
                 servicePriereProvider.overrideWithValue(FauxServicePriere()),

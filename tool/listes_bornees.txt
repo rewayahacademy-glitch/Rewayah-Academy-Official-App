@@ -26,7 +26,7 @@
 # Le serveur ne rend jamais plus de 1 000 lignes d'un coup, et ne le dit pas : « tout d'un coup » veut dire qu'au-delà, la fin
 # manque. Le plafond des dettes est passé de 9 à 36 le 25/12/2026, une seule fois, quand le contrôle a appris à voir les lectures
 # sans limite : ces listes existaient déjà.
-# plafond des dettes: 25
+# plafond des dettes: 24
 
 # À corriger : la liste grandit sans fin, ou se coupe sans le dire.
 lib/core/agent/questions_praxis.dart | 'p_limite': 100 | dette | Questions à Praxis (direction) : 100, le total rendu par le serveur n'est pas montré
@@ -46,7 +46,6 @@ lib/core/dossier/service_validation.dart | rpc('dossiers_a_valider') sans limite
 lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente') sans limite | dette | Dossiers en attente (direction) : tous d'un coup
 lib/core/dossier/service_validation.dart | rpc('dossiers_en_attente_references') sans limite | dette | Dossiers en attente (direction) : tous d'un coup
 lib/core/foyer/reprises_admin_supabase.dart | rpc('lister_reprises_admin') sans limite | dette | Reprises de famille à examiner (direction) : toutes d'un coup
-lib/core/offres/regroupements_c11bis_supabase.dart | rpc('regroupements_c11bis_admin') sans limite | dette | Demandes à regrouper (direction) : toutes d'un coup
 lib/core/offres/offres_admin_supabase.dart | .from('offres_horaires') sans limite | dette | Offres (direction) : toutes d'un coup, fermées comprises
 lib/core/priere/service_priere.dart | rpc('priere_enseignants_liste') sans limite | dette | Lieux de prière (direction) : tous les enseignants d'un coup
 lib/core/priere/service_priere.dart | rpc('priere_enseignants_vue') sans limite | dette | Lieux de prière (direction) : tous les enseignants d'un coup
@@ -81,7 +80,6 @@ lib/core/journal/service_journal.dart | 'p_limite': limite | lot | Vérification
 
 # Aucun écran ne la lit.
 lib/core/controle/service_controle.dart | .limit(plafondPlanningGlobal) | inerte | Lue par la démonstration seulement
-lib/core/admin/service_admin.dart | rpc('demandes_en_attente') sans limite | inerte | Lue par la démonstration seulement
 supabase:anomalies_qualite | sans LIMIT | inerte | Praxis et l'application d'avant ; l'écran lit qualite_page
 supabase:mes_rapports_en_attente | sans LIMIT | inerte | L'application d'avant ; l'écran lit enseignant_a_terminer_page
 supabase:paiements_foyer | LIMIT 200 | inerte | L'application d'avant ; l'écran lit paiements_foyer_page

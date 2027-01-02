@@ -114,12 +114,12 @@ void main() {
     testWidgets(
       'choisir dans la liste porte l\'identifiant jusqu\'au service',
       (WidgetTester tester) async {
-        final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
+        final FauxCreationClasse creation = FauxCreationClasse();
         await _ouvrirCreation(
           tester,
           surchargesFormL2(
             comptes: FauxComptesFormL2(comptesFormL2),
-            groupes: groupes,
+            creation: creation,
           ),
         );
 
@@ -143,27 +143,27 @@ void main() {
         // serveur le choisit ; le port recoit un nom vide.
         await _presser(tester, find.text(t.admin.groupes.creerEnvoyer));
 
-        expect(groupes.creesPour, <String>['t-yacine']);
-        expect(groupes.creations.single.libelle, '');
+        expect(creation.creations.single.teacherId, 't-yacine');
+        expect(creation.creations.single.libelle, '');
       },
     );
 
     testWidgets('presser sans choix dit ce qui manque, sans rien envoyer', (
       WidgetTester tester,
     ) async {
-      final FauxGroupesFormL2 groupes = FauxGroupesFormL2();
+      final FauxCreationClasse creation = FauxCreationClasse();
       await _ouvrirCreation(
         tester,
         surchargesFormL2(
           comptes: FauxComptesFormL2(comptesFormL2),
-          groupes: groupes,
+          creation: creation,
         ),
       );
       await _choisirGenre(tester);
       await _presser(tester, find.text(t.admin.groupes.creerEnvoyer));
 
       expect(find.text(t.admin.groupes.manqueEnseignant), findsOneWidget);
-      expect(groupes.creesPour, isEmpty);
+      expect(creation.creations, isEmpty);
     });
 
     testWidgets('la recherche filtre par nom, sans accent ni casse, puis par '

@@ -212,16 +212,6 @@ class VitrineDirectionFausse implements PortVitrineDirection {
   }
 
   @override
-  Future<FileChoixClasse> file({int decalage = 0, int taille = 50}) async {
-    if (erreurFile) throw StateError('file');
-    return FileChoixClasse.depuisJson(<String, Object?>{
-      'total': _lignes.length,
-      'lignes': _lignes,
-      'page': const <String, Object?>{'fin': true},
-    });
-  }
-
-  @override
   Future<ReponseGeste> placer(
     String demande, {
     required String motif,

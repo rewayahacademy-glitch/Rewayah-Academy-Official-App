@@ -13,7 +13,6 @@ import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/capacites/cours_individuel_supabase.dart';
 import 'package:rewayah_academy/core/capacites/port_cours_individuel.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
@@ -206,11 +205,13 @@ Future<void> _ouvrirCreation(
   await tester.pumpWidget(
     ProviderScope(
       overrides: <Override>[
-        ...surchargesFormL2(comptes: FauxComptesFormL2(comptesFormL2)),
+        ...surchargesFormL2(
+          comptes: FauxComptesFormL2(comptesFormL2),
+          creation: creation,
+        ),
         portEnseignantsClasseProvider.overrideWithValue(
           FauxEnseignantsClasse(const <EnseignantPropose>[]),
         ),
-        portCreationClasseProvider.overrideWithValue(creation),
         portCoursIndividuelProvider.overrideWithValue(cours),
         serviceReseauProvider.overrideWithValue(FauxServiceReseau()),
       ],
