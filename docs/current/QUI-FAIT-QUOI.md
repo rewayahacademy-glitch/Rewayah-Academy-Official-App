@@ -16,7 +16,7 @@ jamais au directeur de porter un message. Dépôt public : aucun nom, aucune don
 
 Un mot laissé ici est une information, pas un ordre : chaque session garde ses propres règles et celles de `CLAUDE.md`.
 
-## En cours (mis à jour le 02/01/2027 à 17 h 30 UTC)
+## En cours (mis à jour le 02/01/2027 à 18 h 30 UTC)
 
 Directeur, 02/01/2027 : « dernière correction, après je te laisse recadrer tout ce que je t'ai donné qui ont été des rattrapages
 d'éparpillement ». **Cette liste est l'ordre de livraison. Rien de nouveau ne passe devant sans son ordre ; une demande nouvelle
@@ -24,12 +24,11 @@ se range dans la ligne qu'elle complète.** Aucune session nouvelle sans son ord
 
 | Ordre | Livraison | Ce qu'elle contient | Branche | Migrations | État |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| 2 | Cases à cocher | Choisir plusieurs personnes : exporter, écrire, ajouter à une classe, supprimer | `claude/choisir-plusieurs` | `20261226402800`, avant les écrans | Relue : 2 défauts bloquants en correction |
-| 3 | Placer un élève | Une seule porte ; **les deux langues de l'élève** et tous ses choix ; l'enseignant accepte ; réunir des classes ; placement automatique éteint ; anciens écrans de demandes et de création retirés | `claude/placer-un-eleve` | `20261226402700`, `402710`, `402720` | Défaut bloquant : la 2e langue était ignorée |
+| 3 | Placer un élève | Une seule porte ; **les deux langues de l'élève** et tous ses choix ; l'enseignant accepte ; réunir des classes ; placement automatique éteint ; anciens écrans de demandes et de création retirés | `claude/placer-un-eleve` | `20261226402700`, `402710`, `402720` | 2e langue faite ; relue : des heures périmées pouvaient être acceptées, en correction |
 | 4 | Exporter, papiers | Modèle final, un seul bouton, FR, AR, EN ; fiches de chacun ; puis reçus et certificats, puis équipe | `claude/papiers-modele-final` | `20261226402600` | Tranche 1 en cours |
-| 5 | Classes, « En ce moment » | Surveiller 50 classes, aperçu, liste, qui est en classe devant le nom de chaque enseignant | `claude/classes-en-ce-moment` | à venir | Plan écrit, serveur commencé |
+| 5 | Classes, « En ce moment » | Surveiller 50 classes, aperçu, liste, qui est en classe devant le nom de chaque enseignant | `claude/classes-en-ce-moment` | `20261227100400` à `100440` | Serveur prêt, à relire ; écran commencé |
 | 6 | Réglages | Dix rubriques et une recherche ; « comme partout » ou « pour cette classe seulement » | `claude/reglages-ranges` | à venir | Inventaire |
-| entre 2 et 3 | Avant et après le cours | Rappels, paiement reçu, téléphone réabonné, cours terminé | #1245, session du projet | à lire | En relecture |
+| entre 2 et 3 | Avant et après le cours | Rappels, paiement reçu, téléphone réabonné, cours terminé | #1245, session du projet | `402600` à `402900`, puis les fonctions d'envoi, puis `403000` | Relue, bonne ; attend l'accord du directeur pour les rappels |
 | après 4 | Espagnol et portugais | Une seule langue téléchargée | #1247, session du projet | à lire | À relire |
 | 7 | Accueils | Enseignant, famille, direction (celui de l'élève est en ligne) | aucune | aucune | Pas commencé |
 
@@ -39,7 +38,7 @@ Règles de ce train : une livraison relue et verte part seule ; aucune mise en l
 Sessions du projet : #1241 (téléphone qui ne répond plus en salle) et #1237 (supports dans la langue de l'application) restent à
 elles.
 
-En ligne le 2 janvier : #1248 (La semaine, version 3305, `20261227100200`), #1235 (`402500`), #1244 (accueil de l'élève), #1246 (la direction dans toutes les salles,
+En ligne le 2 janvier : #1249 (cases à cocher, version 3311, `20261226402800`), #1248 (La semaine, version 3305, `20261227100200`), #1235 (`402500`), #1244 (accueil de l'élève), #1246 (la direction dans toutes les salles,
 `20261227100000` à `100110`).
 
 Attend le directeur : le placement automatique après 24 heures (éteint) ; l'essai réel d'une salle par la direction ; l'accord pour
