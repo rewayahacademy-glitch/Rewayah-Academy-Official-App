@@ -100,7 +100,7 @@ void main() {
     testWidgets('toujours cinq, dans l\'ordre, avec leurs mots', (
       WidgetTester tester,
     ) async {
-      await _avecSuivi(tester, suiviDeTest(delai: delaiDeTest()));
+      await _avecSuivi(tester, suiviToutEstPret());
       final f = t.suiviAttente.etapes;
       for (final String mot in <String>[
         f.recue,
@@ -128,55 +128,34 @@ void main() {
       expect(find.textContaining('%'), findsNothing);
     });
 
-    testWidgets('l\'etape 1 : demande recue ; la formation est en cours', (
+    testWidgets('tant que personne n\'est trouve : trois etapes, ce qui est '
+        'demande, rien a faire, aucun nom d\'enseignant', (
       WidgetTester tester,
     ) async {
-      await _avecSuivi(tester, suiviDeTest(delai: delaiDeTest()));
-      expect(
-        find.text(t.suiviAttente.dit.recueFait),
-        findsOneWidget,
-        reason: 'la demande est arrivee',
-      );
-      expect(
-        find.text(t.suiviAttente.dit.formationEnCours),
-        findsOneWidget,
-        reason: 'qui agit : l\'academie reunit les eleves',
-      );
-      expect(_cle('attente-en-cours-2'), findsOneWidget);
-      expect(_cle('attente-en-cours-3'), findsNothing);
-      // L'etape 1 porte sa date ; l'etape 2 n'en a pas, le serveur n'en connait pas.
-      expect(_cle('attente-date-1'), findsOneWidget);
-      expect(_cle('attente-date-2'), findsNothing);
-      expect(_cle('attente-depuis-2'), findsOneWidget);
-      expect(find.byKey(FriseAttente.cleEtape(5)), findsOneWidget);
-      expect(find.text(t.suiviAttente.dit.pretAVenir), findsOneWidget);
-    });
-
-    testWidgets(
-      'l\'etape 3 : classe confirmee, nommee, et l\'enseignant attendu',
-      (WidgetTester tester) async {
-        await _avecSuivi(
-          tester,
-          suiviDeTest(
-            etapes: etapesJusqua(2),
-            classe: 'Classe Al-Fatiha',
-            enseignant: enseignantVisible,
-          ),
-        );
-        expect(
-          find.text(
-            t.suiviAttente.dit.confirmeeFaitNom(classe: 'Classe Al-Fatiha'),
-          ),
-          findsOneWidget,
-        );
-        expect(_cle('attente-en-cours-4'), findsOneWidget);
-        expect(find.text(t.suiviAttente.dit.enseignantEnCours), findsOneWidget);
-        // Avant l'etape 4, aucun nom d'enseignant nulle part.
-        expect(_cle('attente-carte-enseignant'), findsNothing);
-        expect(find.textContaining('Camara'), findsNothing);
+      for (final SuiviAttente suivi in <SuiviAttente>[
+        suiviDeTest(delai: delaiDeTest()),
+        suiviDeTest(
+          etapes: etapesJusqua(2),
+          classe: 'Classe Al-Fatiha',
+          enseignant: enseignantVisible,
+        ),
+        suiviDeTest(
+          cas: CasAttente.enAttenteEnseignant,
+          etapes: etapesJusqua(2),
+          classe: 'Classe Al-Fatiha',
+        ),
+      ]) {
+        await _avecSuivi(tester, suivi);
+        final f = t.placer.famille;
+        expect(find.text(f.attend(prenom: 'Yusuf')), findsOneWidget);
+        expect(find.text(f.etapeRecue), findsOneWidget);
+        expect(find.text(f.etapeCherche), findsOneWidget);
+        expect(find.text(f.etapePremier), findsOneWidget);
+        expect(find.text(f.rien), findsOneWidget);
+        expect(find.byType(FriseAttente), findsNothing);
         expect(find.textContaining('Ibrahim'), findsNothing);
-      },
-    );
+      }
+    });
 
     testWidgets('l\'etape 5 : tout est pret, le premier cours dit', (
       WidgetTester tester,
@@ -276,20 +255,6 @@ void main() {
   });
 
   group('les cas hors du chemin droit (S3)', () {
-    testWidgets('la classe attend son enseignant : etat vrai', (
-      WidgetTester tester,
-    ) async {
-      await _avecSuivi(
-        tester,
-        suiviDeTest(
-          cas: CasAttente.enAttenteEnseignant,
-          etapes: etapesJusqua(2),
-          classe: 'Classe Al-Fatiha',
-        ),
-      );
-      expect(find.text(t.suiviAttente.dit.enseignantEnAttente), findsOneWidget);
-    });
-
     testWidgets('la liste d\'attente : les classes sont pleines', (
       WidgetTester tester,
     ) async {
@@ -639,7 +604,6 @@ void main() {
         'autre classe',
         'relance',
         'automatique',
-        'écrit',
       ]) {
         expect(texte, isNot(contains(promesse)));
       }
@@ -701,22 +665,18 @@ void main() {
   });
 
   group('le franchissement d\'une etape', () {
-    testWidgets('le marqueur change quand le serveur change l\'etat', (
+    testWidgets('l\'enseignant est connu : la page change avec le serveur', (
       WidgetTester tester,
     ) async {
       final PortSuiviAttenteFaux port = PortSuiviAttenteFaux(<SuiviAttente>[
         suiviDeTest(delai: delaiDeTest()),
       ]);
       await _ecran(tester, surcharges: _avec(port));
-      expect(_cle('attente-marqueur-3-aVenir'), findsOneWidget);
-      expect(_cle('attente-marqueur-3-fait'), findsNothing);
-      port.pousser(<SuiviAttente>[
-        suiviDeTest(etapes: etapesJusqua(2), classe: 'Classe Al-Fatiha'),
-      ]);
+      expect(_cle('placer-attendu'), findsOneWidget);
+      port.pousser(<SuiviAttente>[suiviToutEstPret()]);
       await laisser(tester);
+      expect(_cle('placer-attendu'), findsNothing);
       expect(_cle('attente-marqueur-3-fait'), findsOneWidget);
-      expect(_cle('attente-marqueur-2-fait'), findsOneWidget);
-      expect(_cle('attente-en-cours-4'), findsOneWidget);
     });
 
     testWidgets('sans passage du serveur, rien ne bouge', (
@@ -724,8 +684,8 @@ void main() {
     ) async {
       await _avecSuivi(tester, suiviDeTest(delai: delaiDeTest()));
       await tester.pump(const Duration(seconds: 30));
-      expect(_cle('attente-marqueur-2-enCours'), findsOneWidget);
-      expect(_cle('attente-marqueur-3-aVenir'), findsOneWidget);
+      expect(_cle('placer-etape-enCours'), findsOneWidget);
+      expect(_cle('placer-etape-aVenir'), findsOneWidget);
     });
   });
 
@@ -802,13 +762,13 @@ void main() {
       WidgetTester tester,
     ) async {
       final SemanticsHandle poignee = tester.ensureSemantics();
-      await _avecSuivi(tester, suiviDeTest(delai: delaiDeTest()));
+      await _avecSuivi(tester, suiviToutEstPret());
       // La ligne de l'etape est un seul nœud : rang, mot, etat, phrase.
       final Finder etape = find.descendant(
         of: find.byKey(FriseAttente.cleEtape(2)),
         matching: find.bySemanticsLabel(
           RegExp(
-            '^${RegExp.escape(t.suiviAttente.etapeSurTotal(n: 2, total: 5, etape: t.suiviAttente.etapes.formation))}, ${RegExp.escape(t.suiviAttente.etats.enCours)}',
+            '^${RegExp.escape(t.suiviAttente.etapeSurTotal(n: 2, total: 5, etape: t.suiviAttente.etapes.formation))}, ${RegExp.escape(t.suiviAttente.etats.fait)}',
           ),
         ),
       );

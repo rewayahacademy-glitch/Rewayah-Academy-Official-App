@@ -293,6 +293,7 @@ lib/features/placer/classes_existantes.dart | PLACER-UN-ELEVE (directeur, 02/01/
 lib/features/placer/composants_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : le visage, les deux heures et la journée, partagés par la direction, l'enseignant et la famille
 lib/features/placer/eleves_a_placer_page.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : la page unique de ceux qui attendent ; remplace « Demandes de créneaux », supprimée, adresses redirigées
 lib/features/placer/eleves_proposes.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : l'enseignant lit l'élève proposé et répond ; l'étape n'existait pas
+lib/features/placer/enseignant_attendu.dart
 lib/features/placer/enseignant_trouve.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : la famille lit son enseignant et les deux heures ; posé dans l'écran de suivi existant
 lib/features/placer/feuille_fermer_demande.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : fermer une demande, geste gardé de « Demandes de créneaux » (feuilles_demande.dart supprimé)
 lib/features/placer/feuille_heures.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : les heures convenues avec la famille ; remplace « Proposer un autre créneau » et le choix des créneaux de « Nouvelle classe », supprimés

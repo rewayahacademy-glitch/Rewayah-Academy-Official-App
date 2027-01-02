@@ -19,7 +19,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart'
@@ -41,7 +40,6 @@ import '../../support/garde_interface.dart';
 import '../../support/gestion_eleves/faux_classes.dart';
 import '../../support/harnais.dart';
 import '../../support/routes_classes_admin.dart';
-import '../support_form_l2.dart' show FauxCreationClasse;
 
 GroupeAdmin _g(
   String id,
@@ -161,7 +159,6 @@ Future<void> _monter(
       routes: routesClassesAdmin(),
       surcharges: <Override>[
         serviceGroupesProvider.overrideWithValue(service ?? _Groupes()),
-        portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
         // CL-E2 : la liste lit `lister_classes` ; le faux serveur tient la
         // meme liste que le faux service des groupes.
         portClassesDepuisGroupes(),

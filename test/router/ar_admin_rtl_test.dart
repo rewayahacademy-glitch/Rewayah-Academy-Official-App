@@ -21,8 +21,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
-    show nombreDemandesCreneauxATraiterProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
@@ -194,7 +192,6 @@ void main() {
           (Ref _) async =>
               const CapacitesDirection(codes: <String>{'classes.voir'}),
         ),
-        nombreDemandesCreneauxATraiterProvider.overrideWith((Ref _) async => 2),
         // « Élèves à placer » lit les compteurs de la page Élèves.
         compteursGestionProvider.overrideWith(
           (Ref _) async => const CompteursGestion(

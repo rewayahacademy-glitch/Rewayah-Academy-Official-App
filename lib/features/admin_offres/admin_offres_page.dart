@@ -30,8 +30,7 @@ import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/service_programme.dart' show tranchesProgramme;
 import '../../core/admin/sous_navigation_du_domaine.dart';
-import '../../core/gestion_eleves/port_vitrine_direction.dart'
-    hide CarteVitrine;
+import '../../core/gestion_eleves/port_vitrine_direction.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/icons/app_icons.dart';

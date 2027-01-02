@@ -1,6 +1,8 @@
 // Le port du placement, en memoire : les reponses ont la forme exacte du
 // serveur (`20261226402710`), des prenoms inventes.
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
+import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/placer/modele_placer.dart';
 import 'package:rewayah_academy/core/placer/port_placer.dart';
 
@@ -109,6 +111,131 @@ final Map<String, Object?> salimEnseigne = enseignant(
   finit: 1290,
 );
 
+/// Une classe creee sans enseignant, deux eleves dedans.
+Map<String, Object?> classeQuiAttend() => <String, Object?>{
+  'id': 'g7',
+  'libelle': 'Al-Fajr',
+  'eleves': <Object?>[
+    <String, Object?>{...yacine(), 'id': 'adam', 'prenom': 'Adam'},
+    <String, Object?>{...yacine(), 'id': 'ilyes', 'prenom': 'Ilyes'},
+  ],
+};
+
+/// Ceux qui attendent : un libre, personne de libre, une proposition, sans
+/// heures, et une classe qui attend son enseignant.
+Map<String, Object?> listeAPlacer() => <String, Object?>{
+  'total': 5,
+  'suite': null,
+  'eleves': <Object?>[
+    <String, Object?>{
+      'eleve': yacine(),
+      'voeu': voeu(<int>[3, 5, 7], 19, 45),
+      'proposition': null,
+      'enseignant': salimEnseigne,
+    },
+    <String, Object?>{
+      'eleve': <String, Object?>{
+        ...yacine(),
+        'id': 'ines',
+        'prenom': 'Inès',
+        'genre': 'female',
+        'age': 10,
+      },
+      'voeu': voeu(<int>[1, 3, 6], 17, 0),
+      'proposition': null,
+      'enseignant': null,
+    },
+    <String, Object?>{
+      'eleve': <String, Object?>{
+        ...yacine(),
+        'id': 'bilal',
+        'prenom': 'Bilal',
+        'age': 12,
+      },
+      'voeu': voeu(<int>[2, 4, 6], 18, 30),
+      'proposition': <String, Object?>{
+        'id': 'p1',
+        'enseignant': enseignant('Omar'),
+        'voeu': voeu(<int>[2, 4, 6], 18, 30),
+        'perimee': false,
+      },
+      'enseignant': null,
+    },
+    <String, Object?>{
+      'eleve': <String, Object?>{
+        ...yacine(),
+        'id': 'zayd',
+        'prenom': 'Zayd',
+        'adulte': true,
+      },
+      'voeu': <String, Object?>{
+        ...voeu(<int>[1], 18, 0, code: 'creneau_manquant'),
+        'creneaux': null,
+        'academie': null,
+      },
+      'proposition': null,
+      'enseignant': null,
+    },
+    <String, Object?>{
+      'eleve': <String, Object?>{...yacine(), 'id': 'adam', 'prenom': 'Adam'},
+      'voeu': voeu(<int>[2, 4], 16, 0),
+      'classe': classeQuiAttend(),
+      'proposition': null,
+      'enseignant': enseignant('Idris', attente: 15, avant: 15, finit: 1080),
+    },
+  ],
+};
+
+/// Un eleve et ses enseignants possibles.
+Map<String, Object?> choixEnseignant({
+  Map<String, Object?>? proposition,
+  Map<String, Object?>? classe,
+  String? empechement,
+}) => <String, Object?>{
+  'code': null,
+  'eleve': yacine(),
+  'voeu': voeu(<int>[3, 5, 7], 20, 15),
+  'proposition': proposition,
+  'classe': classe,
+  'empechement': empechement,
+  'total': 4,
+  'enseignants': proposition != null
+      ? const <Object?>[]
+      : <Object?>[
+          enseignant('Idris', attente: 15, avant: 15, finit: 1320),
+          enseignant(
+            'Salim',
+            attente: 90,
+            avant: 90,
+            finit: 1245,
+            autre: heures(<int>[3, 5, 7], 19),
+            autreAcademie: heures(<int>[3, 5, 7], 21),
+          ),
+          enseignant(
+            'Omar',
+            classes: 0,
+            minutes: 0,
+            refus: <String, Object?>{'raison': 'autre', 'mot': 'Je voyage.'},
+          ),
+          enseignant('Hamza', etat: 'classes_pleines', classes: 3),
+        ],
+  'classes': <Object?>[
+    <String, Object?>{
+      'id': 'g1',
+      'libelle': 'Zubayr',
+      'places': 4,
+      'enseignant': enseignant('Idris'),
+      'academie': heures(<int>[3, 5, 7], 21, 30),
+    },
+  ],
+};
+
+/// Le placement sur un faux serveur, sans photo.
+List<Override> surchargesPlacer(FauxPlacer port) => <Override>[
+  portPlacerProvider.overrideWithValue(port),
+  photoPersonneProvider.overrideWith((_, _) async => null),
+];
+
 class FauxPlacer implements PortPlacer {
   FauxPlacer({
     this.liste = const <String, Object?>{'total': 0, 'eleves': <Object?>[]},
@@ -148,13 +275,38 @@ class FauxPlacer implements PortPlacer {
       ? 'demande'
       : c.map((HeureCours h) => '${h.jour}:${h.heure}:${h.minute}').join(',');
 
+  /// Les lots d'enseignants cherches, dans l'ordre.
+  final List<int> lots = <int>[];
+
+  /// Vrai : la recherche des enseignants echoue, la liste reste.
+  bool rechercheEnPanne = false;
+
   @override
-  Future<PageAPlacer> elevesAPlacer({int depuis = 0}) async {
+  Future<PageAPlacer> elevesAPlacer({
+    int depuis = 0,
+    int taille = 12,
+    bool enseignants = true,
+  }) async {
     if (echec case final Exception e) {
       echec = null;
       throw e;
     }
-    return PageAPlacer.depuisJson(liste);
+    if (enseignants) {
+      lots.add(depuis);
+      if (rechercheEnPanne) throw Exception('recherche');
+    }
+    return PageAPlacer.depuisJson(<String, Object?>{
+      ...liste,
+      'cherche': enseignants,
+      'eleves': <Object?>[
+        for (final Object? e
+            in (liste['eleves']! as List<Object?>).skip(depuis).take(taille))
+          <String, Object?>{
+            ...e! as Map<String, Object?>,
+            if (!enseignants) 'enseignant': null,
+          },
+      ],
+    });
   }
 
   @override
@@ -207,6 +359,14 @@ class FauxPlacer implements PortPlacer {
     List<HeureCours>? creneaux,
     String? fuseau,
   }) => _geste('placer $eleve $enseignant ${_h(creneaux)}', cle);
+
+  @override
+  Future<ReponseGeste> placerSansEnseignant(
+    String eleve, {
+    required String cle,
+    List<HeureCours>? creneaux,
+    String? fuseau,
+  }) => _geste('sans enseignant $eleve ${_h(creneaux)}', cle);
 
   @override
   Future<ReponseGeste> retirerProposition(String id, {required String cle}) =>

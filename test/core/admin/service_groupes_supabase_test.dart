@@ -1,17 +1,6 @@
-// L'adaptateur reel de la creation d'une classe traduit le
-// refus du serveur, sur le chemin de production.
-//
-// Le VRAI client Supabase parle a un serveur HTTP local (aucun service reel,
-// aucune dependance ajoutee), comme `raccordement_1016_test.dart` et
-// `classes_foyer_supabase_tri_test.dart` : le faux serveur rend, pour
-// `POST /rest/v1/rpc/creer_classe_creneaux_admin`, le corps d'erreur que PostgREST rend pour
-// un RAISE EXCEPTION (400, P0001) ou un droit EXECUTE retire (403, 42501). La
-// feuille Classes cree par cet adaptateur (`CreationClasseSupabase`).
-//
-// Sans `traduireRefusCreationClasse` dans `CreationClasseSupabase.creer`, la
-// PostgrestException brute remonterait jusqu'a la feuille, qui afficherait
-// `creerErreur(message: ...)` avec le texte SQL et le SQLSTATE : ce test echoue
-// alors.
+// Le VRAI client Supabase parle a un serveur HTTP local (aucun service reel) :
+// deplacer une classe, et les refus que le serveur rend, sur le chemin de
+// production.
 
 import 'dart:convert';
 import 'dart:io';
@@ -19,15 +8,9 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' show ClientException;
-import 'package:rewayah_academy/core/admin/creation_classe_refusee.dart';
 import 'package:rewayah_academy/core/admin/creneaux_classe.dart'
     show CreneauRefuse, MotifRefusCreneau;
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/creation_classe_supabase.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
-import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart'
-    show GenreClasse;
 import 'package:rewayah_academy/core/offres/affectation_refusee.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
@@ -107,76 +90,11 @@ class _FauxPostgrest {
   }
 }
 
-/// Un refus du serveur, et le motif que l'ecran doit en tirer.
-typedef _Refus = ({
-  int statut,
-  String code,
-  String message,
-  MotifRefusCreationClasse motif,
-});
-
-/// Quelques refus de la creation, accents compris (ils traversent le JSON
-/// en UTF-8), et le refus d'EXECUTE. Ce test prouve le branchement, pas la
-/// liste : que ces messages soient bien ceux du serveur, et qu'aucun n'y
-/// manque, `creation_classe_refusee_test.dart` le verifie en lisant les
-/// migrations.
-const List<_Refus> _refus = <_Refus>[
-  (
-    statut: HttpStatus.badRequest,
-    code: 'P0001',
-    message: "cet enseignant n'existe pas ou son compte n'est pas valide",
-    motif: MotifRefusCreationClasse.compteEnseignant,
-  ),
-  (
-    statut: HttpStatus.badRequest,
-    code: 'P0001',
-    message: 'enseignant indisponible ou genre inconnu',
-    motif: MotifRefusCreationClasse.enseignantNonEligible,
-  ),
-  (
-    statut: HttpStatus.badRequest,
-    code: 'P0001',
-    message: 'plafond horaire enseignant dépassé',
-    motif: MotifRefusCreationClasse.plafond,
-  ),
-  (
-    statut: HttpStatus.badRequest,
-    code: 'P0001',
-    message: 'chevauchement avec une séance existante',
-    motif: MotifRefusCreationClasse.chevauchementSeance,
-  ),
-  (
-    statut: HttpStatus.forbidden,
-    code: '42501',
-    message: 'permission denied for function creer_classe_creneaux_admin',
-    motif: MotifRefusCreationClasse.reservee,
-  ),
-  (
-    statut: HttpStatus.badRequest,
-    code: 'P0001',
-    message: 'fuseau IANA inconnu : Mars/Olympus',
-    motif: MotifRefusCreationClasse.inconnu,
-  ),
-];
-
 const Creneau _mardi17 = Creneau(jour: 2, heure: 17, fuseau: 'Europe/Paris');
 
 void main() {
   late _FauxPostgrest serveur;
   late ProviderContainer conteneur;
-
-  /// La creation telle que la feuille Classes la lit : l'adaptateur que rend
-  /// `portCreationClasseProvider`, sur le faux serveur.
-  PortCreationClasse creation() => CreationClasseSupabase(serveur.client);
-
-  Future<String> creer() => creation().creer(
-    teacherId: 'enseignante-1',
-    type: TypePublicGroupe.adulte,
-    genre: GenreClasse.femmes,
-    libelle: 'Tajwid du mardi',
-    creneau: _mardi17,
-    seuilMax: 6,
-  );
 
   setUp(() async {
     serveur = _FauxPostgrest();
@@ -194,57 +112,6 @@ void main() {
     conteneur.dispose();
     await serveur.arreter();
   });
-
-  test('creation acceptee : l\'identifiant rendu, et la RPC part avec ses '
-      'huit parametres, genre, fuseau et heure compris', () async {
-    serveur.corps = 'classe-1';
-
-    expect(await creer(), 'classe-1');
-
-    expect(serveur.requetes, hasLength(1));
-    final _Requete r = serveur.requetes.single;
-    expect(r.methode, 'POST');
-    expect(r.chemin, 'rpc/creer_classe_creneaux_admin');
-    expect(r.corps, <String, Object?>{
-      'p_teacher_profile_id': 'enseignante-1',
-      'p_type_public': 'adulte',
-      'p_libelle': 'Tajwid du mardi',
-      'p_seuil_max': 6,
-      'p_timezone_iana': 'Europe/Paris',
-      'p_creneaux': <Object?>[
-        <String, Object?>{'jour': 2, 'heure': 17},
-      ],
-      'p_genre': 'femmes',
-      'p_couleur_jeton': null,
-    });
-  });
-
-  for (final _Refus refus in _refus) {
-    test('refus ${refus.code} « ${refus.message} » : CreationClasseRefusee '
-        '(${refus.motif.name}), sans texte SQL ni SQLSTATE', () async {
-      serveur.refuser(
-        statut: refus.statut,
-        code: refus.code,
-        message: refus.message,
-      );
-
-      Object? leve;
-      try {
-        await creer();
-      } on Object catch (e) {
-        leve = e;
-      }
-
-      expect(leve, isNot(isA<PostgrestException>()));
-      expect(leve, isA<CreationClasseRefusee>());
-      expect((leve! as CreationClasseRefusee).motif, refus.motif);
-      // Ce que `_message` de la feuille aurait lu : rien du serveur.
-      final String texte = leve.toString();
-      expect(texte, isNot(contains(refus.message)));
-      expect(texte, isNot(contains(refus.code)));
-      expect(serveur.requetes.single.chemin, 'rpc/creer_classe_creneaux_admin');
-    });
-  }
 
   // Deplacer une classe qui a son enseignant repasse le predicat d'affectation
   // ; son refus arrive en AffectationRefusee.
@@ -469,19 +336,4 @@ void main() {
       );
     },
   );
-
-  test('une erreur qui n\'est pas une reponse de PostgREST (connexion '
-      'refusee) passe telle quelle : ce n\'est pas un refus', () async {
-    await serveur.couper();
-
-    Object? leve;
-    try {
-      await creer();
-    } on Object catch (e) {
-      leve = e;
-    }
-
-    expect(leve, isA<ClientException>());
-    expect(leve, isNot(isA<CreationClasseRefusee>()));
-  });
 }

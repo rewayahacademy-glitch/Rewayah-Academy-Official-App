@@ -42,6 +42,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
+import '../placer/enseignant_attendu.dart';
 import '../placer/enseignant_trouve.dart';
 import '../suivi_demandes/autre_creneau_propose.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart'
@@ -266,7 +267,27 @@ class _Suivi extends StatelessWidget {
     final CarteEnseignantAttente? enseignant = suivi.enseignant;
     final CreneauDemande? creneau = suivi.creneau;
     final String Function(String)? choisirPour = chemins.choisirPour;
+    final bool cherche =
+        !suivi.close &&
+        !chemins.espaceEnfant &&
+        enseignant == null &&
+        (suivi.cas == CasAttente.chemin ||
+            suivi.cas == CasAttente.enAttenteEnseignant);
 
+    if (cherche && creneau != null) {
+      return Column(
+        key: ValueKey<String>('attente-contenu-${suivi.demandeId}'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          AutreCreneauPropose(demandeId: suivi.demandeId),
+          AutreCreneauRepondu(demandeId: suivi.demandeId),
+          EnseignantAttendu(suivi: suivi, creneau: creneau),
+          Ecart.vLg,
+          const LienNosEnseignants(),
+        ],
+      );
+    }
     return Column(
       key: ValueKey<String>('attente-contenu-${suivi.demandeId}'),
       crossAxisAlignment: CrossAxisAlignment.stretch,

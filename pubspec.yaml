@@ -86,6 +86,10 @@ dev_dependencies:
   riverpod_generator: ^4.0.7
   slang_build_runner: ^4.19.0
 
+  fake_async: any
+  flutter_image_compress_common: any
+  flutter_image_compress_platform_interface: any
+  webrtc_interface: any
 flutter:
   # Les glyphes Material servent uniquement au chrome interne du framework :
   # fleche de retour d'AppBar, affordances de TextField. L'iconographie DE

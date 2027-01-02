@@ -26,7 +26,6 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/features/admin_eleves/volet_eleve.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/corrections_eleve_dossier.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/feuille_confirmation.dart';
-import 'package:rewayah_academy/features/admin_personnes/dossier/section_placement_dossier.dart';
 import 'package:rewayah_academy/features/notifications/contenu_notification.dart'
     show texteFamilleManques;
 
@@ -132,7 +131,11 @@ Future<void> _monterVolet(
       ),
     ),
   ),
-  autres: <String>['/admin/eleves/:eleveId', '/admin/familles/:foyerId'],
+  autres: <String>[
+    '/admin/eleves/:eleveId',
+    '/admin/eleves/:eleveId/placer',
+    '/admin/familles/:foyerId',
+  ],
   surcharges: <Override>[
     capacitesDirectionProvider.overrideWith(
       (Ref _) => (capacites ?? FauxCapacites.toutes()).lire(),
@@ -275,7 +278,7 @@ void main() {
         'dossier', (tester) async {
       await _monterVolet(tester);
       await _toucher(tester, find.byKey(VoletEleve.cleGeste('classe')));
-      expect(find.byKey(PanneauPlacement.cle), findsOneWidget);
+      expect(find.text('temoin:/admin/eleves/:eleveId/placer'), findsOneWidget);
       expect(find.text(_dossier), findsNothing);
     });
 

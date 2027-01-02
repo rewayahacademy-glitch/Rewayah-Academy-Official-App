@@ -26,7 +26,6 @@ import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/capacites/port_accents_profils.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/capacites/port_classes_foyer.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_finance_direction.dart';
 import 'package:rewayah_academy/core/capacites/port_paiements_foyer.dart';
@@ -432,7 +431,6 @@ List<Override> surchargesDemoAdmin({
     portEnseignantsClasseProvider.overrideWithValue(
       EnseignantsClasseDemo(creees),
     ),
-    portCreationClasseProvider.overrideWithValue(CreationClasseDemo(creees)),
     // Les invitations d'enseignants (admin et verification du code par le
     // candidat) et les statuts de signature des dossiers.
     ...surchargesInvitationsDemo(),

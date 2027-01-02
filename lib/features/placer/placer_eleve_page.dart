@@ -496,7 +496,8 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                   : null,
             ),
           ],
-          if (autre.isNotEmpty) ...<Widget>[
+          // Les heures d'une classe qui existe ne se changent pas ici.
+          if (autre.isNotEmpty && c.classe == null) ...<Widget>[
             Ecart.vLg,
             PhrasePlacer(_phraseAutre(x)),
             Ecart.vSm,

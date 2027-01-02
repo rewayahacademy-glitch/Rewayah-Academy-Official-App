@@ -8,38 +8,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../admin/service_groupes.dart' show TypePublicGroupe;
 import '../finance/montant.dart';
 import 'capacite_indisponible.dart';
 import 'cours_individuel_supabase.dart';
-
-/// Les valeurs de depart d'un nouveau cours individuel.
-@immutable
-class DepartCoursIndividuel {
-  /// Cree les valeurs.
-  const DepartCoursIndividuel({
-    required this.prix,
-    required this.dureeMinutes,
-    required this.seancesParSemaine,
-    this.prixAdulte,
-  });
-
-  /// Le prix par mois d'un enfant, hors taxes.
-  final Montant prix;
-
-  /// Celui d'un adulte ; nul sur un serveur qui n'a qu'un prix.
-  final Montant? prixAdulte;
-
-  /// Le prix de depart selon le public du cours.
-  Montant prixPour(TypePublicGroupe type) =>
-      type == TypePublicGroupe.adulte ? prixAdulte ?? prix : prix;
-
-  /// La duree d'une seance.
-  final int dureeMinutes;
-
-  /// Le nombre de seances par semaine.
-  final int seancesParSemaine;
-}
 
 /// Un cours individuel tel que le serveur le tient.
 @immutable
@@ -87,16 +58,11 @@ class PrixCoursRefuse implements Exception {
 
 /// Les cours individuels, geres par la direction.
 abstract interface class PortCoursIndividuel {
-  /// Les valeurs de depart ; [CapaciteIndisponible] sur un serveur qui ne
-  /// connait pas encore les cours individuels.
-  Future<DepartCoursIndividuel> depart();
-
   /// Le cours, ou nul quand la classe est une classe de groupe.
   Future<CoursIndividuel?> lire(String classeId);
 
   /// Fixe le prix d'un cours et rend le cours tel qu'il est ecrit.
   Future<CoursIndividuel> fixerPrix(String classeId, Montant prix);
-
 }
 
 class _CoursIndividuelIndisponible implements PortCoursIndividuel {
@@ -105,15 +71,11 @@ class _CoursIndividuelIndisponible implements PortCoursIndividuel {
   Never _refuser() => throw const CapaciteIndisponible(dependanceIndividuel);
 
   @override
-  Future<DepartCoursIndividuel> depart() async => _refuser();
-
-  @override
   Future<CoursIndividuel?> lire(String classeId) async => _refuser();
 
   @override
   Future<CoursIndividuel> fixerPrix(String classeId, Montant prix) async =>
       _refuser();
-
 }
 
 /// Les cours individuels de l'application.
@@ -123,18 +85,6 @@ final Provider<PortCoursIndividuel> portCoursIndividuelProvider =
         return CoursIndividuelSupabase(Supabase.instance.client);
       } on Object {
         return const _CoursIndividuelIndisponible();
-      }
-    });
-
-/// Les valeurs de depart ; nulles quand le cours individuel ne se propose pas
-/// (serveur d'avant la migration, lecture en echec) : le formulaire reste
-/// celui d'une classe de groupe.
-final departCoursIndividuelProvider =
-    FutureProvider.autoDispose<DepartCoursIndividuel?>((Ref ref) async {
-      try {
-        return await ref.watch(portCoursIndividuelProvider).depart();
-      } on Object {
-        return null;
       }
     });
 

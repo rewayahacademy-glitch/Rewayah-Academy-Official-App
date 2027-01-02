@@ -12,180 +12,6 @@ import '../offres/vitrine.dart' as vitrine;
 import 'reponse_geste.dart';
 import 'vitrine_direction_supabase.dart';
 
-/// Un creneau d'une carte, chez l'eleve.
-@immutable
-class CreneauCarte {
-  /// Cree le creneau.
-  const CreneauCarte({
-    required this.jour,
-    required this.heure,
-    required this.minute,
-    required this.duree,
-    this.variable = false,
-  });
-
-  /// Le jour ISO (1 = lundi).
-  final int jour;
-
-  /// L'heure chez l'eleve.
-  final int heure;
-
-  /// Les minutes.
-  final int minute;
-
-  /// La duree en minutes.
-  final int duree;
-
-  /// L'heure change selon la saison.
-  final bool variable;
-}
-
-/// Une carte de la vitrine, telle que la famille la voit.
-@immutable
-class CarteVitrine {
-  /// Cree la carte.
-  const CarteVitrine({
-    required this.jeton,
-    required this.etat,
-    required this.conseillee,
-    required this.creneaux,
-    this.langue,
-    this.cote,
-    this.titrePublic,
-    this.raisons = const <String>[],
-  });
-
-  /// Lit une carte de la projection (liste blanche de cles).
-  factory CarteVitrine.depuisJson(Map<String, Object?> j) {
-    final Object? enseignant = j['enseignant'];
-    final Object? creneaux = j['creneaux'];
-    final Object? raisons = j['raisons'];
-    return CarteVitrine(
-      jeton: j['carte'] as String? ?? '',
-      etat: j['etat'] as String? ?? '',
-      conseillee: j['conseillee'] == true,
-      langue: j['langue'] as String?,
-      cote: j['cote'] as String?,
-      titrePublic: enseignant is Map
-          ? enseignant['titre_public'] as String?
-          : null,
-      creneaux: <CreneauCarte>[
-        if (creneaux is List<dynamic>)
-          for (final Object? c in creneaux)
-            if (c is Map)
-              CreneauCarte(
-                jour: (c['jour'] as num?)?.toInt() ?? 0,
-                heure: (c['heure'] as num?)?.toInt() ?? 0,
-                minute: (c['minute'] as num?)?.toInt() ?? 0,
-                duree: (c['duree'] as num?)?.toInt() ?? 0,
-                variable: c['varie_selon_saison'] == true,
-              ),
-      ],
-      raisons: <String>[
-        if (raisons is List<dynamic>)
-          for (final Object? r in raisons)
-            if (r is Map && r['code'] is String) r['code']! as String,
-      ],
-    );
-  }
-
-  /// Le jeton opaque de la carte.
-  final String jeton;
-
-  /// `place`, `ouvre_bientot`, `en_formation`.
-  final String etat;
-
-  /// Le moteur la conseille.
-  final bool conseillee;
-
-  /// Les creneaux.
-  final List<CreneauCarte> creneaux;
-
-  /// Le code de la langue.
-  final String? langue;
-
-  /// `hommes` ou `femmes`.
-  final String? cote;
-
-  /// Le titre public de l'enseignant, quand la classe en a un.
-  final String? titrePublic;
-
-  /// Les codes des raisons favorables lisibles par la famille.
-  final List<String> raisons;
-}
-
-/// La vitrine d'un eleve : les cartes de la famille et ce qui manque.
-@immutable
-class ApercuVitrine {
-  /// Cree l'apercu.
-  const ApercuVitrine({
-    required this.prenom,
-    required this.enfant,
-    required this.fuseau,
-    required this.cartes,
-    required this.prerequis,
-    required this.suite,
-    required this.fin,
-    this.curseurSuivant,
-  });
-
-  /// Lit la projection (`vitrine_pour_eleve` et `apercu_vitrine_eleve`).
-  factory ApercuVitrine.depuisJson(Object? brut) {
-    if (brut is! Map) throw const FormatException('Vitrine illisible');
-    final Object? sujet = brut['sujet'];
-    final Object? cartes = brut['cartes'];
-    final Object? suite = brut['suite'];
-    final Object? page = brut['page'];
-    final Object? prerequis = sujet is Map ? sujet['prerequis'] : null;
-    return ApercuVitrine(
-      prenom: sujet is Map ? sujet['prenom'] as String? ?? '' : '',
-      enfant: sujet is Map && sujet['type_public'] != 'adulte',
-      fuseau: sujet is Map ? sujet['fuseau'] as String? ?? '' : '',
-      cartes: <CarteVitrine>[
-        if (cartes is List<dynamic>)
-          for (final Object? c in cartes)
-            if (c is Map)
-              CarteVitrine.depuisJson(<String, Object?>{
-                for (final MapEntry<dynamic, dynamic> e in c.entries)
-                  e.key.toString(): e.value,
-              }),
-      ],
-      prerequis: <String>[
-        if (prerequis is List<dynamic>)
-          for (final Object? p in prerequis)
-            if (p is Map && p['code'] is String) p['code']! as String,
-      ],
-      suite: suite is Map ? suite['code'] as String? ?? '' : '',
-      fin: page is Map ? page['fin'] != false : true,
-      curseurSuivant: page is Map ? page['curseur_suivant'] as String? : null,
-    );
-  }
-
-  /// Le prenom de l'eleve.
-  final String prenom;
-
-  /// Vrai pour un enfant.
-  final bool enfant;
-
-  /// Le fuseau des heures des cartes.
-  final String fuseau;
-
-  /// Les cartes, dans l'ordre du serveur.
-  final List<CarteVitrine> cartes;
-
-  /// Les prerequis dits a la famille (`PHOTO_ENFANT_MANQUANTE`...).
-  final List<String> prerequis;
-
-  /// `AUCUN_CRENEAU_PUBLIE` ou `VOEU_PERSONNALISE_POSSIBLE`.
-  final String suite;
-
-  /// Il n'y a plus de carte apres.
-  final bool fin;
-
-  /// La page suivante.
-  final String? curseurSuivant;
-}
-
 /// Les reglages de la vitrine.
 @immutable
 class ReglagesVitrine {
@@ -336,9 +162,6 @@ abstract interface class PortVitrineDirection {
     required String cle,
   });
 
-  /// La vitrine de [eleve], comme sa famille la voit.
-  Future<ApercuVitrine> apercu(String eleve, {String? curseur});
-
   /// La vitrine telle qu'une famille de [profil] la voit
   /// (`vitrine_profil_direction`), page par page.
   Future<PageVitrineDirection> vitrineProfil(
@@ -367,13 +190,6 @@ final Provider<PortVitrineDirection> portVitrineDirectionProvider =
 final reglagesVitrineProvider = FutureProvider.autoDispose<ReglagesVitrine>(
   (Ref ref) => ref.watch(portVitrineDirectionProvider).reglages(),
 );
-
-/// La vitrine d'un eleve (premiere page), vue par la direction.
-final apercuVitrineProvider = FutureProvider.autoDispose
-    .family<ApercuVitrine, String>(
-      (Ref ref, String eleve) =>
-          ref.watch(portVitrineDirectionProvider).apercu(eleve),
-    );
 
 /// Une page de la vitrine d'un profil (le curseur `null` : la premiere).
 final vitrineProfilProvider = FutureProvider.autoDispose

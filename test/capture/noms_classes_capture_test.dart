@@ -60,29 +60,6 @@ void main() {
       ]) {
         final String suffixe = '${langue.languageCode}_${vue.width.toInt()}';
 
-        testWidgets('nouvelle classe sans champ de nom, $suffixe', (
-          WidgetTester tester,
-        ) async {
-          await tester.runAsync(() => LocaleSettings.setLocale(langue));
-          fixerVueCapture(tester, vue, 1);
-          await tester.pumpWidget(
-            hoteCapture(const ClassesPage(), surcharges: _surcharges()),
-          );
-          await stabiliser(tester);
-          await _presser(tester, find.byKey(ClassesPage.cleCreer));
-          await _presser(
-            tester,
-            find.byKey(const ValueKey<String>('classe-genre-femmes')),
-          );
-          await tester.ensureVisible(
-            find.byKey(const ValueKey<String>('classe-nom-automatique')),
-          );
-          await stabiliser(tester);
-          debugPrint(
-            'PNG ${await capturer(tester, 'nouvelle_classe_nom_automatique_$suffixe')}',
-          );
-        });
-
         testWidgets('changer le nom, $suffixe', (WidgetTester tester) async {
           await tester.runAsync(() => LocaleSettings.setLocale(langue));
           fixerVueCapture(tester, vue, 1);

@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:rewayah_academy/core/admin/personnes_proposables.dart';
 import 'package:rewayah_academy/core/admin/service_comptes.dart';
 import 'package:rewayah_academy/core/admin/service_evaluations.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
 import 'package:rewayah_academy/core/admin/service_programme.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart'
@@ -15,7 +13,6 @@ import 'package:rewayah_academy/core/gestion_eleves/dossier_classe.dart'
 import 'package:rewayah_academy/core/planning/service_planning.dart'
     show Creneau;
 import 'package:rewayah_academy/core/widgets/champ_date.dart';
-import 'package:rewayah_academy/core/widgets/selecteur_personne.dart';
 import 'package:rewayah_academy/features/demo/dossier_classe_demo.dart'
     show portDossierDepuisGroupes;
 
@@ -86,26 +83,6 @@ final List<CompteAdmin> comptesFormL2 = <CompteAdmin>[
 ];
 
 /// Une lecture des comptes en memoire, qui peut echouer [echecs] fois.
-/// D5 : le double de `eleves_proposables_classe`, tire des memes comptes que
-/// [FauxComptesFormL2] (les eleves actifs, sans adulte titulaire). Retient
-/// les classes lues.
-class FauxElevesProposablesFormL2 implements LecteurElevesProposables {
-  /// Cree le double.
-  FauxElevesProposablesFormL2(this.comptes);
-
-  /// Les comptes dont on tire les eleves.
-  final List<CompteAdmin> comptes;
-
-  /// Les classes lues, dans l'ordre.
-  final List<String> classesLues = <String>[];
-
-  @override
-  Future<List<PersonneProposee>> pourClasse(String groupeId) async {
-    classesLues.add(groupeId);
-    return personnesProposablesDepuis(comptes, AppRole.student);
-  }
-}
-
 class FauxComptesFormL2 implements ServiceComptes {
   /// Cree le double.
   FauxComptesFormL2(this.rendus, {this.echecs = 0});
@@ -144,17 +121,6 @@ GroupeAdmin groupeFormL2() => const GroupeAdmin(
   nombreMembres: 2,
   actif: true,
 );
-
-/// Ce qu'une creation a recu, champ par champ (CLASSE-FORM-1 : les valeurs
-/// envoyees se mesurent, elles ne se supposent pas).
-typedef CreationRecue = ({
-  String? teacherId,
-  TypePublicGroupe type,
-  GenreClasse? genre,
-  String libelle,
-  Creneau creneau,
-  int? seuilMax,
-});
 
 /// Un service de classes qui retient ce qu'on lui demande.
 class FauxGroupesFormL2 implements ServiceGroupes {
@@ -205,67 +171,6 @@ class FauxGroupesFormL2 implements ServiceGroupes {
     required String studentId,
     required String motif,
   }) async {}
-}
-
-/// Une creation de classe qui retient tout, genre et fuseau compris, et qui
-/// peut echouer [echecs] fois.
-class FauxCreationClasse implements PortCreationClasse {
-  /// Cree le double.
-  FauxCreationClasse({
-    this.retientGenre = true,
-    this.retientFuseau = true,
-    this.accepteSansEnseignant = true,
-    this.echecs = 0,
-  });
-
-  @override
-  final bool retientGenre;
-
-  @override
-  final bool retientFuseau;
-
-  @override
-  final bool accepteSansEnseignant;
-
-  /// Le nombre d'envois qui echouent avant le premier qui aboutit.
-  int echecs;
-
-  /// Chaque creation recue.
-  final List<CreationRecue> creations = <CreationRecue>[];
-
-  /// Les creneaux suivants de chaque creation.
-  final List<List<Creneau>> autresCreneauxRecus = <List<Creneau>>[];
-
-  /// La duree de chaque creneau de chaque creation.
-  final List<List<int?>> dureesRecues = <List<int?>>[];
-
-  @override
-  Future<String> creer({
-    required String? teacherId,
-    required TypePublicGroupe type,
-    required GenreClasse genre,
-    required String libelle,
-    required Creneau creneau,
-    required int seuilMax,
-    List<Creneau> autresCreneaux = const <Creneau>[],
-    List<int?> durees = const <int?>[],
-  }) async {
-    if (echecs > 0) {
-      echecs--;
-      throw Exception('enseignant deja pris a ce creneau');
-    }
-    creations.add((
-      teacherId: teacherId,
-      type: type,
-      genre: genre,
-      libelle: libelle,
-      creneau: creneau,
-      seuilMax: seuilMax,
-    ));
-    autresCreneauxRecus.add(autresCreneaux);
-    dureesRecues.add(durees);
-    return 'c1';
-  }
 }
 
 /// Une source d'enseignants en memoire.
@@ -364,11 +269,7 @@ List<Override> surchargesFormL2({
   FauxGroupesFormL2? groupes,
   FauxEvaluationsFormL2? evaluations,
   PortDossierClasse? dossier,
-  PortCreationClasse? creation,
 }) => <Override>[
-  portCreationClasseProvider.overrideWithValue(
-    creation ?? FauxCreationClasse(),
-  ),
   // CL-E2 : la page Classes lit `lister_classes` (le faux serveur tient la
   // liste que le faux service des groupes rend).
   portClassesDepuisGroupes(),
@@ -381,9 +282,6 @@ List<Override> surchargesFormL2({
   // Horloge fixe : les bornes du calendrier de date en dependent.
   horlogeFormulairesProvider.overrideWithValue(() => aujourdhuiFormL2),
   serviceComptesProvider.overrideWithValue(comptes),
-  lecteurElevesProposablesProvider.overrideWithValue(
-    FauxElevesProposablesFormL2(comptes.rendus),
-  ),
   serviceGroupesProvider.overrideWithValue(groupes ?? FauxGroupesFormL2()),
   serviceEvaluationsProvider.overrideWithValue(
     evaluations ?? FauxEvaluationsFormL2(),

@@ -4,18 +4,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rewayah_academy/core/gestion_eleves/corrections_dossier.dart'
+    show portRelanceFamilleProvider;
+import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_placement.dart';
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/photos/photo_personne.dart';
-import 'package:rewayah_academy/core/placer/port_placer.dart';
+import 'package:rewayah_academy/core/placer/modele_placer.dart';
+import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
+import 'package:rewayah_academy/features/admin_personnes/dossier/corrections_eleve_dossier.dart'
+    show RelancerFamille;
+import 'package:rewayah_academy/features/placer/composants_placer.dart';
 import 'package:rewayah_academy/features/placer/eleves_a_placer_page.dart';
 import 'package:rewayah_academy/features/placer/eleves_proposes.dart';
+import 'package:rewayah_academy/features/placer/enseignant_attendu.dart';
 import 'package:rewayah_academy/features/placer/enseignant_trouve.dart';
 import 'package:rewayah_academy/features/placer/placer_eleve_page.dart';
 
 import '../../capture/outil_capture.dart';
+import '../../support/attente_donnees.dart' show suiviDeTest;
+import '../../support/faux_relance_famille.dart';
 import '../../support/garde_interface.dart';
 import '../../support/harnais.dart';
 import 'faux_placer.dart';
@@ -31,6 +40,34 @@ class _FauxPlacement extends Fake implements PortPlacement {
     required String cle,
   }) async {
     gestes.add('$eleve $classe');
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+}
+
+class _FauxDemandes implements PortDemandesCreneaux {
+  final List<String> gestes = <String>[];
+
+  @override
+  Future<ReponseGeste> contreProposer(
+    String demande, {
+    required List<int> jours,
+    required int heure,
+    required String? fuseau,
+    required String motif,
+    required String cle,
+    int minute = 0,
+  }) async {
+    gestes.add('proposer $demande ${jours.join(',')} $heure:$minute $fuseau');
+    return const ReponseGeste(ok: true, code: 'fait');
+  }
+
+  @override
+  Future<ReponseGeste> fermer(
+    String demande, {
+    required String motif,
+    required String cle,
+  }) async {
+    gestes.add('fermer $demande $motif');
     return const ReponseGeste(ok: true, code: 'fait');
   }
 }
@@ -54,6 +91,7 @@ Future<void> _monter(
   double echelle = 1,
   bool sombre = false,
   PortPlacement? placement,
+  List<Override> plus = const <Override>[],
 }) async {
   tester.view.physicalSize = taille;
   tester.view.devicePixelRatio = 1;
@@ -66,10 +104,10 @@ Future<void> _monter(
       echelle: echelle,
       themeMode: sombre ? ThemeMode.dark : ThemeMode.light,
       surcharges: <Override>[
-        portPlacerProvider.overrideWithValue(port),
-        photoPersonneProvider.overrideWith((_, _) async => null),
+        ...surchargesPlacer(port),
         if (placement != null)
           portPlacementProvider.overrideWithValue(placement),
+        ...plus,
       ],
       routes: <RouteBase>[
         GoRoute(path: '/x', builder: (_, _) => ecran),
@@ -89,121 +127,28 @@ Future<void> _monter(
   await tester.pumpAndSettle();
 }
 
-Map<String, Object?> _liste() => <String, Object?>{
-  'total': 4,
-  'suite': null,
-  'eleves': <Object?>[
+Map<String, Object?> _recu({int trou = 15, bool classe = false}) =>
     <String, Object?>{
-      'eleve': yacine(),
-      'voeu': voeu(<int>[3, 5, 7], 19, 45),
-      'proposition': null,
-      'enseignant': salimEnseigne,
-    },
-    <String, Object?>{
-      'eleve': <String, Object?>{
-        ...yacine(),
-        'id': 'ines',
-        'prenom': 'Inès',
-        'genre': 'female',
-        'age': 10,
-      },
-      'voeu': voeu(<int>[1, 3, 6], 17, 0),
-      'proposition': null,
-      'enseignant': null,
-    },
-    <String, Object?>{
-      'eleve': <String, Object?>{
-        ...yacine(),
-        'id': 'bilal',
-        'prenom': 'Bilal',
-        'age': 12,
-      },
-      'voeu': voeu(<int>[2, 4, 6], 18, 30),
-      'proposition': <String, Object?>{
-        'id': 'p1',
-        'enseignant': enseignant('Omar'),
-        'voeu': voeu(<int>[2, 4, 6], 18, 30),
-        'perimee': false,
-      },
-      'enseignant': null,
-    },
-    <String, Object?>{
-      'eleve': <String, Object?>{
-        ...yacine(),
-        'id': 'zayd',
-        'prenom': 'Zayd',
-        'adulte': true,
-      },
-      'voeu': <String, Object?>{
-        ...voeu(<int>[1], 18, 0, code: 'creneau_manquant'),
-        'creneaux': null,
-        'academie': null,
-      },
-      'proposition': null,
-      'enseignant': null,
-    },
-  ],
-};
-
-Map<String, Object?> _choix({
-  Map<String, Object?>? proposition,
-}) => <String, Object?>{
-  'code': null,
-  'eleve': yacine(),
-  'voeu': voeu(<int>[3, 5, 7], 20, 15),
-  'proposition': proposition,
-  'total': 4,
-  'enseignants': proposition != null
-      ? const <Object?>[]
-      : <Object?>[
-          enseignant('Idris', attente: 15, avant: 15, finit: 1320),
-          enseignant(
-            'Salim',
-            attente: 90,
-            avant: 90,
-            finit: 1245,
-            autre: heures(<int>[3, 5, 7], 19),
-            autreAcademie: heures(<int>[3, 5, 7], 21),
-          ),
-          enseignant(
-            'Omar',
-            classes: 0,
-            minutes: 0,
-            refus: <String, Object?>{'raison': 'autre', 'mot': 'Je voyage.'},
-          ),
-          enseignant('Hamza', etat: 'classes_pleines', classes: 3),
-        ],
-  'classes': <Object?>[
-    <String, Object?>{
-      'id': 'g1',
-      'libelle': 'Zubayr',
-      'places': 4,
-      'enseignant': enseignant('Idris'),
-      'academie': heures(<int>[3, 5, 7], 21, 30),
-    },
-  ],
-};
-
-Map<String, Object?> _recu({int trou = 15}) => <String, Object?>{
-  'id': 'p1',
-  'eleve': yacine(complet: false),
-  'format': 'groupe',
-  'fuseau_eleve': 'Europe/Paris',
-  'chez_lui': heures(<int>[3, 5, 7], 19, 45),
-  'fuseau': 'Asia/Riyadh',
-  'chez_vous': heures(<int>[3, 5, 7], 21, 45),
-  'jours': trou == 15
-      ? journees()
-      : <Object?>[
-          <String, Object?>{
-            'jour': 3,
-            'cours': <Object?>[
-              cours(1200, 1305 - trou, 'Adam'),
-              cours(1305, 1335, 'Yacine', nouveau: true),
+      'id': 'p1',
+      'eleve': yacine(complet: false),
+      'eleves': classe ? classeQuiAttend()['eleves'] : null,
+      'format': 'groupe',
+      'fuseau_eleve': 'Europe/Paris',
+      'chez_lui': heures(<int>[3, 5, 7], 19, 45),
+      'fuseau': 'Asia/Riyadh',
+      'chez_vous': heures(<int>[3, 5, 7], 21, 45),
+      'jours': trou == 15
+          ? journees()
+          : <Object?>[
+              <String, Object?>{
+                'jour': 3,
+                'cours': <Object?>[
+                  cours(1200, 1305 - trou, 'Adam'),
+                  cours(1305, 1335, 'Yacine', nouveau: true),
+                ],
+              },
             ],
-          },
-        ],
-};
+    };
 
 Map<String, Object?> _trouve() => <String, Object?>{
   'classe': 'g1',
@@ -244,14 +189,28 @@ Widget _famille() => PageShell(
   ),
 );
 
+Widget _attend() => PageShell(
+  child: Align(
+    alignment: AlignmentDirectional.topStart,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 760),
+      child: EnseignantAttendu(
+        suivi: suiviDeTest(prenom: 'Yacine'),
+        creneau: suiviDeTest().creneau!,
+      ),
+    ),
+  ),
+);
+
 void main() {
   setUpAll(chargerPolicesDuDepot);
+  setUp(masquerRubanDebug);
   tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
 
   testWidgets('la direction : qui attend, qui convient, un seul geste', (
     WidgetTester tester,
   ) async {
-    final FauxPlacer port = FauxPlacer(liste: _liste());
+    final FauxPlacer port = FauxPlacer(liste: listeAPlacer());
     await _monter(
       tester,
       port,
@@ -275,9 +234,156 @@ void main() {
     expect(_dit('page ines'), findsOneWidget);
   });
 
+  testWidgets('la liste vient seule, puis les enseignants par petits lots ; '
+      'une recherche en panne ne dit pas « personne »', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(liste: listeAPlacer());
+    await _monter(
+      tester,
+      port,
+      const ElevesAPlacerPage(),
+      taille: const Size(390, 3000),
+    );
+    expect(port.lots, <int>[0, 4]);
+    final FauxPlacer panne = FauxPlacer(liste: listeAPlacer())
+      ..rechercheEnPanne = true;
+    await _monter(
+      tester,
+      panne,
+      ElevesAPlacerPage(key: UniqueKey()),
+      taille: const Size(390, 3000),
+    );
+    expect(_dit('Personne n\'est libre à 19 h.'), findsNothing);
+    expect(_dit('Voir les enseignants'), findsNWidgets(3));
+  });
+
+  testWidgets('une classe qui attend : ses eleves, puis le meme geste', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(liste: listeAPlacer());
+    await _monter(
+      tester,
+      port,
+      const ElevesAPlacerPage(),
+      taille: const Size(390, 3400),
+    );
+    expect(_dit('La classe Al-Fajr attend son enseignant'), findsOneWidget);
+    expect(_dit('Adam, Ilyes'), findsOneWidget);
+    await tester.tap(_cle('placer-proposer-adam'));
+    await tester.pumpAndSettle();
+    expect(port.gestes, <String>['proposer adam idris demande']);
+
+    final FauxPlacer page = FauxPlacer(
+      choix: choixEnseignant(classe: classeQuiAttend()),
+    );
+    await _monter(
+      tester,
+      page,
+      PlacerElevePage(eleveId: 'adam', key: UniqueKey()),
+      taille: const Size(390, 4000),
+    );
+    expect(_dit('Un enseignant pour Al-Fajr'), findsOneWidget);
+    // Elle existe deja : ni autre classe, ni « sans enseignant », ni heures.
+    expect(find.text(t.placer.sansEnseignant.titre), findsNothing);
+    expect(_cle('placer-mettre-g1'), findsNothing);
+    expect(_cle('placer-heures'), findsNothing);
+    expect(_cle('placer-autre-salim'), findsNothing);
+    await tester.tap(_cle('placer-tout-de-suite-idris'));
+    await tester.pumpAndSettle();
+    expect(page.gestes, contains('placer yacine idris demande'));
+    // Defaire sortirait l'eleve de sa classe : rien a annuler ici.
+    expect(find.text(t.commun.annuler), findsNothing);
+  });
+
+  testWidgets('pas encore d\'enseignant : la classe se cree, l\'eleve '
+      'dedans ; puis annule', (WidgetTester tester) async {
+    final FauxPlacer port = FauxPlacer(choix: choixEnseignant())
+      ..donnees = const <String, Object?>{
+        'classe': <String, Object?>{'id': 'g9'},
+      };
+    await _monter(
+      tester,
+      port,
+      const PlacerElevePage(eleveId: 'yacine'),
+      taille: const Size(390, 4000),
+    );
+    expect(_dit('Pas encore d\'enseignant'), findsOneWidget);
+    await tester.tap(_cle('placer-sans-enseignant'));
+    await tester.pumpAndSettle();
+    expect(port.gestes, contains('sans enseignant yacine demande'));
+    expect(find.textContaining('Elle attend son enseignant'), findsWidgets);
+    await tester.tap(find.text(t.commun.annuler));
+    await tester.pumpAndSettle();
+    expect(port.gestes, contains('annuler yacine g9'));
+  });
+
+  testWidgets('le maximum de classes se dit avant le geste, avec le reglage a '
+      'changer', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      FauxPlacer(choix: choixEnseignant()),
+      const PlacerElevePage(eleveId: 'yacine'),
+      taille: const Size(390, 4000),
+    );
+    expect(
+      find.descendant(
+        of: _cle('placer-candidat-hamza'),
+        matching: find.textContaining(t.admin.regles.classesParEnseignant),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('photo manquante : rien ne se place, sa famille se relance', (
+    WidgetTester tester,
+  ) async {
+    final FauxRelanceFamille relance = FauxRelanceFamille();
+    await _monter(
+      tester,
+      FauxPlacer(choix: choixEnseignant(empechement: 'photo_manquante')),
+      const PlacerElevePage(eleveId: 'yacine'),
+      taille: const Size(390, 4000),
+      plus: <Override>[portRelanceFamilleProvider.overrideWithValue(relance)],
+    );
+    expect(_cle('placer-proposer-idris'), findsNothing);
+    expect(_cle('placer-sans-enseignant'), findsNothing);
+    await tester.tap(find.byKey(RelancerFamille.cle));
+    await tester.pumpAndSettle();
+    expect(relance.relances, <String>['yacine']);
+  });
+
+  testWidgets('fermer la demande : la raison part a la famille', (
+    WidgetTester tester,
+  ) async {
+    final _FauxDemandes demandes = _FauxDemandes();
+    await _monter(
+      tester,
+      FauxPlacer(choix: choixEnseignant()),
+      const PlacerElevePage(eleveId: 'yacine'),
+      taille: const Size(390, 4000),
+      plus: <Override>[
+        portDemandesCreneauxProvider.overrideWithValue(demandes),
+      ],
+    );
+    await tester.tap(_cle('placer-autre-salim'));
+    await tester.pumpAndSettle();
+    expect(demandes.gestes, <String>['proposer d1 3,5,7 19:0 Europe/Paris']);
+    await tester.tap(_cle('placer-fermer-demande'));
+    await tester.pumpAndSettle();
+    await tester.tap(_cle('placer-fermer-envoyer'));
+    await tester.pumpAndSettle();
+    expect(demandes.gestes, hasLength(1));
+    await tester.tap(find.text(t.cy.fermer.motifs.last));
+    await tester.pumpAndSettle();
+    await tester.tap(_cle('placer-fermer-envoyer'));
+    await tester.pumpAndSettle();
+    expect(demandes.gestes.last, 'fermer d1 ${t.cy.fermer.motifs.last}');
+  });
+
   testWidgets('un geste sans reponse se rejoue avec la meme cle ; un refus '
       'dit pourquoi', (WidgetTester tester) async {
-    final FauxPlacer port = FauxPlacer(liste: _liste());
+    final FauxPlacer port = FauxPlacer(liste: listeAPlacer());
     await _monter(
       tester,
       port,
@@ -312,7 +418,7 @@ void main() {
   testWidgets('un eleve : ce qui va, ce qui ne va pas, l\'autre heure', (
     WidgetTester tester,
   ) async {
-    final FauxPlacer port = FauxPlacer(choix: _choix());
+    final FauxPlacer port = FauxPlacer(choix: choixEnseignant());
     await _monter(
       tester,
       port,
@@ -345,7 +451,7 @@ void main() {
   testWidgets('accord deja donne : place, puis annule', (
     WidgetTester tester,
   ) async {
-    final FauxPlacer port = FauxPlacer(choix: _choix())
+    final FauxPlacer port = FauxPlacer(choix: choixEnseignant())
       ..donnees = const <String, Object?>{
         'classe': <String, Object?>{'id': 'g9'},
       };
@@ -369,7 +475,7 @@ void main() {
     final _FauxPlacement placement = _FauxPlacement();
     await _monter(
       tester,
-      FauxPlacer(choix: _choix()),
+      FauxPlacer(choix: choixEnseignant()),
       const PlacerElevePage(eleveId: 'yacine'),
       taille: const Size(390, 4000),
       placement: placement,
@@ -385,7 +491,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final FauxPlacer port = FauxPlacer(
-      choix: _choix(
+      choix: choixEnseignant(
         proposition: <String, Object?>{
           'id': 'p1',
           'enseignant': enseignant('Salim'),
@@ -416,7 +522,7 @@ void main() {
   ) async {
     final FauxPlacer port = FauxPlacer(
       choix: <String, Object?>{
-        ..._choix(),
+        ...choixEnseignant(),
         'code': 'creneau_manquant',
         'enseignants': const <Object?>[],
         'voeu': <String, Object?>{
@@ -499,6 +605,18 @@ void main() {
     expect(find.textContaining('La direction la lit'), findsOneWidget);
   });
 
+  testWidgets('l\'enseignant recoit une classe entiere', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(recus: <Object?>[_recu(classe: true)]);
+    await _monter(tester, port, _accueil(), taille: const Size(390, 1400));
+    expect(_dit('Une classe qui attend son enseignant'), findsOneWidget);
+    expect(_dit('Adam, Ilyes'), findsOneWidget);
+    await tester.tap(_cle('placer-accepter-p1'));
+    await tester.pumpAndSettle();
+    expect(port.gestes, <String>['repondre p1 oui']);
+  });
+
   testWidgets('sans proposition, l\'accueil ne montre rien', (
     WidgetTester tester,
   ) async {
@@ -523,12 +641,17 @@ void main() {
       <String, (Widget Function(), FauxPlacer Function(), double)>{
         'direction-liste': (
           () => const ElevesAPlacerPage(),
-          () => FauxPlacer(liste: _liste()),
+          () => FauxPlacer(liste: listeAPlacer()),
           1900,
+        ),
+        'direction-classe': (
+          () => const PlacerElevePage(eleveId: 'adam'),
+          () => FauxPlacer(choix: choixEnseignant(classe: classeQuiAttend())),
+          2600,
         ),
         'direction-eleve': (
           () => const PlacerElevePage(eleveId: 'yacine'),
-          () => FauxPlacer(choix: _choix()),
+          () => FauxPlacer(choix: choixEnseignant()),
           3000,
         ),
         'enseignant': (
@@ -536,6 +659,21 @@ void main() {
           () => FauxPlacer(recus: <Object?>[_recu()]),
           900,
         ),
+        'enseignant-journee': (
+          () => Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: JourneeAvecEleve(
+                jours: JourJournee.liste(journees()),
+                siAccepte: t.placer.journee.siVous,
+                finDite: true,
+              ),
+            ),
+          ),
+          FauxPlacer.new,
+          1200,
+        ),
+        'famille-attend': (_attend, FauxPlacer.new, 800),
         'famille': (_famille, () => FauxPlacer(trouve: _trouve()), 800),
       };
   for (final MapEntry<

@@ -29,7 +29,6 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/features/accueil_eleve/accueil_eleve_page.dart';
 import 'package:rewayah_academy/features/accueil_famille/accueil_famille_page.dart';
-import 'package:rewayah_academy/features/admin_demandes_creneaux/demandes_creneaux_page.dart';
 import 'package:rewayah_academy/features/admin_dossiers/dossiers_page.dart';
 import 'package:rewayah_academy/features/admin_tableau/tableau_de_bord_page.dart';
 import 'package:rewayah_academy/features/appareils/ajouter_enfant_page.dart';
@@ -46,12 +45,14 @@ import 'package:rewayah_academy/features/eleve_connexion/eleve_connexion_page.da
 import 'package:rewayah_academy/features/fiche_groupe/fiche_groupe_page.dart';
 import 'package:rewayah_academy/features/inscription/inscription_page.dart';
 import 'package:rewayah_academy/features/journee/journee_page.dart';
+import 'package:rewayah_academy/features/placer/eleves_a_placer_page.dart';
+import 'package:rewayah_academy/features/placer/placer_eleve_page.dart';
 import 'package:rewayah_academy/features/point_seance/point_seance_page.dart';
 import 'package:rewayah_academy/features/revue_groupe/revue_groupe_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/suivi_foyer_page.dart';
 
+import '../features/placer/faux_placer.dart';
 import '../features/point_seance/faux_point_seance.dart';
-import '../support/faux_demandes_creneaux.dart';
 import '../support/harnais.dart';
 import '../support/horloge_fictive.dart';
 
@@ -567,10 +568,21 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
     ),
   ),
   _EcranAVerifier(
-    'CY-E1',
+    'A-PLACER',
     (TextDirection d, double e) => hote(
-      _enveloppe(const DemandesCreneauxPage(), direction: d, echelleTexte: e),
-      surcharges: surchargesDemandesCreneaux(FauxDemandesCreneaux()),
+      _enveloppe(const ElevesAPlacerPage(), direction: d, echelleTexte: e),
+      surcharges: surchargesPlacer(FauxPlacer(liste: listeAPlacer())),
+    ),
+  ),
+  _EcranAVerifier(
+    'PLACER-ELEVE',
+    (TextDirection d, double e) => hote(
+      _enveloppe(
+        const PlacerElevePage(eleveId: 'yacine'),
+        direction: d,
+        echelleTexte: e,
+      ),
+      surcharges: surchargesPlacer(FauxPlacer(choix: choixEnseignant())),
     ),
   ),
 ];

@@ -23,19 +23,6 @@ class VitrineDirectionSupabase implements PortVitrineDirection {
   });
 
   @override
-  Future<ApercuVitrine> apercu(String eleve, {String? curseur}) async =>
-      ApercuVitrine.depuisJson(
-        await _client.rpc<Object?>(
-          'apercu_vitrine_eleve',
-          params: <String, Object?>{
-            'p_eleve_id': eleve,
-            'p_curseur': curseur,
-            'p_taille': 12,
-          },
-        ),
-      );
-
-  @override
   Future<PageVitrineDirection> vitrineProfil(
     ProfilVitrine profil, {
     String? curseur,

@@ -6552,12 +6552,9 @@
       "champJour": "Jour",
       "champHeure": "Heure (0-23)",
       "champSeuil": "Seuil maximal",
-      "creerEnvoyer": "Créer la classe",
-      "creerErreur": "La création n'a pas abouti\u00a0: {message}",
       "refusCreation": {
         "reservee": "La classe n'est pas créée\u00a0: votre compte n'a pas le droit de créer une classe.",
         "compteEnseignant": "La classe n'est pas créée\u00a0: le compte de cette personne n'existe plus ou n'est pas actif. Choisissez une autre personne dans la liste.",
-        "enseignantNonEligible": "La classe n'est pas créée\u00a0: cette personne ne peut pas encore recevoir de classe (pièce d'identité non validée, accès terminé, profil d'enseignant incomplet ou genre non renseigné). Choisissez une autre personne dans la liste.",
         "genreIncompatible": "La classe n'est pas créée\u00a0: le genre de cette personne ne correspond pas au public de la classe. Choisissez une autre personne dans la liste.",
         "plafond": "La classe n'est pas créée\u00a0: elle dépasserait le plafond d'heures par semaine de cette personne. Choisissez une autre personne dans la liste.",
         "chevauchementClasse": "La classe n'est pas créée\u00a0: cette personne a déjà une classe ou un élève à la même heure. Changez de créneau ou choisissez une autre personne dans la liste.",
@@ -6568,16 +6565,9 @@
         },
         "plafondClassesSansNombre": "La classe n'est pas créée\u00a0: cet enseignant tient déjà le nombre maximum de classes actives. Clôturez une de ses classes, ou relevez le maximum dans les Règles.",
         "creneaux": "La classe n'est pas créée\u00a0: un créneau est incomplet ou en double. Vérifiez les créneaux de la semaine, puis pressez de nouveau.",
-        "releverMaximum": "Relever le maximum dans les Règles",
         "inconnu": "La classe n'est pas créée\u00a0: ces choix ont été refusés. Vérifiez l'enseignant et le créneau, puis pressez de nouveau."
       },
       "c1": {
-        "autresCreneauxContexte": "Une classe se réunit d'ordinaire trois fois par semaine, à des jours fixes. Ajoutez une ligne par autre jour de cours\u00a0; aucune date à saisir.",
-        "prisNommee": "{nom} enseigne déjà la classe «\u00a0{classe}\u00a0» le {quand}\u00a0: changez de créneau ou choisissez une autre personne dans la liste.",
-        "classeNommee": "La classe n'est pas créée\u00a0: cette personne enseigne déjà la classe «\u00a0{classe}\u00a0» le {quand}. Changez de créneau ou choisissez une autre personne dans la liste.",
-        "seanceNommee": "La classe n'est pas créée\u00a0: cette personne a déjà une séance de la classe «\u00a0{classe}\u00a0» le {quand}. Changez de créneau ou choisissez une autre personne dans la liste.",
-        "seanceDatee": "La classe n'est pas créée\u00a0: cette personne a déjà une séance prévue le {quand}. Changez de créneau ou choisissez une autre personne dans la liste.",
-        "creneauxPropres": "La classe n'est pas créée\u00a0: deux de ses créneaux se chevauchent, le premier déborde sur le suivant. Écartez ces créneaux ou raccourcissez la durée, puis pressez de nouveau.",
         "quand": "{jour} à {heure}, heure {deVille}",
         "quandMecque": "{jour} à {heure}, heure de La Mecque",
         "quandSansVille": "{jour} à {heure}",
@@ -6587,11 +6577,7 @@
         "fuseauEnseignant": "Heures à l'heure {deVille}, le fuseau de l'enseignant.",
         "fuseauDefaut": "Heures à l'heure {deVille}, le fuseau retenu par défaut.",
         "fuseauAcademie": "Heures à l'heure de La Mecque.",
-        "fuseauNonTransmis": "Heures à l'heure {deVille}. Le fuseau de l'enseignant n'est pas encore pris en compte.",
         "abandonQuestion": "Abandonner la nouvelle classe\u00a0?",
-        "abandonConsequence": "Les choix faits dans ce formulaire (public, enseignant, créneaux, nom) seront perdus.",
-        "abandonConfirmer": "Abandonner la nouvelle classe",
-        "abandonContinuer": "Continuer la saisie",
         "eleveDejaEnClasse": "cet élève est déjà dans une classe active. Retirez-le d'abord de cette classe, ou transférez-le, puis pressez de nouveau.",
         "fratrieMemeClasse": "deux enfants d'un même foyer ne suivent jamais la même classe. Choisissez une autre classe pour cet enfant, puis pressez de nouveau.",
         "photoManquante": "ajoutez d'abord la photo de l'enfant\u00a0: seul son tuteur peut la déposer depuis son espace.",
@@ -6693,7 +6679,6 @@
       "champMotif": "Motif",
       "motifRequis": "Un motif est requis, il s'inscrit au journal d'audit.",
       "ajouterEnvoyer": "Ajouter",
-      "ajouterErreur": "L'ajout n'a pas abouti\u00a0: {message}",
       "retirerTitre": "Retirer {prenom} {deLibelle}",
       "retirerEnvoyer": "Retirer",
       "retirerErreur": "Le retrait n'a pas abouti\u00a0: {message}",
@@ -6840,11 +6825,9 @@
         "creneauxContexte": "Un cours individuel se donne au départ {n} fois par semaine. Ajoutez ou retirez une ligne selon ce qui est convenu avec l'élève.",
         "formatTitre": "Format",
         "groupe": "Classe",
-        "groupeDetail": "Plusieurs élèves suivent les mêmes créneaux avec le même enseignant.",
         "nom": "Cours individuel",
         "detail": "Un seul élève avec son enseignant, à un prix que vous réglez ici.",
         "prixTitre": "Prix par mois",
-        "prixDetail": "Hors taxes, pour l'élève de ce cours. Vous pourrez le changer sur la page de la classe.",
         "creer": "Créer le cours individuel",
         "horsTaxes": "{prix} hors taxes",
         "prixSuivant": "Prix dès {mois}",
@@ -6866,9 +6849,6 @@
       "formulaire": {
         "contexte": "Une classe réunit un enseignant et ses élèves sur un même créneau chaque semaine. Choisissez le public et le genre\u00a0: la liste des enseignants, le seuil et le nom de la classe en découlent.",
         "titrePublic": "Public",
-        "publicEnfantDetail": "À choisir pour une classe d'enfants. Seuil proposé\u00a0: 5 élèves.",
-        "publicAdulteDetail": "À choisir pour une classe d'adultes. Seuil proposé\u00a0: 6 élèves.",
-        "titreGenre": "Genre de la classe",
         "genreHommes": "Hommes",
         "genreFemmes": "Femmes",
         "genreGarcons": "Garçons",
@@ -6879,13 +6859,7 @@
         "genreGarconsDetail": "À choisir pour une classe de garçons\u00a0: seuls les enseignants hommes pourront la prendre.",
         "genreFillesDetail": "À choisir pour une classe de filles\u00a0: seules les enseignantes pourront la prendre.",
         "genreIndetermineDetail": "À choisir quand le genre n'est pas encore connu\u00a0: tout enseignant dont le genre est renseigné pourra la prendre.",
-        "autresCreneauxTitre": "Autres créneaux de la semaine",
-        "autresCreneauxContexte": "Une classe se réunit trois fois par semaine par défaut, à des jours fixes. Retirez une ligne pour une classe qui se réunit moins souvent\u00a0; aucune date à saisir.",
-        "creneauNumero": "Créneau {n}",
         "retirerCreneau": "Retirer le créneau {n}",
-        "ajouterCreneauLigne": "Ajouter un créneau",
-        "manqueAutreCreneau": "Choisissez le jour et l'heure du créneau {n}, ou retirez-le.",
-        "creneauEnDouble": "Deux créneaux tombent le même jour à la même heure\u00a0: changez-en un.",
         "duree": "Durée",
         "dureeClasse": "Durée de la classe",
         "dureeValeur": "{minutes} min",
@@ -6897,9 +6871,6 @@
         "genreFemmesDetailSansSource": "À choisir pour une classe de femmes. Le genre des enseignants n'est pas encore lisible ici\u00a0: vérifiez vous-même que vous choisissez une enseignante.",
         "genreGarconsDetailSansSource": "À choisir pour une classe de garçons. Le genre des enseignants n'est pas encore lisible ici\u00a0: vérifiez vous-même que l'enseignant choisi est un homme.",
         "genreFillesDetailSansSource": "À choisir pour une classe de filles. Le genre des enseignants n'est pas encore lisible ici\u00a0: vérifiez vous-même que vous choisissez une enseignante.",
-        "genreNonEnregistre": "Le genre guide le choix de l'enseignant. Pour l'instant, il n'est pas enregistré avec la classe.",
-        "aideEnseignant": "Les enseignants sont classés du plus adapté au moins adapté\u00a0: genre de la classe, créneau libre, puis le moins de classes en cours.",
-        "aideEnseignantSansSource": "Les enseignants sont classés du moins chargé au plus chargé, et un enseignant déjà en classe à ce créneau ne se choisit pas. Leur genre et leurs disponibilités ne sont pas encore lisibles ici\u00a0: vérifiez-les vous-même.",
         "plusAdapteCreneau": "Premier choix\u00a0: libre à ce créneau, {charge}.",
         "plusAdapteSansCreneau": "Premier choix\u00a0: {libres}, {charge}.",
         "classesEnCours": {
@@ -6918,29 +6889,20 @@
         "raisonFilles": "Classe de filles\u00a0: seule une enseignante peut la prendre.",
         "raisonPris": "Déjà en classe à ce créneau\u00a0: changez de créneau pour le choisir.",
         "raisonGenreInconnu": "Genre non renseigné dans son profil\u00a0: aucune classe ne peut lui être confiée tant qu'il manque.",
-        "titreCreneau": "Créneau",
-        "creneauContexte": "Le jour et l'heure de la classe, chaque semaine.",
-        "creneauxLibresDe": "Créneaux libres {deNom}\u00a0: toucher un créneau règle le jour et l'heure.",
-        "aucunCreneauLibre": "{nom} n'a aucun créneau libre déclaré\u00a0: choisissez un jour et une heure ci-dessous.",
-        "disponibilitesInconnues": "Les disponibilités {deNom} ne sont pas encore lisibles ici\u00a0: choisissez un jour et une heure ci-dessous.",
         "jour": "Jour",
         "heure": "Heure",
         "heureValeur": "{heure}:00",
         "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Heures lues dans le fuseau {fuseau}, celui de l'enseignant.",
         "fuseauDefaut": "Heures lues dans le fuseau {fuseau}, retenu par défaut.",
-        "fuseauNonTransmis": "Heures lues dans le fuseau {fuseau}. Le fuseau de l'enseignant n'est pas encore pris en compte.",
-        "titreSeuil": "Seuil maximal",
         "seuilDetail": "La classe est complète dès qu'elle atteint ce nombre d'élèves. Proposé\u00a0: 5 pour des enfants, 6 pour des adultes\u00a0; 6 au plus.",
         "seuilValeur": {
           "one": "{n} élève",
           "other": "{n} élèves"
         },
-        "nomAutomatique": "Le nom de la classe est choisi automatiquement parmi des noms de personnalités de l'islam\u00a0: un nom de femme pour une classe de femmes, un nom d'homme pour une classe d'hommes. Vous pourrez le changer ensuite.",
         "nomPropose": "{base}, {creneau}",
         "manqueGenre": "Il manque le genre de la classe\u00a0: choisissez l'une des trois cartes.",
         "manqueCreneau": "Il manque le créneau\u00a0: choisissez le jour et l'heure de la classe.",
-        "manqueSeuil": "Il manque le seuil maximal\u00a0: choisissez un nombre d'élèves entre 1 et 6.",
         "manqueEnseignantHommes": "{nom} ne peut pas prendre une classe d'hommes\u00a0: choisissez un enseignant homme dans la liste.",
         "manqueEnseignantGarcons": "{nom} ne peut pas prendre une classe de garçons\u00a0: choisissez un enseignant homme dans la liste.",
         "manqueEnseignantFemmes": "{nom} ne peut pas prendre une classe de femmes\u00a0: choisissez une enseignante dans la liste.",
@@ -6950,12 +6912,8 @@
         "manqueListeEnseignants": "La liste des enseignants n'est pas encore à jour, donc l'enseignant choisi n'a pas pu être vérifié\u00a0: attendez qu'elle s'affiche, puis pressez de nouveau.",
         "horsLigne": "La classe pourra être créée quand la connexion sera revenue. Vos choix restent affichés.",
         "seuilHorsLigne": "Le seuil pourra être enregistré quand la connexion sera revenue. Votre choix reste affiché.",
-        "titreEnseignantChoix": "Enseignant de la classe",
         "avecEnseignant": "Avec son enseignant",
-        "avecEnseignantDetail": "Vous le choisissez dans la liste ci-dessous\u00a0: les séances de la classe sont posées dès sa création.",
-        "sansEnseignant": "Sans enseignant pour l'instant",
-        "sansEnseignantDetail": "La classe attend son enseignant\u00a0: vous y placez déjà des élèves, et aucune séance n'a lieu avant que vous l'affectiez depuis la fiche de la classe.",
-        "sansEnseignantPhrase": "La classe sera créée «\u00a0En attente d'enseignant\u00a0». Les familles des élèves placés y voient «\u00a0Classe confirmée, enseignant à venir\u00a0», et aucune facture ne part pour cette classe tant qu'elle attend son premier enseignant."
+        "sansEnseignant": "Sans enseignant pour l'instant"
       },
         "dossier": {
           "erreur": "Le dossier de la classe n'a pas pu être lu. Réessayez dans un instant.",
@@ -7066,8 +7024,7 @@
         "rallumerConsequence": "Les élèves de cette classe recevront de nouveau une facture, à partir de ce mois-ci.",
         "rallumerAction": "Demander le paiement",
         "faitPaiementAllume": "Le paiement est demandé pour cette classe.",
-        "faitPaiementEteint": "Le paiement n'est plus demandé pour cette classe.",
-        "creationEchecPaiement": "La classe est créée, mais ses réglages ne sont pas tous enregistrés. Vérifiez-les sur la page de la classe."
+        "faitPaiementEteint": "Le paiement n'est plus demandé pour cette classe."
       },
       "paiements": {
         "titre": "Paiement des élèves",
@@ -13418,8 +13375,7 @@
         "copie": "Référence {reference} copiée"
       },
       "reprise": {
-        "groupe": "Reprendre le cours",
-        "groupeDetail": "La classe en était page {page}"
+        "groupe": "Reprendre le cours"
       },
       "focus": {
         "aucunePlage": "Aucun passage mis en avant",
@@ -14506,7 +14462,6 @@
     },
     "obligatoire": "Champ obligatoire",
     "champObligatoire": "{champ}, champ obligatoire",
-    "legendeObligatoire": "Les champs marqués d'un point sont obligatoires.",
     "manqueAccord": "Il manque votre accord : cochez la case pour continuer."
   },
   "motifs": {
@@ -19864,8 +19819,7 @@
       "secondes": "{n} s",
       "minutes": "{n} min",
       "minutesSecondes": "{m} min {s} s",
-      "resume": "{nombre}, {duree}",
-      "ligneEleve": "Sorties de l'application : {resume}"
+      "resume": "{nombre}, {duree}"
     },
     "reglages": {
       "section": "Sorties de l'application pendant une séance",
@@ -20720,7 +20674,6 @@
         "avec": "Avec {titre}",
         "heureSaison": "L'heure change selon la saison",
         "prerequisPhoto": "La photo de l'enfant manque : sa famille doit l'ajouter avant de choisir une classe.",
-        "prerequisAutre": "Un prérequis manque avant que la famille puisse choisir : {code}.",
         "plus": "Voir les cartes suivantes",
         "fermer": "Fermer",
         "carteDe": "Carte {numero} : {etat}",
@@ -21723,11 +21676,9 @@
       },
       "gestes": {
         "accepter": "Accepter",
-        "accepterEtPlacer": "Accepter et placer",
         "placer": "Placer dans une classe",
         "accepterConsequence": "Le compte s'ouvre et l'e‑mail « Votre demande est acceptée » part tout de suite. Chaque élève peut être placé dans une classe maintenant ou plus tard.",
         "fait": "La demande est acceptée pour {nom} ; l'e‑mail est en route.",
-        "motifAccepterPlacer": "Acceptation et placement depuis la page Inscriptions",
         "motifPlacer": "Placement depuis la page Inscriptions"
       },
       "ecrire": {
@@ -21747,57 +21698,7 @@
       "whatsapp": "WhatsApp de la famille"
     },
     "placement": {
-      "titre": "Placer {prenom}",
-      "titreAcceptation": "Accepter et placer",
-      "titreGroupe": {
-        "one": "Placer {n} élève",
-        "other": "Placer {n} élèves"
-      },
-      "contexte": "Pour chaque apprenant, choisissez une classe conseillée. Sans choix, l'apprenant est accepté et attend une classe.",
-      "contexteGroupe": "Chaque élève reçoit sa classe conseillée la mieux notée. Changez-la si besoin ; un refus sur une ligne ne bloque pas les autres.",
-      "pasMaintenant": "Pas de classe maintenant",
-      "conseillees": "Classes conseillées",
-      "scoreLigne": "Score {n} sur 100",
-      "places": "{n} places libres",
-      "placeUne": "1 place libre",
-      "avec": "Avec {nom}",
-      "sansEnseignant": "En attente d'enseignant",
-      "creneau": "{jour} à {heure} h",
-      "bloque": "Placement impossible",
-      "conforme": "Placement permis",
-      "aucuneClasse": "Aucune classe ne convient pour le moment.",
-      "aucuneClasseDetail": "Acceptez quand même : le moteur propose de nouveau dès qu'une classe s'ouvre.",
-      "erreurLecture": "Les classes conseillées ne se lisent pas pour le moment. Réessayez, ou acceptez sans placer.",
-      "photoManquante": "{prenom} n'a pas de photo : la famille doit la déposer avant le placement.",
-      "confirmer": "Accepter et placer",
-      "confirmerPlacer": "Placer",
-      "resultatOk": "Placé dans {classe}",
-      "resultatRefus": "Pas placé : {phrase}",
-      "resultatAccepte": "La demande est acceptée.",
-      "fermer": "Fermer",
-      "pour": "Pour",
-      "contre": "Contre",
-      "bloquePar": "Empêche",
-      "rienAChoisir": "Choisissez au moins une classe.",
-      "arretTete": "Placement arrêté avant la fin. Placés : {places}.",
-      "arretRefuses": "Refusés : {refuses}.",
-      "arretInconnus(plural, param=inconnus)": {
-        "one": "{inconnus} élève a un résultat inconnu : son envoi n'a pas rendu de réponse lisible, il a peut-être été placé. Relisez la liste.",
-        "other": "{inconnus} élèves ont un résultat inconnu : leur envoi n'a pas rendu de réponse lisible, ils ont peut-être été placés. Relisez la liste."
-      },
-      "arretRefusesPaquet(plural, param=refusesPaquet)": {
-        "one": "{refusesPaquet} élève a été refusé avec son paquet : il attend toujours une classe.",
-        "other": "{refusesPaquet} élèves ont été refusés avec leur paquet : ils attendent toujours une classe."
-      },
-      "arretPasEnvoyes(plural, param=restants)": {
-        "one": "{restants} élève n'a pas été envoyé : il attend toujours une classe.",
-        "other": "{restants} élèves n'ont pas été envoyés : ils attendent toujours une classe."
-      },
-      "resultatInconnu": "Résultat inconnu : relisez la liste.",
-      "resultatRefusPaquet": "Refusé avec le paquet : cet élève n'a pas été placé, il attend toujours une classe.",
-      "ligneEleve": "{prenom} : {resultat}",
-      "resultatPasEnvoye": "Pas envoyé : le placement s'est arrêté avant cet élève.",
-      "raisonArret": "Raison de l'arrêt : {phrase}"
+      "creneau": "{jour} à {heure} h"
     },
     "moteurs": {
       "raisonInconnue": {
@@ -22125,14 +22026,8 @@
           "transferer": "Transférer vers une classe parallèle",
           "retirer": "Retirer de la classe",
           "photoTitre": "La photo de l'enfant manque",
-          "photoPhrase": "La photo de l'enfant manque : demandez-la au tuteur, ou désactivez la règle dans Configuration, Fonctionnalités.",
           "intro": "Les classes sont rangées par le serveur. Rien n'est caché : celles qui ne conviennent pas sont en bas, avec la raison.",
-          "aucunConseil": "Aucune classe n'est conseillée pour le moment.",
           "aucuneClasse": "Aucune classe à proposer pour le moment.",
-          "conseilErreur": "Les classes conseillées n'ont pas pu être lues. Rien n'est placé. Rechargez pour réessayer.",
-          "bandeConseille": "Conseillées",
-          "bandePossible": "Aussi possibles",
-          "bandeNeConvientPas": "Ne conviennent pas",
           "conseille": "Conseillée",
           "places(param=n)": {
             "zero": "Aucune place libre",
@@ -22162,7 +22057,6 @@
           "transfertChevauche": "Une séance de l'élève chevauche cette classe.",
           "transfertAutre": "Le transfert est refusé : {motif}",
           "transfertFait": "{prenom} est transféré dans {classe}.",
-          "placeFait": "{prenom} est placé dans {classe}.",
           "retraitFait": "{prenom} est retiré de sa classe.",
           "nonConfirme": "Le geste n'est pas confirmé. Rechargez le dossier pour voir l'état réel avant de recommencer.",
           "droitManquant": "Vous n'avez pas le droit de faire ce geste. Demandez-le au super administrateur.",
@@ -22766,7 +22660,6 @@
     "jourRang1": "1er\u00a0: {jour}",
     "jourRang2": "2e\u00a0: {jour}",
     "jourRang3": "3e\u00a0: {jour}",
-    "jourDejaChoisi": "Déjà choisi",
     "rang1": "1er",
     "rang2": "2e",
     "rang3": "3e",
@@ -22875,302 +22768,15 @@
     }
   },
   "cy": {
-    "individuel": {
-      "filtre": "Cours individuels",
-      "attendent(param=n)": {"one": "{n} cours individuel demandé", "other": "{n} cours individuels demandés"},
-      "creer": "Créer le cours individuel",
-      "fait": "Cours individuel créé",
-      "prixCours": "Prix du cours",
-      "contexte": "Le cours est créé aux jours et à l'heure de la demande, l'élève y est placé et la famille est prévenue.",
-      "aideEnseignant": "Du genre de l'élève et parlant la langue du cours. Ceux qui sont libres à cet horaire viennent d'abord.",
-      "videTitre": "Aucun enseignant pour ce cours",
-      "videDetail": "Aucun enseignant actif n'est du genre de l'élève et ne parle la langue du cours. Accueillez-en un, ou parlez à la famille.",
-      "occupe": "Cet enseignant a déjà «\u00a0{classe}\u00a0» le {jour} à {heure} ({ville}). Choisissez-en un autre.",
-      "etats": {
-        "libre": "Libre à cet horaire",
-        "horsDisponibilites": "N'a pas déclaré ces heures\u00a0: demandez-lui avant de créer le cours",
-        "pris": "Déjà en cours à cet horaire",
-        "heuresPleines": "Ses heures de la semaine sont pleines"
-      },
-      "motif": "Cours individuel créé depuis la demande de la famille",
-      "succes": "Cours individuel créé. La famille est prévenue."
-    },
-    "sources": {
-      "personnalisee": "Une place de la vitrine",
-      "offre": "Un créneau publié",
-      "classe": "Une classe existante",
-      "avantVitrine": "Aucun horaire ne convenait, avant la vitrine"
-    },
-    "barre": "Demandes de créneaux",
-    "titre": "Demandes de créneaux",
-    "contexte": "Les demandes des familles pour des jours et une heure, des plus anciennes aux plus récentes.",
-    "vue": "Vue des demandes",
-    "parCreneau": "Par créneau",
-    "uneParUne": "Une par une",
-    "vide": "Aucune demande à traiter.",
-    "videDetail": "Chaque nouvelle demande d'une famille arrive ici, et une notification vous prévient.",
-    "videCreneau": "Aucun créneau n'a de demande en cours.",
-    "videCreneauDetail": "Les demandes d'un même créneau se regroupent ici dès qu'une famille en envoie une.",
-    "videFiltre": "Aucune demande avec ces filtres.",
-    "videFiltreDetail": "Changez un filtre pour voir les autres demandes.",
-    "erreur": "Les demandes n'ont pas pu être chargées\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.",
-    "sansDonnees": "les demandes de créneaux",
-    "droit": "Votre compte n'a pas le droit de voir les demandes de créneaux. Demandez ce droit à la direction.",
-    "suite": "Voir les demandes suivantes",
-    "suiteCreneaux": "Voir les créneaux suivants",
-    "suiteErreur": "La suite n'a pas pu être chargée\u00a0: il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez.",
     "aParis": "{creneau} à Paris",
     "chezFamille": "{creneau} chez la famille",
     "jourHeure": "{jours} à {heure}",
-    "creneau": {
-      "public": "Public",
-      "langue": "Langue",
-      "creneau": "Créneau",
-      "demandes": "Demandes",
-      "nbSurSeuil": "{nb} sur {seuil} pour ouvrir",
-      "enseignants": "Enseignants possibles",
-      "places": "Places restantes",
-      "pret": "Prête à ouvrir",
-      "seuilAtteint": "Assez de demandes, aucun enseignant libre",
-      "enAttente": "En attente d'autres demandes",
-      "demandeDe": "{prenom}, le {date}",
-      "creer": "Créer la classe avec ces demandes",
-      "creerPour": "Créer la classe avec les demandes de {creneau}"
-    },
-    "creer": {
-      "titre": "Créer la classe",
-      "contexte": "La classe réunit ces {nb} demandes. Chaque famille est prévenue dans l'application.",
-      "enseignant": "Enseignant",
-      "sansEnseignant": "Sans enseignant pour l'instant",
-      "sansEnseignantDetail": "Sans enseignant, la classe attend le sien\u00a0: vous le choisirez depuis la classe.",
-      "possibles": {
-        "one": "Un enseignant est libre sur ce créneau.",
-        "other": "{n} enseignants sont libres sur ce créneau."
-      },
-      "motif": "Classe créée depuis les demandes de créneaux",
-      "envoyer": "Créer la classe",
-      "fait": "Classe créée. Les familles sont prévenues."
-    },
-    "ligne": {
-      "eleve": "Élève",
-      "famille": "Famille",
-      "public": "Public",
-      "langue": "Langue",
-      "creneau": "Créneau",
-      "origine": "Origine",
-      "attente": "Attente",
-      "prisePar": "Prise en charge",
-      "sansNom": "Élève sans nom",
-      "personne": "Personne",
-      "minutes": {
-        "one": "{n} min",
-        "other": "{n} min"
-      },
-      "heures": {
-        "one": "{n} h",
-        "other": "{n} h"
-      },
-      "jours": {
-        "one": "{n} j",
-        "other": "{n} j"
-      },
-      "priseParLe": "{nom}, le {date}",
-      "priseEnvoi": "Prise en charge en cours d'envoi",
-      "placementEnvoi": "Placement dans la classe en cours d'envoi",
-      "aucunCreneau": "Aucun créneau choisi",
-      "attenteDepassee": "Attend depuis plus de {heures} heures",
-      "reponseAcceptee": "La famille a accepté le créneau proposé.",
-      "reponseRefusee": "La famille a refusé le créneau proposé.",
-      "echeance": "Réponse attendue avant le {date}"
-    },
-    "etats": {
-      "aTraiter": "À traiter",
-      "priseEnCharge": "Prise en charge",
-      "contreProposee": "Autre créneau proposé",
-      "placee": "Placée",
-      "fermee": "Fermée",
-      "avantVitrine": "Avant la vitrine",
-      "vivantes": "En cours",
-      "toutes": "Toutes"
-    },
-    "filtres": {
-      "etat": "État",
-      "langue": "Langue",
-      "toutesLangues": "Toutes les langues",
-      "public": "Public",
-      "tousPublics": "Tous les publics",
-      "enfants": "Enfants",
-      "adultes": "Adultes"
-    },
-    "actions": {
-      "voir": "Voir la demande",
-      "dossier": "Ouvrir le dossier de l'élève",
-      "prendre": "Prendre en charge",
-      "proposer": "Proposer un autre créneau",
-      "fermer": "Fermer la demande",
-      "inviter": "Inviter à choisir dans la vitrine",
-      "placer": "Placer dans la classe choisie",
-      "vitrine": "Voir ce que la famille voit"
-    },
-    "detail": {
-      "titre": "Demande {dePrenom}",
-      "prise": "Vous suivez cette demande. La famille sait que la direction l'étudie.",
-      "priseAutre": "Prise en charge par {nom}.",
-      "raison": "Ce que la famille a dit",
-      "contexte": "La demande en entier\u00a0: l'élève, la famille, le créneau, ce qui a déjà été fait et les gestes possibles.",
-      "retour": "Revenir aux demandes",
-      "sansDonnees": "la demande",
-      "introuvable": "Cette demande n'existe plus, ou vous n'avez pas le droit de la voir.",
-      "eleve": "L'élève",
-      "famille": "La famille",
-      "creneau": "Le créneau demandé",
-      "historique": "Ce qui a déjà été fait",
-      "gestes": "Gestes",
-      "groupe": "Les demandes du même créneau",
-      "age": {
-        "one": "{n} an",
-        "other": "{n} ans"
-      },
-      "ageCle": "Âge",
-      "genre": "Genre",
-      "genres": {
-        "garcon": "Garçon",
-        "fille": "Fille",
-        "homme": "Homme",
-        "femme": "Femme"
-      },
-      "niveau": "Niveau déclaré par la famille",
-      "matricule": "Matricule",
-      "langueCours": "Langue du cours",
-      "tranche": "Tranche d'âge",
-      "titulaire": "Titulaire",
-      "langueFamille": "Langue de la famille",
-      "fuseau": "Fuseau de la famille",
-      "courriel": "Courriel",
-      "whatsapp": "WhatsApp",
-      "contactReserve": "Les coordonnées ne s'affichent qu'aux personnes qui ont le droit de les voir.",
-      "contactAucun": "Aucune coordonnée enregistrée pour cette famille.",
-      "dossierFamille": "Ouvrir la page de la famille",
-      "recue": "Reçue le {date}",
-      "recueCle": "Reçue",
-      "aLaMinute": "Ce créneau tombe à la minute\u00a0: il n'entre encore dans aucun regroupement. Pour ouvrir une classe avec d'autres familles, proposez un créneau à l'heure pile.",
-      "proposition": "Créneau proposé à la famille",
-      "sansGroupe": "Aucune autre demande sur ce créneau pour l'instant.",
-      "uneFamille": "Une seule famille a demandé ce créneau\u00a0: la classe attend une autre famille avant de pouvoir ouvrir.",
-      "familles": {
-        "one": "{n} famille",
-        "other": "{n} familles"
-      },
-      "tronquees": "Seules les 50 plus anciennes sont affichées.",
-      "creerPossible": "Ce créneau a assez de demandes, de plusieurs familles\u00a0: la classe peut ouvrir.",
-      "cetteDemande": "{prenom}, cette demande",
-      "hist": {
-        "envoyee": "Demande envoyée par la famille",
-        "prendreEnCharge": "Prise en charge",
-        "contreProposer": "Autre créneau proposé",
-        "reponse": "Réponse de la famille",
-        "fermer": "Demande fermée",
-        "inviter": "Invitation à choisir dans la vitrine",
-        "placer": "Placée dans la classe choisie",
-        "creerClasse": "Classe créée avec cette demande",
-        "autre": "Geste enregistré"
-      },
-      "histPar": "par {par}",
-      "histAgent": "par un agent",
-      "aucunGeste": "Aucun geste n'est possible sur cette demande pour l'instant.",
-      "inconnu": "Résultat inconnu : la prise en charge n'est pas encore confirmée. « Vérifier la demande » relit son état.",
-      "verifier": "Vérifier la demande",
-      "phrasePrise": "Prise en charge par {nom}, le {date} à {heure}.",
-      "phraseATraiter": "À traiter : personne ne suit encore cette demande."
-    },
     "dossier": {
-      "titre": "Le créneau",
-      "retour": "Revenir aux créneaux",
-      "voir": "Voir le créneau {creneau}",
-      "position": "Créneau {n} sur {total}",
-      "precedent": "Créneau précédent",
-      "suivant": "Créneau suivant",
-      "phrasePret": "Prête à ouvrir : {nb} sur {seuil} demandes, {ens}.",
-      "phraseSeuil": "Assez de demandes ({nb} sur {seuil}), {ens}.",
-      "phraseAttente": "En attente d'autres demandes : {nb} sur {seuil}, {ens}.",
-      "ouverture": "Pour ouvrir",
-      "taille": "Taille de la classe",
-      "tailleValeur": "{nb} sur {taille} places",
-      "manque": "Ce qui manque",
-      "manqueEleves": {
-        "one": "Il manque {n} demande pour ouvrir la classe ({nb} sur {seuil}).",
-        "other": "Il manque {n} demandes pour ouvrir la classe ({nb} sur {seuil})."
-      },
-      "manqueFamille": "Une seule famille a demandé ce créneau : la classe attend une autre famille.",
-      "manqueEnseignant": "Aucun enseignant n'est libre sur ce créneau.",
-      "manqueEnseignantCreer": "Aucun enseignant n'est libre sur ce créneau. La classe peut quand même se créer sans enseignant.",
-      "rienNeManque": "Rien ne manque : la classe peut ouvrir.",
-      "eleves": "Les élèves du créneau",
-      "elevesVide": "Aucune demande sur ce créneau.",
-      "enseignants": "Les enseignants possibles",
-      "enseignantsVide": "Aucun enseignant ni candidat ne convient à ce créneau pour l'instant.",
-      "enseignantsErreur": "Les enseignants possibles n'ont pas pu être chargés : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez.",
-      "enseignantsDroit": "Votre compte n'a pas le droit de voir les enseignants possibles. Demandez ce droit à la direction.",
-      "enseignantMasque": "Enseignant",
-      "conseille": "Conseillé",
-      "classes": {
-        "one": "{n} classe",
-        "other": "{n} classes"
-      },
-      "aRecevoir": {
-        "one": "{n} candidat conviendrait une fois admis : à recevoir en entretien.",
-        "other": "{n} candidats conviendraient une fois admis : à recevoir en entretien."
-      },
-      "aucunEnseignantLibre": "aucun enseignant libre",
-      "plusDe20Libres": "plus de 20 enseignants libres",
       "plusDe20Candidats": "plus de 20 candidats à recevoir",
-      "enseignantsLibres": {
-        "one": "{n} enseignant libre",
-        "other": "{n} enseignants libres"
-      },
       "candidatsARecevoir": {
         "one": "{n} candidat à recevoir",
         "other": "{n} candidats à recevoir"
-      },
-      "dossiers": {
-        "admis": "Enseignant de l'académie",
-        "aRecevoir": "Candidat, à recevoir en entretien",
-        "entretienPlanifie": "Candidat, entretien prévu",
-        "decisionAttendue": "Candidat, décision attendue",
-        "aCompleter": "Candidat, dossier à compléter",
-        "enExamen": "Candidat, dossier en examen",
-        "recue": "Candidat, candidature reçue",
-        "candidat": "Candidat"
-      },
-      "dossiersFemme": {
-        "admis": "Enseignante de l'académie",
-        "aRecevoir": "Candidate, à recevoir en entretien",
-        "entretienPlanifie": "Candidate, entretien prévu",
-        "decisionAttendue": "Candidate, décision attendue",
-        "aCompleter": "Candidate, dossier à compléter",
-        "enExamen": "Candidate, dossier en examen",
-        "recue": "Candidate, candidature reçue",
-        "candidat": "Candidate"
       }
-    },
-    "proposer": {
-      "titre": "Proposer un autre créneau",
-      "contexte": "Choisissez les jours un par un, puis l'heure. L'heure est celle de la famille ({fuseau}).",
-      "jourRang": "Jour {rang} sur {total}",
-      "joursChoisis": "Jours choisis",
-      "joursRetour": "Toucher Retour retire le dernier jour.",
-      "retirerJour": "Retirer le dernier jour",
-      "heure": "Heure chez la famille",
-      "motif": "Pourquoi ce créneau",
-      "motifs": [
-        "Un enseignant est libre sur ce créneau",
-        "Une classe a de la place à cette heure",
-        "Le créneau demandé n'a aucun enseignant"
-      ],
-      "delai": "La famille a 72 heures pour accepter ou refuser.",
-      "envoyer": "Proposer ce créneau",
-      "fait": "Créneau proposé. La famille est prévenue.",
-      "incomplet": "Choisissez {total} jours et une heure."
     },
     "fermer": {
       "titre": "Fermer la demande",
@@ -23183,21 +22789,6 @@
       ],
       "envoyer": "Fermer la demande",
       "fait": "Demande fermée. La famille est prévenue."
-    },
-    "inviter": {
-      "titre": "Inviter à choisir dans la vitrine",
-      "contexte": "La famille reçoit une notification qui ouvre la vitrine de son enfant, avec les places libres.",
-      "motif": "Pourquoi cette invitation",
-      "motifs": [
-        "Des places sont libres dans la vitrine",
-        "Un nouvel enseignant a des créneaux libres"
-      ],
-      "envoyer": "Inviter la famille",
-      "fait": "Invitation envoyée. La famille est prévenue."
-    },
-    "placer": {
-      "motif": "Placement dans la classe choisie par la famille",
-      "fait": "Élève placé dans la classe choisie."
     },
     "motifRequis": "Écrivez une raison de 3 à 500 signes.",
     "nonConfirme": "Le geste n'est pas confirmé\u00a0: il est possible qu'il ne soit pas parvenu jusqu'à Rewayah. Rechargez la liste et vérifiez la demande avant de recommencer.",
@@ -25403,7 +24994,6 @@
     "changerHeures": "Changer les heures",
     "autres": "Voir les autres enseignants",
     "proposerA": "Proposer à {nom}",
-    "proposerEleveA": "Proposer {prenom} à {nom}",
     "voirJournee": "Voir la journée {deNom}",
     "dejaOui": "{nom} a dit oui : placer {prenom}",
     "propose": "Proposé à {nom}",
@@ -25422,7 +25012,6 @@
       "action": "Placer {prenom} sans enseignant"
     },
     "enseignants": "Ses enseignants possibles",
-    "sesHeures": "Ses heures",
     "suite": "Voir la suite",
     "sansClasse": "Pas encore de classe.",
     "vide": "Aucun élève n'attend.",
@@ -25453,8 +25042,7 @@
       "sansCharge": "Il n'a pas encore de cours.",
       "nouveau": "Un nouvel élève pour vous",
       "voirMaJournee": "Voir ma journée avec lui",
-      "estSonEnseignant": "{nom} est l'enseignant de {prenom}",
-      "attendEnseignant": "{prenom} attend son enseignant"
+      "estSonEnseignant": "{nom} est l'enseignant de {prenom}"
     },
     "femme": {
       "chezLui": "Chez elle, {ville}",
@@ -25470,8 +25058,7 @@
       "sansCharge": "Elle n'a pas encore de cours.",
       "nouveau": "Une nouvelle élève pour vous",
       "voirMaJournee": "Voir ma journée avec elle",
-      "estSonEnseignant": "{nom} est l'enseignante de {prenom}",
-      "attendEnseignant": "{prenom} attend son enseignante"
+      "estSonEnseignant": "{nom} est l'enseignante de {prenom}"
     },
     "heure": {
       "demander": "Demander {heure} à la famille",
@@ -25557,6 +25144,7 @@
       "sansNom": "La direction vous propose un élève : lisez ses heures et répondez."
     },
     "famille": {
+      "attend": "{prenom} attend son enseignant",
       "demande": "Vous avez demandé",
       "fuseau": "Heure de chez vous, {ville}",
       "etapeRecue": "Demande reçue",

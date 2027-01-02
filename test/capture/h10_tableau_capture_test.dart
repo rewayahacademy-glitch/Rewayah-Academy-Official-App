@@ -24,7 +24,6 @@ import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
-import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
 import 'package:rewayah_academy/features/admin_tableau/adresses_vivant.dart';
 import 'package:rewayah_academy/features/admin_tableau/dernier_non_lu.dart';
@@ -162,11 +161,9 @@ List<Override> _surcharges() => <Override>[
       ),
     ),
   ),
-  // La page des demandes de creneaux : 5 a traiter (la barre le dit aussi).
   capacitesDirectionProvider.overrideWith(
     (_) async => const CapacitesDirection(superAdministrateur: true),
   ),
-  nombreDemandesCreneauxATraiterProvider.overrideWith((_) async => 5),
 ];
 
 void main() {

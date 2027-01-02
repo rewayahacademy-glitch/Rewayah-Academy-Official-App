@@ -33,26 +33,6 @@ class CoursIndividuelSupabase implements PortCoursIndividuel {
   }
 
   @override
-  Future<DepartCoursIndividuel> depart() async {
-    final Map<String, dynamic> j = objetJson(
-      await _appeler('cours_individuel', <String, dynamic>{'p_classe': null}),
-      'cours_individuel',
-    );
-    return DepartCoursIndividuel(
-      prix: Montant(entierJson(j, 'prix_mineur'), texteJson(j, 'devise')),
-      // Absent d'un serveur d'avant le prix adulte.
-      prixAdulte: j['prix_adulte_mineur'] == null
-          ? null
-          : Montant(
-              entierJson(j, 'prix_adulte_mineur'),
-              texteJson(j, 'devise'),
-            ),
-      dureeMinutes: entierJson(j, 'duree_minutes'),
-      seancesParSemaine: entierJson(j, 'seances_par_semaine'),
-    );
-  }
-
-  @override
   Future<CoursIndividuel?> lire(String classeId) async {
     final Object? rendu = await _appeler('cours_individuel', <String, dynamic>{
       'p_classe': classeId,

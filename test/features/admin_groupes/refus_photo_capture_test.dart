@@ -52,7 +52,7 @@ void main() {
                       constraints: const BoxConstraints(maxWidth: 480),
                       child: Builder(
                         builder: (BuildContext context) => Text(
-                          t.admin.groupes.ajouterErreur(message: phrase),
+                          phrase,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.error,
                           ),

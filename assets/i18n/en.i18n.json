@@ -6552,12 +6552,9 @@
       "champJour": "Day",
       "champHeure": "Hour (0-23)",
       "champSeuil": "Maximum ceiling",
-      "creerEnvoyer": "Create the class",
-      "creerErreur": "The creation did not go through: {message}",
       "refusCreation": {
         "reservee": "The class is not created: your account is not allowed to create a class.",
         "compteEnseignant": "The class is not created: this person's account no longer exists or is not active. Choose another person from the list.",
-        "enseignantNonEligible": "The class is not created: this person cannot receive a class yet (ID document not validated, access ended, incomplete teacher profile or gender not filled in). Choose another person from the list.",
         "genreIncompatible": "The class is not created: this person's gender does not match the class's audience. Choose another person from the list.",
         "plafond": "The class is not created: it would exceed this person's weekly hours ceiling. Choose another person from the list.",
         "chevauchementClasse": "The class is not created: this person already has a class or a student at the same time. Change the slot or choose another person from the list.",
@@ -6568,16 +6565,9 @@
         },
         "plafondClassesSansNombre": "The class is not created: this teacher already holds the maximum number of active classes. Close one of their classes, or raise the maximum in the Rules.",
         "creneaux": "The class is not created: a slot is incomplete or duplicated. Check the week's slots, then press again.",
-        "releverMaximum": "Raise the maximum in the Rules",
         "inconnu": "The class is not created: these choices were refused. Check the teacher and the slot, then press again."
       },
       "c1": {
-        "autresCreneauxContexte": "A class usually meets three times a week, on fixed days. Add one line for each other class day; no date to enter.",
-        "prisNommee": "{nom} already teaches the class \"{classe}\" on {quand}: change the slot or choose another person from the list.",
-        "classeNommee": "The class is not created: this person already teaches the class \"{classe}\" on {quand}. Change the slot or choose another person from the list.",
-        "seanceNommee": "The class is not created: this person already has a session of the class \"{classe}\" on {quand}. Change the slot or choose another person from the list.",
-        "seanceDatee": "The class is not created: this person already has a session planned on {quand}. Change the slot or choose another person from the list.",
-        "creneauxPropres": "The class is not created: two of its slots overlap, the first runs into the next. Space these slots out or shorten the length, then press again.",
         "quand": "{jour} at {heure}, {deVille} time",
         "quandMecque": "{jour} at {heure}, Makkah time",
         "quandSansVille": "{jour} at {heure}",
@@ -6587,11 +6577,7 @@
         "fuseauEnseignant": "Times in {deVille} time, the teacher's time zone.",
         "fuseauDefaut": "Times in {deVille} time, the time zone kept by default.",
         "fuseauAcademie": "Times in Makkah time.",
-        "fuseauNonTransmis": "Times in {deVille} time. The teacher's time zone is not taken into account yet.",
         "abandonQuestion": "Abandon the new class?",
-        "abandonConsequence": "The choices made in this form (audience, teacher, slots, name) will be lost.",
-        "abandonConfirmer": "Abandon the new class",
-        "abandonContinuer": "Continue editing",
         "eleveDejaEnClasse": "this student is already in an active class. First remove them from that class, or transfer them, then press again.",
         "fratrieMemeClasse": "two children of the same household never share a class. Choose another class for this child, then press again.",
         "photoManquante": "first add the child's photo: only their guardian can upload it from their space.",
@@ -6693,7 +6679,6 @@
       "champMotif": "Reason",
       "motifRequis": "A reason is required, it is written in the audit log.",
       "ajouterEnvoyer": "Add",
-      "ajouterErreur": "The addition did not go through: {message}",
       "retirerTitre": "Remove {prenom} {deLibelle}",
       "retirerEnvoyer": "Remove",
       "retirerErreur": "The removal did not go through: {message}",
@@ -6840,11 +6825,9 @@
         "creneauxContexte": "Private lessons start at {n} sessions per week. Add or remove a line as agreed with the student.",
         "formatTitre": "Format",
         "groupe": "Class",
-        "groupeDetail": "Several students share the same time slots with the same teacher.",
         "nom": "Private lessons",
         "detail": "A single student with their teacher, at a price you set here.",
         "prixTitre": "Price per month",
-        "prixDetail": "Before tax, for the student of this course. You can change it on the class page.",
         "creer": "Create the private lessons",
         "horsTaxes": "{prix} before tax",
         "prixSuivant": "Price from {mois}",
@@ -6866,9 +6849,6 @@
       "formulaire": {
         "contexte": "A class brings together a teacher and their students on the same slot each week. Choose the audience and the gender: the teachers list, the ceiling and the class name follow from them.",
         "titrePublic": "Audience",
-        "publicEnfantDetail": "Choose for a children's class. Suggested ceiling: 5 students.",
-        "publicAdulteDetail": "Choose for an adults' class. Suggested ceiling: 6 students.",
-        "titreGenre": "Class gender",
         "genreHommes": "Men",
         "genreFemmes": "Women",
         "genreGarcons": "Boys",
@@ -6879,13 +6859,7 @@
         "genreGarconsDetail": "Choose for a boys' class: only male teachers will be able to take it.",
         "genreFillesDetail": "Choose for a girls' class: only female teachers will be able to take it.",
         "genreIndetermineDetail": "Choose when the gender is not yet known: any teacher whose gender is filled in will be able to take it.",
-        "autresCreneauxTitre": "Other slots of the week",
-        "autresCreneauxContexte": "A class meets three times a week by default, on fixed days. Remove a line for a class that meets less often; no date to enter.",
-        "creneauNumero": "Slot {n}",
         "retirerCreneau": "Remove slot {n}",
-        "ajouterCreneauLigne": "Add a slot",
-        "manqueAutreCreneau": "Choose the day and time of slot {n}, or remove it.",
-        "creneauEnDouble": "Two slots fall on the same day at the same time: change one.",
         "duree": "Length",
         "dureeClasse": "Class length",
         "dureeValeur": "{minutes} min",
@@ -6897,9 +6871,6 @@
         "genreFemmesDetailSansSource": "Choose for a women's class. Teachers' gender is not yet readable here: check yourself that you choose a woman teacher.",
         "genreGarconsDetailSansSource": "Choose for a boys' class. Teachers' gender is not yet readable here: check yourself that the teacher chosen is a man.",
         "genreFillesDetailSansSource": "Choose for a girls' class. Teachers' gender is not yet readable here: check yourself that you choose a woman teacher.",
-        "genreNonEnregistre": "The gender guides the choice of teacher. For now, it is not saved with the class.",
-        "aideEnseignant": "Teachers are ranked from most to least suitable: class gender, free slot, then fewest classes in progress.",
-        "aideEnseignantSansSource": "Teachers are ranked from least to most loaded, and a teacher already in class at this slot cannot be chosen. Their gender and availability are not yet readable here: check them yourself.",
         "plusAdapteCreneau": "First choice: free at this slot, {charge}.",
         "plusAdapteSansCreneau": "First choice: {libres}, {charge}.",
         "classesEnCours": {
@@ -6918,29 +6889,20 @@
         "raisonFilles": "Girls' class: only a female teacher can take it.",
         "raisonPris": "Already in class at this slot: change the slot to choose them.",
         "raisonGenreInconnu": "Gender not filled in on their profile: no class can be entrusted to them until it is.",
-        "titreCreneau": "Slot",
-        "creneauContexte": "The day and time of the class, each week.",
-        "creneauxLibresDe": "{deNom}'s free slots: tapping a slot sets the day and time.",
-        "aucunCreneauLibre": "{nom} has no free slot declared: choose a day and a time below.",
-        "disponibilitesInconnues": "{deNom}'s availability is not yet readable here: choose a day and a time below.",
         "jour": "Day",
         "heure": "Time",
         "heureValeur": "{heure}:00",
         "heureMinuteValeur": "{heure}:{minutes}",
         "fuseauEnseignant": "Times read in the {fuseau} time zone, the teacher's.",
         "fuseauDefaut": "Times read in the {fuseau} time zone, kept by default.",
-        "fuseauNonTransmis": "Times read in the {fuseau} time zone. The teacher's time zone is not taken into account yet.",
-        "titreSeuil": "Maximum ceiling",
         "seuilDetail": "The class is full as soon as it reaches this number of students. Suggested: 5 for children, 6 for adults; 6 at most.",
         "seuilValeur": {
           "one": "{n} student",
           "other": "{n} students"
         },
-        "nomAutomatique": "The class name is chosen automatically from names of personalities of Islam: a woman's name for a women's class, a man's name for a men's class. You will be able to change it afterwards.",
         "nomPropose": "{base}, {creneau}",
         "manqueGenre": "The class gender is missing: choose one of the three cards.",
         "manqueCreneau": "The slot is missing: choose the day and time of the class.",
-        "manqueSeuil": "The maximum ceiling is missing: choose a number of students between 1 and 6.",
         "manqueEnseignantHommes": "{nom} cannot take a men's class: choose a male teacher from the list.",
         "manqueEnseignantGarcons": "{nom} cannot take a boys' class: choose a male teacher from the list.",
         "manqueEnseignantFemmes": "{nom} cannot take a women's class: choose a female teacher from the list.",
@@ -6950,12 +6912,8 @@
         "manqueListeEnseignants": "The teachers list is not up to date yet, so the teacher chosen could not be checked: wait for it to display, then press again.",
         "horsLigne": "The class can be created when the connection has returned. Your choices stay displayed.",
         "seuilHorsLigne": "The ceiling can be saved when the connection has returned. Your choice stays displayed.",
-        "titreEnseignantChoix": "Teacher of the class",
         "avecEnseignant": "With its teacher",
-        "avecEnseignantDetail": "You choose them from the list below: the class sessions are set as soon as it is created.",
-        "sansEnseignant": "No teacher for now",
-        "sansEnseignantDetail": "The class waits for its teacher: you can already place students in it, and no session takes place before you assign one from the class page.",
-        "sansEnseignantPhrase": "The class will be created as “Waiting for a teacher”. Families of the students placed in it see “Class confirmed, teacher to come”, and no invoice is issued for this class while it waits for its first teacher."
+        "sansEnseignant": "No teacher for now"
       },
         "dossier": {
           "erreur": "The class record could not be read. Try again in a moment.",
@@ -7066,8 +7024,7 @@
         "rallumerConsequence": "Students in this class will receive invoices again, starting this month.",
         "rallumerAction": "Request payment",
         "faitPaiementAllume": "Payment is requested for this class.",
-        "faitPaiementEteint": "Payment is no longer requested for this class.",
-        "creationEchecPaiement": "The class was created, but not all its settings were saved. Check them on the class page."
+        "faitPaiementEteint": "Payment is no longer requested for this class."
       },
       "paiements": {
         "titre": "Student payments",
@@ -13427,8 +13384,7 @@
         "copie": "Reference {reference} copied"
       },
       "reprise": {
-        "groupe": "Resume the class",
-        "groupeDetail": "The class was at page {page}"
+        "groupe": "Resume the class"
       },
       "focus": {
         "aucunePlage": "No passage highlighted",
@@ -14515,7 +14471,6 @@
     },
     "obligatoire": "Required field",
     "champObligatoire": "{champ}, required field",
-    "legendeObligatoire": "Fields marked with a dot are required.",
     "manqueAccord": "Your agreement is missing: tick the box to continue."
   },
   "motifs": {
@@ -19873,8 +19828,7 @@
       "secondes": "{n} s",
       "minutes": "{n} min",
       "minutesSecondes": "{m} min {s} s",
-      "resume": "{nombre}, {duree}",
-      "ligneEleve": "Exits from the app: {resume}"
+      "resume": "{nombre}, {duree}"
     },
     "reglages": {
       "section": "Exits from the app during a session",
@@ -20729,7 +20683,6 @@
         "avec": "With {titre}",
         "heureSaison": "The time changes with the season",
         "prerequisPhoto": "The child's photo is missing: their family must add it before choosing a class.",
-        "prerequisAutre": "A requirement is missing before the family can choose: {code}.",
         "plus": "Show the next cards",
         "fermer": "Close",
         "carteDe": "Card {numero}: {etat}",
@@ -21732,11 +21685,9 @@
       },
       "gestes": {
         "accepter": "Accept",
-        "accepterEtPlacer": "Accept and place",
         "placer": "Place in a class",
         "accepterConsequence": "The account opens and the e‑mail \"Your request is accepted\" is sent right away. Each student can be placed in a class now or later.",
         "fait": "{nom}'s request is accepted; the e‑mail is on its way.",
-        "motifAccepterPlacer": "Acceptance and placement from the Enrolments page",
         "motifPlacer": "Placement from the Enrolments page"
       },
       "ecrire": {
@@ -21756,57 +21707,7 @@
       "whatsapp": "The family's WhatsApp"
     },
     "placement": {
-      "titre": "Place {prenom}",
-      "titreAcceptation": "Accept and place",
-      "titreGroupe": {
-        "one": "Place {n} student",
-        "other": "Place {n} students"
-      },
-      "contexte": "For each learner, pick a recommended class. With no choice, the learner is accepted and waits for a class.",
-      "contexteGroupe": "Each student gets the best-rated recommended class. Change it if needed; a refusal on one line does not block the others.",
-      "pasMaintenant": "No class for now",
-      "conseillees": "Recommended classes",
-      "scoreLigne": "Score {n} out of 100",
-      "places": "{n} free places",
-      "placeUne": "1 free place",
-      "avec": "With {nom}",
-      "sansEnseignant": "Waiting for a teacher",
-      "creneau": "{jour} at {heure}:00",
-      "bloque": "Placement not possible",
-      "conforme": "Placement allowed",
-      "aucuneClasse": "No class suits for now.",
-      "aucuneClasseDetail": "Accept anyway: suggestions come back as soon as a class opens.",
-      "erreurLecture": "Recommended classes cannot be read right now. Try again, or accept without placing.",
-      "photoManquante": "{prenom}'s photo is missing: the family must upload it before placement.",
-      "confirmer": "Accept and place",
-      "confirmerPlacer": "Place",
-      "resultatOk": "Placed in {classe}",
-      "resultatRefus": "Not placed: {phrase}",
-      "resultatAccepte": "The request is accepted.",
-      "fermer": "Close",
-      "pour": "For",
-      "contre": "Against",
-      "bloquePar": "Prevents",
-      "rienAChoisir": "Choose at least one class.",
-      "arretTete": "Placement stopped before the end. Placed: {places}.",
-      "arretRefuses": "Refused: {refuses}.",
-      "arretInconnus(plural, param=inconnus)": {
-        "one": "{inconnus} student has an unknown result: the sending returned no readable answer, they may have been placed. Reread the list.",
-        "other": "{inconnus} students have an unknown result: the sending returned no readable answer, they may have been placed. Reread the list."
-      },
-      "arretRefusesPaquet(plural, param=refusesPaquet)": {
-        "one": "{refusesPaquet} student was refused with their batch: they are still waiting for a class.",
-        "other": "{refusesPaquet} students were refused with their batch: they are still waiting for a class."
-      },
-      "arretPasEnvoyes(plural, param=restants)": {
-        "one": "{restants} student was not sent: they are still waiting for a class.",
-        "other": "{restants} students were not sent: they are still waiting for a class."
-      },
-      "resultatInconnu": "Result unknown: reread the list.",
-      "resultatRefusPaquet": "Refused with the batch: this student was not placed and is still waiting for a class.",
-      "ligneEleve": "{prenom}: {resultat}",
-      "resultatPasEnvoye": "Not sent: the placement stopped before this student.",
-      "raisonArret": "Reason for the stop: {phrase}"
+      "creneau": "{jour} at {heure}:00"
     },
     "moteurs": {
       "raisonInconnue": {
@@ -22134,14 +22035,8 @@
           "transferer": "Transfer to a parallel class",
           "retirer": "Remove from the class",
           "photoTitre": "The child's photo is missing",
-          "photoPhrase": "The child's photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.",
           "intro": "The server orders the classes. Nothing is hidden: classes that do not fit are at the bottom, with the reason.",
-          "aucunConseil": "No class is recommended at the moment.",
           "aucuneClasse": "No class to offer at the moment.",
-          "conseilErreur": "The recommended classes could not be read. Nothing is placed. Reload to try again.",
-          "bandeConseille": "Recommended",
-          "bandePossible": "Also possible",
-          "bandeNeConvientPas": "Do not fit",
           "conseille": "Recommended",
           "places(param=n)": {
             "zero": "No place available",
@@ -22171,7 +22066,6 @@
           "transfertChevauche": "A session of the student overlaps this class.",
           "transfertAutre": "The transfer is refused: {motif}",
           "transfertFait": "{prenom} is transferred to {classe}.",
-          "placeFait": "{prenom} is placed in {classe}.",
           "retraitFait": "{prenom} is removed from their class.",
           "nonConfirme": "The action is not confirmed. Reload the file to see the real state before trying again.",
           "droitManquant": "You do not have the right to do this. Ask the super administrator.",
@@ -22775,7 +22669,6 @@
     "jourRang1": "1st: {jour}",
     "jourRang2": "2nd: {jour}",
     "jourRang3": "3rd: {jour}",
-    "jourDejaChoisi": "Already chosen",
     "rang1": "1st",
     "rang2": "2nd",
     "rang3": "3rd",
@@ -22884,302 +22777,15 @@
     }
   },
   "cy": {
-    "individuel": {
-      "filtre": "Private lessons",
-      "attendent(param=n)": {"one": "{n} request for private lessons", "other": "{n} requests for private lessons"},
-      "creer": "Set up private lessons",
-      "fait": "Private lessons set up",
-      "prixCours": "Price of the lessons",
-      "contexte": "Lessons are set up on the days and at the time requested. The student is placed and the family is told.",
-      "aideEnseignant": "Same gender as the student, and speaking the language of the lessons. Those free at this time come first.",
-      "videTitre": "No teacher for these lessons",
-      "videDetail": "No active teacher is of the student's gender and speaks the language of the lessons. Bring one on board, or talk to the family.",
-      "occupe": "This teacher already has “{classe}” on {jour} at {heure} ({ville}). Choose another one.",
-      "etats": {
-        "libre": "Free at this time",
-        "horsDisponibilites": "Has not declared these hours: ask them before setting up the lessons",
-        "pris": "Already teaching at this time",
-        "heuresPleines": "Their weekly hours are full"
-      },
-      "motif": "Private lessons set up from the family's request",
-      "succes": "Private lessons set up. The family has been told."
-    },
-    "sources": {
-      "personnalisee": "A place in the showcase",
-      "offre": "A published slot",
-      "classe": "An existing class",
-      "avantVitrine": "No time suited them, before the showcase"
-    },
-    "barre": "Slot requests",
-    "titre": "Slot requests",
-    "contexte": "Families' requests for days and a time, oldest first.",
-    "vue": "Request view",
-    "parCreneau": "By slot",
-    "uneParUne": "One by one",
-    "vide": "No request to handle.",
-    "videDetail": "Every new request from a family arrives here, and a notification tells you.",
-    "videCreneau": "No slot has an open request.",
-    "videCreneauDetail": "Requests for the same slot are grouped here as soon as a family sends one.",
-    "videFiltre": "No request with these filters.",
-    "videFiltreDetail": "Change a filter to see the other requests.",
-    "erreur": "Requests are not loaded: the server did not answer. Try again in a moment.",
-    "sansDonnees": "slot requests",
-    "droit": "Your account is not allowed to see slot requests. Ask the administration for this right.",
-    "suite": "See the next requests",
-    "suiteCreneaux": "See the next slots",
-    "suiteErreur": "The next page is not loaded: the server did not answer. Try again.",
     "aParis": "{creneau} in Paris",
     "chezFamille": "{creneau} for the family",
     "jourHeure": "{jours} at {heure}",
-    "creneau": {
-      "public": "Audience",
-      "langue": "Language",
-      "creneau": "Slot",
-      "demandes": "Requests",
-      "nbSurSeuil": "{nb} of {seuil} to open",
-      "enseignants": "Possible teachers",
-      "places": "Places left",
-      "pret": "Ready to open",
-      "seuilAtteint": "Enough requests, no free teacher",
-      "enAttente": "Waiting for more requests",
-      "demandeDe": "{prenom}, on {date}",
-      "creer": "Create the class with these requests",
-      "creerPour": "Create the class with the requests for {creneau}"
-    },
-    "creer": {
-      "titre": "Create the class",
-      "contexte": "The class brings these {nb} requests together. Each family is told in the app.",
-      "enseignant": "Teacher",
-      "sansEnseignant": "No teacher for now",
-      "sansEnseignantDetail": "Without a teacher, the class waits for one: you will choose them from the class.",
-      "possibles": {
-        "one": "One teacher is free for this slot.",
-        "other": "{n} teachers are free for this slot."
-      },
-      "motif": "Class created from slot requests",
-      "envoyer": "Create the class",
-      "fait": "Class created. The families are told."
-    },
-    "ligne": {
-      "eleve": "Student",
-      "famille": "Family",
-      "public": "Audience",
-      "langue": "Language",
-      "creneau": "Slot",
-      "origine": "Origin",
-      "attente": "Waiting",
-      "prisePar": "Taken on",
-      "sansNom": "Student without a name",
-      "personne": "Nobody",
-      "minutes": {
-        "one": "{n} min",
-        "other": "{n} min"
-      },
-      "heures": {
-        "one": "{n} h",
-        "other": "{n} h"
-      },
-      "jours": {
-        "one": "{n} d",
-        "other": "{n} d"
-      },
-      "priseParLe": "{nom}, on {date}",
-      "priseEnvoi": "Taking it on: waiting for the server",
-      "placementEnvoi": "Placing in the class: waiting for the server",
-      "aucunCreneau": "No slot chosen",
-      "attenteDepassee": "Waiting for more than {heures} hours",
-      "reponseAcceptee": "The family accepted the proposed slot.",
-      "reponseRefusee": "The family declined the proposed slot.",
-      "echeance": "Answer expected before {date}"
-    },
-    "etats": {
-      "aTraiter": "To handle",
-      "priseEnCharge": "Taken on",
-      "contreProposee": "Other slot proposed",
-      "placee": "Placed",
-      "fermee": "Closed",
-      "avantVitrine": "Before the showcase",
-      "vivantes": "Open",
-      "toutes": "All"
-    },
-    "filtres": {
-      "etat": "Status",
-      "langue": "Language",
-      "toutesLangues": "All languages",
-      "public": "Audience",
-      "tousPublics": "All audiences",
-      "enfants": "Children",
-      "adultes": "Adults"
-    },
-    "actions": {
-      "voir": "See the request",
-      "dossier": "Open the student's file",
-      "prendre": "Take on",
-      "proposer": "Propose another slot",
-      "fermer": "Close the request",
-      "inviter": "Invite to choose in the showcase",
-      "placer": "Place in the chosen class",
-      "vitrine": "See what the family sees"
-    },
-    "detail": {
-      "titre": "{dePrenom}'s request",
-      "prise": "You are following this request. The family knows the administration is looking at it.",
-      "priseAutre": "Taken on by {nom}.",
-      "raison": "What the family said",
-      "contexte": "The whole request: the student, the family, the slot, what has already been done and the possible actions.",
-      "retour": "Back to the requests",
-      "sansDonnees": "the request",
-      "introuvable": "This request no longer exists, or you are not allowed to see it.",
-      "eleve": "The student",
-      "famille": "The family",
-      "creneau": "The requested slot",
-      "historique": "What has already been done",
-      "gestes": "Actions",
-      "groupe": "Requests for the same slot",
-      "age": {
-        "one": "{n} year old",
-        "other": "{n} years old"
-      },
-      "ageCle": "Age",
-      "genre": "Gender",
-      "genres": {
-        "garcon": "Boy",
-        "fille": "Girl",
-        "homme": "Man",
-        "femme": "Woman"
-      },
-      "niveau": "Level declared by the family",
-      "matricule": "Student number",
-      "langueCours": "Course language",
-      "tranche": "Age group",
-      "titulaire": "Account holder",
-      "langueFamille": "Family language",
-      "fuseau": "Family time zone",
-      "courriel": "Email",
-      "whatsapp": "WhatsApp",
-      "contactReserve": "Contact details are shown only to people who are allowed to see them.",
-      "contactAucun": "No contact details are recorded for this family.",
-      "dossierFamille": "Open the family page",
-      "recue": "Received on {date}",
-      "recueCle": "Received",
-      "aLaMinute": "This slot falls on a specific minute: it is not grouped with other requests yet. To open a class with other families, propose a slot on the hour.",
-      "proposition": "Slot proposed to the family",
-      "sansGroupe": "No other request for this slot yet.",
-      "uneFamille": "Only one family has requested this slot: the class is waiting for another family before it can open.",
-      "familles": {
-        "one": "{n} family",
-        "other": "{n} families"
-      },
-      "tronquees": "Only the 50 oldest are shown.",
-      "creerPossible": "This slot has enough requests, from several families: the class can open.",
-      "cetteDemande": "{prenom}, this request",
-      "hist": {
-        "envoyee": "Request sent by the family",
-        "prendreEnCharge": "Taken on",
-        "contreProposer": "Other slot proposed",
-        "reponse": "The family's answer",
-        "fermer": "Request closed",
-        "inviter": "Invitation to choose in the showcase",
-        "placer": "Placed in the chosen class",
-        "creerClasse": "Class created with this request",
-        "autre": "Action recorded"
-      },
-      "histPar": "by {par}",
-      "histAgent": "by an agent",
-      "aucunGeste": "No action is possible on this request for now.",
-      "inconnu": "Result unknown: taking it on is not confirmed yet. “Check the request” reads its state again.",
-      "verifier": "Check the request",
-      "phrasePrise": "Taken in charge by {nom}, on {date} at {heure}.",
-      "phraseATraiter": "To handle: nobody follows this request yet."
-    },
     "dossier": {
-      "titre": "The time slot",
-      "retour": "Back to time slots",
-      "voir": "View the time slot {creneau}",
-      "position": "Time slot {n} of {total}",
-      "precedent": "Previous time slot",
-      "suivant": "Next time slot",
-      "phrasePret": "Ready to open: {nb} of {seuil} requests, {ens}.",
-      "phraseSeuil": "Enough requests ({nb} of {seuil}), {ens}.",
-      "phraseAttente": "Waiting for more requests: {nb} of {seuil}, {ens}.",
-      "ouverture": "To open",
-      "taille": "Class size",
-      "tailleValeur": "{nb} of {taille} places",
-      "manque": "What is missing",
-      "manqueEleves": {
-        "one": "{n} more request is needed to open the class ({nb} of {seuil}).",
-        "other": "{n} more requests are needed to open the class ({nb} of {seuil})."
-      },
-      "manqueFamille": "Only one family asked for this time slot: the class is waiting for another family.",
-      "manqueEnseignant": "No teacher is free at this time slot.",
-      "manqueEnseignantCreer": "No teacher is free at this time slot. You can still create the class without a teacher.",
-      "rienNeManque": "Nothing is missing: the class can open.",
-      "eleves": "Students of this time slot",
-      "elevesVide": "No request for this time slot.",
-      "enseignants": "Possible teachers",
-      "enseignantsVide": "No teacher or applicant fits this time slot for now.",
-      "enseignantsErreur": "The possible teachers could not be loaded: the request may not have reached Rewayah. Try again.",
-      "enseignantsDroit": "Your account is not allowed to see possible teachers. Ask the management for this right.",
-      "enseignantMasque": "Teacher",
-      "conseille": "Recommended",
-      "classes": {
-        "one": "{n} class",
-        "other": "{n} classes"
-      },
-      "aRecevoir": {
-        "one": "{n} applicant would fit once accepted: to be interviewed.",
-        "other": "{n} applicants would fit once accepted: to be interviewed."
-      },
-      "aucunEnseignantLibre": "no free teacher",
-      "plusDe20Libres": "more than 20 free teachers",
       "plusDe20Candidats": "more than 20 applicants to interview",
-      "enseignantsLibres": {
-        "one": "{n} free teacher",
-        "other": "{n} free teachers"
-      },
       "candidatsARecevoir": {
         "one": "{n} applicant to interview",
         "other": "{n} applicants to interview"
-      },
-      "dossiers": {
-        "admis": "Academy teacher",
-        "aRecevoir": "Applicant, to be interviewed",
-        "entretienPlanifie": "Applicant, interview scheduled",
-        "decisionAttendue": "Applicant, decision pending",
-        "aCompleter": "Applicant, file to complete",
-        "enExamen": "Applicant, file under review",
-        "recue": "Applicant, application received",
-        "candidat": "Applicant"
-      },
-      "dossiersFemme": {
-        "admis": "Academy teacher",
-        "aRecevoir": "Applicant, to be interviewed",
-        "entretienPlanifie": "Applicant, interview scheduled",
-        "decisionAttendue": "Applicant, decision pending",
-        "aCompleter": "Applicant, file to complete",
-        "enExamen": "Applicant, file under review",
-        "recue": "Applicant, application received",
-        "candidat": "Applicant"
       }
-    },
-    "proposer": {
-      "titre": "Propose another slot",
-      "contexte": "Choose the days one by one, then the time. The time is the family's ({fuseau}).",
-      "jourRang": "Day {rang} of {total}",
-      "joursChoisis": "Chosen days",
-      "joursRetour": "Back removes the last day.",
-      "retirerJour": "Remove the last day",
-      "heure": "Time for the family",
-      "motif": "Why this slot",
-      "motifs": [
-        "A teacher is free for this slot",
-        "A class has room at this time",
-        "The requested slot has no teacher"
-      ],
-      "delai": "The family has 72 hours to accept or decline.",
-      "envoyer": "Propose this slot",
-      "fait": "Slot proposed. The family is told.",
-      "incomplet": "Choose {total} days and a time."
     },
     "fermer": {
       "titre": "Close the request",
@@ -23192,21 +22798,6 @@
       ],
       "envoyer": "Close the request",
       "fait": "Request closed. The family is told."
-    },
-    "inviter": {
-      "titre": "Invite to choose in the showcase",
-      "contexte": "The family gets a notification that opens their child's showcase, with the free places.",
-      "motif": "Why this invitation",
-      "motifs": [
-        "Places are free in the showcase",
-        "A new teacher has free slots"
-      ],
-      "envoyer": "Invite the family",
-      "fait": "Invitation sent. The family is told."
-    },
-    "placer": {
-      "motif": "Placement in the class chosen by the family",
-      "fait": "Student placed in the chosen class."
     },
     "motifRequis": "Write a reason of 3 to 500 characters.",
     "nonConfirme": "The action is not confirmed: the server did not answer. Reload the list and check the request before trying again.",
@@ -25412,7 +25003,6 @@
     "changerHeures": "Change the times",
     "autres": "See other teachers",
     "proposerA": "Ask {nom}",
-    "proposerEleveA": "Ask {nom} to teach {prenom}",
     "voirJournee": "See {deNom}’s day",
     "dejaOui": "{nom} said yes: place {prenom}",
     "propose": "{nom} has been asked",
@@ -25431,7 +25021,6 @@
       "action": "Place {prenom} without a teacher"
     },
     "enseignants": "Possible teachers",
-    "sesHeures": "Class times",
     "suite": "Show more",
     "sansClasse": "No class yet.",
     "vide": "No one is waiting.",
@@ -25462,8 +25051,7 @@
       "sansCharge": "He has no classes yet.",
       "nouveau": "A new student for you",
       "voirMaJournee": "See my day with him",
-      "estSonEnseignant": "{nom} is {prenom}’s teacher",
-      "attendEnseignant": "{prenom} is waiting for a teacher"
+      "estSonEnseignant": "{nom} is {prenom}’s teacher"
     },
     "femme": {
       "chezLui": "Her time, {ville}",
@@ -25479,8 +25067,7 @@
       "sansCharge": "She has no classes yet.",
       "nouveau": "A new student for you",
       "voirMaJournee": "See my day with her",
-      "estSonEnseignant": "{nom} is {prenom}’s teacher",
-      "attendEnseignant": "{prenom} is waiting for a teacher"
+      "estSonEnseignant": "{nom} is {prenom}’s teacher"
     },
     "heure": {
       "demander": "Ask the family about {heure}",
@@ -25566,6 +25153,7 @@
       "sansNom": "You have been offered a new student: see the times and answer."
     },
     "famille": {
+      "attend": "{prenom} is waiting for a teacher",
       "demande": "You asked for",
       "fuseau": "Your local time, {ville}",
       "etapeRecue": "Request received",
