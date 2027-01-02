@@ -279,7 +279,7 @@ class EntreeGrille {
 
 /// - le plus grand cadre possible a la forme donnee ([rapportCadreDe]), borne a
 /// [largeurMaxCadre] ; grille centree, derniere rangee centree, ecart de 16 ;
-/// - **arrivee** : le cadre grandit en fondu ; **depart** : il retrecit en
+/// - **arrivee** : les autres se rangent, puis le cadre grandit en fondu ; **depart** : il retrecit en
 /// fondu, puis les autres glissent a leur nouvelle place sur le ressort sans
 /// rebond ([AppMouvement.ressortDeplacement]) ; une taille de fenetre qui
 /// change ne s'anime pas (la grille suit la fenetre) ;
@@ -355,6 +355,9 @@ class _Pose {
   /// L'arrivee en cours, ou `null`.
   AnimationController? arrivee;
 
+  /// Le temps laisse aux autres pour se ranger, avant de paraitre.
+  Duration attenteArrivee = Duration.zero;
+
   /// Le depart en cours (attente puis fondu), ou `null`.
   AnimationController? depart;
 
@@ -416,7 +419,14 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
           e.cadre,
           attendre: e.attendreAuDepart,
         );
-        nouvelle.arrivee = _controleur(AppMouvement.fonduEntree, () {
+        // Les autres se rangent d'abord : paraitre pendant qu'ils glissent
+        // posait ce cadre sur eux un instant (directeur, 02/01/2027).
+        nouvelle.attenteArrivee = existantes.isEmpty
+            ? Duration.zero
+            : AppMouvement.deplacementEntree;
+        final Duration duree =
+            nouvelle.attenteArrivee + AppMouvement.fonduEntree;
+        nouvelle.arrivee = _controleur(duree, () {
           nouvelle.arrivee?.dispose();
           nouvelle.arrivee = null;
         });
@@ -485,7 +495,13 @@ class _GrilleVisagesEtat extends State<GrilleVisages>
         if (arrivee == null && depart == null) {
           // Au repos.
         } else if (arrivee != null) {
-          final double v = AppMouvement.courbeFondu.transform(arrivee.value);
+          final Duration total = arrivee.duration ?? Duration.zero;
+          final double part = total == Duration.zero
+              ? 0
+              : p.attenteArrivee.inMicroseconds / total.inMicroseconds;
+          final double v = AppMouvement.courbeFondu.transform(
+            ((arrivee.value - part) / (1 - part)).clamp(0, 1),
+          );
           opacite = v;
           echelle =
               GrilleVisages.echelleArrivee +

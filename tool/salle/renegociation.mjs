@@ -12,6 +12,10 @@
 // Usage : node tool/salle/renegociation.mjs [--navigateur=<chemin>] [--tours=2] [--silence]
 //   --silence : l'eleve ne repond plus aux offres apres la premiere (reproduit
 //   la panne quel que soit le navigateur).
+//   --tardif : l'eleve accepte les offres des quatre premieres secondes d'une
+//   liaison, puis refuse les suivantes (le cours du 01/01 : stable jusqu'au
+//   prochain changement chez un autre). Dit combien de temps il reste sourd
+//   au changement, et si un ecran annonce a tort l'enseignant parti.
 //   --perime : le premier jeton de l'eleve est refuse (401), comme LiveKit Cloud
 //   apres un changement de droits ; l'application doit entrer avec un jeton neuf.
 //   --refus : tous les jetons sont refuses ; l'ecran ne doit pas accuser la
@@ -24,18 +28,21 @@ import { COMPTES, sql } from '../e2e/commun.mjs';
 const arg = (nom, defaut) => (process.argv.find((a) => a.startsWith(`--${nom}=`)) ?? `=${defaut}`).split('=').slice(1).join('=');
 const TOURS = Number(arg('tours', '2'));
 const SILENCE = process.argv.includes('--silence');
+const TARDIF = process.argv.includes('--tardif');
 const REFUS = process.argv.includes('--refus');
 const PERIME = REFUS || process.argv.includes('--perime');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ESPION = (silence) => {
+  const nees = new WeakMap();
   window.__neg = [];
   const P = RTCPeerConnection.prototype;
   const srd = P.setRemoteDescription;
   P.setRemoteDescription = async function (d) {
     if (d?.type === 'offer') {
       this.__offres = (this.__offres ?? 0) + 1;
-      if (silence && this.__offres > silence) {
+      if (!nees.has(this)) nees.set(this, Date.now());
+      if (silence > 0 ? this.__offres > silence : silence < 0 && Date.now() - nees.get(this) > 4000) {
         window.__neg.push({ t: Date.now(), quoi: 'offre refusee (essai)', n: this.__offres });
         throw new DOMException('essai : offre refusee', 'OperationError');
       }
@@ -71,7 +78,7 @@ try {
   const ens = await participant('enseignant'); ouverts.push(ens);
   const eleve = await participant('eleve', { telephone: true, executable: arg('navigateur', '') || null }); ouverts.push(eleve);
   console.log(`navigateur de l'eleve : ${eleve.navigateur.version()}`);
-  await eleve.ctx.addInitScript(ESPION, SILENCE ? 2 : 0);
+  await eleve.ctx.addInitScript(ESPION, TARDIF ? -1 : SILENCE ? 2 : 0);
   if (PERIME) {
     await eleve.ctx.addInitScript(PERIMER, REFUS);
     await eleve.ctx.route(/\/rtc\/.*validate/, async (route) => {
@@ -114,6 +121,14 @@ try {
   if (dedans.trim() === '0') throw new Error(`l'eleve n'est pas entre : ${await eleve.lus(25)}`);
   if (PERIME) console.log(`jetons presentes : ${await eleve.page.evaluate(() => window.__jetons.length)}, eleve dans la salle`);
   const t0 = new Date().toISOString();
+  // L'enseignant ne bouge pas : toute annonce de son depart est fausse.
+  let fausses = 0; let veille = true;
+  const veiller = (async () => {
+    while (veille) {
+      if (/n'est plus dans la salle/.test(await eleve.lus(60).catch(() => ''))) fausses += 1;
+      await attendre(700);
+    }
+  })();
   for (let i = 0; i < TOURS; i++) {
     const bot = await robots([c.eleves[1]], c.seance, { camera: true, micro: true });
     console.log(`tour ${i + 1} : camarade entre (${bot.pages[0].etat.pistes})`);
@@ -121,10 +136,18 @@ try {
     await bot.fermer(); console.log(`tour ${i + 1} : camarade sorti`);
     await attendre(18000);
   }
+  veille = false; await veiller;
   const vu = sql(`select to_char(recu_le,'HH24:MI:SS') || ' ' || event_type from public.livekit_webhook_deliveries
     where detail->>'profile_id' = '${c.eleves[0].id}' and recu_le > '${t0}' order by recu_le`);
   const neg = await eleve.page.evaluate(() => window.__neg);
   console.log('negociations :', neg.map((n) => `${new Date(n.t).toISOString().slice(11, 19)} ${n.quoi}${n.erreur ? ` ${n.erreur}` : ''}`).join('\n  '));
+  const sourd = neg.flatMap((n, i) => {
+    if (n.quoi !== 'offre refusee (essai)') return [];
+    const suite = neg.slice(i + 1).find((x) => x.quoi === 'distant offer');
+    return suite ? [((suite.t - n.t) / 1000).toFixed(1)] : ['jamais'];
+  });
+  if (sourd.length) console.log(`secondes entre le refus et la liaison neuve : ${sourd.join(', ')}`);
+  console.log(`lectures ou l'ecran dit a tort l'enseignant parti : ${fausses}`);
   console.log('eleve voit :', await eleve.lus(30));
   const sorties = (vu.match(/participant_left/g) ?? []).length;
   console.log(`evenements de l'eleve pendant que les autres bougent :\n${vu || '(aucun)'}`);

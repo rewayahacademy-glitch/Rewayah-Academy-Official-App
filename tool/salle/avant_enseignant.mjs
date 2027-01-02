@@ -10,7 +10,7 @@
 // Usage : node tool/salle/avant_enseignant.mjs [--dossier=avant-enseignant]
 import fs from 'node:fs';
 import path from 'node:path';
-import { participant, connecter, appuyer } from './banc.mjs';
+import { participant, connecter, appuyer, rejoindre } from './banc.mjs';
 import { amorcerClasse } from './amorce.mjs';
 import { COMPTES, DEPOT, alleger, libelles } from '../e2e/commun.mjs';
 
@@ -36,17 +36,17 @@ try {
   const eleve = await participant('eleve-telephone', { telephone: true });
   ouverts.push(eleve);
   await connecter(eleve, c.eleves[0].courriel);
-  if (!(await appuyer(eleve, /^Rejoindre/, { delai: 25000, pause: 9000 }))) throw new Error(`eleve : pas de « Rejoindre » ; ${await eleve.lus(20)}`);
+  if (!(await rejoindre(eleve, /^Rejoindre/, { delai: 25000, pause: 9000 }))) throw new Error(`eleve : pas de « Rejoindre » ; ${await eleve.lus(20)}`);
   await eleve.page.waitForTimeout(3000);
   let m = await micro(eleve);
   verifier('1. eleve seul : aucun bouton pour ouvrir le micro', !m.some((l) => /^button:.*(Ouvrir|Fermer) le micro/.test(l)), JSON.stringify(m));
-  verifier('1. eleve seul : une phrase dit que le micro attend l\'enseignant', m.some((l) => /micro (s'ouvrira|attend)/i.test(l)), JSON.stringify(m));
+  verifier('1. eleve seul : une phrase dit que le micro attend l\'enseignant', m.some((l) => /micro (s'ouvrira|attend)|ouvrir (ton|votre) micro quand/i.test(l)), JSON.stringify(m));
   await capture(eleve, 'seul-avant-enseignant');
 
   const ens = await participant('enseignant', {});
   ouverts.push(ens);
   await connecter(ens, COMPTES.enseignant);
-  if (!(await appuyer(ens, /^Rejoindre la salle/, { delai: 25000, pause: 9000 }))) throw new Error(`enseignant : pas de « Rejoindre la salle » ; ${await ens.lus(20)}`);
+  if (!(await rejoindre(ens, /^Rejoindre la salle/, { delai: 25000, pause: 9000 }))) throw new Error(`enseignant : pas de « Rejoindre la salle » ; ${await ens.lus(20)}`);
   await eleve.page.waitForTimeout(4000);
   m = await micro(eleve);
   verifier('2. enseignant entre : le bouton micro apparait chez l\'eleve, micro ferme', m.some((l) => /^button:.*Ouvrir le micro/.test(l)), JSON.stringify(m));

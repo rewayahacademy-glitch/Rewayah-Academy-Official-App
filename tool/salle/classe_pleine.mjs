@@ -11,7 +11,7 @@
 // Usage : node tool/salle/classe_pleine.mjs [--eleves=12] [--dossier=classe-pleine]
 import fs from 'node:fs';
 import path from 'node:path';
-import { participant, connecter, appuyer, bilanAudio } from './banc.mjs';
+import { participant, connecter, appuyer, bilanAudio, rejoindre } from './banc.mjs';
 import { amorcerClasse } from './amorce.mjs';
 import { robots } from './robots.mjs';
 import { COMPTES, DEPOT, alleger, libelles } from '../e2e/commun.mjs';
@@ -66,7 +66,7 @@ try {
   const ens = await participant('enseignant', {});
   ouverts.push(ens);
   await connecter(ens, COMPTES.enseignant);
-  if (!(await appuyer(ens, /^Rejoindre la salle/, { delai: 25000, pause: 9000 }))) throw new Error(`enseignant : pas de « Rejoindre la salle » ; ${await ens.lus(20)}`);
+  if (!(await rejoindre(ens, /^Rejoindre la salle/, { delai: 25000, pause: 9000 }))) throw new Error(`enseignant : pas de « Rejoindre la salle » ; ${await ens.lus(20)}`);
   dire(`enseignant, micro : ${await appuyer(ens, /^Ouvrir le micro/, { pause: 2500 })} ; camera : ${await appuyer(ens, /^Allumer la caméra/, { pause: 3500 })}`);
   await capture(ens, 'seul');
 
@@ -80,7 +80,7 @@ try {
     const p = await participant(v.nom, v.options);
     ouverts.push(p);
     await connecter(p, c.eleves[i].courriel);
-    if (!(await appuyer(p, /^Rejoindre/, { delai: 25000, pause: 9000 }))) { dire(`${v.nom} : pas de « Rejoindre » ; ${await p.lus(20)}`); continue; }
+    if (!(await rejoindre(p, /^Rejoindre/, { delai: 25000, pause: 9000 }))) { dire(`${v.nom} : pas de « Rejoindre » ; ${await p.lus(20)}`); continue; }
     dire(`${v.nom} (${c.eleves[i].prenom}), camera : ${await appuyer(p, /^Allumer la caméra/, { delai: 5000, pause: 3000 })} ; micro : ${await appuyer(p, /^Ouvrir le micro/, { delai: 5000, pause: 1500 })}`);
   }
 

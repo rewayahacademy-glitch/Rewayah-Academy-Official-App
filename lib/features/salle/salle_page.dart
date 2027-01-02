@@ -2631,6 +2631,11 @@ class _SallePageEtat extends ConsumerState<SallePage> {
       tutoie: _tutoieSalle,
     );
     if (annonce != null) _annoncer(annonce);
+    // Il est la : une annonce qui le dit absent ne reste pas a l'ecran.
+    if (present && VeilleEnseignant.ditAbsent(_annonce)) {
+      _finAnnonce?.cancel();
+      setState(() => _annonce = null);
+    }
     if (present || seul || _veille.dit) {
       _verifierAbsence?.cancel();
       _verifierAbsence = null;
@@ -5511,6 +5516,11 @@ class VeilleEnseignant {
 
   /// Son absence est deja dite.
   bool get dit => _dit;
+
+  /// Cette annonce dit-elle l'enseignant absent ?
+  static bool ditAbsent(AnnonceGeste? annonce) =>
+      annonce?.cle == const ValueKey<String>('enseignant-parti') ||
+      annonce?.cle == const ValueKey<String>('enseignant-attendu');
 
   /// L'annonce a poser pour cette observation, ou `null`.
   ///

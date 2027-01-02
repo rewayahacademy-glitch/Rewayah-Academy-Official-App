@@ -12,6 +12,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/theme/app_color_pair.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
 import 'package:rewayah_academy/core/widgets/cadre_visage.dart';
@@ -266,6 +267,8 @@ void main() {
       expect(eteinte.voix, isFalse);
 
       await _monter(tester, cadre(parle: true));
+      await tester.pump(AppMouvement.voixTenue);
+      await tester.pumpAndSettle();
       expect(opacite(tester), 1);
       expect(tester.widget<HaloLumiere>(find.byType(HaloLumiere)).voix, isTrue);
       // Rien ne deborde du cadre : la lumiere a exactement sa taille, et
@@ -319,6 +322,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(AppMouvement.voixTenue);
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.hasRunningAnimations, isTrue);
 
@@ -338,6 +342,7 @@ void main() {
           ),
         ),
       );
+      await tester.pump(AppMouvement.voixSilence);
       await tester.pumpAndSettle();
       expect(opacite(tester), 0);
       expect(tester.hasRunningAnimations, isFalse);
@@ -362,6 +367,7 @@ void main() {
         ),
       );
       await _monter(tester, cadre(parle: false), reduit: true);
+      await tester.pump(AppMouvement.voixSilence);
       expect(find.byKey(CadreVisage.cleBordureParole), findsNothing);
     });
 

@@ -6,6 +6,8 @@
 // Le composant ne connait ni LiveKit ni Riverpod : il recoit un widget d'image
 // deja monte (ou `null`), et ce qu'il doit dire.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../accessibilite/mode_accessibilite.dart';
@@ -38,7 +40,9 @@ import 'status_pill.dart';
 /// les tailles.
 /// - **Parole** (VISAGES, point 9) : la lumiere du bouton Compte, DANS le cadre
 /// ([HaloLumiere.voix]), en vagues tant que la personne parle ; elle apparait
-/// et s'efface en fondu, sans rien deplacer ; rien quand elle se tait.
+/// et s'efface en fondu, sans rien deplacer ; rien quand elle se tait. Un bruit
+/// bref ne l'allume pas, un silence entre deux mots ne l'eteint pas
+/// ([AppMouvement.voixTenue], [AppMouvement.voixSilence]).
 /// Mouvement ou effets reduits : une bordure `borderStrong` fixe. Le lecteur
 /// d'ecran le dit aussi (« parle »).
 /// - **Recite** : la marque « Recite » et un contour franc.
@@ -157,13 +161,18 @@ class CadreVisage extends StatelessWidget {
   ].join(', ');
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _VoixTenue(
+    parle: parle && !recite,
+    builder: (BuildContext contexte, bool lumiere) =>
+        _cadre(contexte, lumiere: lumiere && !recite),
+  );
+
+  Widget _cadre(BuildContext context, {required bool lumiere}) {
     final AppPalette palette = AppPalette.of(context);
     final AppColorPair fond = palette.surfaceVisage;
     final TextTheme textes = Theme.of(context).textTheme;
     final bool fixe =
         AppMouvement.mouvementReduit(context) || EffetsReduits.de(context);
-    final bool lumiere = parle && !recite;
     final Widget? image = this.image;
     final Widget? gestes = menu;
     return LayoutBuilder(
@@ -384,6 +393,47 @@ class CadreVisage extends StatelessWidget {
       },
     );
   }
+}
+
+/// La voix, sans ses eclairs : [builder] recoit vrai quand la personne parle
+/// depuis [AppMouvement.voixTenue], et jusqu'a [AppMouvement.voixSilence] de
+/// silence. Une personne qui parle deja quand le cadre parait est montree
+/// aussitot.
+class _VoixTenue extends StatefulWidget {
+  const _VoixTenue({required this.parle, required this.builder});
+
+  final bool parle;
+  final Widget Function(BuildContext context, bool lumiere) builder;
+
+  @override
+  State<_VoixTenue> createState() => _EtatVoixTenue();
+}
+
+class _EtatVoixTenue extends State<_VoixTenue> {
+  late bool _lumiere = widget.parle;
+  Timer? _attente;
+
+  @override
+  void didUpdateWidget(_VoixTenue ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.parle == widget.parle) return;
+    _attente?.cancel();
+    _attente = null;
+    if (widget.parle == _lumiere) return;
+    _attente = Timer(
+      widget.parle ? AppMouvement.voixTenue : AppMouvement.voixSilence,
+      () => setState(() => _lumiere = widget.parle),
+    );
+  }
+
+  @override
+  void dispose() {
+    _attente?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _lumiere);
 }
 
 /// L'etiquette du bas : le signe du micro ferme et le nom, sur une petite

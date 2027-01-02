@@ -1195,6 +1195,7 @@ class LiveKitSessionProvider
     final int generation = _generation;
     _acces = acces;
     _jetonPerime = false;
+    _repriseApresRefus = RepriseApresRefus();
     _ouverteAilleurs = false;
     _salleFermee = false;
     _poser(EtatSalle.connexion);
@@ -1324,11 +1325,28 @@ class LiveKitSessionProvider
   /// ([TraceNegociation]). Posee avant la connexion : la toute premiere offre
   /// du serveur arrive pendant qu'elle s'ouvre.
   TraceNegociation? _traceNegociation;
+  RepriseApresRefus _repriseApresRefus = RepriseApresRefus();
+
+  /// L'appareil n'a pas repondu a une nouvelle liaison : LiveKit le sortirait
+  /// dans quinze secondes, pendant lesquelles il n'entend pas ce qui vient de
+  /// changer. On rouvre tout de suite, sous la regle de [RepriseApresRefus].
+  void _rouvrirApresRefus() {
+    final lk.Room? salle = _salle;
+    if (salle == null || !_lienOuvert) return;
+    if (!_repriseApresRefus.demander()) return;
+    signalerTransport('reprise_apres_refus', <String, Object?>{
+      'salle': _acces?.nomSalle,
+    });
+    unawaited(salle.sendSimulateScenario(fullReconnect: true));
+  }
 
   void _suivreNegociation(AccesSalle acces) {
     if (_traceNegociation?.salleOpaque == acces.nomSalle) return;
     _traceNegociation?.arreter();
-    _traceNegociation = TraceNegociation(salleOpaque: acces.nomSalle);
+    _traceNegociation = TraceNegociation(
+      salleOpaque: acces.nomSalle,
+      sansReponse: _rouvrirApresRefus,
+    );
   }
 
   void _brancher(lk.EventsListener<lk.RoomEvent> ecouteur) {
@@ -1808,8 +1826,15 @@ class LiveKitSessionProvider
     final List<ParticipantSalle> liste = <ParticipantSalle>[
       if (salle.localParticipant case final lk.LocalParticipant moi)
         _traduire(moi, local: true),
-      for (final lk.RemoteParticipant autre in salle.remoteParticipants.values)
-        _traduire(autre, local: false),
+      // Une liaison qui se rouvre vide d'abord la liste du SDK, puis la
+      // remplit : ce n'est le depart de personne. Sans cela, l'eleve lisait
+      // « Votre enseignant n'est plus dans la salle », l'enseignant present.
+      if (_etat == EtatSalle.reconnexion)
+        ...?_derniersParticipants?.where((ParticipantSalle p) => !p.estLocal)
+      else
+        for (final lk.RemoteParticipant autre
+            in salle.remoteParticipants.values)
+          _traduire(autre, local: false),
     ];
     _derniersParticipants = liste;
     _participants.add(liste);

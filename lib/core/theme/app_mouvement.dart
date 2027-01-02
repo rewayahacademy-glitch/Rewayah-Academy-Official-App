@@ -280,6 +280,15 @@ abstract final class AppMouvement {
   /// aucune vague, une bordure `borderStrong` fixe.
   static const Duration vagueParole = Duration(milliseconds: 1800);
 
+  /// Le temps qu'une voix doit durer avant que la lumiere s'allume : une toux
+  /// ou une chaise qui grince n'allume rien (elle faisait un eclair de trois
+  /// dixiemes de seconde, directeur, 02/01/2027).
+  static const Duration voixTenue = Duration(milliseconds: 500);
+
+  /// Le silence qui eteint la lumiere de la voix : elle ne clignote pas entre
+  /// deux mots.
+  static const Duration voixSilence = Duration(milliseconds: 900);
+
   /// Nombre de tours de la lumiere d'une carte : moins que le cercle Compte
   /// ([toursHaloUrgent]) ; 4,8 s en tout, sous les cinq secondes de WCAG
   /// 2.2.2.

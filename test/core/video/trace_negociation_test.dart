@@ -80,4 +80,40 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(recus, hasLength(3));
   });
+
+  test('sans reponse de l\'appareil, la reprise est demandee ; une offre '
+      'refusee seule ne la demande pas', () async {
+    int demandes = 0;
+    final TraceNegociation trace = TraceNegociation(
+      salleOpaque: 'r_0',
+      sansReponse: () => demandes++,
+    );
+    trace.lire('setRemoteDescription() failed with error: OperationError');
+    expect(demandes, 0);
+    trace.lire('[Engine#1] Failed to createAnswer()');
+    expect(demandes, 1);
+    trace.arreter();
+  });
+
+  group('rouvrir apres un refus', () {
+    DateTime ici = DateTime(2027);
+    RepriseApresRefus regle() => RepriseApresRefus(maintenant: () => ici);
+
+    test('un refus par mouvement d\'un autre : chaque fois tout de suite', () {
+      final RepriseApresRefus r = regle();
+      expect(r.demander(), isTrue);
+      ici = ici.add(const Duration(seconds: 40));
+      expect(r.demander(), isTrue);
+    });
+
+    test('un appareil qui refuse encore aussitot : une seule fois, puis '
+        'LiveKit decide pour toute la seance', () {
+      final RepriseApresRefus r = regle();
+      expect(r.demander(), isTrue);
+      ici = ici.add(const Duration(seconds: 2));
+      expect(r.demander(), isFalse);
+      ici = ici.add(const Duration(minutes: 5));
+      expect(r.demander(), isFalse);
+    });
+  });
 }

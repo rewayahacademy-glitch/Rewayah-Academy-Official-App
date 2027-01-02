@@ -25,6 +25,14 @@ Chaque ligne a **un seul statut et sa preuve** :
   ensuite, et n'accuse plus la connexion après deux refus ; une négociation que le navigateur refuse part enfin à Sentry, avec sa
   phrase, adresses masquées (`negociation_refusee`) ; banc `tool/salle/renegociation.mjs`. Le repli de l'image sur envoi
   engorgé est celui de #1236. **Reste** : pourquoi un Samsung Internet 31 ne répond pas aux offres du serveur.
+- **ESSAIS-0101** (directeur, 01/01/2027, runbook d'essais réels des séances) : À LIVRER, branche `claude/essais-reels-seances`,
+  aucune migration, écran seulement. Un téléphone qui ne répond plus à une nouvelle liaison se rouvre en une
+  seconde au lieu d'en attendre quinze (une fois ; s'il refuse encore aussitôt, LiveKit reprend la main) ; une liaison qui se
+  rouvre ne dit plus l'enseignant parti ; un enseignant sorti n'est plus dit « pas encore » là. Banc : `tool/salle/cours_complet.mjs`, `renegociation.mjs --tardif`. Preuves :
+  `docs/current/captures/E2E/ESSAIS-0101/`. **Reste** : la preuve sur un vrai Samsung ; classe de six, réseau lent et vrais téléphones non mesurés ici.
+  **02/01, éclairs à l'écran** : la lumière de la parole attend une voix de 0,5 s et tient 0,9 s de silence ; un cadre qui
+  arrive attend que les autres soient rangés. Prouvé avant et après sur le banc (`halo_bruit.mjs`, `eclairs.mjs`). Ouvert :
+  image noire rare et traits verts, non reproduits à volonté.
 - **L'ENVOI ENGORGÉ : LA VOIX D'ABORD** (01/01/2027, la tablette d'une enseignante sortait de la salle toutes les deux
   minutes) : À LIVRER, branche `claude/envoi-engorge`, **aucune migration**. La salle lit l'aller-retour de la liaison, et plus
   seulement la note de LiveKit, qui disait « excellente » à 57 secondes de retard. Au-delà d'une seconde et demie tenue, la

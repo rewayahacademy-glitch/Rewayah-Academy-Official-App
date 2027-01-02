@@ -122,11 +122,13 @@ const CROCHET = () => {
 /// en boucle ; absent : le bip de Chromium), sa taille d'ecran. `executable` : un
 /// autre navigateur (une version plus ancienne de Chrome).
 export async function participant(nom, { audio = null, vue = { width: 1440, height: 900 }, telephone = false,
-  sombre = false, langue = 'fr-FR', echelleTexte = null, etat = null, executable = null } = {}) {
+  sombre = false, langue = 'fr-FR', echelleTexte = null, etat = null, executable = null, fixe = false } = {}) {
   const navigateur = await chromium.launch({
     ...(executable ? { executablePath: executable } : {}),
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream',
       '--autoplay-policy=no-user-gesture-required',
+      // `fixe` : une camera qui montre toujours la meme image.
+      ...(fixe ? [`--use-file-for-fake-video-capture=${process.env.CAMERA_FIXE ?? '/tmp/fixe.y4m'}`] : []),
       ...(audio ? [`--use-file-for-fake-audio-capture=${audio}`] : [])],
   });
   const ctx = await navigateur.newContext({
@@ -184,10 +186,24 @@ export async function appuyer(p, motif, { delai = 8000, pause = 1500, role = 'bu
   const b = await trouver(p.page, motif, { delai, role });
   if (!b) return null;
   const nom = await b.getAttribute('aria-label').catch(() => null);
-  await b.click();
+  // Dans la salle, un noeud voisin recouvre parfois celui du bouton et le clic
+  // de Playwright attend en vain ; le pointeur, lui, touche ce qu'on voit.
+  await b.click({ timeout: 2500 }).catch(async (e) => {
+    const r = await b.boundingBox();
+    if (!r) throw e;
+    await p.page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+  });
   await p.page.waitForTimeout(pause);
   await activerSemantique(p.page);
   return nom ?? String(motif);
+}
+
+/// De l'accueil a la salle : « Rejoindre » mene a « Avant la classe », dont le
+/// bouton entre. Rend le nom du dernier bouton presse, ou null.
+export async function rejoindre(p, motif = /^Rejoindre/, { delai = 25000, pause = 5000 } = {}) {
+  const premier = await appuyer(p, motif, { delai, pause });
+  if (!premier) return null;
+  return await appuyer(p, motif, { delai: 8000, pause }) ?? premier;
 }
 
 /// Regle le reseau d'un participant : `montant` (lui vers le serveur) et

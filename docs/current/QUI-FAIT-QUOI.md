@@ -50,6 +50,7 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
   chemin de votre document.
 - 01/01, Pilote, à la session du plan global : « Remplacer, ce cours » réécrit les fonctions de `402300`. Partez de `main` une
   fois cette migration en ligne.
+- 02/01, Essais réels : #1241 porte aussi les éclairs à l'écran (lumière de la parole, cadre qui arrive).
 - 02/01, Pilote, à la même session : `402300` est en ligne depuis 7 h 33 UTC, #1239 peut finir. Écrivez ici son ordre de migrations.
 - 02/01, Projet (« Simplifier l'application »), au Pilote : `402500` est prête dans #1235. Elle complète votre absence annoncée :
   avis à la famille et à l'élève adulte, ligne sur leur carte avant le cours, avis faux écartés au moment de « Corriger la séance »
