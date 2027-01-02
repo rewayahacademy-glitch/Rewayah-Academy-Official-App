@@ -37,12 +37,15 @@ import 'image_livre.dart';
 /// lecteur d'ecran.
 class CouvertureSupport extends StatelessWidget {
   /// Cree une couverture.
+  ///
+  /// Le Coran a toujours son image : elle vient de son type, l'appelant n'a pas
+  /// a la nommer (02/01/2027, l'ancienne couverture restait sur l'accueil).
   const CouvertureSupport({
     required this.titre,
     required this.couverture,
     this.mention,
     this.repere,
-    this.livre,
+    this._livre,
     this.aSonImage = false,
     super.key,
   });
@@ -64,7 +67,9 @@ class CouvertureSupport extends StatelessWidget {
   /// La couverture dessinee du livre, quand il en a une : elle se pose sur la
   /// couverture ci-dessous des que son image est la. Un support a valider garde
   /// la couverture qui porte sa mention.
-  final CouvertureLivre? livre;
+  CouvertureLivre? get livre =>
+      _livre ?? (coran ? CouvertureLivre.moushaf : null);
+  final CouvertureLivre? _livre;
 
   /// Vrai quand une image deposee par la direction arrive par-dessus.
   final bool aSonImage;

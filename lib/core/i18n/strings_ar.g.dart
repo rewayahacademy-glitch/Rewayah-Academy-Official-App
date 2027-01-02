@@ -6302,7 +6302,6 @@ class _Traductions$eleve$accueil$ar extends Traductions$eleve$accueil$fr {
 	// Translations
 	@override String get rejoindre => 'انضمام';
 	@override String get coran => 'القرآن';
-	@override String get coranDetail => 'اقرأه متى شئت';
 	@override String get coranEcouter => 'استمع: القرآن';
 	@override String get prochainCours => 'الدرس القادم';
 	@override String get coursEnDirect => 'حان وقت درسك';

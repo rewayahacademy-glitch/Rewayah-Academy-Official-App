@@ -309,7 +309,9 @@ _Pose _poser(
       _Pose? pose;
       if (mot <= largeur && !p.didExceedMaxLines && p.height <= hauteur) {
         final int n = p.computeLineMetrics().length;
-        double trop = mot - 1, retenue = largeur;
+        // Jamais moins large que son plus long mot : il se couperait sans
+        // ajouter de ligne (« Apprendr / e a lire », 02/01/2027).
+        double trop = mot, retenue = largeur;
         while (n > 1 && retenue - trop > 1) {
           final double milieu = (retenue + trop) / 2;
           p.layout(maxWidth: milieu);

@@ -10830,7 +10830,6 @@ class _Traductions$eleve$accueil$en extends Traductions$eleve$accueil$fr {
 	// Translations
 	@override String get rejoindre => 'Join';
 	@override String get coran => 'The Quran';
-	@override String get coranDetail => 'To read whenever you want';
 	@override String get coranEcouter => 'Listen: The Quran';
 	@override String get prochainCours => 'Next class';
 	@override String get coursEnDirect => 'It\'s time for your class';

@@ -4,10 +4,15 @@
 //   CAPTURE_DIR=<dossier> flutter test --no-pub \
 //     test/capture/accueil_enfant_capture_test.dart
 
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncValue, Ref;
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/apprendre/document_planche.dart';
+import 'package:rewayah_academy/core/apprendre/documents_apprendre.dart';
 import 'package:rewayah_academy/core/capacites/port_acces_foyer.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -22,6 +27,8 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_range.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/couvertures_livres.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/tc_groupe/group_home_vm.dart'
     show SlotAction;
 import 'package:rewayah_academy/core/tc_groupe/group_summary_vm.dart';
@@ -38,8 +45,10 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
     show accesLivreClasseProvider;
 
 import '../router/support_routeur.dart' hide stabiliser;
+import '../support/captures_livres.dart';
 import '../support/harnais.dart';
 import '../support/progression_factice.dart';
+import '../teaching_core/b/faux/faux_ports_b.dart' show ressource;
 import 'outil_capture.dart';
 
 final GroupSummaryVM _classe = groupeDepuisLigne(const <String, dynamic>{
@@ -135,6 +144,7 @@ void main() {
   group('Capture : accueil de l enfant', skip: sautSansCapture, () {
     setUpAll(() async {
       await chargerPolicesDuDepot();
+      vraiesCouverturesPourCapturer();
     });
     setUp(masquerRubanDebug);
     for (final (AppLocale langue, ThemeMode theme, double largeur, String cas)
@@ -143,6 +153,10 @@ void main() {
           (AppLocale.fr, ThemeMode.dark, 390, 'heure'),
           (AppLocale.ar, ThemeMode.light, 390, 'heure'),
           (AppLocale.fr, ThemeMode.light, 390, 'demain'),
+          (AppLocale.fr, ThemeMode.light, 390, 'guidee'),
+          (AppLocale.fr, ThemeMode.light, 390, 'attente'),
+          (AppLocale.fr, ThemeMode.light, 390, 'panne'),
+          (AppLocale.fr, ThemeMode.light, 390, 'un-livre'),
           (AppLocale.fr, ThemeMode.light, 1280, 'heure'),
           (AppLocale.fr, ThemeMode.light, 1440, 'heure'),
           (AppLocale.fr, ThemeMode.light, 390, 'nouveau'),
@@ -155,7 +169,14 @@ void main() {
           (AppLocale.ar, ThemeMode.light, 390, 'ferme'),
           (AppLocale.fr, ThemeMode.light, 1280, 'ferme'),
         ]) {
-      final Size taille = Size(largeur, largeur > 600 ? 900 : 1300);
+      final Size taille = Size(
+        largeur,
+        largeur > 600
+            ? 900
+            : cas == 'guidee'
+            ? 1900
+            : 1400,
+      );
       // Aucun cours encore donne ; et, « ferme », l'entree attend la famille.
       final bool debute = cas == 'nouveau' || cas == 'ferme';
       final String nom =
@@ -166,7 +187,7 @@ void main() {
         addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
         final SessionState session = sessionActive(AppRole.student);
         final DateTime maintenant = DateTime.now();
-        final DateTime debut = cas == 'heure' || cas == 'ferme'
+        final DateTime debut = cas != 'demain' && cas != 'nouveau'
             ? maintenant.add(const Duration(minutes: 4, seconds: 30))
             : DateTime(
                 maintenant.year,
@@ -174,12 +195,33 @@ void main() {
                 maintenant.day + 2,
                 18,
               );
+        // Les vraies couvertures, decodees avant l'ecran : le disque ne se lit
+        // pas dans le temps simule.
+        await tester.runAsync(() async {
+          for (final CouvertureLivre livre in CouvertureLivre.values) {
+            final Completer<void> prete = Completer<void>();
+            ResizeImage(
+                  FileImage(File('web/livres/${livre.image}')),
+                  width: 512,
+                )
+                .resolve(ImageConfiguration.empty)
+                .addListener(
+                  ImageStreamListener((ImageInfo _, bool _) {
+                    if (!prete.isCompleted) prete.complete();
+                  }),
+                );
+            await prete.future;
+          }
+        });
         await monterRouteur(
           tester,
           Routes.eleve,
           source: FausseSourceSession(session),
           taille: taille,
           themeMode: theme,
+          interface: cas == 'guidee'
+              ? InterfaceMode.enfant
+              : InterfaceMode.standard,
           direction: langue == AppLocale.ar ? TextDirection.rtl : null,
           planFil: planFilPour(session),
           surcharges: <Override>[
@@ -235,6 +277,29 @@ void main() {
                   ),
               ],
             ),
+            documentsApprendreProvider.overrideWith(
+              (Ref _) => switch (cas) {
+                'attente' => Completer<List<DocumentPlanche>>().future,
+                'panne' => Future<List<DocumentPlanche>>.error('panne'),
+                _ => Future<List<DocumentPlanche>>.value(
+                  documentsDepuisCatalogue(<LibraryResource>[
+                    if (cas != 'un-livre')
+                      for (final (int i, String titre) in const <String>[
+                        "Juz 'Amma en grands mots",
+                        'Apprendre à lire',
+                        'Les ablutions',
+                        'La prière',
+                        'Les invocations quotidiennes',
+                      ].indexed)
+                        ressource(
+                          id: 'c1a55e00-0000-4000-8000-00000000000${i + 1}',
+                          titre: titre,
+                          ordre: i,
+                        ),
+                  ], avecCoran: true),
+                ),
+              },
+            ),
             accesLivreClasseProvider.overrideWith(
               (Ref _, LivreClasse _) async => true,
             ),
@@ -254,7 +319,10 @@ void main() {
           ],
         );
         await stabiliser(tester);
-        await capturerVue(tester, nom);
+        if (cas == 'attente') {
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+        await capturerVue(tester, nom, finesse: 2);
       });
     }
   });

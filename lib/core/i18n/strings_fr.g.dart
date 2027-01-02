@@ -22668,9 +22668,6 @@ class Traductions$eleve$accueil$fr {
 	/// fr: 'Le Coran'
 	String get coran => 'Le Coran';
 
-	/// fr: 'À lire quand tu veux'
-	String get coranDetail => 'À lire quand tu veux';
-
 	/// fr: 'Écouter : Le Coran'
 	String get coranEcouter => 'Écouter : Le Coran';
 

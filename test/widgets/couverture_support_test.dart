@@ -7,11 +7,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/couverture_ressource.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/couvertures_livres.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/theme/app_color_pair.dart';
 import 'package:rewayah_academy/core/theme/app_palette.dart';
 import 'package:rewayah_academy/core/widgets/couverture_document.dart';
 import 'package:rewayah_academy/core/widgets/couverture_support.dart';
+import 'package:rewayah_academy/core/widgets/image_livre.dart';
 import 'package:rewayah_academy/core/widgets/ornement_marque.dart';
 
 import '../capture/outil_capture.dart';
@@ -81,6 +83,12 @@ void main() {
         titre: t.salle.supports.coran,
         couverture: const CouvertureRessource.coran(),
       ),
+    );
+    // L'image du 23/12 se pose toujours, sans que l'appelant la nomme : c'est
+    // cet oubli qui laissait l'ancienne couverture sur l'accueil (02/01/2027).
+    expect(
+      tester.widget<ImageLivre>(find.byType(ImageLivre)).livre,
+      CouvertureLivre.moushaf,
     );
     expect(find.text('القرآن الكريم'), findsOneWidget);
     expect(find.text('مصحف المدينة'), findsOneWidget);

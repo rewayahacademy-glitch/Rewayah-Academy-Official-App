@@ -6,6 +6,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
 import '../../core/accessibilite/signaler_manque.dart';
+import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/apprendre/corps_documents.dart';
+import '../../core/apprendre/document_planche.dart';
+import '../../core/apprendre/documents_apprendre.dart';
+import '../../core/apprendre/planche_documents.dart' show ouvrirDocument;
 import '../../core/capacites/port_acces_foyer.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/fraicheur/relectures_accueil.dart';
@@ -54,12 +59,12 @@ import '../../core/widgets/avatar_compte.dart' show prenomDuCompteProvider;
 import '../../core/widgets/bento_tile.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
+import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/ornement_marque.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pile_cartes.dart';
-import '../../core/widgets/raccourci_tactile.dart';
-import '../../core/widgets/setting_row.dart';
+import '../../core/widgets/section_header.dart' show TitreEtLien;
 import '../../core/widgets/skeleton.dart';
 import '../acces_finance/acces_finance.dart';
 import '../accueil_famille/seances_reportees_famille.dart';
@@ -71,6 +76,7 @@ import '../creneaux/plages.dart' show jourCapitalise;
 import '../livres_classe/acces_livres_classe.dart';
 import '../point_seance/carte_lecon.dart';
 import '../salle/annuaire_seance.dart' show AnnuaireSeance;
+import '../tc_catalogue/document_habille.dart';
 import '../tc_catalogue/routes_tc_b.dart' show RoutesTcB;
 
 /// Les six etats sont ceux que la fiche produit tabule, dans son ordre : cours
@@ -169,7 +175,8 @@ EtatAccueilEleve etatAccueilEleve({
 
 /// Le prochain cours d'abord, dans ses six etats, avec ou l'on reprend, la
 /// derniere fois et ce qu'il y a a revoir (ou, avant le premier cours, son livre
-/// et son jeu) ; puis le chemin de l'enfant ; puis le Coran, toujours la.
+/// et son jeu) ; puis le chemin de l'enfant ; puis sa Bibliotheque, le Coran en
+/// tete.
 ///
 /// Les interruptions de priere prevues pendant le cours du jour sont annoncees
 /// **ici, avant le cours** et non decouvertes pendant. En mode enfant par un
@@ -454,7 +461,7 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                   CheminDeLEnfant(eleveId: e),
                 ]),
               },
-              second: const _BlocCoran(),
+              second: const _BlocBibliotheque(),
             ),
             // La signature de la marque, une fois, au pied.
             Ecart.vXxl,
@@ -476,8 +483,8 @@ class _DeuxBlocs extends StatelessWidget {
   final Widget second;
 
   /// La lecon et le chemin de l'enfant, bien plus hauts que les deux blocs :
-  /// entre eux au telephone, en tete de la seconde colonne ensuite, le Coran
-  /// dessous.
+  /// entre eux au telephone, en tete de la seconde colonne ensuite, la
+  /// Bibliotheque dessous.
   final Widget? milieu;
 
   static Widget _pile(List<Widget> cartes) => Column(
@@ -1009,93 +1016,120 @@ class _Interruptions extends StatelessWidget {
   }
 }
 
-/// Le second bloc, permanent : le Coran.
+/// Le second bloc, permanent : la Bibliotheque (directeur, 02/01/2027 :
+/// « pourquoi pas alors bibliothèque ? »). Le Coran d'abord, qui s'ouvre d'un
+/// toucher, puis les documents que l'eleve voit, dans l'ordre de sa
+/// Bibliotheque, et « Voir tout ».
 ///
-/// Deux etages, une action par zone :
-/// - en-tete sans texte : le livre au bord de debut, le haut-parleur au bord de
-/// fin ;
-/// - une [SettingRow] nue : titre, phrase et chevron, le lien qui ouvre le
-/// Coran.
-///
-/// Le livre ouvre aussi le Coran : c'est un [RaccourciTactile] du lien,
-/// touchable au doigt et a la souris, hors du clavier et du lecteur d'ecran (un
-/// seul lien « Le Coran »). La tuile ne se presse pas : les cibles sont soeurs,
-/// jamais l'une dans l'autre.
-///
-/// Le haut-parleur dit « Le Coran » a qui ne lit pas encore ; pour le lecteur
-/// d'ecran, c'est le bouton « Ecouter : Le Coran », distinct du lien.
-///
-/// Sur grand ecran, le contenu garde la largeur de la colonne de l'etat vide
-/// ([AppPage.largeurEtatVide]), calee sur le bord de debut de la carte comme le
-/// contenu des autres tuiles Bento (a gauche en LTR, a droite en RTL) : le
-/// haut-parleur reste pres du titre qu'il prononce au lieu de partir au bout
-/// d'une carte de 1 100 points.
-///
-/// Les icones gardent leur taille quand le texte est agrandi : elles vivent
-/// seules sur leur ligne et grandissent avec l'Interface guidee (le mode
-/// enfant), jamais avec l'echelle du texte. A 320 points et texte x2, le livre
-/// et le haut-parleur gardent donc leur taille pendant que le titre et la
-/// phrase doublent ; c'est voulu, ce n'est pas un oubli.
-class _BlocCoran extends StatelessWidget {
-  const _BlocCoran();
+/// La meme lecture et les memes couvertures que la Bibliotheque ; le Coran
+/// n'attend personne : il est la pendant la lecture, et quand elle echoue. Le
+/// haut-parleur, sous son titre, dit « Le Coran » a qui ne lit pas encore.
+class _BlocBibliotheque extends ConsumerStatefulWidget {
+  const _BlocBibliotheque();
+
+  @override
+  ConsumerState<_BlocBibliotheque> createState() => _BlocBibliothequeEtat();
+}
+
+class _BlocBibliothequeEtat extends ConsumerState<_BlocBibliotheque> {
+  String? _enOuverture;
+
+  Future<void> _ouvrir(DocumentPlanche document) async {
+    if (_enOuverture != null) return;
+    await ouvrirDocument(
+      context,
+      ref,
+      document,
+      enOuverture: (String? id) => setState(() => _enOuverture = id),
+      retour: Routes.eleve,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final AppMetriques metriques = AppMetriques.of(context);
     final AppPalette palette = AppPalette.of(context);
-    final double tailleLivre = metriques.estEnfant
-        ? AppSpacing.xxxl
-        : AppSpacing.xxl;
-    // L'en-tete a la hauteur de la cible tactile, le livre y est centre, avec
-    // cet air au-dessus de lui. Le meme air est rendu sous la phrase (la
-    // ligne nue pose son texte en bas de sa cible), pour que la carte
-    // respire autant en haut qu'en bas.
-    final double airEntete = (metriques.cibleTactile - tailleLivre) / 2;
-    void ouvrir() => GoRouter.of(context).go(Routes.eleveCoran);
-
+    final TextTheme textes = Theme.of(context).textTheme;
+    final AsyncValue<List<DocumentPlanche>> lus = ref.watch(
+      documentsApprendreProvider,
+    );
+    final bool echec = lus.hasError && !lus.hasValue;
+    final List<DocumentPlanche> documents = <DocumentPlanche>[
+      documentCoran(),
+      for (final DocumentPlanche d in lus.value ?? const <DocumentPlanche>[])
+        // Un lien quitte l'application : il reste dans la Bibliotheque.
+        if (d.id != idDocumentCoran &&
+            d.type != TypeDocumentPlanche.lienExterne)
+          d,
+    ];
+    final Widget titre = Semantics(
+      header: true,
+      child: TexteSansCoupure(
+        t.tc.bibliotheque.titre,
+        style: palette.inkStrong.applyTo(
+          textes.titleMedium ?? const TextStyle(),
+        ),
+      ),
+    );
+    final Widget voirTout = LienFleche(
+      libelle: LibellesGroupe.bibliothequeVoirTout,
+      fleche: false,
+      annonceLien: true,
+      alignerEnFin: true,
+      onPress: () => GoRouter.of(context).go(Routes.eleveApprendre),
+    );
     return BentoTile(
-      child: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppPage.largeurEtatVide),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  RaccourciTactile(
-                    onPress: ouvrir,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: 1,
-                      child: IconTheme(
-                        data: palette.inkAccent.asIconTheme(size: tailleLivre),
-                        child: Icon(AppIcons.coran.repos),
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  AudioLabel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          // Texte agrandi : le lien passe sous le titre, entier.
+          if (MediaQuery.textScalerOf(context).scale(1) >=
+              AppGabarit.seuilTexteColonne) ...<Widget>[
+            titre,
+            Align(alignment: AlignmentDirectional.centerStart, child: voirTout),
+          ] else
+            TitreEtLien(titre: titre, lien: voirTout),
+          Ecart.vSm,
+          CorpsDocuments.apercu(
+            documents: <DocumentPlanche>[
+              for (final DocumentPlanche d in documents)
+                habillerDocument(d, null),
+            ],
+            rayon: 'accueil',
+            attente: !lus.hasValue && !echec,
+            gestes: GestesDocuments(
+              ouvrir: _ouvrir,
+              details: (DocumentPlanche _) {},
+              enOuverture: _enOuverture,
+            ),
+            sousLeTitre: (DocumentPlanche d) => d.id == idDocumentCoran
+                ? AudioLabel(
                     cle: ClesAudio.eleveAccueilCoran,
                     afficherTexte: false,
-                    alignerEnFin: true,
                     libelleSemantique: t.eleve.accueil.coranEcouter,
-                  ),
-                ],
-              ),
-              Ecart.vSm,
-              SettingRow(
-                title: t.eleve.accueil.coran,
-                description: t.eleve.accueil.coranDetail,
-                nue: true,
-                lien: true,
-                onPress: ouvrir,
-              ),
-              SizedBox(height: airEntete),
-            ],
+                  )
+                : null,
           ),
-        ),
+          if (echec) ...<Widget>[
+            Ecart.vMd,
+            Text(
+              t.tc.bibliotheque.indisponible.message,
+              style: palette.inkMuted.applyTo(
+                textes.bodyMedium ?? const TextStyle(),
+              ),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LienFleche(
+                libelle: t.commun.reessayer,
+                fleche: false,
+                alignerEnDebut: true,
+                enCours: lus.isLoading,
+                onPress: () => ref.invalidate(documentsApprendreProvider),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
