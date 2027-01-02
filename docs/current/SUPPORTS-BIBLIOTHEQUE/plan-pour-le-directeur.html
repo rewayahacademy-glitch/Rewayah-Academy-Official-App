@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan des supports de la Bibliothèque</title>
+<meta name="claude:search" content="Plan en français pour quatre supports d'apprentissage d'une académie de Coran en ligne : un Coran en grandes lettres pour les enfants (Juz' Amma), un livre des lettres arabes, la prière et les ablutions illustrées, et les invocations du quotidien. On y voit un exemple de verset qui s'adapte à l'âge, comment le son aide à rattraper un cours, le partage en classe sans vidéo, les petites leçons du jour et l'ordre de construction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=DM+Sans:opsz,wght@9..40,500;9..40,700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F1EFF4,#16161E);--card:light-dark(#FFFFFF,#272734);--ink:light-dark(#110E20,#F5F2FA);--muted:light-dark(#655E70,#AEB1CE);
+--violet:light-dark(#8652E6,#25113F);--onv:light-dark(#FFFFFF,#F5F2FA);--accent:light-dark(#6538E4,#C9AEFF);--wash:light-dark(#EEE6FA,#332643);
+--line:light-dark(#E3DEE9,#32323F);--quran:light-dark(#F3EAD9,#2E2417);--qink:light-dark(#1C1D21,#F5F1E9);--hl:light-dark(#DCCAFD,#4E2983);
+--ok:light-dark(#199C55,#70EE9C);--warn:light-dark(#B38000,#FFB703)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Sans",system-ui,sans-serif;font-optical-sizing:auto;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700}
+h3{font-size:20px;font-weight:700}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--accent)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--violet);color:var(--onv)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:19px}
+.hero .lead{opacity:.95}
+.tag{display:inline-block;font-size:14px;font-weight:600;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.18);margin-bottom:16px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--wash)}
+/* Le téléphone d'exemple */
+.phone{background:var(--card);color:var(--ink);border-radius:36px;padding:14px;box-shadow:0 24px 60px rgba(17,14,32,.35);max-width:400px;justify-self:center;width:100%}
+.screen{background:var(--quran);color:var(--qink);border-radius:24px;padding:18px 16px 16px;min-height:420px;display:flex;flex-direction:column;gap:12px}
+.ages{display:flex;gap:6px;flex-wrap:wrap}
+.ages button{font:600 14px "Plus Jakarta Sans",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:10px 14px;min-height:44px;cursor:pointer}
+.ages button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.ages button:focus-visible,.play:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sur{font-size:14px;color:var(--muted);text-align:center}
+.verse{direction:rtl;text-align:center;font-family:"Amiri Quran","Amiri",serif;line-height:2.3;flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.verse .l{display:block}
+.verse span.w{padding:0 .12em;border-radius:10px;transition:background .2s}
+.verse span.w.on{background:var(--hl)}
+.k .verse{font-size:46px}.j .verse{font-size:34px}.a .verse{font-size:27px}
+.tr{direction:ltr;font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;line-height:1.4;color:var(--muted);display:none}
+.j .tr.t,.a .tr{display:block}
+.player{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:8px 10px}
+.play{width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--card);font:700 15px sans-serif;cursor:pointer;flex:none}
+.player .info{font-size:14px;line-height:1.35}
+.player .info b{display:block;font-size:15px}
+.note{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+/* Blocs */
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:22px}
+.card .ar{font-family:"Amiri Quran",serif;font-size:44px;line-height:1.4;direction:rtl;color:var(--accent);margin-bottom:6px}
+.card ul{margin:.5em 0 0;padding-inline-start:1.2em}
+.card li{margin:.25em 0}
+.truth{background:var(--card)}
+.truth ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.truth li{background:var(--wash);border-radius:16px;padding:16px 18px}
+.truth li b{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:16px;overflow:hidden}
+th,td{text-align:start;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line);font-size:16px}
+th{font-family:"DM Sans",sans-serif;font-size:16px;background:var(--wash)}
+.steps{display:grid;gap:12px;counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border-radius:16px;padding:16px}
+.steps li::before{counter-increment:s;content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--violet);color:var(--onv);display:grid;place-items:center;font:700 18px "Plus Jakarta Sans",sans-serif}
+.steps li p{margin:0}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.flow .box{background:var(--card);border-radius:18px;padding:18px;text-align:center}
+.flow .msg{background:var(--ink);color:var(--card);border-radius:99px;padding:10px 16px;font-size:15px;font-weight:600;text-align:center}
+.flow .arrow{font-size:28px;text-align:center;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center}
+.bar .track{background:var(--wash);border-radius:99px;height:30px;position:relative;overflow:hidden}
+.bar .fill{background:var(--violet);height:100%;border-radius:99px}
+.bar .val{position:absolute;inset:0 12px;display:flex;align-items:center;justify-content:flex-end;font-size:14px;font-weight:700}
+.road{display:grid;gap:12px}
+.lot{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,14em);gap:16px;background:var(--card);border-radius:16px;padding:16px 18px;align-items:start}
+.lot .n{font-family:"DM Sans",sans-serif;font-weight:700;font-size:18px}
+.lot .need{font-size:15px;color:var(--muted)}
+.pill{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;margin-bottom:6px}
+.go{background:light-dark(#DDF5E7,#123323);color:var(--ok)}
+.wait{background:light-dark(#FBF0D2,#3A2E07);color:var(--warn)}
+.q{background:var(--card);border-radius:18px;padding:20px;display:grid;gap:6px}
+.q b{font-size:18px}
+details{background:var(--card);border-radius:16px;padding:14px 18px;margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:28px;color:var(--accent)}
+details[open] summary{margin-bottom:8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.end{background:var(--violet);color:var(--onv)}
+.end p{font-size:18px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.lot{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.flow .arrow{transform:rotate(90deg)}.bar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.verse span.w{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Plan à valider · rien n'est codé · 18 décembre 2026</span>
+      <h1>Quatre livres, un seul lecteur, et la voix du professeur dans la poche de l'élève</h1>
+      <p class="lead">Je vous propose de construire le Coran de l'enfant, le livre des lettres, la prière et les ablutions illustrées, et les invocations du quotidien comme <strong>quatre livres du même lecteur</strong> : celui qui affiche déjà le Coran entier dans l'application et en classe.</p>
+      <p class="lead">Chaque livre s'adapte seul à l'âge de l'élève et à son écran. On peut le lire et l'écouter en même temps, mot par mot. En classe, il se partage comme le Coran aujourd'hui, sans passer par la vidéo. Et chaque cours devient une petite leçon de cinq minutes à refaire à la maison.</p>
+    </div>
+    <div class="phone" aria-label="Exemple : le même verset, présenté selon l'âge">
+      <div class="screen k" id="screen">
+        <div class="ages" role="group" aria-label="Choisir l'âge de l'exemple">
+          <button type="button" id="age-k" aria-pressed="true">6 à 9 ans</button>
+          <button type="button" id="age-j" aria-pressed="false">10 à 17 ans</button>
+          <button type="button" id="age-a" aria-pressed="false">Adultes</button>
+        </div>
+        <div class="sur">Sourate Al-Ikhlâs · verset 1 sur 4</div>
+        <div class="verse" id="verse"></div>
+        <div class="player">
+          <button type="button" class="play" id="play" aria-label="Écouter l'exemple">▶</button>
+          <div class="info"><b id="pinfo">Écouter et suivre du doigt</b><span id="psub">Le mot lu s'allume</span></div>
+        </div>
+      </div>
+      <p class="note">Exemple dessiné pour ce plan, sans son. Touchez les âges, puis la lecture.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#verites">D'abord, la vérité</a>
+  <a href="#livres">Les quatre livres</a>
+  <a href="#ages">Selon l'âge</a>
+  <a href="#son">Le son et le rattrapage</a>
+  <a href="#classe">En classe</a>
+  <a href="#lecons">Les petites leçons</a>
+  <a href="#leger">Léger</a>
+  <a href="#ordre">Dans quel ordre</a>
+  <a href="#vous">Ce que j'attends de vous</a>
+</nav>
+
+<section class="band truth" id="verites">
+  <div class="wrap">
+    <h2>Ce que je dois vous dire d'abord</h2>
+    <ol>
+      <li><b>Nour al-Bayân ne peut pas être recopié.</b> Ce livre est protégé par ses droits, et vous avez décidé le 13 novembre que Rewayah écrit son propre livre, inspiré des meilleurs sans en copier aucun. Votre transcription m'est donc très utile, mais comme modèle de progression (l'ordre des lettres, le rythme, les exercices qui marchent) : aucune page n'en sera reprise telle quelle.</li>
+      <li><b>Le son, c'est votre voix, et elle n'existe pas encore dans l'application.</b> Vous l'avez décidé le 12 novembre : l'élève absent rattrape seul avec votre voix. Tout le plan marche sans son au début, mais le rattrapage ne sera vraiment utile qu'à partir de vos premiers enregistrements. Je vous donnerai une liste numérotée, à lire au téléphone dans une pièce calme : pas besoin de studio.</li>
+      <li><b>La prière et les ablutions sont écrites, mais pas encore relues par vous.</b> Le texte existe depuis le 13 novembre, avec cinq points marqués « à vérifier ». Je ne dessinerai pas un geste avant votre relecture : une illustration fausse de la prière serait pire que pas d'illustration.</li>
+      <li><b>Rien de ce que je décris n'existe encore.</b> Ce qui existe : le Coran entier, déjà rangé sur l'appareil de l'élève, et le partage du Coran en classe. Tout le reste est à construire, dans l'ordre proposé plus bas.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="livres">
+  <div class="wrap">
+    <h2>Les quatre livres</h2>
+    <p>Ils rejoignent la Bibliothèque, au rayon des documents de l'académie, à côté du Coran. Le programme et « Rattraper ce cours » y mènent directement, à la bonne leçon : un seul endroit, aucun doublon.</p>
+    <div class="grid4">
+      <article class="card">
+        <div class="ar">عَمَّ</div>
+        <h3>Le Coran de l'enfant</h3>
+        <p>Al-Fâtiha et tout le Juz' Amma (sourates 78 à 114), en très grandes lettres.</p>
+        <ul>
+          <li>Un verset par bloc, des mots bien espacés, rien de serré : la ligne se recompose selon l'écran, du petit téléphone au grand écran.</li>
+          <li>Le texte est exactement celui du Mushaf de l'application ; il n'est jamais retapé à la main.</li>
+          <li>Toucher un mot pour l'entendre ; écouter le verset et voir le mot lu s'allumer.</li>
+          <li>Les neuf règles de tajwid des bases sont signalées seulement aux endroits où elles apparaissent, et l'enseignant choisit de les montrer ou non. Pas de Coran entièrement coloré : trop de règles pour un débutant.</li>
+          <li>Plus tard, d'autres juz s'ajoutent sans rien changer.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="ar">ا ب ت</div>
+        <h3>Le livre des lettres</h3>
+        <p>Le livre de lecture de Rewayah : les lettres, puis les voyelles jusqu'à la chadda, puis le passage au Coran.</p>
+        <ul>
+          <li>Il suit à la lettre le programme déjà découpé séance par séance : une leçon du livre = une leçon de la classe des 6 à 9 ans.</li>
+          <li>Toucher une lettre, une syllabe ou une ligne pour entendre votre voix.</li>
+          <li>Chaque leçon tient sur un écran, avec une ou deux lignes de révision.</li>
+          <li>Des illustrations seulement quand elles aident les petits.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="ar">ٱللَّهُ أَكْبَرُ</div>
+        <h3>La prière et les ablutions</h3>
+        <p>Pas à pas, illustrées, dans l'ordre où l'élève les apprend.</p>
+        <ul>
+          <li>Une étape par écran : le dessin du geste, la parole en arabe, sa lecture en lettres latines, son sens, et votre voix.</li>
+          <li>Dessins sans visage, au trait simple, dans le style de l'académie : une version garçon et homme, une version fille et femme. Chaque élève voit celle qui lui ressemble.</li>
+          <li>Chaque dessin est validé par vous avant d'être publié.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="ar">بِسْمِ ٱللَّهِ</div>
+        <h3>Les invocations du quotidien</h3>
+        <p>Classées par moment de la journée : au réveil, avant et après le repas, en sortant de la maison, avant de dormir…</p>
+        <ul>
+          <li>Une invocation par carte, avec un petit dessin du moment, l'arabe, la lecture en lettres latines, le sens et votre voix.</li>
+          <li>Je vous propose une liste courte et authentique ; vous la validez avant qu'on écrive une seule carte.</li>
+        </ul>
+      </article>
+    </div>
+    <details>
+      <summary>Lire la suite : la liste des moments que je vous proposerai</summary>
+      <p>Le réveil ; s'habiller ; entrer et sortir des toilettes ; avant le repas et en cas d'oubli ; après le repas ; sortir de la maison ; entrer à la maison ; monter dans un véhicule ; éternuer et répondre à celui qui éternue ; entrer et sortir de la mosquée ; après l'appel à la prière ; après la prière ; pour ses parents ; en cas de peur ou de colère ; avant de dormir. Environ vingt invocations courtes, celles qu'un enfant peut retenir. Les textes eux-mêmes ne seront écrits qu'après votre accord sur cette liste.</p>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="ages" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Le même livre, adapté à chacun, sans rien régler</h2>
+    <p>L'application connaît déjà l'âge de l'élève et son mode d'affichage (l'Interface guidée). Elle choisit seule la présentation ; l'élève peut ensuite agrandir ou réduire le texte. Le contenu, lui, est le même pour tous : un enfant et un adulte de la même classe parlent de la même ligne.</p>
+    <table class="stack">
+      <thead><tr><th>Ce qui change</th><th>6 à 9 ans</th><th>10 à 17 ans</th><th>Adultes</th></tr></thead>
+      <tbody>
+        <tr><td>Taille du texte arabe</td><td>Très grande, peu de mots par écran</td><td>Grande</td><td>Confortable, plus de texte à la fois</td></tr>
+        <tr><td>Lecture en lettres latines et sens</td><td>Cachés (l'enfant apprend à lire l'arabe)</td><td>Lecture en lettres latines sur demande</td><td>Visibles, et on peut les cacher</td></tr>
+        <tr><td>Le son</td><td>Gros bouton, le mot lu s'allume, une pause pour répéter après chaque ligne</td><td>Pareil, plus le choix de la vitesse</td><td>Vitesse, répétition d'un passage, écoute en boucle</td></tr>
+        <tr><td>Images</td><td>Nombreuses (prière, invocations, lettres)</td><td>Prière et invocations</td><td>Prière seulement, en petit</td></tr>
+        <tr><td>Progression</td><td>Le chemin, sans date ni durée</td><td>Le chemin et la leçon suivante</td><td>La leçon suivante et ce qui reste</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:16px">Sur ordinateur, la page n'est jamais une colonne de téléphone étirée : le texte reste au centre, à la bonne largeur, et les outils se rangent sur le côté.</p>
+  </div>
+</section>
+
+<section class="band" id="son">
+  <div class="wrap two">
+    <div>
+      <h2>Écouter et lire en même temps, pour rattraper seul</h2>
+      <p>La classe n'attend jamais un absent : c'est votre règle. L'élève qui a manqué un cours ouvre « Rattraper ce cours » et tombe directement sur la bonne leçon. Il suit quatre gestes, toujours les mêmes :</p>
+      <ol class="steps">
+        <li><p><strong>Écouter en suivant.</strong> Votre voix lit la leçon ; le mot lu s'allume. Trois écoutes.</p></li>
+        <li><p><strong>Répéter.</strong> L'application lit une ligne, puis se tait le temps que l'élève la répète. Cinq répétitions, ligne par ligne.</p></li>
+        <li><p><strong>Lire seul.</strong> Sans son. Il touche un mot seulement s'il bloque.</p></li>
+        <li><p><strong>« J'ai rattrapé cette leçon ».</strong> C'est un bouton qu'il touche lui-même ; ouvrir la page ne compte pas. La phrase s'écrit sur sa fiche : « Yasmine a rattrapé la leçon 12, le 18 décembre ». L'enseignant la lit et l'écoute une minute au cours suivant.</p></li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-top:8px">Comment le son arrive dans les livres</h3>
+      <p>Vous enregistrez au téléphone, d'après une liste numérotée que je vous prépare : une sourate d'un seul trait, une ligne de lettres d'un seul trait. Ce n'est pas à vous de couper.</p>
+      <p>Ensuite, nous découpons chaque enregistrement en versets, en lignes et en mots, et nous repérons le moment exact de chaque mot. C'est ce repérage qui permet d'allumer le mot lu et de faire entendre un seul mot quand l'élève le touche. Vous réécoutez le résultat avant publication.</p>
+      <p>L'ordre d'enregistrement est déjà décidé : les lettres, les voyelles jusqu'à la chadda, Al-Fâtiha et les trois dernières sourates, les paroles de la prière, les invocations, puis les sourates d'Al-Masad à Az-Zalzalah.</p>
+      <details>
+        <summary>Lire la suite : plus tard, l'élève qui s'enregistre</summary>
+        <p>On pourra ensuite permettre à l'élève de s'enregistrer en lisant, pour que l'enseignant l'écoute avant le cours. Je ne le mets pas dans la première version : cela coûte du stockage et du temps d'enseignant, et il faut d'abord que le rattrapage simple marche.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="classe" style="background:var(--card)">
+  <div class="wrap">
+    <h2>En classe : le livre se partage comme le Coran, sans passer par la vidéo</h2>
+    <p>Chaque élève a déjà le livre sur son appareil. Quand l'enseignant tourne une page ou montre une ligne, l'application n'envoie pas d'image : elle envoie une toute petite phrase, quelques mots, et chaque appareil affiche la même chose depuis son propre exemplaire. C'est ce qui se fait déjà pour le Coran. La vidéo reste réservée aux visages, et la base n'est pas sollicitée à chaque geste.</p>
+    <div class="flow" style="margin-block:20px">
+      <div class="box"><strong>L'enseignant</strong><br>montre la leçon 12, ligne 3, et allume un mot</div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="box"><strong>Chaque élève</strong><br>voit la même ligne, au même endroit, dans la taille qui convient à son âge</div>
+    </div>
+    <p class="msg" style="max-width:32em;margin:0 auto 20px">Ce qui voyage : « livre des lettres · leçon 12 · ligne 3 · mot 2 »</p>
+    <div class="two">
+      <div>
+        <h3>Faire écouter à toute la classe</h3>
+        <p>Quand l'enseignant touche « Faire écouter », chaque appareil joue votre voix lui-même, au même moment. Le son est net, il ne passe pas par le micro de l'enseignant, et rien de lourd ne transite par la salle.</p>
+      </div>
+      <div>
+        <h3>La position de la classe</h3>
+        <p>L'endroit où la classe s'est arrêtée se note par la leçon et la ligne, pas par une page d'écran : il reste juste quelle que soit la taille de l'écran. Le point de fin de séance le reprend sans rien ressaisir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="lecons">
+  <div class="wrap two">
+    <div>
+      <h2>Une séance, une petite leçon, cinq minutes à la maison</h2>
+      <p>Le programme est déjà découpé séance par séance (312 séances des bases, pour les quatre tranches d'âge). Chaque séance correspond à un morceau précis des livres. Le découpage en petites leçons est donc déjà fait : il suffit d'y accrocher les livres.</p>
+      <p>Après le cours, l'enseignant confirme le point de fin de séance d'un toucher, comme aujourd'hui. L'élève reçoit alors sa leçon du jour, qui mène droit aux bonnes lignes. La notification informe ; elle n'ouvre rien et ne coche rien à la place de l'élève.</p>
+    </div>
+    <div class="card">
+      <h3>Exemple : après la séance 4 des 6 à 9 ans</h3>
+      <ol class="steps">
+        <li><p>Écouter la leçon 3 du livre des lettres : <span style="font-family:'Amiri Quran',serif;font-size:24px">ج ح</span></p></li>
+        <li><p>Répéter les deux lettres, cinq fois chacune.</p></li>
+        <li><p>Relire une ligne de révision de la leçon 1.</p></li>
+        <li><p>« J'ai fait ma leçon » : un toucher, qui s'écrit sur le chemin de l'enfant.</p></li>
+      </ol>
+      <p class="note" style="text-align:start">La durée visée (cinq minutes pour les petits, un peu plus pour les grands) sera un réglage de la direction, que vous changerez vous-même.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="leger" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Léger : l'élève ne télécharge que la leçon dont il a besoin</h2>
+    <p>Les textes et les dessins sont légers ; seul le son pèse un peu. Rien ne se charge d'un bloc : la leçon du prochain cours se range sur l'appareil la veille, en silence, et reste lisible sans réseau. Ordres de grandeur, à vérifier quand les livres existeront :</p>
+    <div class="bars" id="bars"></div>
+    <p class="note" style="text-align:start">Estimations, pas des mesures. Le son est compressé pour la voix, ce qui suffit pour la récitation et reste très léger.</p>
+  </div>
+</section>
+
+<section class="band" id="ordre">
+  <div class="wrap">
+    <h2>Dans quel ordre</h2>
+    <p>Deux chantiers avancent ensemble : <strong>écrire</strong> les livres (le contenu, que vous validez) et <strong>construire</strong> le lecteur (l'application). Le Coran de l'enfant passe en premier parce que son texte existe déjà : il sert à construire le lecteur que les trois autres livres réutiliseront.</p>
+    <div class="road" id="road"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--card)">
+  <div class="wrap">
+    <h2>Ce que j'ai décidé, pour ne pas vous le demander</h2>
+    <div class="grid4">
+      <div class="q"><b>Pas de Coran tout en couleurs</b><span>Seules les neuf règles des bases sont signalées, là où elles apparaissent ; l'enseignant les montre quand il veut.</span></div>
+      <div class="q"><b>Des dessins sans visage</b><span>Au trait simple, dans le style de l'académie, en version garçon et fille. Aucun débat possible, et c'est plus léger.</span></div>
+      <div class="q"><b>Leçon et ligne, plutôt que page et ligne</b><span>Une page change avec la taille de l'écran ; une leçon et une ligne ne changent jamais. Si on imprime un jour le livre, il gardera la même numérotation.</span></div>
+      <div class="q"><b>Commencer par Al-Fâtiha et le Juz' Amma</b><span>Le Coran de l'enfant est construit pour recevoir d'autres juz plus tard, sans rien refaire.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="vous">
+  <div class="wrap">
+    <h2>Ce que j'attends de vous</h2>
+    <div class="two">
+      <div>
+        <h3>À déposer dans Google Drive quand vous pourrez</h3>
+        <ul>
+          <li>La transcription de Nour al-Bayân (comme modèle de progression seulement).</li>
+          <li>Les livres ou images que vous aimez, pour le style des dessins.</li>
+          <li>Vos enregistrements, au fur et à mesure, d'après la liste que je vous préparerai.</li>
+        </ul>
+        <h3>À relire</h3>
+        <ul>
+          <li>Les cinq points « à vérifier » du texte de la prière et des ablutions.</li>
+          <li>Deux points du livre des lettres : la place de la hamza dans la première leçon, et la forme du ya isolé (sans points comme dans le Mushaf, ou aussi avec ses points dans la leçon du ya).</li>
+          <li>La liste des invocations, quand je vous l'enverrai.</li>
+        </ul>
+      </div>
+      <div class="q" style="align-self:start">
+        <span class="pill wait">Une seule vraie question</span>
+        <b>En attendant votre voix, le Coran de l'enfant reste-t-il muet, ou peut-on mettre une récitation publique pour enfants ?</b>
+        <span>Par exemple la récitation pédagogique d'un récitateur connu, lente et répétée. Je ne la mettrais qu'après avoir vérifié qu'on a le droit de l'utiliser, et votre voix la remplacerait verset par verset à mesure que vous enregistrez. Si vous préférez que l'élève n'entende que vous, le livre reste muet jusqu'à vos enregistrements.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band end">
+  <div class="wrap">
+    <p>Si ce plan vous convient, je commence par écrire la fiche du lecteur et du Coran de l'enfant, avec ses maquettes tirées du design de l'académie, pour que vous les voyiez avant toute ligne de code. En parallèle, je prépare la liste d'enregistrement et la liste des invocations.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const lines=[
+    ["قُلْ","هُوَ","ٱللَّهُ","أَحَدٌ"],
+  ];
+  const tr={t:"Qul huwa-llâhu ahad",s:"Dis : Il est Allah, Unique."};
+  const v=document.getElementById('verse');
+  const screen=document.getElementById('screen');
+  const words=lines[0];
+  v.innerHTML='<span class="l">'+words.map((w,i)=>'<span class="w" id="w'+i+'">'+w+'</span>').join(' ')+'</span>'+
+    '<span class="tr t">'+tr.t+'</span><span class="tr s">'+tr.s+'</span>';
+  const ages={k:'age-k',j:'age-j',a:'age-a'};
+  for(const [c,id] of Object.entries(ages)){
+    document.getElementById(id).addEventListener('click',()=>{
+      screen.classList.remove('k','j','a');screen.classList.add(c);
+      for(const other of Object.values(ages))document.getElementById(other).setAttribute('aria-pressed',String(other===id));
+      const sub=document.getElementById('psub');
+      sub.textContent=c==='k'?'Le mot lu s\u2019allume':c==='j'?'Vitesse normale \u00b7 lecture en lettres latines':'Vitesse 0,75 \u00b7 r\u00e9p\u00e9ter le verset';
+    });
+  }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer=null;
+  const play=document.getElementById('play');
+  const clear=()=>words.forEach((_,i)=>document.getElementById('w'+i).classList.remove('on'));
+  play.addEventListener('click',()=>{
+    if(timer){clearInterval(timer);timer=null;clear();play.textContent='▶';play.setAttribute('aria-label','Écouter l\u2019exemple');return;}
+    let i=0;play.textContent='❚❚';play.setAttribute('aria-label','Arrêter l\u2019exemple');
+    const step=()=>{clear();if(i<words.length){document.getElementById('w'+i).classList.add('on');i++;}else{clearInterval(timer);timer=null;play.textContent='▶';play.setAttribute('aria-label','Écouter l\u2019exemple');}};
+    step();timer=setInterval(step,reduce?1400:900);
+  });
+
+  const bars=[
+    ["Texte du Juz' Amma","déjà sur l'appareil",2],
+    ["Livre des lettres, texte","environ 0,2 Mo",4],
+    ["Dessins de la prière, deux versions","environ 1 Mo",18],
+    ["Voix : une petite sourate","environ 0,1 à 0,3 Mo",5],
+    ["Voix : une leçon de lettres","environ 0,1 Mo",3],
+    ["Voix : tout le Juz' Amma, si on le garde entier","environ 10 Mo",100]
+  ];
+  document.getElementById('bars').innerHTML=bars.map(b=>'<div class="bar"><span>'+b[0]+'</span><div class="track"><div class="fill" style="width:'+b[2]+'%"></div><span class="val">'+b[1]+'</span></div></div>').join('');
+
+  const road=[
+    ["Étape 1","Le lecteur et le Coran de l'enfant","Grandes lettres, adaptation à l'âge, toucher un mot, partage en classe. Fiche et maquettes montrées à vous avant le code.","go","Peut commencer maintenant","Rien à attendre de vous."],
+    ["Étape 2","Le son et le rattrapage","Écouter en suivant, répéter, « J'ai rattrapé », faire écouter à la classe, leçon rangée sur l'appareil la veille.","wait","Attend vos premiers enregistrements","Al-Fâtiha et les trois dernières sourates suffisent pour commencer."],
+    ["Étape 3","Le livre des lettres","Écrit leçon par leçon d'après le programme ; vous validez chaque étape avant publication. Première partie : les 16 leçons des lettres.","go","L'écriture peut commencer maintenant","Hamza et ya à trancher ; vos enregistrements des lettres."],
+    ["Étape 4","La prière et les ablutions illustrées","Une étape par écran, dessin, parole, sens, voix ; versions garçon et fille.","wait","Attend votre relecture","Les cinq points à vérifier, puis la validation des dessins."],
+    ["Étape 5","Les invocations du quotidien","Une carte par moment de la journée, avec son dessin et votre voix.","wait","Attend votre accord sur la liste","La liste d'environ vingt invocations."],
+    ["Étape 6","Les petites leçons du jour","Après chaque cours, la leçon du jour mène aux bonnes lignes des livres, pour chaque tranche d'âge.","go","Après les étapes 1 et 2","Rien de plus."]
+  ];
+  document.getElementById('road').innerHTML=road.map(r=>'<div class="lot"><div class="n">'+r[0]+'</div><div><h3>'+r[1]+'</h3><p style="margin:0">'+r[2]+'</p></div><div><span class="pill '+r[3]+'">'+r[4]+'</span><div class="need">'+r[5]+'</div></div></div>').join('');
+}
+</script>
+</body>
+</html>
