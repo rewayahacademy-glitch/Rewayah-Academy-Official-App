@@ -243,6 +243,8 @@ void main() {
           });
         }
 
+        // L'accueil des reglages n'a pas de menu de sections.
+        if (p.$1 == 'configuration') continue;
         testWidgets('${p.$1} : menu ouvert sans mot coupe, aligne', (
           WidgetTester tester,
         ) async {

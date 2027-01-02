@@ -4,6 +4,12 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **RÉGLAGES RANGÉS** (directeur, 02/01/2027 : « il faut refaire les pages des réglages dans l'admin, y'en a trop et rien n'est
+  organisé, on défile à l'infini ») : À LIVRER, branche `claude/reglages-ranges`, aucune migration, aucune valeur changée. Un
+  accueil court avec une recherche, dix rubriques, une seule ligne de réglage (avant, après, qui, quand, revenir), posée aussi
+  dans la page d'une classe et les fiches. Les pages Règles, Fonctionnalités et Conservation des données sont supprimées, leurs
+  adresses redirigées. Inventaire des 207 réglages : `docs/current/REGLAGES-2027-01-02.md`. Images : `captures/E2E/REGLAGES/`.
+  **Reste** : l'avis du directeur sur le modèle, la preuve en production, l'adresse d'aide des familles (`support_canal`) sans écran.
 - **COURS EN DIRECT : REJOINDRE ET REMPLACER** (directeur, 01/01/2027) : À LIVRER, branche `claude/project-thread-3rajbv`,
   **cinq migrations** `20261227100000` à `100030` et `20261227100100`, à installer après `20261226402200` et `402300`, hors des cours ;
   trois fonctions Edge (`create-room-token`, `salle-gestes`, `livekit-webhook`). La direction rejoint toutes les salles sous le

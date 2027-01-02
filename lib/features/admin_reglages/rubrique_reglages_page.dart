@@ -47,6 +47,24 @@ class RubriqueReglagesPage extends ConsumerWidget {
           rubrique == RubriqueReglages.securite &&
           ref.watch(peutReglerPolitiqueKycProvider),
     );
+    final AsyncValue<ValeursReglages> lecture = ref.watch(
+      valeursReglagesProvider,
+    );
+    final ({String titre, List<Widget> lignes})? voisines = liens.isEmpty
+        ? null
+        : (
+            titre: k.aussi,
+            lignes: <Widget>[
+              for (final ({String libelle, String chemin}) l in liens)
+                SettingRow(
+                  key: ValueKey<String>('reglages-lien-${l.chemin}'),
+                  title: l.libelle,
+                  lien: true,
+                  onPress: () =>
+                      unawaited(GoRouter.of(context).push<void>(l.chemin)),
+                ),
+            ],
+          );
     return PageShell(
       titre: rubrique.textes.titre,
       onRetour: onRetour,
@@ -62,31 +80,24 @@ class RubriqueReglagesPage extends ConsumerWidget {
             Ecart.vXl,
           ],
           BlocAsynchrone<ValeursReglages>(
-            valeur: ref.watch(valeursReglagesProvider),
+            valeur: lecture,
             squelette: const Skeleton.liste(lignes: 6),
             titreEchec: k.erreur,
             onReessayer: () => ref.invalidate(valeursReglagesProvider),
             construire: (ValeursReglages v) => _Groupes(
               groupes: <({String titre, List<Widget> lignes})>[
                 ..._groupes(v),
-                if (liens.isNotEmpty)
-                  (
-                    titre: k.aussi,
-                    lignes: <Widget>[
-                      for (final ({String libelle, String chemin}) l in liens)
-                        SettingRow(
-                          key: ValueKey<String>('reglages-lien-${l.chemin}'),
-                          title: l.libelle,
-                          lien: true,
-                          onPress: () => unawaited(
-                            GoRouter.of(context).push<void>(l.chemin),
-                          ),
-                        ),
-                    ],
-                  ),
+                ?voisines,
               ],
             ),
           ),
+          // Ces pages s'ouvrent meme quand les valeurs n'ont pas pu etre lues.
+          if (voisines != null &&
+              lecture.hasError &&
+              !lecture.hasValue) ...<Widget>[
+            Ecart.vXl,
+            _Groupe(titre: voisines.titre, lignes: voisines.lignes),
+          ],
         ],
       ),
     );

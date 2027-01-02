@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/app.dart';
 import 'package:rewayah_academy/core/admin/admin_domaine.dart';
+import 'package:rewayah_academy/core/admin/reglages/reglage.dart';
 import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
@@ -24,6 +25,7 @@ import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/widgets/admin_shell.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/admin_dossiers/visionneuse_piece.dart';
+import 'package:rewayah_academy/features/admin_reglages/reglages_page.dart';
 
 import '../../support/demo/dossiers_demo.dart';
 import '../../support/demo/mode_demonstration.dart';
@@ -151,8 +153,19 @@ Future<void> _domaine(WidgetTester tester, AdminDomaine domaine) async {
 
 Future<void> _ouvrirReglage(WidgetTester tester) async {
   await _domaine(tester, AdminDomaine.configuration);
-  // La section de fin : segment ou entree du menu selon la largeur.
-  await choisirSection(tester, t.admin.politiqueRevueKyc.titre);
+  await _toucher(
+    tester,
+    find.byKey(ReglagesPage.cleRubrique(RubriqueReglages.securite)),
+  );
+  await _stabiliser(tester);
+  await _toucher(
+    tester,
+    find.byKey(
+      const ValueKey<String>(
+        'reglages-lien-${Routes.adminConfigurationPolitiqueRevueKyc}',
+      ),
+    ),
+  );
   await _stabiliser(tester);
 }
 

@@ -64,6 +64,12 @@ import 'support_form_l2.dart';
 
 const String _paris = 'Europe/Paris';
 
+/// Le seul droit de regler les classes : la feuille de ses deux bascules. Le
+/// super administrateur, lui, va a la page des reglages.
+const List<CapaciteDirection> _reglagesSeuls = <CapaciteDirection>[
+  CapaciteDirection.reglagesMixiteEnfants,
+];
+
 /// Une classe de filles qui attend son enseignante.
 const GroupeAdmin _attente = GroupeAdmin(
   id: 'g-attente',
