@@ -1959,7 +1959,6 @@ class Traductions$priere$fr {
 	late final Traductions$priere$enseignant$fr enseignant = Traductions$priere$enseignant$fr.internal(_root);
 	late final Traductions$priere$direction$fr direction = Traductions$priere$direction$fr.internal(_root);
 	late final Traductions$priere$classe$fr classe = Traductions$priere$classe$fr.internal(_root);
-	late final Traductions$priere$regles$fr regles = Traductions$priere$regles$fr.internal(_root);
 }
 
 // Path: eleveConnexion
@@ -2113,6 +2112,7 @@ class Traductions$admin$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$admin$reglages$fr reglages = Traductions$admin$reglages$fr.internal(_root);
 	late final Traductions$admin$liensPromotion$fr liensPromotion = Traductions$admin$liensPromotion$fr.internal(_root);
 	late final Traductions$admin$personnesPage$fr personnesPage = Traductions$admin$personnesPage$fr.internal(_root);
 	late final Traductions$admin$listeEnseignants$fr listeEnseignants = Traductions$admin$listeEnseignants$fr.internal(_root);
@@ -2129,7 +2129,6 @@ class Traductions$admin$fr {
 	late final Traductions$admin$planClasse$fr planClasse = Traductions$admin$planClasse$fr.internal(_root);
 	late final Traductions$admin$qualite$fr qualite = Traductions$admin$qualite$fr.internal(_root);
 	late final Traductions$admin$regles$fr regles = Traductions$admin$regles$fr.internal(_root);
-	late final Traductions$admin$fonctionnalites$fr fonctionnalites = Traductions$admin$fonctionnalites$fr.internal(_root);
 	late final Traductions$admin$protectionEnfants$fr protectionEnfants = Traductions$admin$protectionEnfants$fr.internal(_root);
 	late final Traductions$admin$conservationDonnees$fr conservationDonnees = Traductions$admin$conservationDonnees$fr.internal(_root);
 	late final Traductions$admin$politiqueRevueKyc$fr politiqueRevueKyc = Traductions$admin$politiqueRevueKyc$fr.internal(_root);
@@ -4506,7 +4505,6 @@ class Traductions$a3bis$fr {
 	// Translations
 	late final Traductions$a3bis$salle$fr salle = Traductions$a3bis$salle$fr.internal(_root);
 	late final Traductions$a3bis$notifications$fr notifications = Traductions$a3bis$notifications$fr.internal(_root);
-	late final Traductions$a3bis$regles$fr regles = Traductions$a3bis$regles$fr.internal(_root);
 }
 
 // Path: payUx
@@ -5083,7 +5081,6 @@ class Traductions$journalSorties$fr {
 	late final Traductions$journalSorties$texte$fr texte = Traductions$journalSorties$texte$fr.internal(_root);
 	late final Traductions$journalSorties$accord$fr accord = Traductions$journalSorties$accord$fr.internal(_root);
 	late final Traductions$journalSorties$rapport$fr rapport = Traductions$journalSorties$rapport$fr.internal(_root);
-	late final Traductions$journalSorties$reglages$fr reglages = Traductions$journalSorties$reglages$fr.internal(_root);
 }
 
 // Path: calendrier
@@ -8908,7 +8905,6 @@ class Traductions$salle$phraseClasse$fr {
 	String get retirerEchec => 'La phrase n\'a pas pu être retirée. Réessayez.';
 
 	late final Traductions$salle$phraseClasse$pretes$fr pretes = Traductions$salle$phraseClasse$pretes$fr.internal(_root);
-	late final Traductions$salle$phraseClasse$reglages$fr reglages = Traductions$salle$phraseClasse$reglages$fr.internal(_root);
 }
 
 // Path: salle.entreeAppareils
@@ -13888,114 +13884,6 @@ class Traductions$priere$classe$fr {
 	String heureCourte({required Object h}) => '${h} h';
 }
 
-// Path: priere.regles
-class Traductions$priere$regles$fr {
-	Traductions$priere$regles$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'La prière'
-	String get section => 'La prière';
-
-	/// fr: 'La pause de prière de l'enseignant se place toute seule quand une prière entre pendant la séance. Ces réglages valent pour toute l'académie.'
-	String get intro => 'La pause de prière de l\'enseignant se place toute seule quand une prière entre pendant la séance. Ces réglages valent pour toute l\'académie.';
-
-	/// fr: 'Méthode de calcul'
-	String get methode => 'Méthode de calcul';
-
-	/// fr: 'Les angles du Fajr et de l'Isha. Un enseignant peut avoir la sienne.'
-	String get methodeDetail => 'Les angles du Fajr et de l\'Isha. Un enseignant peut avoir la sienne.';
-
-	/// fr: 'École pour l'Asr'
-	String get ecole => 'École pour l\'Asr';
-
-	/// fr: 'L'heure d'entrée de l'Asr. Un enseignant peut avoir la sienne.'
-	String get ecoleDetail => 'L\'heure d\'entrée de l\'Asr. Un enseignant peut avoir la sienne.';
-
-	/// fr: 'Durée de la pause de prière'
-	String get pause => 'Durée de la pause de prière';
-
-	/// fr: 'De 5 à 20 minutes, par pas de 5.'
-	String get pauseDetail => 'De 5 à 20 minutes, par pas de 5.';
-
-	/// fr: 'Pause du Maghrib pendant le Ramadan'
-	String get pauseRamadan => 'Pause du Maghrib pendant le Ramadan';
-
-	/// fr: 'La rupture du jeûne : de 5 à 20 minutes, par pas de 5.'
-	String get pauseRamadanDetail => 'La rupture du jeûne : de 5 à 20 minutes, par pas de 5.';
-
-	/// fr: 'Ramadan en cours'
-	String get ramadan => 'Ramadan en cours';
-
-	/// fr: 'En attendant le calendrier de l'académie, la direction le pose à la main.'
-	String get ramadanDetail => 'En attendant le calendrier de l\'académie, la direction le pose à la main.';
-
-	/// fr: 'Marge au début'
-	String get margeDebut => 'Marge au début';
-
-	/// fr: 'Une prière qui entre dans ces premières minutes place la pause à cette minute du cours.'
-	String get margeDebutDetail => 'Une prière qui entre dans ces premières minutes place la pause à cette minute du cours.';
-
-	/// fr: 'Marge à la fin'
-	String get margeFin => 'Marge à la fin';
-
-	/// fr: 'Une prière qui entre dans ces dernières minutes se prie après le cours.'
-	String get margeFinDetail => 'Une prière qui entre dans ces dernières minutes se prie après le cours.';
-
-	/// fr: 'Prière entrée juste avant le cours'
-	String get margeAvant => 'Prière entrée juste avant le cours';
-
-	/// fr: 'Une prière entrée depuis moins de ce temps avant le début du cours, et dont le temps se ferme pendant le cours, a sa pause. À valider par le directeur.'
-	String get margeAvantDetail => 'Une prière entrée depuis moins de ce temps avant le début du cours, et dont le temps se ferme pendant le cours, a sa pause. À valider par le directeur.';
-
-	/// fr: 'Début de la pause d'une prière qui se ferme'
-	String get delaiFermeture => 'Début de la pause d\'une prière qui se ferme';
-
-	/// fr: 'Cette pause commence ce temps après le début du cours.'
-	String get delaiFermetureDetail => 'Cette pause commence ce temps après le début du cours.';
-
-	/// fr: 'Recalcul de nuit'
-	String get horizon => 'Recalcul de nuit';
-
-	/// fr: 'Chaque nuit, les pauses des séances de ces prochains jours sont recalculées.'
-	String get horizonDetail => 'Chaque nuit, les pauses des séances de ces prochains jours sont recalculées.';
-
-	/// fr: 'Valeurs chiffrées'
-	String get valeurs => 'Valeurs chiffrées';
-
-	/// fr: 'Durées, marges et recalcul de nuit : Rewayah applique ces valeurs, ne les changez que pour une exception.'
-	String get valeursDetail => 'Durées, marges et recalcul de nuit : Rewayah applique ces valeurs, ne les changez que pour une exception.';
-
-	/// fr: 'Méthode selon le pays'
-	String get methodeSelonPays => 'Méthode selon le pays';
-
-	/// fr: 'Activé, la méthode usuelle du pays du lieu s'applique (Arabie saoudite, Qatar, Koweït, Émirats, Égypte, Pakistan, Singapour, Turquie, Iran) ; ailleurs, la méthode de l'académie. À valider par le directeur.'
-	String get methodeSelonPaysDetail => 'Activé, la méthode usuelle du pays du lieu s\'applique (Arabie saoudite, Qatar, Koweït, Émirats, Égypte, Pakistan, Singapour, Turquie, Iran) ; ailleurs, la méthode de l\'académie. À valider par le directeur.';
-
-	/// fr: 'Lieux de prière des enseignants'
-	String get lieux => 'Lieux de prière des enseignants';
-
-	/// fr: 'Le lieu de chaque enseignant, la prière du vendredi, les heures du jour.'
-	String get lieuxDetail => 'Le lieu de chaque enseignant, la prière du vendredi, les heures du jour.';
-
-	/// fr: '{n} min'
-	String unite({required Object n}) => '${n} min';
-
-	/// fr: '(one) {{n} jour} (other) {{n} jours}'
-	String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} jour',
-		other: '${n} jours',
-	);
-
-	/// fr: 'Enregistrer'
-	String get choisir => 'Enregistrer';
-
-	/// fr: 'Le réglage n'est pas confirmé ({message}). Vérifiez sa valeur, puis réessayez dans un instant.'
-	String erreurEcriture({required Object message}) => 'Le réglage n\'est pas confirmé (${message}). Vérifiez sa valeur, puis réessayez dans un instant.';
-}
-
 // Path: eleveConnexion.profils
 class Traductions$eleveConnexion$profils$fr {
 	Traductions$eleveConnexion$profils$fr.internal(this._root);
@@ -16026,6 +15914,473 @@ class Traductions$dossiers$accesKyc$fr {
 	late final Traductions$dossiers$accesKyc$refus$fr refus = Traductions$dossiers$accesKyc$refus$fr.internal(_root);
 }
 
+// Path: admin.reglages
+class Traductions$admin$reglages$fr {
+	Traductions$admin$reglages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Réglages'
+	String get titre => 'Réglages';
+
+	/// fr: 'Ce que l'académie décide une fois pour tout le monde.'
+	String get intro => 'Ce que l\'académie décide une fois pour tout le monde.';
+
+	/// fr: 'Chercher un réglage'
+	String get chercher => 'Chercher un réglage';
+
+	/// fr: 'Par exemple : retard, prix, pause'
+	String get chercherAide => 'Par exemple : retard, prix, pause';
+
+	/// fr: 'Aucun réglage ne correspond'
+	String get aucun => 'Aucun réglage ne correspond';
+
+	/// fr: 'Essayez un mot plus court, ou ouvrez une rubrique.'
+	String get aucunAide => 'Essayez un mot plus court, ou ouvrez une rubrique.';
+
+	/// fr: 'Derniers changements'
+	String get changements => 'Derniers changements';
+
+	/// fr: 'Qui a changé quoi, et quand'
+	String get changementsDetail => 'Qui a changé quoi, et quand';
+
+	/// fr: 'Aucun changement pour l'instant'
+	String get changementsVide => 'Aucun changement pour l\'instant';
+
+	/// fr: 'Chaque réglage changé s'écrira ici, avec la valeur d'avant.'
+	String get changementsVideAide => 'Chaque réglage changé s\'écrira ici, avec la valeur d\'avant.';
+
+	/// fr: 'Les changements n'ont pas pu être lus. Réessayez dans un instant.'
+	String get changementsErreur => 'Les changements n\'ont pas pu être lus. Réessayez dans un instant.';
+
+	/// fr: 'Les réglages n'ont pas pu être lus. Réessayez dans un instant.'
+	String get erreur => 'Les réglages n\'ont pas pu être lus. Réessayez dans un instant.';
+
+	/// fr: 'Ces réglages font tourner l'application. Une mauvaise valeur peut gêner tous les cours. Dans le doute, n'y touchez pas.'
+	String get avertissement => 'Ces réglages font tourner l\'application. Une mauvaise valeur peut gêner tous les cours. Dans le doute, n\'y touchez pas.';
+
+	/// fr: 'Oui'
+	String get oui => 'Oui';
+
+	/// fr: 'Non'
+	String get non => 'Non';
+
+	/// fr: 'Partout'
+	String get partout => 'Partout';
+
+	/// fr: 'Maintenant'
+	String get avant => 'Maintenant';
+
+	/// fr: 'Après'
+	String get apres => 'Après';
+
+	/// fr: 'Valeur'
+	String get valeur => 'Valeur';
+
+	/// fr: 'Enregistrer'
+	String get enregistrer => 'Enregistrer';
+
+	/// fr: 'Continuer'
+	String get continuer => 'Continuer';
+
+	/// fr: 'Confirmer le changement'
+	String get confirmer => 'Confirmer le changement';
+
+	/// fr: 'Ne rien changer'
+	String get renoncer => 'Ne rien changer';
+
+	/// fr: 'Ce réglage touche à l'argent. Relisez avant de confirmer.'
+	String get argent => 'Ce réglage touche à l\'argent. Relisez avant de confirmer.';
+
+	/// fr: 'Ce réglage touche aux droits des personnes. Relisez avant de confirmer.'
+	String get droits => 'Ce réglage touche aux droits des personnes. Relisez avant de confirmer.';
+
+	/// fr: 'De {min} à {max}.'
+	String bornes({required Object min, required Object max}) => 'De ${min} à ${max}.';
+
+	/// fr: '{titre} : {valeur}'
+	String enregistre({required Object titre, required Object valeur}) => '${titre} : ${valeur}';
+
+	/// fr: 'Cette valeur n'a pas été acceptée : un autre réglage a peut-être changé entre-temps. Fermez, puis rouvrez la ligne.'
+	String get refus => 'Cette valeur n\'a pas été acceptée : un autre réglage a peut-être changé entre-temps. Fermez, puis rouvrez la ligne.';
+
+	/// fr: 'Rien n'a changé. Vérifiez la connexion, puis réessayez.'
+	String get echec => 'Rien n\'a changé. Vérifiez la connexion, puis réessayez.';
+
+	/// fr: 'Changé {quand} par {qui} : {avant} avant, {apres} ensuite.'
+	String dernier({required Object quand, required Object qui, required Object avant, required Object apres}) => 'Changé ${quand} par ${qui} : ${avant} avant, ${apres} ensuite.';
+
+	/// fr: 'Changé {quand} : {avant} avant, {apres} ensuite.'
+	String dernierSansNom({required Object quand, required Object avant, required Object apres}) => 'Changé ${quand} : ${avant} avant, ${apres} ensuite.';
+
+	/// fr: 'Revenir à {valeur}'
+	String revenir({required Object valeur}) => 'Revenir à ${valeur}';
+
+	/// fr: 'Réglages'
+	String get sectionTitre => 'Réglages';
+
+	/// fr: 'Comme partout'
+	String get commePartout => 'Comme partout';
+
+	/// fr: 'Pour cette classe seulement.'
+	String get classeSeulement => 'Pour cette classe seulement.';
+
+	/// fr: 'Pour cette personne seulement.'
+	String get personneSeulement => 'Pour cette personne seulement.';
+
+	/// fr: 'Revenir à {valeur}, comme partout'
+	String revenirPartout({required Object valeur}) => 'Revenir à ${valeur}, comme partout';
+
+	/// fr: 'À part'
+	String get propre => 'À part';
+
+	/// fr: 'Voir le réglage'
+	String get voirReglage => 'Voir le réglage';
+
+	/// fr: 'Réglé autrement pour'
+	String get exceptions => 'Réglé autrement pour';
+
+	/// fr: 'Ce qui vaut ici, et ce qui vaut partout'
+	String get ouvrirSection => 'Ce qui vaut ici, et ce qui vaut partout';
+
+	/// fr: 'Réglé pour cette classe, depuis ses réglages'
+	String get motifIci => 'Réglé pour cette classe, depuis ses réglages';
+
+	/// fr: 'Retour au réglage commun de l'académie'
+	String get motifRetour => 'Retour au réglage commun de l\'académie';
+
+	/// fr: 'À régler aussi'
+	String get aussi => 'À régler aussi';
+
+	/// fr: '(one) {Partout, sauf {n} classe. La voir} (other) {Partout, sauf {n} classes. Les voir}'
+	String partoutSauf({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Partout, sauf ${n} classe. La voir',
+		other: 'Partout, sauf ${n} classes. Les voir',
+	);
+
+	late final Traductions$admin$reglages$rubriques$fr rubriques = Traductions$admin$reglages$rubriques$fr.internal(_root);
+	Map<String, String> get groupes => {
+		'ouvrir': 'Ouvrir une classe',
+		'composer': 'Qui va avec qui',
+		'demandes': 'Demandes des familles',
+		'durees': 'Durée d\'un cours',
+		'salle': 'Dans la salle',
+		'pause': 'Pause pendant le cours',
+		'priere': 'Prière',
+		'parents': 'Visite des parents',
+		'retard': 'L\'enseignant n\'est pas là',
+		'presence': 'Présence et avertissements',
+		'annoncees': 'Absence annoncée à l\'avance',
+		'reports': 'Cours reporté',
+		'compte': 'Ce qui est payé',
+		'versement': 'Le versement',
+		'limites': 'Cours individuels',
+		'contrat': 'Le contrat',
+		'payer': 'Payer',
+		'individuel': 'Cours individuel',
+		'pauses': 'Pause d\'un mois',
+		'familles': 'Aux familles',
+		'courriels': 'Courriels',
+		'resume': 'Résumé du matin',
+		'point': 'Après le cours',
+		'suivi': 'L\'élève',
+		'calendrier': 'Calendrier',
+		'candidats': 'Candidatures',
+		'entretiens': 'Entretiens',
+		'comptes': 'Nouveaux comptes',
+		'appareils': 'Appareils',
+		'donnees': 'Données gardées',
+		'moteur': 'Conseils de placement',
+		'protections': 'Protection contre les envois automatiques',
+	};
+	late final Traductions$admin$reglages$liens$fr liens = Traductions$admin$reglages$liens$fr.internal(_root);
+	late final Traductions$admin$reglages$unites$fr unites = Traductions$admin$reglages$unites$fr.internal(_root);
+	Map<String, String> get titres => {
+		'groupe_minimum_lancement': 'Élèves pour ouvrir une classe',
+		'groupe_capacite_enfant': 'Places par classe d\'enfants',
+		'groupe_capacite_adulte': 'Places par classe d\'adultes',
+		'groupe_capacite_debutant': 'Places par classe de débutants',
+		'groupe_seances_par_semaine': 'Cours par semaine d\'une nouvelle classe',
+		'enseignant_classes_max': 'Classes par enseignant, au plus',
+		'classes_mixite_enfants': 'Garçons et filles ensemble jusqu\'à 13 ans',
+		'placement_photo_enfant_obligatoire': 'Photo demandée avant de placer un enfant',
+		'vitrine_cartes_max': 'Classes montrées à une famille, au plus',
+		'vitrine_source_cellules': 'Proposer aussi des horaires sans classe ouverte',
+		'demandes_creneaux_alerte_heures': 'Rappel d\'une demande sans réponse',
+		'formation_delai_jours': 'Attente avant d\'alerter : classe en formation',
+		'formation_point_jours': 'Nouvelles données à la famille qui attend',
+		'seance_duree_minutes_enfant': 'Durée d\'un cours d\'enfants',
+		'seance_duree_minutes_adulte': 'Durée d\'un cours d\'adultes',
+		'salle_ouverture_enseignant_minutes': 'Entrée de l\'enseignant avant le cours',
+		'grace_after_end_minutes': 'Salle ouverte après la fin prévue',
+		'salle_sorties_delai_secondes': 'Sortie de l\'application pendant un cours',
+		'salle_sorties_journal_actif': 'Noter les sorties pendant un cours',
+		'salle_phrase_classe_max_par_seance': 'Messages écrits à la classe, par cours',
+		'salle_phrase_classe_max_caracteres': 'Longueur d\'un message à la classe',
+		'camera_auto_allow_min_age': 'Caméra sans demander au parent, dès l\'âge de',
+		'child_ui_mode_max_age': 'Interface guidée jusqu\'à l\'âge de',
+		'seance_pause_minutes_enfant': 'Pause d\'un cours d\'enfants',
+		'seance_pause_minutes_adulte': 'Pause d\'un cours d\'adultes',
+		'seance_pause_rappel_minutes': 'Pause refusée : la reproposer après',
+		'seance_pause_reste_minimum_minutes': 'Cours restant pour proposer la pause',
+		'priere_pause_minutes': 'Pause pour la prière',
+		'priere_ramadan_en_cours': 'Nous sommes en Ramadan',
+		'priere_pause_ramadan_maghrib_minutes': 'Pause du Maghrib pendant le Ramadan',
+		'priere_methode_selon_pays': 'Calcul des prières selon le pays',
+		'priere_methode_defaut': 'Méthode de calcul de l\'académie',
+		'priere_ecole_asr_defaut': 'Heure de l\'Asr',
+		'observation_ouverture_parents': 'Les parents peuvent observer un cours',
+		'observation_max_visits_per_session': 'Visites d\'un parent par cours',
+		'observation_max_seconds_per_visit': 'Durée d\'une visite',
+		'observation_max_total_seconds': 'Durée de toutes ses visites, par cours',
+		'remplacement_avertissement_minutes': 'Enseignant absent : il est averti après',
+		'remplacement_perte_acces_minutes': 'Enseignant absent : il perd le cours après',
+		'remplacement_debut_remplacant_minutes': 'Remplaçant dans la salle avant',
+		'remplacement_seance_non_tenue_minutes': 'Aucun enseignant : le cours est reporté après',
+		'remplacement_alerte_direction_minutes': 'La direction est alertée après',
+		'remplacement_seance_tardive_minutes': 'Cours ajouté au dernier moment',
+		'presence_seuil_retard_secondes': 'En retard à partir de',
+		'presence_seuil_present_pourcentage': 'Présent à partir de',
+		'assiduite_avertissements_avant_perte': 'Avertissements avant de perdre sa classe',
+		'assiduite_fenetre_jours': 'Un avertissement compte pendant',
+		'absence_periode_preavis_jours': 'Absence annoncée : prévenir avant',
+		'absence_periode_duree_max_jours': 'Absence annoncée : durée au plus',
+		'absence_periode_anticipation_max_jours': 'Absence annoncée : jusqu\'à combien de temps avant',
+		'absence_periode_ouverture_heures': 'Chercher un remplaçant avant le cours',
+		'seances_reportees_delai_heures': 'Cours reporté : fixer la nouvelle date avant',
+		'seances_reportees_preavis_heures': 'Cours reporté : prévenir la famille avant',
+		'session_paid_minimum_minutes': 'Cours d\'enfants payé en entier dès',
+		'paie_duree_due_adulte_minutes': 'Cours d\'adultes payé en entier dès',
+		'paie_cours_entier_minimum_minutes': 'Cours plus court que prévu : payé en entier dès',
+		'paie_presence_eleve_minutes': 'Un élève compte comme présent dès',
+		'paie_classe_vide_minutes': 'Aucun élève : l\'enseignant attend au moins',
+		'paie_fenetre_versement_jourDebut': 'Versement de la paie : premier jour',
+		'paie_fenetre_versement_jourFin': 'Versement de la paie : dernier jour',
+		'paie_contestation_jours': 'Contester la paie d\'un cours pendant',
+		'paie_seance_montant_max_mineur': 'Montant fixé à la main pour un cours, au plus',
+		'max_students_per_teacher': 'Élèves au plus en cours individuel',
+		'break_minutes_between_sessions': 'Temps libre entre deux cours individuels',
+		'contrat_signature_jours': 'Contrat : temps pour signer',
+		'contrat_preavis_fin_jours': 'Contrat : prévenir avant d\'arrêter',
+		'contrat_preavis_taux_jours': 'Contrat : prévenir avant de changer la paie',
+		'contrat_non_sollicitation_mois': 'Contrat : ne pas reprendre les élèves pendant',
+		'contrat_reponse_jours': 'Contrat : répondre à une demande sous',
+		'paiement_premier_avant_cours': 'Premier mois à payer avant le premier cours',
+		'paiement_delai_jours': 'Jours pour payer avant que l\'entrée se ferme',
+		'paiement_mois_max': 'Mois qu\'une famille peut payer d\'un coup',
+		'contrat_preavis_prix_jours': 'Prévenir les familles avant de changer un prix',
+		'individuel_prix_mensuel_mineur': 'Cours individuel d\'un enfant, par mois',
+		'individuel_prix_mensuel_adulte_mineur': 'Cours individuel d\'un adulte, par mois',
+		'individuel_seances_par_semaine': 'Cours individuels par semaine',
+		'individuel_duree_minutes': 'Durée d\'un cours individuel',
+		'session_duration_minutes': 'Ancien cours particulier : durée',
+		'pause_demande_famille_ouverte': 'Les familles peuvent demander une pause d\'un mois',
+		'pause_preavis_jours': 'Pause d\'un mois : prévenir avant',
+		'pause_delai_reponse_jours': 'Pause d\'un mois : répondre sous',
+		'pause_max_mois_fenetre': 'Mois de pause au plus',
+		'pause_fenetre_mois': 'Ces mois de pause se comptent sur',
+		'pause_exception_mois_max': 'Pause accordée par la direction, au plus',
+		'cahier_avis_famille': 'Prévenir la famille quand un cours est fini',
+		'notifications_seuil_diffusion': 'Annonce sans courriel au-delà de',
+		'courriels_non_essentiels_par_jour': 'Courriels d\'information par jour, au plus',
+		'courriels_non_essentiels_par_heure': 'Courriels d\'information par heure, au plus',
+		'courriels_resume_direction_heure': 'Résumé du matin : heure d\'envoi',
+		'courriels_resume_direction_lignes': 'Résumé du matin : lignes par sujet',
+		'demandes_creneaux_resume_heure': 'Résumé des demandes de classe : heure',
+		'point_seance_modifiable_heures': 'Corriger un point de fin de séance pendant',
+		'point_seance_a_suivi_par_semaine': '« A suivi » compte comme « Acquis »',
+		'point_seance_tient_lieu_de_cahier': 'Le point de fin de séance suffit',
+		'cahier_echeance_heures': 'Point de fin de séance à remplir sous',
+		'programme_age_voit_date_limite': 'L\'élève voit ses dates à tenir dès',
+		'feedback_cadence_seances': 'Demander à l\'élève s\'il a compris, tous les',
+		'feedback_seuil_tendance': 'Réponses avant de montrer un résultat',
+		'calendrier_ramadan_jours_max': 'Ramadan : jours de fermeture au plus',
+		'calendrier_aid_adha_jours_max': 'Aïd al-Adha : jours de fermeture au plus',
+		'candidatures_inscription_publique_ouverte': 'Les candidatures d\'enseignants sont ouvertes',
+		'recrutement_invitations_candidats_jour': 'Invitations de candidats par jour, au plus',
+		'cand_entretien_a_planifier_jours': 'Rappel : entretien à planifier après',
+		'entretiens_regle_fondateurs_active': 'Un fondateur doit être à l\'entretien',
+		'entretiens_fondateurs_minimum': 'Fondateurs présents au moins',
+		'lieu_reports_max': 'Dire sa ville « plus tard »',
+		'max_devices_per_student': 'Appareils par élève, au plus',
+		'pairing_code_ttl_minutes': 'Code de connexion d\'un élève valable',
+		'kyc_retention_days': 'Pièces d\'identité gardées',
+		'conservation_effacement_actif': 'Effacement automatique chaque nuit',
+		'recording_retention_days': 'Enregistrements gardés',
+		'compte_suppression_delai_jours': 'Supprimer un compte : temps de réflexion',
+		'compte_anonymisation_delai_jours': 'Compte retiré : effacer les données après',
+		'join_window_minutes': 'Préparation de la salle avant le cours',
+		'seances_cloture_auto_marge_minutes': 'Fermer un cours oublié après',
+		'allow_multi_participant_sessions': 'Plusieurs élèves dans une même salle',
+		'max_participants_per_session': 'Personnes au plus dans une salle',
+		'salle_second_appareil_attente_max_s': 'Changer d\'appareil pendant un cours : attente',
+		'salle_visio_minutes_forfait': 'Minutes de vidéo comprises dans l\'abonnement',
+		'matching_horizon_weeks': 'Cours créés d\'avance',
+		'remplacement_fenetre_priorite_secondes': 'Remplacement : temps pour départager',
+		'remplacement_entree_attendue_minutes': 'Remplaçant attendu dans la salle sous',
+		'priere_debut_marge_minutes': 'Prière : pas de pause au tout début',
+		'priere_fin_marge_minutes': 'Prière : pas de pause à la fin',
+		'priere_marge_avant_cours_minutes': 'Prière entrée juste avant le cours',
+		'priere_delai_fermeture_minutes': 'Cette pause commence après',
+		'priere_horizon_jours': 'Heures de prière calculées d\'avance',
+		'moteur_classes_seuil_conseille': 'Classe « conseillée » à partir de',
+		'moteur_enseignants_seuil_conseille': 'Enseignant « conseillé » à partir de',
+		'moteur_enseignants_candidats': 'Conseiller aussi des candidats acceptés',
+		'moteur_classes_langue_secours_famille': 'Proposer une classe dans la deuxième langue',
+		'moteur_horaire_tolerance_minutes': 'Deux horaires « proches » jusqu\'à',
+		'moteur_classes_ecart_tranches_bloquant': 'Écart d\'âge qui empêche un placement',
+		'candidatures_inscriptions_par_heure': 'Candidatures acceptées par heure',
+		'securite_avis_par_heure_par_lien': 'Avis déposés par heure avec un même lien',
+		'securite_desinscription_par_heure': 'Désinscriptions des courriels par heure',
+		'documents_emissions_par_heure': 'Cartes et attestations créées par heure',
+		'documents_verifications_par_heure': 'Vérifications de documents par heure',
+		'documents_verifications_par_heure_par_visiteur': 'Vérifications par heure et par visiteur',
+	};
+	Map<String, String> get effets => {
+		'groupe_minimum_lancement': 'Une classe ne s\'ouvre pas avec moins d\'élèves. Dès que les demandes d\'un même horaire atteignent ce nombre, la direction est prévenue.',
+		'groupe_capacite_enfant': 'Une nouvelle classe d\'enfants prend ce nombre de places. Les classes déjà ouvertes gardent le leur.',
+		'groupe_capacite_adulte': 'Une nouvelle classe d\'adultes prend ce nombre de places. Les classes déjà ouvertes gardent le leur.',
+		'groupe_capacite_debutant': 'Une nouvelle classe de débutants prend ce nombre de places. Les classes déjà ouvertes gardent le leur.',
+		'groupe_seances_par_semaine': 'Le nombre de jours proposé quand une classe ou un horaire est créé. Il est aussi écrit dans les contrats.',
+		'enseignant_classes_max': 'Au-delà, un enseignant ne peut pas recevoir une classe de plus. Baisser ce nombre ne retire aucune classe déjà tenue.',
+		'classes_mixite_enfants': 'Oui : un enfant de 6 à 13 ans peut être placé avec des garçons et des filles. Non : chaque classe d\'enfants est réservée à un genre.',
+		'placement_photo_enfant_obligatoire': 'Oui : un enfant sans photo ne peut pas entrer dans une classe ; seul son parent peut l\'ajouter. Non : la photo n\'est pas demandée.',
+		'vitrine_cartes_max': 'Quand une famille choisit un horaire, elle voit au plus ce nombre de propositions.',
+		'vitrine_source_cellules': 'Oui : une famille voit aussi les horaires où un enseignant est libre, même si la classe n\'existe pas encore. Non : seulement les classes ouvertes.',
+		'demandes_creneaux_alerte_heures': 'Une demande de famille qui attend depuis ce temps est signalée à la direction.',
+		'formation_delai_jours': 'Si la classe d\'un élève ne s\'est pas formée après ce nombre de jours, la direction est alertée.',
+		'formation_point_jours': 'Tous les combien de jours une famille en attente d\'une classe lit où en est sa demande.',
+		'seance_duree_minutes_enfant': 'La durée d\'un cours dans les nouvelles classes d\'enfants. La paie de l\'enseignant la prend pour compter un cours entier.',
+		'seance_duree_minutes_adulte': 'La durée d\'un cours dans les nouvelles classes d\'adultes. La paie de l\'enseignant la prend pour compter un cours entier.',
+		'salle_ouverture_enseignant_minutes': 'Combien de temps avant le début l\'enseignant peut entrer dans la salle.',
+		'grace_after_end_minutes': 'Le cours peut déborder de ce temps. Ensuite la salle se ferme pour tous.',
+		'salle_sorties_delai_secondes': 'Après ce temps hors de l\'application, la personne est notée sortie de la salle. Pour l\'enseignant, le remplacement se prépare.',
+		'salle_sorties_journal_actif': 'Oui : l\'heure de chaque sortie est gardée, pour les personnes qui l\'ont accepté. Non : rien n\'est gardé.',
+		'salle_phrase_classe_max_par_seance': 'L\'enseignant peut écrire au plus ce nombre de messages à toute la classe pendant un cours.',
+		'salle_phrase_classe_max_caracteres': 'Un message plus long ne part pas.',
+		'camera_auto_allow_min_age': 'En dessous de cet âge, la caméra d\'un nouvel élève attend l\'accord de son parent.',
+		'child_ui_mode_max_age': 'Un nouvel élève de cet âge ou moins reçoit l\'Interface guidée. Elle se change ensuite sur sa fiche.',
+		'seance_pause_minutes_enfant': 'La pause proposée à l\'enseignant au milieu du cours. 0 : pas de pause.',
+		'seance_pause_minutes_adulte': 'La pause proposée à l\'enseignant au milieu du cours. 0 : pas de pause.',
+		'seance_pause_rappel_minutes': 'Si l\'enseignant refuse la pause, elle lui est proposée de nouveau après ce temps.',
+		'seance_pause_reste_minimum_minutes': 'La pause n\'est plus proposée s\'il reste moins que ce temps après elle.',
+		'priere_pause_minutes': 'La durée de la pause quand une prière tombe pendant un cours.',
+		'priere_ramadan_en_cours': 'Oui : la pause du Maghrib prend la durée du Ramadan, pour tous les cours. À remettre sur Non à la fin du mois.',
+		'priere_pause_ramadan_maghrib_minutes': 'Le temps laissé pour rompre le jeûne et prier.',
+		'priere_methode_selon_pays': 'Oui : l\'heure suit la méthode habituelle du pays de la personne. Non : la méthode de l\'académie pour tous.',
+		'priere_methode_defaut': 'La méthode prise quand celle du pays n\'est pas connue.',
+		'priere_ecole_asr_defaut': 'L\'école suivie pour calculer l\'heure de l\'Asr.',
+		'observation_ouverture_parents': 'Oui : un parent peut regarder un moment du cours de son enfant. Non : aucune visite, dans aucune classe.',
+		'observation_max_visits_per_session': 'Le nombre de fois qu\'un parent peut venir regarder le même cours.',
+		'observation_max_seconds_per_visit': 'Après ce temps, la visite du parent se termine seule.',
+		'observation_max_total_seconds': 'Le temps total qu\'un parent peut passer à regarder un même cours.',
+		'remplacement_avertissement_minutes': 'L\'enseignant qui n\'est pas entré est averti, et les enseignants libres peuvent se proposer.',
+		'remplacement_perte_acces_minutes': 'Si un remplaçant est prêt, il prend le cours et l\'enseignant attendu n\'est pas payé pour ce cours. Les familles sont prévenues.',
+		'remplacement_debut_remplacant_minutes': 'Le moment visé : le remplaçant est entré et le cours a repris.',
+		'remplacement_seance_non_tenue_minutes': 'Si personne n\'est entré pour enseigner, le cours est reporté et une nouvelle date est fixée.',
+		'remplacement_alerte_direction_minutes': 'Si personne n\'enseigne à ce moment du cours, la direction reçoit une alerte.',
+		'remplacement_seance_tardive_minutes': 'Un cours créé moins de ce temps avant son début ne compte pas l\'enseignant absent.',
+		'presence_seuil_retard_secondes': 'Une personne entrée après ce temps est notée en retard.',
+		'presence_seuil_present_pourcentage': 'La part du cours à suivre pour être noté présent.',
+		'assiduite_avertissements_avant_perte': 'Après ce nombre d\'absences sans prévenir, l\'enseignant peut perdre la classe ; la direction décide.',
+		'assiduite_fenetre_jours': 'Un avertissement plus ancien ne compte plus.',
+		'absence_periode_preavis_jours': 'L\'enseignant annonce son absence au moins ce nombre de jours avant.',
+		'absence_periode_duree_max_jours': 'Une absence plus longue ne peut pas être annoncée seul dans l\'application.',
+		'absence_periode_anticipation_max_jours': 'On ne peut pas annoncer une absence plus loin que ce nombre de jours.',
+		'absence_periode_ouverture_heures': 'Quand l\'absence est annoncée, le cours est proposé aux autres enseignants ce temps avant son début.',
+		'seances_reportees_delai_heures': 'Passé ce temps, si personne n\'a choisi, l\'application fixe elle-même la nouvelle date.',
+		'seances_reportees_preavis_heures': 'Une nouvelle date n\'est jamais fixée plus tôt que ce temps : la famille a le temps de s\'organiser.',
+		'session_paid_minimum_minutes': 'L\'enseignant présent au moins ce temps est payé pour tout le cours. Vaut pour les cours comptés ensuite.',
+		'paie_duree_due_adulte_minutes': 'L\'enseignant présent au moins ce temps est payé pour tout le cours. Vaut pour les cours comptés ensuite.',
+		'paie_cours_entier_minimum_minutes': 'Un cours donné jusqu\'au bout mais plus court que la normale est payé en entier s\'il a duré au moins ce temps.',
+		'paie_presence_eleve_minutes': 'En dessous, il compte comme absent dans la paie : pour moitié si son mois est payé, sinon pas du tout.',
+		'paie_classe_vide_minutes': 'Quand aucun élève ne vient, le cours est compté si l\'enseignant est resté ce temps dans la salle.',
+		'paie_fenetre_versement_jourDebut': 'Le jour du mois suivant où les versements commencent. Les enseignants lisent cette date.',
+		'paie_fenetre_versement_jourFin': 'Au plus tard ce jour-là, la paie du mois est versée.',
+		'paie_contestation_jours': 'L\'enseignant peut contester jusqu\'à ce nombre de jours après la fin du mois.',
+		'paie_seance_montant_max_mineur': 'Protège d\'une faute de frappe quand la direction fixe elle-même la paie d\'un cours.',
+		'max_students_per_teacher': 'Le nombre d\'élèves suivis seuls à seul par un même enseignant.',
+		'break_minutes_between_sessions': 'Le repos laissé à l\'enseignant entre deux cours individuels.',
+		'contrat_signature_jours': 'Le nombre de jours laissé pour signer une nouvelle version du contrat.',
+		'contrat_preavis_fin_jours': 'Le préavis écrit dans le contrat pour y mettre fin.',
+		'contrat_preavis_taux_jours': 'Le préavis dû aux enseignants avant un changement de leur part.',
+		'contrat_non_sollicitation_mois': 'Après son départ, l\'enseignant ne propose pas ses cours aux familles de l\'académie pendant ce temps.',
+		'contrat_reponse_jours': 'Le temps que l\'académie se donne, dans le contrat, pour répondre à une demande écrite.',
+		'paiement_premier_avant_cours': 'Oui : un élève placé paie avant d\'entrer en cours. Passer à Oui envoie tout de suite la demande de paiement aux familles concernées.',
+		'paiement_delai_jours': 'La famille a ce nombre de jours pour payer. Ensuite l\'élève ne peut plus rejoindre ses cours, jusqu\'au paiement.',
+		'paiement_mois_max': '1 : un mois à la fois. Au-delà, elle peut payer d\'avance, et la remise s\'applique dès 3 mois.',
+		'contrat_preavis_prix_jours': 'Le préavis promis aux familles dans leur contrat.',
+		'individuel_prix_mensuel_mineur': 'Hors taxes. Proposé pour chaque nouveau cours individuel ; les cours déjà créés gardent leur prix.',
+		'individuel_prix_mensuel_adulte_mineur': 'Hors taxes. Proposé pour chaque nouveau cours individuel ; les cours déjà créés gardent leur prix.',
+		'individuel_seances_par_semaine': 'Le nombre de cours compris dans le prix d\'un nouveau cours individuel.',
+		'individuel_duree_minutes': 'Proposée pour chaque nouveau cours individuel, 45 minutes au plus.',
+		'session_duration_minutes': 'Ne sert qu\'aux anciens cours particuliers, hors des classes.',
+		'pause_demande_famille_ouverte': 'Oui : la demande se fait dans l\'application et la direction répond. Non : la famille écrit à la direction.',
+		'pause_preavis_jours': 'La demande arrive au moins ce nombre de jours avant le début du mois.',
+		'pause_delai_reponse_jours': 'Le temps que la direction se donne pour répondre à la famille.',
+		'pause_max_mois_fenetre': 'Le nombre de mois de pause permis pour un élève, sur la durée ci-dessous.',
+		'pause_fenetre_mois': 'La période sur laquelle les mois de pause s\'additionnent.',
+		'pause_exception_mois_max': 'La plus longue pause que la direction peut accorder en une fois.',
+		'cahier_avis_famille': 'Oui : la famille reçoit un avis dès que l\'enseignant a terminé son point de fin de séance. Non : elle le lit quand elle veut.',
+		'notifications_seuil_diffusion': 'Une annonce envoyée à plus de personnes que ce nombre arrive dans l\'application, pas par courriel.',
+		'courriels_non_essentiels_par_jour': 'Les autres attendent le lendemain. Les courriels importants (code, paiement) partent toujours.',
+		'courriels_non_essentiels_par_heure': 'Évite qu\'un grand envoi bloque les courriels importants.',
+		'courriels_resume_direction_heure': 'L\'heure, à Paris, du courriel qui résume à la direction ce qui l\'attend.',
+		'courriels_resume_direction_lignes': 'Le nombre de noms cités pour chaque sujet ; le reste est compté.',
+		'demandes_creneaux_resume_heure': 'L\'heure, à Paris, de l\'avis du matin sur les demandes des familles.',
+		'point_seance_modifiable_heures': 'L\'enseignant peut encore le corriger pendant ce temps. Ensuite il ne change plus.',
+		'point_seance_a_suivi_par_semaine': 'Combien de fois par semaine un élève simplement marqué « A suivi » avance quand même.',
+		'point_seance_tient_lieu_de_cahier': 'Oui : l\'enseignant n\'a rien d\'autre à remplir après le cours. Non : le cahier lui est demandé en plus.',
+		'cahier_echeance_heures': 'Après ce temps, il est signalé en retard à l\'enseignant.',
+		'programme_age_voit_date_limite': 'Plus jeune, seuls ses parents et son enseignant les voient.',
+		'feedback_cadence_seances': 'Une question courte, sans nom, à la fin d\'un cours.',
+		'feedback_seuil_tendance': 'En dessous, l\'enseignant ne voit rien : on reconnaîtrait qui a répondu.',
+		'calendrier_ramadan_jours_max': 'La plus longue fermeture que le calendrier accepte pour le Ramadan.',
+		'calendrier_aid_adha_jours_max': 'La plus longue fermeture que le calendrier accepte pour l\'Aïd al-Adha.',
+		'candidatures_inscription_publique_ouverte': 'Oui : chacun peut postuler depuis le site. Non : le formulaire est fermé.',
+		'recrutement_invitations_candidats_jour': 'Les autres invitations partent le lendemain.',
+		'cand_entretien_a_planifier_jours': 'Une candidature prête qui attend depuis ce temps est mise en avant pour la direction.',
+		'entretiens_regle_fondateurs_active': 'Oui : un entretien ne se planifie pas sans le nombre de fondateurs ci-dessous. Non : chacun peut le mener.',
+		'entretiens_fondateurs_minimum': 'Le nombre de fondateurs demandé à chaque entretien.',
+		'lieu_reports_max': 'Le nombre de fois qu\'une personne peut remettre cette question à plus tard.',
+		'max_devices_per_student': 'Un élève ne peut pas être connecté sur plus d\'appareils que ce nombre.',
+		'pairing_code_ttl_minutes': 'Après ce temps, le code donné à l\'élève ne marche plus : il en faut un nouveau.',
+		'kyc_retention_days': 'Comptés depuis la vérification. 90 jours au plus : la page Confidentialité le promet.',
+		'conservation_effacement_actif': 'Oui : ce qui a dépassé sa durée est effacé pour toujours. Non : rien n\'est effacé.',
+		'recording_retention_days': 'Le temps pendant lequel un enregistrement reste disponible, s\'il y en a un.',
+		'compte_suppression_delai_jours': 'Une personne qui demande la suppression de son compte peut changer d\'avis pendant ce temps.',
+		'compte_anonymisation_delai_jours': 'Une fois le compte retiré, ses données personnelles sont effacées après ce temps.',
+		'join_window_minutes': 'Le temps avant le début où la salle est prête. L\'heure d\'entrée de l\'enseignant se règle dans Cours et salle.',
+		'seances_cloture_auto_marge_minutes': 'Un cours que personne n\'a terminé se ferme seul ce temps après sa fin.',
+		'allow_multi_participant_sessions': 'Doit rester sur Oui : sur Non, les classes ne fonctionnent plus.',
+		'max_participants_per_session': 'Élèves et enseignant compris. Doit dépasser d\'un le plus grand nombre d\'élèves d\'une classe.',
+		'salle_second_appareil_attente_max_s': 'Le temps laissé au premier appareil pour céder sa place au second.',
+		'salle_visio_minutes_forfait': 'Sert à prévenir la direction avant de dépasser l\'abonnement vidéo du mois.',
+		'matching_horizon_weeks': 'Le nombre de semaines pour lesquelles les cours sont déjà au planning.',
+		'remplacement_fenetre_priorite_secondes': 'Quand plusieurs enseignants acceptent ensemble, on attend ce temps pour choisir le mieux placé.',
+		'remplacement_entree_attendue_minutes': 'Passé ce temps sans le voir entrer, la direction peut en choisir un autre.',
+		'priere_debut_marge_minutes': 'Aucune pause de prière pendant ce temps après le début du cours.',
+		'priere_fin_marge_minutes': 'Aucune pause de prière si le cours finit dans ce temps.',
+		'priere_marge_avant_cours_minutes': 'Si l\'heure de la prière tombe dans ce temps avant le cours, la pause est quand même prévue.',
+		'priere_delai_fermeture_minutes': 'Le moment de cette pause, compté depuis le début du cours.',
+		'priere_horizon_jours': 'Le nombre de jours pour lesquels les pauses de prière sont déjà prévues.',
+		'moteur_classes_seuil_conseille': 'La note à atteindre pour qu\'une classe soit conseillée pour un élève.',
+		'moteur_enseignants_seuil_conseille': 'La note à atteindre pour qu\'un enseignant soit conseillé pour une classe.',
+		'moteur_enseignants_candidats': 'Oui : les candidats dont le dossier avance sont proposés avec les enseignants.',
+		'moteur_classes_langue_secours_famille': 'Oui : une classe dans l\'autre langue de l\'élève peut lui être proposée, moins bien notée.',
+		'moteur_horaire_tolerance_minutes': 'Deux horaires séparés par moins que ce temps comptent comme semblables.',
+		'moteur_classes_ecart_tranches_bloquant': 'Le nombre de tranches d\'âge d\'écart à partir duquel une classe n\'est plus proposée.',
+		'candidatures_inscriptions_par_heure': 'Protège des envois automatiques. Au-delà, le formulaire demande d\'attendre.',
+		'securite_avis_par_heure_par_lien': 'Protège des envois automatiques.',
+		'securite_desinscription_par_heure': 'Protège des envois automatiques.',
+		'documents_emissions_par_heure': 'Le nombre qu\'une même personne peut créer en une heure.',
+		'documents_verifications_par_heure': 'Pour tous les visiteurs de la page de vérification.',
+		'documents_verifications_par_heure_par_visiteur': 'Le même contrôle, pour une seule personne.',
+	};
+}
+
 // Path: admin.liensPromotion
 class Traductions$admin$liensPromotion$fr {
 	Traductions$admin$liensPromotion$fr.internal(this._root);
@@ -17890,212 +18245,8 @@ class Traductions$admin$regles$fr {
 
 	// Translations
 
-	/// fr: 'Règles'
-	String get titre => 'Règles';
-
-	/// fr: 'Les valeurs par défaut de toute la plateforme. Une exception pour un profil précis se pose depuis Opérations > Règles individuelles, jamais ici.'
-	String get intro => 'Les valeurs par défaut de toute la plateforme. Une exception pour un profil précis se pose depuis Opérations > Règles individuelles, jamais ici.';
-
-	/// fr: 'Les règles n'ont pas pu être lues. Réessayez dans un instant.'
-	String get erreur => 'Les règles n\'ont pas pu être lues. Réessayez dans un instant.';
-
-	/// fr: 'L'enregistrement n'a pas abouti : {message}'
-	String erreurEcriture({required Object message}) => 'L\'enregistrement n\'a pas abouti : ${message}';
-
-	/// fr: 'Entrez un nombre valide.'
-	String get valeurInvalide => 'Entrez un nombre valide.';
-
-	/// fr: 'Enregistrer'
-	String get envoyer => 'Enregistrer';
-
-	/// fr: 'Valeur'
-	String get champValeur => 'Valeur';
-
-	/// fr: 'Durée de séance'
-	String get dureeSeance => 'Durée de séance';
-
-	/// fr: 'La durée d'une séance de cours particulier, avant toute exception individuelle. Une classe a la durée de son offre, ou celle de son public (adultes ou enfants).'
-	String get dureeSeanceDetail => 'La durée d\'une séance de cours particulier, avant toute exception individuelle. Une classe a la durée de son offre, ou celle de son public (adultes ou enfants).';
-
-	/// fr: 'Pause entre deux séances'
-	String get pauseEntreSeances => 'Pause entre deux séances';
-
-	/// fr: 'Le temps minimum laissé à un enseignant entre deux séances consécutives.'
-	String get pauseEntreSeancesDetail => 'Le temps minimum laissé à un enseignant entre deux séances consécutives.';
-
-	/// fr: 'Dépassement autorisé après la fin prévue'
-	String get depassementSeance => 'Dépassement autorisé après la fin prévue';
-
-	/// fr: 'Après la fin prévue d'une séance, la salle reste ouverte pendant ce temps et le chrono compte le dépassement. Ensuite, plus personne ne peut la rejoindre.'
-	String get depassementSeanceDetail => 'Après la fin prévue d\'une séance, la salle reste ouverte pendant ce temps et le chrono compte le dépassement. Ensuite, plus personne ne peut la rejoindre.';
-
-	/// fr: 'Élèves par enseignant'
-	String get elevesParEnseignant => 'Élèves par enseignant';
-
-	/// fr: 'Le nombre maximal d'élèves qu'un enseignant peut suivre en parallèle.'
-	String get elevesParEnseignantDetail => 'Le nombre maximal d\'élèves qu\'un enseignant peut suivre en parallèle.';
-
-	/// fr: 'Horizon d'affectation'
-	String get horizonAffectation => 'Horizon d\'affectation';
-
-	/// fr: 'Le nombre de semaines à l'avance sur lesquelles l'affectation cherche un enseignant disponible.'
-	String get horizonAffectationDetail => 'Le nombre de semaines à l\'avance sur lesquelles l\'affectation cherche un enseignant disponible.';
-
-	/// fr: 'Âge minimum caméra automatique'
-	String get ageCameraAuto => 'Âge minimum caméra automatique';
-
-	/// fr: 'En dessous de cet âge, l'activation de la caméra reste soumise à l'accord du tuteur.'
-	String get ageCameraAutoDetail => 'En dessous de cet âge, l\'activation de la caméra reste soumise à l\'accord du tuteur.';
-
-	/// fr: 'Âge maximum interface enfant'
-	String get ageInterfaceEnfant => 'Âge maximum interface enfant';
-
-	/// fr: 'En dessous de cet âge, un profil bascule sur l'interface simplifiée à sa création.'
-	String get ageInterfaceEnfantDetail => 'En dessous de cet âge, un profil bascule sur l\'interface simplifiée à sa création.';
-
-	/// fr: 'Appareils par élève'
-	String get appareilsParEleve => 'Appareils par élève';
-
-	/// fr: 'Le nombre d'appareils qu'un élève peut avoir actifs en même temps.'
-	String get appareilsParEleveDetail => 'Le nombre d\'appareils qu\'un élève peut avoir actifs en même temps.';
-
-	/// fr: 'Séances simultanées par profil'
-	String get seancesSimultanees => 'Séances simultanées par profil';
-
-	/// fr: 'Le nombre de séances qu'un même profil peut suivre en même temps.'
-	String get seancesSimultaneesDetail => 'Le nombre de séances qu\'un même profil peut suivre en même temps.';
-
 	/// fr: '{n} min'
 	String uniteMinutes({required Object n}) => '${n} min';
-
-	/// fr: '(one) {{n} sem.} (other) {{n} sem.}'
-	String uniteSemaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} sem.',
-		other: '${n} sem.',
-	);
-
-	/// fr: '{n}'
-	String uniteNombre({required Object n}) => '${n}';
-
-	/// fr: 'Classes au plus par enseignant'
-	String get classesParEnseignant => 'Classes au plus par enseignant';
-
-	/// fr: 'Le nombre de classes qu'un enseignant peut tenir en même temps. Une classe close et un remplacement ponctuel ne comptent pas. Une baisse ne retire aucune classe déjà tenue. Dans leur questionnaire, les candidats choisissent de 1 jusqu'à ce nombre.'
-	String get classesParEnseignantDetail => 'Le nombre de classes qu\'un enseignant peut tenir en même temps. Une classe close et un remplacement ponctuel ne comptent pas. Une baisse ne retire aucune classe déjà tenue. Dans leur questionnaire, les candidats choisissent de 1 jusqu\'à ce nombre.';
-
-	/// fr: 'Quand l'enseignant n'a pas rejoint la salle'
-	String get remplacementSection => 'Quand l\'enseignant n\'a pas rejoint la salle';
-
-	/// fr: 'Les minutes comptent depuis l'heure du début de la séance. Chaque étape vient après la précédente.'
-	String get remplacementIntro => 'Les minutes comptent depuis l\'heure du début de la séance. Chaque étape vient après la précédente.';
-
-	/// fr: 'Avertissement de l'enseignant'
-	String get remplacementAvertissement => 'Avertissement de l\'enseignant';
-
-	/// fr: 'L'enseignant est prévenu qu'il va perdre la séance. Les enseignants libres peuvent se proposer pour le remplacer.'
-	String get remplacementAvertissementDetail => 'L\'enseignant est prévenu qu\'il va perdre la séance. Les enseignants libres peuvent se proposer pour le remplacer.';
-
-	/// fr: 'Perte de la séance'
-	String get remplacementPerte => 'Perte de la séance';
-
-	/// fr: 'L'enseignant est noté absent et ne peut plus rejoindre la séance de ce jour. Un enseignant qui s'est proposé le remplace, et les familles sont prévenues.'
-	String get remplacementPerteDetail => 'L\'enseignant est noté absent et ne peut plus rejoindre la séance de ce jour. Un enseignant qui s\'est proposé le remplace, et les familles sont prévenues.';
-
-	/// fr: 'Remplaçant dans la salle'
-	String get remplacementObjectif => 'Remplaçant dans la salle';
-
-	/// fr: 'L'objectif : le remplaçant a rejoint la salle.'
-	String get remplacementObjectifDetail => 'L\'objectif : le remplaçant a rejoint la salle.';
-
-	/// fr: 'Entre {min} et {max} après le début. Pour aller au-delà de {max}, relevez d'abord la perte de la séance.'
-	String remplacementBornesAvertissement({required Object min, required Object max}) => 'Entre ${min} et ${max} après le début. Pour aller au-delà de ${max}, relevez d\'abord la perte de la séance.';
-
-	/// fr: 'Entre {min} et {max} après le début. Pour descendre sous {min}, baissez d'abord l'avertissement. Pour aller au-delà de {max}, relevez d'abord l'objectif.'
-	String remplacementBornesPerte({required Object min, required Object max}) => 'Entre ${min} et ${max} après le début. Pour descendre sous ${min}, baissez d\'abord l\'avertissement. Pour aller au-delà de ${max}, relevez d\'abord l\'objectif.';
-
-	/// fr: 'Au moins {min} après le début. Pour descendre sous {min}, baissez d'abord la perte de la séance.'
-	String remplacementBornesObjectif({required Object min}) => 'Au moins ${min} après le début. Pour descendre sous ${min}, baissez d\'abord la perte de la séance.';
-
-	/// fr: 'L'ordre des délais n'est plus respecté : un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour.'
-	String get remplacementOrdreRefuse => 'L\'ordre des délais n\'est plus respecté : un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour.';
-
-	late final Traductions$admin$regles$classes$fr classes = Traductions$admin$regles$classes$fr.internal(_root);
-	late final Traductions$admin$regles$paiementFamilles$fr paiementFamilles = Traductions$admin$regles$paiementFamilles$fr.internal(_root);
-
-	/// fr: 'Entretiens'
-	String get entretiensSection => 'Entretiens';
-
-	/// fr: 'Les fondateurs se cochent dans les Comptes, vues Direction et Enseignants.'
-	String get entretiensIntro => 'Les fondateurs se cochent dans les Comptes, vues Direction et Enseignants.';
-
-	/// fr: 'Exiger des fondateurs'
-	String get regleFondateurs => 'Exiger des fondateurs';
-
-	/// fr: 'Activée, un entretien ne se planifie pas, et un participant ne se retire pas, avec moins de fondateurs que le minimum.'
-	String get regleFondateursDetail => 'Activée, un entretien ne se planifie pas, et un participant ne se retire pas, avec moins de fondateurs que le minimum.';
-
-	/// fr: 'Fondateurs au minimum'
-	String get fondateursMinimum => 'Fondateurs au minimum';
-
-	/// fr: 'Le nombre de fondateurs exigé parmi les participants d'un entretien.'
-	String get fondateursMinimumDetail => 'Le nombre de fondateurs exigé parmi les participants d\'un entretien.';
-
-	/// fr: 'De 1 à 99.'
-	String get fondateursBornes => 'De 1 à 99.';
-
-	late final Traductions$admin$regles$pause$fr pause = Traductions$admin$regles$pause$fr.internal(_root);
-	late final Traductions$admin$regles$paie$fr paie = Traductions$admin$regles$paie$fr.internal(_root);
-}
-
-// Path: admin.fonctionnalites
-class Traductions$admin$fonctionnalites$fr {
-	Traductions$admin$fonctionnalites$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Fonctionnalités'
-	String get titre => 'Fonctionnalités';
-
-	/// fr: 'Les fonctionnalités qui changent le comportement de toute la plateforme.'
-	String get intro => 'Les fonctionnalités qui changent le comportement de toute la plateforme.';
-
-	/// fr: 'Les fonctionnalités n'ont pas pu être lues. Réessayez dans un instant.'
-	String get erreur => 'Les fonctionnalités n\'ont pas pu être lues. Réessayez dans un instant.';
-
-	/// fr: 'L'enregistrement n'a pas abouti : {message}'
-	String erreurEcriture({required Object message}) => 'L\'enregistrement n\'a pas abouti : ${message}';
-
-	/// fr: 'Entrez un nombre valide.'
-	String get valeurInvalide => 'Entrez un nombre valide.';
-
-	/// fr: 'Enregistrer'
-	String get envoyer => 'Enregistrer';
-
-	/// fr: 'Valeur'
-	String get champValeur => 'Valeur';
-
-	/// fr: 'Séances multi-participants'
-	String get multiParticipants => 'Séances multi-participants';
-
-	/// fr: 'Autorise plusieurs élèves dans une même séance de visioconférence.'
-	String get multiParticipantsDetail => 'Autorise plusieurs élèves dans une même séance de visioconférence.';
-
-	/// fr: 'Photo obligatoire pour placer un enfant'
-	String get photoEnfant => 'Photo obligatoire pour placer un enfant';
-
-	/// fr: 'Allumé, un enfant sans photo ne peut pas être placé dans une classe : seul son tuteur peut la déposer depuis son espace. Éteint, la photo n'est plus demandée pour placer.'
-	String get photoEnfantDetail => 'Allumé, un enfant sans photo ne peut pas être placé dans une classe : seul son tuteur peut la déposer depuis son espace. Éteint, la photo n\'est plus demandée pour placer.';
-
-	/// fr: 'Participants maximum'
-	String get participantsMax => 'Participants maximum';
-
-	/// fr: 'Le nombre de participants autorisés quand les séances multi-participants sont actives.'
-	String get participantsMaxDetail => 'Le nombre de participants autorisés quand les séances multi-participants sont actives.';
-
-	/// fr: '{n}'
-	String uniteNombre({required Object n}) => '${n}';
 }
 
 // Path: admin.protectionEnfants
@@ -18175,48 +18326,6 @@ class Traductions$admin$conservationDonnees$fr {
 
 	// Translations
 
-	/// fr: 'Conservation des données'
-	String get titre => 'Conservation des données';
-
-	/// fr: 'Depuis combien de temps ces éléments restent accessibles avant leur suppression automatique.'
-	String get intro => 'Depuis combien de temps ces éléments restent accessibles avant leur suppression automatique.';
-
-	/// fr: 'Les délais de conservation n'ont pas pu être lus. Réessayez dans un instant.'
-	String get erreur => 'Les délais de conservation n\'ont pas pu être lus. Réessayez dans un instant.';
-
-	/// fr: 'L'enregistrement n'a pas abouti : {message}'
-	String erreurEcriture({required Object message}) => 'L\'enregistrement n\'a pas abouti : ${message}';
-
-	/// fr: 'Entrez un nombre valide.'
-	String get valeurInvalide => 'Entrez un nombre valide.';
-
-	/// fr: 'Enregistrer'
-	String get envoyer => 'Enregistrer';
-
-	/// fr: 'Valeur'
-	String get champValeur => 'Valeur';
-
-	/// fr: 'Enregistrements de séance'
-	String get enregistrements => 'Enregistrements de séance';
-
-	/// fr: 'Le nombre de jours pendant lesquels un enregistrement de séance reste accessible.'
-	String get enregistrementsDetail => 'Le nombre de jours pendant lesquels un enregistrement de séance reste accessible.';
-
-	/// fr: 'Documents d'identité'
-	String get documentsIdentite => 'Documents d\'identité';
-
-	/// fr: 'Le nombre de jours pendant lesquels une pièce d'identité est gardée après sa vérification. 90 au plus : la page Confidentialité le promet.'
-	String get documentsIdentiteDetail => 'Le nombre de jours pendant lesquels une pièce d\'identité est gardée après sa vérification. 90 au plus : la page Confidentialité le promet.';
-
-	/// fr: 'Effacement automatique'
-	String get effacement => 'Effacement automatique';
-
-	/// fr: 'Chaque nuit, les pièces d'identité qui ont dépassé cette durée et les fichiers des comptes supprimés sont effacés pour toujours. La décision, validée ou refusée, reste au dossier.'
-	String get effacementActif => 'Chaque nuit, les pièces d\'identité qui ont dépassé cette durée et les fichiers des comptes supprimés sont effacés pour toujours. La décision, validée ou refusée, reste au dossier.';
-
-	/// fr: 'Éteint : rien n'est effacé. Une fois allumé, les pièces d'identité qui ont dépassé cette durée et les fichiers des comptes supprimés s'effacent chaque nuit, pour toujours.'
-	String get effacementEteint => 'Éteint : rien n\'est effacé. Une fois allumé, les pièces d\'identité qui ont dépassé cette durée et les fichiers des comptes supprimés s\'effacent chaque nuit, pour toujours.';
-
 	/// fr: '(one) {{n} fichier a dépassé sa durée.} (other) {{n} fichiers ont dépassé leur durée.}'
 	String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		one: '${n} fichier a dépassé sa durée.',
@@ -18227,18 +18336,6 @@ class Traductions$admin$conservationDonnees$fr {
 	String effacementAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		one: '${n} pièce attend une décision depuis plus longtemps que cette durée : elle n\'est pas effacée.',
 		other: '${n} pièces attendent une décision depuis plus longtemps que cette durée : elles ne sont pas effacées.',
-	);
-
-	/// fr: 'Suppression d'un compte'
-	String get suppressionCompte => 'Suppression d\'un compte';
-
-	/// fr: 'Le nombre de jours de réflexion avant que la direction puisse traiter une demande de suppression de compte.'
-	String get suppressionCompteDetail => 'Le nombre de jours de réflexion avant que la direction puisse traiter une demande de suppression de compte.';
-
-	/// fr: '(one) {{n} j} (other) {{n} j}'
-	String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} j',
-		other: '${n} j',
 	);
 }
 
@@ -31634,15 +31731,6 @@ class Traductions$snt$regles$fr {
 
 	/// fr: 'Séance non tenue'
 	String get nonTenue => 'Séance non tenue';
-
-	/// fr: 'Si aucun enseignant n'a rejoint la salle à ce délai, la séance est reportée : la classe est prévenue et la direction fixe la nouvelle date dans le planning.'
-	String get nonTenueDetail => 'Si aucun enseignant n\'a rejoint la salle à ce délai, la séance est reportée : la classe est prévenue et la direction fixe la nouvelle date dans le planning.';
-
-	/// fr: 'Entre {min} et {max} après le début.'
-	String bornesNonTenue({required Object min, required Object max}) => 'Entre ${min} et ${max} après le début.';
-
-	/// fr: 'Entre {min} et {max} après le début. Pour aller au-delà de {max}, allongez d'abord la séance non tenue.'
-	String bornesObjectif({required Object min, required Object max}) => 'Entre ${min} et ${max} après le début. Pour aller au-delà de ${max}, allongez d\'abord la séance non tenue.';
 }
 
 // Path: snt.notifications
@@ -31802,39 +31890,6 @@ class Traductions$a3bis$notifications$fr {
 		one: 'Vous n\'êtes pas dans la salle. Entrez dans la minute : passé ce délai, si un enseignant s\'est proposé pour vous remplacer, vous perdez l\'accès à la séance de ce jour.',
 		other: 'Vous n\'êtes pas dans la salle. Entrez dans les ${minutes} minutes : passé ce délai, si un enseignant s\'est proposé pour vous remplacer, vous perdez l\'accès à la séance de ce jour.',
 	);
-}
-
-// Path: a3bis.regles
-class Traductions$a3bis$regles$fr {
-	Traductions$a3bis$regles$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Si un enseignant s'est proposé, il remplace l'enseignant, qui ne peut plus rejoindre la séance de ce jour, et les familles sont prévenues. Si personne ne s'est proposé, l'enseignant peut encore entrer : la séance reste ouverte au remplacement jusqu'à sa fin.'
-	String get perteDetail => 'Si un enseignant s\'est proposé, il remplace l\'enseignant, qui ne peut plus rejoindre la séance de ce jour, et les familles sont prévenues. Si personne ne s\'est proposé, l\'enseignant peut encore entrer : la séance reste ouverte au remplacement jusqu\'à sa fin.';
-
-	/// fr: 'Alerte de la direction'
-	String get alerteDirection => 'Alerte de la direction';
-
-	/// fr: 'Si ni l'enseignant ni un remplaçant n'est dans la salle, la direction reçoit une alerte dans l'application, une seule fois par séance.'
-	String get alerteDirectionDetail => 'Si ni l\'enseignant ni un remplaçant n\'est dans la salle, la direction reçoit une alerte dans l\'application, une seule fois par séance.';
-
-	/// fr: 'L'enseignant est prévenu qu'il risque de perdre la séance. Les enseignants libres peuvent se proposer pour le remplacer.'
-	String get avertissementDetail => 'L\'enseignant est prévenu qu\'il risque de perdre la séance. Les enseignants libres peuvent se proposer pour le remplacer.';
-
-	/// fr: 'Séance créée tard'
-	String get seanceTardive => 'Séance créée tard';
-
-	/// fr: 'Une séance créée moins de ce délai avant son début n'est jamais retirée à l'enseignant automatiquement. L'alerte de la direction part quand même.'
-	String get seanceTardiveDetail => 'Une séance créée moins de ce délai avant son début n\'est jamais retirée à l\'enseignant automatiquement. L\'alerte de la direction part quand même.';
-
-	/// fr: 'Entre {min} et {max} après le début.'
-	String bornesAlerte({required Object min, required Object max}) => 'Entre ${min} et ${max} après le début.';
-
-	/// fr: 'Entre {min} et {max} avant le début.'
-	String bornesTardive({required Object min, required Object max}) => 'Entre ${min} et ${max} avant le début.';
 }
 
 // Path: candidatsFlux.importFormulaires
@@ -33272,39 +33327,6 @@ class Traductions$journalSorties$rapport$fr {
 
 	/// fr: 'Sorties de l'application : {resume}'
 	String ligneEleve({required Object resume}) => 'Sorties de l\'application : ${resume}';
-}
-
-// Path: journalSorties.reglages
-class Traductions$journalSorties$reglages$fr {
-	Traductions$journalSorties$reglages$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Sorties de l'application pendant une séance'
-	String get section => 'Sorties de l\'application pendant une séance';
-
-	/// fr: 'Le délai vaut pour tous les élèves. Le relevé des sorties ne note rien sans l'accord du tuteur, ou de l'élève adulte.'
-	String get intro => 'Le délai vaut pour tous les élèves. Le relevé des sorties ne note rien sans l\'accord du tuteur, ou de l\'élève adulte.';
-
-	/// fr: 'Noter les sorties de l'application'
-	String get journal => 'Noter les sorties de l\'application';
-
-	/// fr: 'N'allumez qu'après la validation des textes de l'accord par le directeur. Allumé, le tuteur et l'élève adulte voient la page de l'accord dans leur Compte.'
-	String get journalDetail => 'N\'allumez qu\'après la validation des textes de l\'accord par le directeur. Allumé, le tuteur et l\'élève adulte voient la page de l\'accord dans leur Compte.';
-
-	/// fr: 'Délai avant la sortie de la salle'
-	String get delai => 'Délai avant la sortie de la salle';
-
-	/// fr: 'Le temps laissé à l'élève hors de l'application avant qu'il sorte de la salle.'
-	String get delaiDetail => 'Le temps laissé à l\'élève hors de l\'application avant qu\'il sorte de la salle.';
-
-	/// fr: 'De 5 à 600 secondes.'
-	String get bornes => 'De 5 à 600 secondes.';
-
-	/// fr: '{n} s'
-	String unite({required Object n}) => '${n} s';
 }
 
 // Path: calendrier.sections
@@ -34770,7 +34792,6 @@ class Traductions$ge$vitrine$fr {
 	// Translations
 	late final Traductions$ge$vitrine$file$fr file = Traductions$ge$vitrine$file$fr.internal(_root);
 	late final Traductions$ge$vitrine$apercu$fr apercu = Traductions$ge$vitrine$apercu$fr.internal(_root);
-	late final Traductions$ge$vitrine$interrupteur$fr interrupteur = Traductions$ge$vitrine$interrupteur$fr.internal(_root);
 	late final Traductions$ge$vitrine$publier$fr publier = Traductions$ge$vitrine$publier$fr.internal(_root);
 }
 
@@ -41325,39 +41346,6 @@ class Traductions$salle$phraseClasse$pretes$fr {
 	String get micro => 'Coupez votre micro.';
 }
 
-// Path: salle.phraseClasse.reglages
-class Traductions$salle$phraseClasse$reglages$fr {
-	Traductions$salle$phraseClasse$reglages$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Écrire à la classe'
-	String get section => 'Écrire à la classe';
-
-	/// fr: 'L'enseignant peut écrire une phrase à toute la classe pendant la séance.'
-	String get intro => 'L\'enseignant peut écrire une phrase à toute la classe pendant la séance.';
-
-	/// fr: 'Longueur d'une phrase'
-	String get longueur => 'Longueur d\'une phrase';
-
-	/// fr: 'Le nombre de caractères au plus.'
-	String get longueurDetail => 'Le nombre de caractères au plus.';
-
-	/// fr: 'De 20 à 1000.'
-	String get longueurBornes => 'De 20 à 1000.';
-
-	/// fr: 'Phrases par séance'
-	String get nombre => 'Phrases par séance';
-
-	/// fr: 'Le nombre de phrases qu'un enseignant peut envoyer pendant une séance.'
-	String get nombreDetail => 'Le nombre de phrases qu\'un enseignant peut envoyer pendant une séance.';
-
-	/// fr: 'De 1 à 200.'
-	String get nombreBornes => 'De 1 à 200.';
-}
-
 // Path: salle.scenePause.tu
 class Traductions$salle$scenePause$tu$fr {
 	Traductions$salle$scenePause$tu$fr.internal(this._root);
@@ -44984,6 +44972,220 @@ class Traductions$dossiers$accesKyc$refus$fr {
 
 	/// fr: 'Votre profil ne peut pas consulter les pièces d'identité.'
 	String get profilNonAutorise => 'Votre profil ne peut pas consulter les pièces d\'identité.';
+}
+
+// Path: admin.reglages.rubriques
+class Traductions$admin$reglages$rubriques$fr {
+	Traductions$admin$reglages$rubriques$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+	late final Traductions$admin$reglages$rubriques$classes$fr classes = Traductions$admin$reglages$rubriques$classes$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$cours$fr cours = Traductions$admin$reglages$rubriques$cours$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$absences$fr absences = Traductions$admin$reglages$rubriques$absences$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$enseignants$fr enseignants = Traductions$admin$reglages$rubriques$enseignants$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$familles$fr familles = Traductions$admin$reglages$rubriques$familles$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$messages$fr messages = Traductions$admin$reglages$rubriques$messages$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$programme$fr programme = Traductions$admin$reglages$rubriques$programme$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$inscriptions$fr inscriptions = Traductions$admin$reglages$rubriques$inscriptions$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$securite$fr securite = Traductions$admin$reglages$rubriques$securite$fr.internal(_root);
+	late final Traductions$admin$reglages$rubriques$avance$fr avance = Traductions$admin$reglages$rubriques$avance$fr.internal(_root);
+}
+
+// Path: admin.reglages.liens
+class Traductions$admin$reglages$liens$fr {
+	Traductions$admin$reglages$liens$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lieux de prière des enseignants'
+	String get priere => 'Lieux de prière des enseignants';
+
+	/// fr: 'Minimum versé pour un remplacement'
+	String get paie => 'Minimum versé pour un remplacement';
+
+	/// fr: 'Textes des contrats et signatures'
+	String get contrats => 'Textes des contrats et signatures';
+
+	/// fr: 'Prix et remises'
+	String get prix => 'Prix et remises';
+
+	/// fr: 'Modèles de messages WhatsApp'
+	String get whatsapp => 'Modèles de messages WhatsApp';
+
+	/// fr: 'Calendrier et fermetures'
+	String get calendrier => 'Calendrier et fermetures';
+
+	/// fr: 'Observations des cours'
+	String get tirage => 'Observations des cours';
+
+	/// fr: 'Responsable de la protection des enfants'
+	String get enfants => 'Responsable de la protection des enfants';
+
+	/// fr: 'Qui vérifie les pièces d'identité'
+	String get kyc => 'Qui vérifie les pièces d\'identité';
+}
+
+// Path: admin.reglages.unites
+class Traductions$admin$reglages$unites$fr {
+	Traductions$admin$reglages$unites$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {{n} minute} (other) {{n} minutes}'
+	String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
+
+	/// fr: '(one) {{n} heure} (other) {{n} heures}'
+	String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} heure',
+		other: '${n} heures',
+	);
+
+	/// fr: '(one) {{n} seconde} (other) {{n} secondes}'
+	String secondes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} seconde',
+		other: '${n} secondes',
+	);
+
+	/// fr: '(one) {{n} jour} (other) {{n} jours}'
+	String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} jour',
+		other: '${n} jours',
+	);
+
+	/// fr: '(one) {{n} semaine} (other) {{n} semaines}'
+	String semaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} semaine',
+		other: '${n} semaines',
+	);
+
+	/// fr: '(one) {{n} mois} (other) {{n} mois}'
+	String mois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} mois',
+		other: '${n} mois',
+	);
+
+	/// fr: '(one) {{n} an} (other) {{n} ans}'
+	String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} an',
+		other: '${n} ans',
+	);
+
+	/// fr: '(one) {{n} élève} (other) {{n} élèves}'
+	String eleves({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève',
+		other: '${n} élèves',
+	);
+
+	/// fr: '(one) {{n} personne} (other) {{n} personnes}'
+	String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} personne',
+		other: '${n} personnes',
+	);
+
+	/// fr: '(one) {{n} classe} (other) {{n} classes}'
+	String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} classe',
+		other: '${n} classes',
+	);
+
+	/// fr: '(one) {{n} cours} (other) {{n} cours}'
+	String cours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} cours',
+		other: '${n} cours',
+	);
+
+	/// fr: '(one) {{n} par semaine} (other) {{n} par semaine}'
+	String parSemaine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} par semaine',
+		other: '${n} par semaine',
+	);
+
+	/// fr: '(one) {{n} fois} (other) {{n} fois}'
+	String fois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} fois',
+		other: '${n} fois',
+	);
+
+	/// fr: '(one) {{n} visite} (other) {{n} visites}'
+	String visites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} visite',
+		other: '${n} visites',
+	);
+
+	/// fr: '(one) {{n} message} (other) {{n} messages}'
+	String messages({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} message',
+		other: '${n} messages',
+	);
+
+	/// fr: '(one) {{n} caractère} (other) {{n} caractères}'
+	String caracteres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} caractère',
+		other: '${n} caractères',
+	);
+
+	/// fr: '(one) {{n} avertissement} (other) {{n} avertissements}'
+	String avertissements({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} avertissement',
+		other: '${n} avertissements',
+	);
+
+	/// fr: '(one) {{n} courriel} (other) {{n} courriels}'
+	String courriels({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} courriel',
+		other: '${n} courriels',
+	);
+
+	/// fr: '(one) {{n} ligne} (other) {{n} lignes}'
+	String lignes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} ligne',
+		other: '${n} lignes',
+	);
+
+	/// fr: '(one) {{n} réponse} (other) {{n} réponses}'
+	String reponses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} réponse',
+		other: '${n} réponses',
+	);
+
+	/// fr: '(one) {{n} appareil} (other) {{n} appareils}'
+	String appareils({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} appareil',
+		other: '${n} appareils',
+	);
+
+	/// fr: '(one) {{n} tranche d'âge} (other) {{n} tranches d'âge}'
+	String tranches({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} tranche d\'âge',
+		other: '${n} tranches d\'âge',
+	);
+
+	/// fr: '(one) {{n} inscription} (other) {{n} inscriptions}'
+	String inscriptions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} inscription',
+		other: '${n} inscriptions',
+	);
+
+	/// fr: '{n}'
+	String nombre({required Object n}) => '${n}';
+
+	/// fr: '{n} %'
+	String pourcent({required Object n}) => '${n} %';
+
+	/// fr: '{n} h'
+	String heureDuJour({required Object n}) => '${n} h';
+
+	/// fr: 'le {n}'
+	String jourDuMois({required Object n}) => 'le ${n}';
 }
 
 // Path: admin.liensPromotion.periode
@@ -49502,285 +49704,6 @@ class Traductions$admin$planClasse$brouillon$fr {
 	String repartirErreur({required Object message}) => 'La nouvelle version n\'est pas confirmée : ${message}';
 }
 
-// Path: admin.regles.classes
-class Traductions$admin$regles$classes$fr {
-	Traductions$admin$regles$classes$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Classes'
-	String get section => 'Classes';
-
-	/// fr: 'Le nombre d'élèves pour ouvrir une classe, et le nombre d'élèves au plus dans une classe. Le minimum ne dépasse jamais un maximum.'
-	String get intro => 'Le nombre d\'élèves pour ouvrir une classe, et le nombre d\'élèves au plus dans une classe. Le minimum ne dépasse jamais un maximum.';
-
-	/// fr: 'Minimum d'élèves pour ouvrir une classe'
-	String get minimum => 'Minimum d\'élèves pour ouvrir une classe';
-
-	/// fr: 'Une classe ne se crée pas avec moins d'élèves. Quand les demandes d'un même créneau atteignent ce nombre, la direction en est prévenue.'
-	String get minimumDetail => 'Une classe ne se crée pas avec moins d\'élèves. Quand les demandes d\'un même créneau atteignent ce nombre, la direction en est prévenue.';
-
-	/// fr: 'Élèves au plus par classe d'enfants'
-	String get maxEnfants => 'Élèves au plus par classe d\'enfants';
-
-	/// fr: 'Une classe d'enfants n'accueille pas plus d'élèves que ce nombre.'
-	String get maxEnfantsDetail => 'Une classe d\'enfants n\'accueille pas plus d\'élèves que ce nombre.';
-
-	/// fr: 'Élèves au plus par classe d'adultes'
-	String get maxAdultes => 'Élèves au plus par classe d\'adultes';
-
-	/// fr: 'Une classe d'adultes n'accueille pas plus d'élèves que ce nombre.'
-	String get maxAdultesDetail => 'Une classe d\'adultes n\'accueille pas plus d\'élèves que ce nombre.';
-
-	/// fr: 'Élèves au plus par classe de débutants'
-	String get maxDebutants => 'Élèves au plus par classe de débutants';
-
-	/// fr: 'Une classe de débutants n'accueille pas plus d'élèves que ce nombre.'
-	String get maxDebutantsDetail => 'Une classe de débutants n\'accueille pas plus d\'élèves que ce nombre.';
-
-	/// fr: '(one) {{n} élève} (other) {{n} élèves}'
-	String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} élève',
-		other: '${n} élèves',
-	);
-
-	/// fr: 'De 1 à {max}, le plus petit des maximums. Pour aller au-delà, relevez d'abord les maximums.'
-	String bornesMinimum({required Object max}) => 'De 1 à ${max}, le plus petit des maximums. Pour aller au-delà, relevez d\'abord les maximums.';
-
-	/// fr: 'De {min}, le minimum pour ouvrir une classe, à {max}. Pour descendre plus bas, baissez d'abord le minimum.'
-	String bornesMaximum({required Object min, required Object max}) => 'De ${min}, le minimum pour ouvrir une classe, à ${max}. Pour descendre plus bas, baissez d\'abord le minimum.';
-
-	/// fr: 'Le minimum pour ouvrir une classe ne peut pas dépasser le maximum d'une classe : un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour.'
-	String get refus => 'Le minimum pour ouvrir une classe ne peut pas dépasser le maximum d\'une classe : un autre réglage a changé entre-temps. Fermez cette fenêtre, puis rouvrez la ligne pour voir les valeurs à jour.';
-
-	/// fr: 'Le nombre d'élèves doit être un nombre entier de 1 à {max}. Choisissez une autre valeur.'
-	String refusValeur({required Object max}) => 'Le nombre d\'élèves doit être un nombre entier de 1 à ${max}. Choisissez une autre valeur.';
-}
-
-// Path: admin.regles.paiementFamilles
-class Traductions$admin$regles$paiementFamilles$fr {
-	Traductions$admin$regles$paiementFamilles$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Prix d'un cours individuel'
-	String get individuel => 'Prix d\'un cours individuel';
-
-	/// fr: 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel ; le prix d'un cours déjà créé se change sur la page de sa classe.'
-	String get individuelDetail => 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel ; le prix d\'un cours déjà créé se change sur la page de sa classe.';
-
-	/// fr: 'Prix du cours individuel, enfant'
-	String get individuelEnfant => 'Prix du cours individuel, enfant';
-
-	/// fr: 'Prix du cours individuel, adulte'
-	String get individuelAdulte => 'Prix du cours individuel, adulte';
-
-	/// fr: 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel d'un adulte.'
-	String get individuelAdulteDetail => 'Par mois, hors taxes. Proposé pour chaque nouveau cours individuel d\'un adulte.';
-
-	/// fr: 'Séances du cours individuel'
-	String get individuelSeances => 'Séances du cours individuel';
-
-	/// fr: 'Le nombre de séances par semaine proposé pour un nouveau cours individuel.'
-	String get individuelSeancesDetail => 'Le nombre de séances par semaine proposé pour un nouveau cours individuel.';
-
-	/// fr: 'Durée d'une séance individuelle'
-	String get individuelDuree => 'Durée d\'une séance individuelle';
-
-	/// fr: 'Proposée pour un nouveau cours individuel, 45 minutes au plus.'
-	String get individuelDureeDetail => 'Proposée pour un nouveau cours individuel, 45 minutes au plus.';
-
-	/// fr: '(one) {{n} par semaine} (other) {{n} par semaine}'
-	String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} par semaine',
-		other: '${n} par semaine',
-	);
-
-	/// fr: '(one) {{n} minute} (other) {{n} minutes}'
-	String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} minute',
-		other: '${n} minutes',
-	);
-
-	/// fr: 'De {min} à {max} par mois.'
-	String bornesIndividuel({required Object min, required Object max}) => 'De ${min} à ${max} par mois.';
-
-	/// fr: 'Ce prix n'a pas été accepté : il va de {min} à {max} par mois. Rien n'a changé.'
-	String refusIndividuel({required Object min, required Object max}) => 'Ce prix n\'a pas été accepté : il va de ${min} à ${max} par mois. Rien n\'a changé.';
-
-	/// fr: 'Paiement des familles'
-	String get section => 'Paiement des familles';
-
-	/// fr: 'Ce qu'une famille peut payer en une fois, pour chaque profil.'
-	String get intro => 'Ce qu\'une famille peut payer en une fois, pour chaque profil.';
-
-	/// fr: 'Mois payables en une fois'
-	String get moisMax => 'Mois payables en une fois';
-
-	/// fr: '1 : chaque famille paie un mois à la fois. Au-delà, elle peut payer plusieurs mois d'avance, ce qui est dû compris ; la remise de paiement d'avance s'applique dès 3 mois.'
-	String get moisMaxDetail => '1 : chaque famille paie un mois à la fois. Au-delà, elle peut payer plusieurs mois d\'avance, ce qui est dû compris ; la remise de paiement d\'avance s\'applique dès 3 mois.';
-
-	/// fr: '(one) {{n} mois} (other) {{n} mois}'
-	String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} mois',
-		other: '${n} mois',
-	);
-
-	/// fr: 'De {min} à {max} mois. Ce qui est dû compte dans ce nombre et se paie toujours en entier.'
-	String bornes({required Object min, required Object max}) => 'De ${min} à ${max} mois. Ce qui est dû compte dans ce nombre et se paie toujours en entier.';
-
-	/// fr: 'Ce nombre n'a pas été accepté : il va de {min} à {max} mois. Rien n'a changé : choisissez un autre nombre.'
-	String refus({required Object min, required Object max}) => 'Ce nombre n\'a pas été accepté : il va de ${min} à ${max} mois. Rien n\'a changé : choisissez un autre nombre.';
-}
-
-// Path: admin.regles.pause
-class Traductions$admin$regles$pause$fr {
-	Traductions$admin$regles$pause$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Pause pendant la séance'
-	String get section => 'Pause pendant la séance';
-
-	/// fr: 'Par défaut, chaque séance d'une classe a une pause, juste après le milieu. La barre du chrono la propose à l'enseignant, qui accepte ou refuse. L'enseignant peut aussi régler la pause de sa classe.'
-	String get intro => 'Par défaut, chaque séance d\'une classe a une pause, juste après le milieu. La barre du chrono la propose à l\'enseignant, qui accepte ou refuse. L\'enseignant peut aussi régler la pause de sa classe.';
-
-	/// fr: 'Pause des classes d'adultes'
-	String get adultes => 'Pause des classes d\'adultes';
-
-	/// fr: 'La durée de la pause par défaut d'une classe d'adultes. 0 : pas de pause. Arrondie aux 5 minutes, de 5 à 30.'
-	String get adultesDetail => 'La durée de la pause par défaut d\'une classe d\'adultes. 0 : pas de pause. Arrondie aux 5 minutes, de 5 à 30.';
-
-	/// fr: 'Pause des classes d'enfants'
-	String get enfants => 'Pause des classes d\'enfants';
-
-	/// fr: 'La durée de la pause par défaut d'une classe d'enfants. 0 : pas de pause. Arrondie aux 5 minutes, de 5 à 30.'
-	String get enfantsDetail => 'La durée de la pause par défaut d\'une classe d\'enfants. 0 : pas de pause. Arrondie aux 5 minutes, de 5 à 30.';
-
-	/// fr: 'Rappel après un refus'
-	String get rappel => 'Rappel après un refus';
-
-	/// fr: 'Si l'enseignant refuse la pause, elle lui est proposée de nouveau après ce délai : la pause est un droit.'
-	String get rappelDetail => 'Si l\'enseignant refuse la pause, elle lui est proposée de nouveau après ce délai : la pause est un droit.';
-
-	/// fr: 'Cours restant après la pause'
-	String get reste => 'Cours restant après la pause';
-
-	/// fr: 'La pause n'est plus proposée s'il restait, après elle, moins que ce temps de cours.'
-	String get resteDetail => 'La pause n\'est plus proposée s\'il restait, après elle, moins que ce temps de cours.';
-
-	/// fr: 'De 0 à 30 minutes.'
-	String get bornesDuree => 'De 0 à 30 minutes.';
-
-	/// fr: 'De 1 à 60 minutes.'
-	String get bornesRappel => 'De 1 à 60 minutes.';
-
-	/// fr: 'De 0 à 60 minutes.'
-	String get bornesReste => 'De 0 à 60 minutes.';
-}
-
-// Path: admin.regles.paie
-class Traductions$admin$regles$paie$fr {
-	Traductions$admin$regles$paie$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Paie des enseignants'
-	String get section => 'Paie des enseignants';
-
-	/// fr: 'La paie d'un mois est versée entre ces deux jours du mois suivant. Les enseignants voient ces dates sur « Mes revenus ».'
-	String get intro => 'La paie d\'un mois est versée entre ces deux jours du mois suivant. Les enseignants voient ces dates sur « Mes revenus ».';
-
-	/// fr: 'Premier jour de versement'
-	String get debut => 'Premier jour de versement';
-
-	/// fr: 'Le jour du mois suivant où les versements de la paie commencent.'
-	String get debutDetail => 'Le jour du mois suivant où les versements de la paie commencent.';
-
-	/// fr: 'Dernier jour de versement'
-	String get fin => 'Dernier jour de versement';
-
-	/// fr: 'Au plus tard ce jour-là, la paie du mois est versée.'
-	String get finDetail => 'Au plus tard ce jour-là, la paie du mois est versée.';
-
-	/// fr: 'le {n}'
-	String jour({required Object n}) => 'le ${n}';
-
-	/// fr: 'le 1er'
-	String get premier => 'le 1er';
-
-	/// fr: 'Entre le 1er et le {max}, le dernier jour de versement.'
-	String bornesDebut({required Object max}) => 'Entre le 1er et le ${max}, le dernier jour de versement.';
-
-	/// fr: 'Entre le {min}, le premier jour de versement, et le 28.'
-	String bornesFin({required Object min}) => 'Entre le ${min}, le premier jour de versement, et le 28.';
-
-	/// fr: 'Plafond d'un montant fixé pour une séance'
-	String get plafond => 'Plafond d\'un montant fixé pour une séance';
-
-	/// fr: 'Quand la paie d'une séance attend votre décision, le montant que vous fixez ne peut pas dépasser ce plafond. Il protège d'une faute de frappe.'
-	String get plafondDetail => 'Quand la paie d\'une séance attend votre décision, le montant que vous fixez ne peut pas dépasser ce plafond. Il protège d\'une faute de frappe.';
-
-	/// fr: 'Entre {min} et {max}.'
-	String bornesPlafond({required Object min, required Object max}) => 'Entre ${min} et ${max}.';
-
-	/// fr: 'Ce plafond n'a pas été accepté : il va de {min} à {max}. Rien n'a changé : choisissez un autre montant.'
-	String refusPlafond({required Object min, required Object max}) => 'Ce plafond n\'a pas été accepté : il va de ${min} à ${max}. Rien n\'a changé : choisissez un autre montant.';
-
-	/// fr: 'Ce qu'il faut pour qu'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.'
-	String get introDurees => 'Ce qu\'il faut pour qu\'un enseignant soit payé pour une séance. La paie lit ces valeurs au moment où elle compte la séance et les écrit sur la séance : un changement vaut pour les séances comptées ensuite, jamais pour les séances déjà comptées.';
-
-	/// fr: 'Séance entière, classes d'enfants'
-	String get dureeEnfants => 'Séance entière, classes d\'enfants';
-
-	/// fr: 'Séance entière, classes d'adultes'
-	String get dureeAdultes => 'Séance entière, classes d\'adultes';
-
-	/// fr: 'L'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. Si la séance est planifiée plus courte que la durée normale, les trois quarts de sa durée suffisent. En dessous, il est payé selon ses minutes de présence. Lors d'un remplacement, la séance se partage entre les enseignants selon leurs minutes.'
-	String get dureeDetail => 'L\'enseignant présent au moins ce temps dans la salle est payé pour toute la séance. Si la séance est planifiée plus courte que la durée normale, les trois quarts de sa durée suffisent. En dessous, il est payé selon ses minutes de présence. Lors d\'un remplacement, la séance se partage entre les enseignants selon leurs minutes.';
-
-	/// fr: 'Présence minimale d'un élève'
-	String get presenceEleve => 'Présence minimale d\'un élève';
-
-	/// fr: 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.'
-	String get presenceEleveDetail => 'Un élève compte comme présent à partir de ce temps dans la salle. En dessous, il compte comme absent : pour moitié si son mois est payé, sinon pas du tout.';
-
-	/// fr: 'Présence de l'enseignant quand aucun élève ne vient'
-	String get classeVide => 'Présence de l\'enseignant quand aucun élève ne vient';
-
-	/// fr: 'Quand aucun élève ne vient, la séance est comptée si l'enseignant attendu est entré à l'heure et est resté au moins ce temps dans la salle.'
-	String get classeVideDetail => 'Quand aucun élève ne vient, la séance est comptée si l\'enseignant attendu est entré à l\'heure et est resté au moins ce temps dans la salle.';
-
-	/// fr: 'Entre {min} et {max} minutes.'
-	String bornesMinutes({required Object min, required Object max}) => 'Entre ${min} et ${max} minutes.';
-
-	/// fr: 'Cette valeur n'a pas été acceptée : elle va de {min} à {max} minutes. Rien n'a changé : choisissez une autre valeur.'
-	String refusMinutes({required Object min, required Object max}) => 'Cette valeur n\'a pas été acceptée : elle va de ${min} à ${max} minutes. Rien n\'a changé : choisissez une autre valeur.';
-
-	/// fr: 'Ces jours n'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n'a changé : choisissez d'autres jours.'
-	String get refus => 'Ces jours n\'ont pas été acceptés : ils vont du 1er au 28, et le premier jour vient avant le dernier. Rien n\'a changé : choisissez d\'autres jours.';
-
-	/// fr: 'Délai pour contester la paie d'une séance'
-	String get contestation => 'Délai pour contester la paie d\'une séance';
-
-	/// fr: 'Un enseignant peut contester la paie d'une séance jusqu'à ce nombre de jours après la fin du mois de cette séance. La direction relit alors ses heures mesurées et décide.'
-	String get contestationDetail => 'Un enseignant peut contester la paie d\'une séance jusqu\'à ce nombre de jours après la fin du mois de cette séance. La direction relit alors ses heures mesurées et décide.';
-
-	/// fr: 'Entre {min} et {max} jours.'
-	String bornesJours({required Object min, required Object max}) => 'Entre ${min} et ${max} jours.';
-
-	/// fr: 'Ce délai n'a pas été accepté : il va de {min} à {max} jours. Rien n'a changé : choisissez un autre nombre.'
-	String refusJours({required Object min, required Object max}) => 'Ce délai n\'a pas été accepté : il va de ${min} à ${max} jours. Rien n\'a changé : choisissez un autre nombre.';
-}
-
 // Path: admin.programmes.contenu
 class Traductions$admin$programmes$contenu$fr {
 	Traductions$admin$programmes$contenu$fr.internal(this._root);
@@ -52511,7 +52434,6 @@ class Traductions$admin$finance$reglagesPaie$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
-	late final Traductions$admin$finance$reglagesPaie$point$fr point = Traductions$admin$finance$reglagesPaie$point$fr.internal(_root);
 
 	/// fr: 'Minimum de versement des remplacements'
 	String get titre => 'Minimum de versement des remplacements';
@@ -67230,42 +67152,6 @@ class Traductions$ge$vitrine$apercu$fr {
 	String fuseau({required Object fuseau}) => 'Heures affichées : ${fuseau}';
 }
 
-// Path: ge.vitrine.interrupteur
-class Traductions$ge$vitrine$interrupteur$fr {
-	Traductions$ge$vitrine$interrupteur$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Placement direct par la famille'
-	String get titre => 'Placement direct par la famille';
-
-	/// fr: 'Allumé, la famille serait placée d'un clic sur une carte, sans la direction, et le premier paiement démarrerait aussitôt. Éteint, un choix de la famille est une demande que la direction place d'un clic.'
-	String get detail => 'Allumé, la famille serait placée d\'un clic sur une carte, sans la direction, et le premier paiement démarrerait aussitôt. Éteint, un choix de la famille est une demande que la direction place d\'un clic.';
-
-	/// fr: 'Pas encore branché sur le serveur : l'interrupteur reste éteint. Aujourd'hui, choisir une carte envoie une demande, que vous placez d'un clic dans « Classes à ouvrir ».'
-	String get nonBranche => 'Pas encore branché sur le serveur : l\'interrupteur reste éteint. Aujourd\'hui, choisir une carte envoie une demande, que vous placez d\'un clic dans « Classes à ouvrir ».';
-
-	/// fr: 'Éteint'
-	String get eteint => 'Éteint';
-
-	/// fr: 'Allumé'
-	String get allume => 'Allumé';
-
-	/// fr: 'Allumé, la famille est placée sans votre accord. À n'allumer qu'après dix placements réels sans erreur.'
-	String get avertissement => 'Allumé, la famille est placée sans votre accord. À n\'allumer qu\'après dix placements réels sans erreur.';
-
-	/// fr: 'Réglage depuis Configuration'
-	String get motif => 'Réglage depuis Configuration';
-
-	/// fr: 'Le réglage n'a pas été confirmé. Rechargez la page pour voir l'état réel.'
-	String get erreur => 'Le réglage n\'a pas été confirmé. Rechargez la page pour voir l\'état réel.';
-
-	/// fr: 'L'état de ce réglage n'a pas pu être lu. Rien n'est changé.'
-	String get lecture => 'L\'état de ce réglage n\'a pas pu être lu. Rien n\'est changé.';
-}
-
 // Path: ge.vitrine.publier
 class Traductions$ge$vitrine$publier$fr {
 	Traductions$ge$vitrine$publier$fr.internal(this._root);
@@ -72715,6 +72601,156 @@ class Traductions$recrutement$talents$disponibilite$pas_maintenant$fr {
 	String get description => 'Vous voulez seulement que l\'académie connaisse vos talents.';
 }
 
+// Path: admin.reglages.rubriques.classes
+class Traductions$admin$reglages$rubriques$classes$fr {
+	Traductions$admin$reglages$rubriques$classes$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Classes et placement'
+	String get titre => 'Classes et placement';
+
+	/// fr: 'Nombre d'élèves, âges, demandes des familles'
+	String get contenu => 'Nombre d\'élèves, âges, demandes des familles';
+}
+
+// Path: admin.reglages.rubriques.cours
+class Traductions$admin$reglages$rubriques$cours$fr {
+	Traductions$admin$reglages$rubriques$cours$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cours et salle'
+	String get titre => 'Cours et salle';
+
+	/// fr: 'Durée, entrée, pauses, prière, visite des parents'
+	String get contenu => 'Durée, entrée, pauses, prière, visite des parents';
+}
+
+// Path: admin.reglages.rubriques.absences
+class Traductions$admin$reglages$rubriques$absences$fr {
+	Traductions$admin$reglages$rubriques$absences$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Absences et remplacements'
+	String get titre => 'Absences et remplacements';
+
+	/// fr: 'Enseignant absent, cours reporté, avertissements'
+	String get contenu => 'Enseignant absent, cours reporté, avertissements';
+}
+
+// Path: admin.reglages.rubriques.enseignants
+class Traductions$admin$reglages$rubriques$enseignants$fr {
+	Traductions$admin$reglages$rubriques$enseignants$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enseignants et paie'
+	String get titre => 'Enseignants et paie';
+
+	/// fr: 'Cours payés, jour de versement, contrat'
+	String get contenu => 'Cours payés, jour de versement, contrat';
+}
+
+// Path: admin.reglages.rubriques.familles
+class Traductions$admin$reglages$rubriques$familles$fr {
+	Traductions$admin$reglages$rubriques$familles$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Paiements des familles'
+	String get titre => 'Paiements des familles';
+
+	/// fr: 'Délai, mois d'avance, cours individuel, pauses'
+	String get contenu => 'Délai, mois d\'avance, cours individuel, pauses';
+}
+
+// Path: admin.reglages.rubriques.messages
+class Traductions$admin$reglages$rubriques$messages$fr {
+	Traductions$admin$reglages$rubriques$messages$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Messages et notifications'
+	String get titre => 'Messages et notifications';
+
+	/// fr: 'Courriels, résumé du matin, modèles WhatsApp'
+	String get contenu => 'Courriels, résumé du matin, modèles WhatsApp';
+}
+
+// Path: admin.reglages.rubriques.programme
+class Traductions$admin$reglages$rubriques$programme$fr {
+	Traductions$admin$reglages$rubriques$programme$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Programme et suivi'
+	String get titre => 'Programme et suivi';
+
+	/// fr: 'Point de fin de séance, dates, calendrier'
+	String get contenu => 'Point de fin de séance, dates, calendrier';
+}
+
+// Path: admin.reglages.rubriques.inscriptions
+class Traductions$admin$reglages$rubriques$inscriptions$fr {
+	Traductions$admin$reglages$rubriques$inscriptions$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Inscriptions et candidatures'
+	String get titre => 'Inscriptions et candidatures';
+
+	/// fr: 'Candidats, entretiens, invitations'
+	String get contenu => 'Candidats, entretiens, invitations';
+}
+
+// Path: admin.reglages.rubriques.securite
+class Traductions$admin$reglages$rubriques$securite$fr {
+	Traductions$admin$reglages$rubriques$securite$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Sécurité et données'
+	String get titre => 'Sécurité et données';
+
+	/// fr: 'Appareils, pièces d'identité, comptes supprimés'
+	String get contenu => 'Appareils, pièces d\'identité, comptes supprimés';
+}
+
+// Path: admin.reglages.rubriques.avance
+class Traductions$admin$reglages$rubriques$avance$fr {
+	Traductions$admin$reglages$rubriques$avance$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avancé'
+	String get titre => 'Avancé';
+
+	/// fr: 'À ne toucher qu'avec l'aide de la personne qui s'occupe de l'application'
+	String get contenu => 'À ne toucher qu\'avec l\'aide de la personne qui s\'occupe de l\'application';
+}
+
 // Path: admin.candidatures.entretiensPremier.colonnes
 class Traductions$admin$candidatures$entretiensPremier$colonnes$fr {
 	Traductions$admin$candidatures$entretiensPremier$colonnes$fr.internal(this._root);
@@ -74778,75 +74814,6 @@ class Traductions$admin$finance$seancesPaie$manque$fr {
 
 	/// fr: 'Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants.'
 	String get notification => 'Une somme manquait pour rembourser une famille : elle est à remettre. Voyez-la dans Finance, Paie des enseignants.';
-}
-
-// Path: admin.finance.reglagesPaie.point
-class Traductions$admin$finance$reglagesPaie$point$fr {
-	Traductions$admin$finance$reglagesPaie$point$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Point de fin de séance'
-	String get titre => 'Point de fin de séance';
-
-	/// fr: 'Corrigeable {heures} h après l'envoi · « A suivi » compte au plus {n} fois par semaine'
-	String resume({required Object heures, required Object n}) => 'Corrigeable ${heures} h après l\'envoi · « A suivi » compte au plus ${n} fois par semaine';
-
-	/// fr: 'Changer les réglages du point'
-	String get changer => 'Changer les réglages du point';
-
-	/// fr: 'Ces réglages valent pour toutes les classes, pour les points envoyés à partir de maintenant.'
-	String get intro => 'Ces réglages valent pour toutes les classes, pour les points envoyés à partir de maintenant.';
-
-	/// fr: 'Délai de correction d'un point envoyé'
-	String get heures => 'Délai de correction d\'un point envoyé';
-
-	/// fr: 'Pendant ce délai, l'enseignant corrige son point. Entre 1 et 168 heures.'
-	String get heuresDetail => 'Pendant ce délai, l\'enseignant corrige son point. Entre 1 et 168 heures.';
-
-	/// fr: '{n} h'
-	String heuresValeur({required Object n}) => '${n} h';
-
-	/// fr: 'Une heure de moins'
-	String get heuresMoins => 'Une heure de moins';
-
-	/// fr: 'Une heure de plus'
-	String get heuresPlus => 'Une heure de plus';
-
-	/// fr: '« A suivi » compté comme « Acquis »'
-	String get aSuivi => '« A suivi » compté comme « Acquis »';
-
-	/// fr: 'Au plus ce nombre de fois par semaine et par étape. 0 : jamais.'
-	String get aSuiviDetail => 'Au plus ce nombre de fois par semaine et par étape. 0 : jamais.';
-
-	/// fr: '{n} par semaine'
-	String aSuiviValeur({required Object n}) => '${n} par semaine';
-
-	/// fr: 'Une fois de moins'
-	String get aSuiviMoins => 'Une fois de moins';
-
-	/// fr: 'Une fois de plus'
-	String get aSuiviPlus => 'Une fois de plus';
-
-	/// fr: 'Appliquer les réglages'
-	String get confirmer => 'Appliquer les réglages';
-
-	/// fr: 'Envoi des réglages…'
-	String get attente => 'Envoi des réglages…';
-
-	/// fr: 'Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).'
-	String get erreurValeur => 'Rewayah a refusé ces réglages : une valeur sort de ses bornes. Vérifiez le délai (1 à 168 h) et « A suivi » (0 à 7).';
-
-	/// fr: 'Seule la direction change ces réglages. Reconnectez-vous avec le compte de la direction.'
-	String get erreurDroit => 'Seule la direction change ces réglages. Reconnectez-vous avec le compte de la direction.';
-
-	/// fr: 'Les réglages ne sont pas confirmés : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez.'
-	String get erreurEnvoi => 'Les réglages ne sont pas confirmés : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez.';
-
-	/// fr: 'Les réglages du point de fin de séance n'ont pas pu être lus : la demande n'est peut-être pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
-	String get erreurLecture => 'Les réglages du point de fin de séance n\'ont pas pu être lus : la demande n\'est peut-être pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 }
 
 // Path: admin.finance.paieWise.lien

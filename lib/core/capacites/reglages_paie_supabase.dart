@@ -18,7 +18,6 @@ import 'port_reglages_paie.dart';
 import 'rpc_finance_supabase.dart';
 
 const String _dependance = 'REGLAGES-PAIE';
-const String _dependancePoint = 'REGLAGES-PAIE-POINT-SEANCE';
 const String _dependanceFile = 'H1-SUITE';
 
 /// Les reglages de la paie servis par Supabase.
@@ -54,43 +53,6 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
       );
     } on PostgrestException catch (e) {
       // Un refus du serveur n'est jamais dit « connexion ».
-      if (e.code == '22023') {
-        throw const ReglagePaieRefuse(RefusReglagePaie.valeur);
-      }
-      if (e.code == '42501') {
-        throw const ReglagePaieRefuse(RefusReglagePaie.droit);
-      }
-      rethrow;
-    }
-  }
-
-  @override
-  Future<ReglagesPointSeance> lirePointSeance() async => decoderPointSeance(
-    await appelerFinance(
-      _appel,
-      'reglages_point_seance_direction',
-      _dependancePoint,
-    ),
-  );
-
-  @override
-  Future<ReglagesPointSeance> fixerPointSeance(
-    ReglagesPointSeance reglages,
-  ) async {
-    try {
-      return decoderPointSeance(
-        await appelerFinance(
-          _appel,
-          'fixer_reglages_point_seance',
-          _dependancePoint,
-          <String, dynamic>{
-            'p_modifiable_heures': reglages.modifiableHeures,
-            'p_a_suivi_par_semaine': reglages.aSuiviParSemaine,
-            'p_tient_lieu_de_cahier': reglages.tientLieuDeCahier,
-          },
-        ),
-      );
-    } on PostgrestException catch (e) {
       if (e.code == '22023') {
         throw const ReglagePaieRefuse(RefusReglagePaie.valeur);
       }
@@ -336,17 +298,6 @@ class ReglagesPaieSupabase implements PortReglagesPaie {
     final int n => n,
     _ => throw FormatException('entier invalide: $v'),
   };
-
-  /// Decode la reponse de `reglages_point_seance_direction` et de
-  /// `fixer_reglages_point_seance`.
-  static ReglagesPointSeance decoderPointSeance(Object? brut) {
-    final Map<String, dynamic> j = objetJson(brut, 'pointSeance');
-    return ReglagesPointSeance(
-      modifiableHeures: entierJson(j, 'modifiableHeures'),
-      aSuiviParSemaine: entierJson(j, 'aSuiviParSemaine'),
-      tientLieuDeCahier: booleenJson(j, 'tientLieuDeCahier'),
-    );
-  }
 
   /// Decode la reponse de `reglages_paie_direction`, sans rien recalculer.
   static ReglagesPaie decoder(Object? brut) {

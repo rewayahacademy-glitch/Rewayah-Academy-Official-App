@@ -809,6 +809,7 @@ class _Traductions$admin$ar extends Traductions$admin$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$admin$reglages$ar reglages = _Traductions$admin$reglages$ar._(_root);
 	@override late final _Traductions$admin$liensPromotion$ar liensPromotion = _Traductions$admin$liensPromotion$ar._(_root);
 	@override late final _Traductions$admin$personnesPage$ar personnesPage = _Traductions$admin$personnesPage$ar._(_root);
 	@override late final _Traductions$admin$listeEnseignants$ar listeEnseignants = _Traductions$admin$listeEnseignants$ar._(_root);
@@ -823,7 +824,6 @@ class _Traductions$admin$ar extends Traductions$admin$fr {
 	@override late final _Traductions$admin$planClasse$ar planClasse = _Traductions$admin$planClasse$ar._(_root);
 	@override late final _Traductions$admin$qualite$ar qualite = _Traductions$admin$qualite$ar._(_root);
 	@override late final _Traductions$admin$regles$ar regles = _Traductions$admin$regles$ar._(_root);
-	@override late final _Traductions$admin$fonctionnalites$ar fonctionnalites = _Traductions$admin$fonctionnalites$ar._(_root);
 	@override late final _Traductions$admin$protectionEnfants$ar protectionEnfants = _Traductions$admin$protectionEnfants$ar._(_root);
 	@override late final _Traductions$admin$conservationDonnees$ar conservationDonnees = _Traductions$admin$conservationDonnees$ar._(_root);
 	@override late final _Traductions$admin$politiqueRevueKyc$ar politiqueRevueKyc = _Traductions$admin$politiqueRevueKyc$ar._(_root);
@@ -1232,7 +1232,6 @@ class _Traductions$priere$ar extends Traductions$priere$fr {
 	@override late final _Traductions$priere$enseignant$ar enseignant = _Traductions$priere$enseignant$ar._(_root);
 	@override late final _Traductions$priere$direction$ar direction = _Traductions$priere$direction$ar._(_root);
 	@override late final _Traductions$priere$classe$ar classe = _Traductions$priere$classe$ar._(_root);
-	@override late final _Traductions$priere$regles$ar regles = _Traductions$priere$regles$ar._(_root);
 }
 
 // Path: appareils
@@ -2346,7 +2345,6 @@ class _Traductions$a3bis$ar extends Traductions$a3bis$fr {
 	// Translations
 	@override late final _Traductions$a3bis$salle$ar salle = _Traductions$a3bis$salle$ar._(_root);
 	@override late final _Traductions$a3bis$notifications$ar notifications = _Traductions$a3bis$notifications$ar._(_root);
-	@override late final _Traductions$a3bis$regles$ar regles = _Traductions$a3bis$regles$ar._(_root);
 }
 
 // Path: payUx
@@ -2676,7 +2674,6 @@ class _Traductions$journalSorties$ar extends Traductions$journalSorties$fr {
 	@override late final _Traductions$journalSorties$texte$ar texte = _Traductions$journalSorties$texte$ar._(_root);
 	@override late final _Traductions$journalSorties$accord$ar accord = _Traductions$journalSorties$accord$ar._(_root);
 	@override late final _Traductions$journalSorties$rapport$ar rapport = _Traductions$journalSorties$rapport$ar._(_root);
-	@override late final _Traductions$journalSorties$reglages$ar reglages = _Traductions$journalSorties$reglages$ar._(_root);
 }
 
 // Path: calendrier
@@ -5545,7 +5542,6 @@ class _Traductions$salle$phraseClasse$ar extends Traductions$salle$phraseClasse$
 	@override String get retirer => 'إزالة';
 	@override String get retirerEchec => 'تعذرت إزالة العبارة. حاول مرة أخرى.';
 	@override late final _Traductions$salle$phraseClasse$pretes$ar pretes = _Traductions$salle$phraseClasse$pretes$ar._(_root);
-	@override late final _Traductions$salle$phraseClasse$reglages$ar reglages = _Traductions$salle$phraseClasse$reglages$ar._(_root);
 }
 
 // Path: salle.entreeAppareils
@@ -7951,6 +7947,386 @@ class _Traductions$com$annonces$ar extends Traductions$com$annonces$fr {
 	@override String get echec => 'تعذّر تحميل إعلانات الفصل';
 }
 
+// Path: admin.reglages
+class _Traductions$admin$reglages$ar extends Traductions$admin$reglages$fr {
+	_Traductions$admin$reglages$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الإعدادات';
+	@override String get intro => 'ما تقرره الأكاديمية مرة واحدة للجميع.';
+	@override String get chercher => 'البحث عن إعداد';
+	@override String get chercherAide => 'مثلًا: تأخر، سعر، استراحة';
+	@override String get aucun => 'لا يوجد إعداد مطابق';
+	@override String get aucunAide => 'جرّبوا كلمة أقصر أو افتحوا قسمًا.';
+	@override String get changements => 'آخر التغييرات';
+	@override String get changementsDetail => 'من غيّر ماذا ومتى';
+	@override String get changementsVide => 'لا تغييرات حتى الآن';
+	@override String get changementsVideAide => 'يُكتب هنا كل إعداد يتغيّر مع قيمته السابقة.';
+	@override String get changementsErreur => 'تعذّرت قراءة التغييرات. أعيدوا المحاولة بعد لحظات.';
+	@override String get erreur => 'تعذّرت قراءة الإعدادات. أعيدوا المحاولة بعد لحظات.';
+	@override String get avertissement => 'هذه الإعدادات تُشغّل التطبيق، وقد تُربك قيمة خاطئة كل الحصص. عند الشك اتركوها كما هي.';
+	@override String get oui => 'نعم';
+	@override String get non => 'لا';
+	@override String get partout => 'في كل مكان';
+	@override String get avant => 'الآن';
+	@override String get apres => 'بعد التغيير';
+	@override String get valeur => 'القيمة';
+	@override String get enregistrer => 'حفظ';
+	@override String get continuer => 'متابعة';
+	@override String get confirmer => 'تأكيد التغيير';
+	@override String get renoncer => 'الإبقاء كما هو';
+	@override String get argent => 'هذا الإعداد يمسّ المال. راجعوه قبل التأكيد.';
+	@override String get droits => 'هذا الإعداد يمسّ حقوق الأشخاص. راجعوه قبل التأكيد.';
+	@override String bornes({required Object min, required Object max}) => 'من ${min} إلى ${max}.';
+	@override String enregistre({required Object titre, required Object valeur}) => '${titre}: ${valeur}';
+	@override String get refus => 'لم تُقبل هذه القيمة، فربما تغيّر إعداد آخر في هذه الأثناء. أغلقوا النافذة ثم أعيدوا فتح السطر.';
+	@override String get echec => 'لم يتغيّر شيء. تحقّقوا من الاتصال ثم أعيدوا المحاولة.';
+	@override String dernier({required Object qui, required Object quand, required Object avant, required Object apres}) => 'غيّره ${qui} ${quand}: كان ${avant} فصار ${apres}.';
+	@override String dernierSansNom({required Object quand, required Object avant, required Object apres}) => 'تغيّر ${quand}: كان ${avant} فصار ${apres}.';
+	@override String revenir({required Object valeur}) => 'الرجوع إلى ${valeur}';
+	@override String get sectionTitre => 'الإعدادات';
+	@override String get commePartout => 'كما في كل مكان';
+	@override String get classeSeulement => 'لهذا الفصل فقط.';
+	@override String get personneSeulement => 'لهذا الشخص فقط.';
+	@override String revenirPartout({required Object valeur}) => 'الرجوع إلى ${valeur} كما في كل مكان';
+	@override String get propre => 'خاص';
+	@override String get voirReglage => 'عرض الإعداد';
+	@override String get exceptions => 'مضبوط بشكل مختلف في';
+	@override String get ouvrirSection => 'ما يسري هنا وما يسري في كل مكان';
+	@override String get motifIci => 'ضُبط لهذا الفصل من إعداداته';
+	@override String get motifRetour => 'رجوع إلى الإعداد العام للأكاديمية';
+	@override String get aussi => 'إعدادات أخرى';
+	@override String partoutSauf({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'في كل مكان',
+		one: 'في كل مكان إلا فصلًا واحدًا. عرضه',
+		two: 'في كل مكان إلا فصلين. عرضهما',
+		few: 'في كل مكان إلا ⁨${n}⁩ فصول. عرضها',
+		many: 'في كل مكان إلا ⁨${n}⁩ فصلًا. عرضها',
+		other: 'في كل مكان إلا ⁨${n}⁩ فصل. عرضها',
+	);
+	@override late final _Traductions$admin$reglages$rubriques$ar rubriques = _Traductions$admin$reglages$rubriques$ar._(_root);
+	@override Map<String, String> get groupes => {
+		'ouvrir': 'فتح فصل',
+		'composer': 'من مع من',
+		'demandes': 'طلبات الأسر',
+		'durees': 'مدة الحصة',
+		'salle': 'في القاعة',
+		'pause': 'الاستراحة أثناء الحصة',
+		'priere': 'الصلاة',
+		'parents': 'زيارة الأولياء',
+		'retard': 'المعلّم غير موجود',
+		'presence': 'الحضور والإنذارات',
+		'annoncees': 'الغياب المعلن مسبقًا',
+		'reports': 'الحصة المؤجلة',
+		'compte': 'ما يُدفع أجره',
+		'versement': 'الصرف',
+		'limites': 'الدروس الفردية',
+		'contrat': 'العقد',
+		'payer': 'الدفع',
+		'individuel': 'الدروس الفردية',
+		'pauses': 'التوقف لشهر',
+		'familles': 'إلى الأسر',
+		'courriels': 'البريد',
+		'resume': 'ملخص الصباح',
+		'point': 'بعد الحصة',
+		'suivi': 'الطالب',
+		'calendrier': 'التقويم',
+		'candidats': 'طلبات التدريس',
+		'entretiens': 'المقابلات',
+		'comptes': 'الحسابات الجديدة',
+		'appareils': 'الأجهزة',
+		'donnees': 'البيانات المحفوظة',
+		'moteur': 'مقترحات الإلحاق',
+		'protections': 'الحماية من الإرسال الآلي',
+	};
+	@override late final _Traductions$admin$reglages$liens$ar liens = _Traductions$admin$reglages$liens$ar._(_root);
+	@override late final _Traductions$admin$reglages$unites$ar unites = _Traductions$admin$reglages$unites$ar._(_root);
+	@override Map<String, String> get titres => {
+		'groupe_minimum_lancement': 'عدد الطلاب اللازم لفتح فصل',
+		'groupe_capacite_enfant': 'عدد المقاعد في فصل الأطفال',
+		'groupe_capacite_adulte': 'عدد المقاعد في فصل الكبار',
+		'groupe_capacite_debutant': 'عدد المقاعد في فصل المبتدئين',
+		'groupe_seances_par_semaine': 'عدد الحصص في الأسبوع للفصل الجديد',
+		'enseignant_classes_max': 'أقصى عدد للفصول لكل معلّم',
+		'classes_mixite_enfants': 'الجمع بين البنين والبنات حتى سن 13',
+		'placement_photo_enfant_obligatoire': 'اشتراط الصورة قبل إلحاق الطفل بفصل',
+		'vitrine_cartes_max': 'أقصى عدد للفصول المعروضة على الأسرة',
+		'vitrine_source_cellules': 'عرض مواعيد ليس فيها فصل مفتوح',
+		'demandes_creneaux_alerte_heures': 'التذكير بطلب لم يُجب عنه',
+		'formation_delai_jours': 'مدة الانتظار قبل التنبيه: فصل قيد التكوين',
+		'formation_point_jours': 'إطلاع الأسرة المنتظرة على المستجدات',
+		'seance_duree_minutes_enfant': 'مدة حصة الأطفال',
+		'seance_duree_minutes_adulte': 'مدة حصة الكبار',
+		'salle_ouverture_enseignant_minutes': 'دخول المعلّم قبل الحصة',
+		'grace_after_end_minutes': 'بقاء القاعة مفتوحة بعد نهاية الحصة',
+		'salle_sorties_delai_secondes': 'مغادرة التطبيق أثناء الحصة',
+		'salle_sorties_journal_actif': 'تسجيل المغادرات أثناء الحصة',
+		'salle_phrase_classe_max_par_seance': 'الرسائل المكتوبة إلى الفصل في الحصة',
+		'salle_phrase_classe_max_caracteres': 'طول الرسالة إلى الفصل',
+		'camera_auto_allow_min_age': 'تشغيل الكاميرا دون سؤال وليّ الأمر، ابتداءً من سن',
+		'child_ui_mode_max_age': 'الواجهة الموجَّهة حتى سن',
+		'seance_pause_minutes_enfant': 'استراحة حصة الأطفال',
+		'seance_pause_minutes_adulte': 'استراحة حصة الكبار',
+		'seance_pause_rappel_minutes': 'رفض الاستراحة: إعادة اقتراحها بعد',
+		'seance_pause_reste_minimum_minutes': 'ما يجب أن يبقى من الحصة لاقتراح الاستراحة',
+		'priere_pause_minutes': 'استراحة الصلاة',
+		'priere_ramadan_en_cours': 'نحن في رمضان',
+		'priere_pause_ramadan_maghrib_minutes': 'استراحة المغرب في رمضان',
+		'priere_methode_selon_pays': 'حساب الصلاة بحسب البلد',
+		'priere_methode_defaut': 'طريقة الحساب في الأكاديمية',
+		'priere_ecole_asr_defaut': 'وقت العصر',
+		'observation_ouverture_parents': 'يمكن للأولياء متابعة حصة',
+		'observation_max_visits_per_session': 'زيارات وليّ الأمر في الحصة',
+		'observation_max_seconds_per_visit': 'مدة الزيارة الواحدة',
+		'observation_max_total_seconds': 'مجموع مدة زياراته في الحصة',
+		'remplacement_avertissement_minutes': 'غياب المعلّم: يُنبَّه بعد',
+		'remplacement_perte_acces_minutes': 'غياب المعلّم: يفقد الحصة بعد',
+		'remplacement_debut_remplacant_minutes': 'وجود المعلّم المعوِّض في القاعة قبل',
+		'remplacement_seance_non_tenue_minutes': 'لا معلّم: تُؤجَّل الحصة بعد',
+		'remplacement_alerte_direction_minutes': 'تُنبَّه الإدارة بعد',
+		'remplacement_seance_tardive_minutes': 'حصة أُضيفت في آخر لحظة',
+		'presence_seuil_retard_secondes': 'يُعدّ متأخرًا بعد',
+		'presence_seuil_present_pourcentage': 'يُعدّ حاضرًا ابتداءً من',
+		'assiduite_avertissements_avant_perte': 'الإنذارات قبل فقدان الفصل',
+		'assiduite_fenetre_jours': 'يسري الإنذار مدة',
+		'absence_periode_preavis_jours': 'الغياب المعلن: الإشعار قبل',
+		'absence_periode_duree_max_jours': 'الغياب المعلن: أقصى مدة',
+		'absence_periode_anticipation_max_jours': 'الغياب المعلن: أبعد موعد',
+		'absence_periode_ouverture_heures': 'البحث عن معوِّض قبل الحصة',
+		'seances_reportees_delai_heures': 'حصة مؤجلة: تحديد الموعد الجديد خلال',
+		'seances_reportees_preavis_heures': 'حصة مؤجلة: إشعار الأسرة قبل',
+		'session_paid_minimum_minutes': 'تُدفع حصة الأطفال كاملة ابتداءً من',
+		'paie_duree_due_adulte_minutes': 'تُدفع حصة الكبار كاملة ابتداءً من',
+		'paie_cours_entier_minimum_minutes': 'حصة أقصر من المعتاد: تُدفع كاملة ابتداءً من',
+		'paie_presence_eleve_minutes': 'يُحسب الطالب حاضرًا ابتداءً من',
+		'paie_classe_vide_minutes': 'لم يحضر أي طالب: ينتظر المعلّم',
+		'paie_fenetre_versement_jourDebut': 'صرف الأجور: أول يوم',
+		'paie_fenetre_versement_jourFin': 'صرف الأجور: آخر يوم',
+		'paie_contestation_jours': 'الاعتراض على أجر حصة خلال',
+		'paie_seance_montant_max_mineur': 'أقصى مبلغ يُحدَّد يدويًا لحصة',
+		'max_students_per_teacher': 'أقصى عدد لطلاب الدروس الفردية',
+		'break_minutes_between_sessions': 'الفاصل بين حصتين فرديتين',
+		'contrat_signature_jours': 'العقد: مهلة التوقيع',
+		'contrat_preavis_fin_jours': 'العقد: الإشعار قبل إنهائه',
+		'contrat_preavis_taux_jours': 'العقد: الإشعار قبل تغيير الأجر',
+		'contrat_non_sollicitation_mois': 'العقد: عدم عرض الدروس على أسرنا مدة',
+		'contrat_reponse_jours': 'العقد: الرد على الطلب خلال',
+		'paiement_premier_avant_cours': 'دفع الشهر الأول قبل أول حصة',
+		'paiement_delai_jours': 'أيام الدفع قبل إيقاف الدخول',
+		'paiement_mois_max': 'عدد الأشهر التي تدفعها الأسرة دفعة واحدة',
+		'contrat_preavis_prix_jours': 'إشعار الأسر قبل تغيير السعر',
+		'individuel_prix_mensuel_mineur': 'الدروس الفردية لطفل، في الشهر',
+		'individuel_prix_mensuel_adulte_mineur': 'الدروس الفردية لراشد، في الشهر',
+		'individuel_seances_par_semaine': 'عدد الحصص الفردية في الأسبوع',
+		'individuel_duree_minutes': 'مدة الحصة الفردية',
+		'session_duration_minutes': 'الدروس الخاصة القديمة: المدة',
+		'pause_demande_famille_ouverte': 'يمكن للأسر طلب توقف لشهر',
+		'pause_preavis_jours': 'التوقف لشهر: الإشعار قبل',
+		'pause_delai_reponse_jours': 'التوقف لشهر: الرد خلال',
+		'pause_max_mois_fenetre': 'أقصى عدد لأشهر التوقف',
+		'pause_fenetre_mois': 'تُحتسب أشهر التوقف خلال',
+		'pause_exception_mois_max': 'أطول توقف تمنحه الإدارة',
+		'cahier_avis_famille': 'إبلاغ الأسرة عند انتهاء الحصة',
+		'notifications_seuil_diffusion': 'إعلان بلا بريد إذا تجاوز',
+		'courriels_non_essentiels_par_jour': 'أقصى عدد لرسائل البريد الإخبارية في اليوم',
+		'courriels_non_essentiels_par_heure': 'أقصى عدد لرسائل البريد الإخبارية في الساعة',
+		'courriels_resume_direction_heure': 'ملخص الصباح: وقت الإرسال',
+		'courriels_resume_direction_lignes': 'ملخص الصباح: عدد الأسطر لكل موضوع',
+		'demandes_creneaux_resume_heure': 'ملخص طلبات الفصول: الساعة',
+		'point_seance_modifiable_heures': 'تصحيح ملاحظات الحصة خلال',
+		'point_seance_a_suivi_par_semaine': '«تابع» تُحتسب «متمكّن»',
+		'point_seance_tient_lieu_de_cahier': 'تكفي ملاحظات الحصة',
+		'cahier_echeance_heures': 'تُكتب ملاحظات الحصة خلال',
+		'programme_age_voit_date_limite': 'يرى الطالب مواعيده ابتداءً من',
+		'feedback_cadence_seances': 'سؤال الطالب عن فهمه كل',
+		'feedback_seuil_tendance': 'عدد الإجابات قبل إظهار النتيجة',
+		'calendrier_ramadan_jours_max': 'رمضان: أقصى عدد لأيام الإغلاق',
+		'calendrier_aid_adha_jours_max': 'عيد الأضحى: أقصى عدد لأيام الإغلاق',
+		'candidatures_inscription_publique_ouverte': 'باب التقدّم للتدريس مفتوح',
+		'recrutement_invitations_candidats_jour': 'أقصى عدد لدعوات المرشحين في اليوم',
+		'cand_entretien_a_planifier_jours': 'تذكير: مقابلة يجب تحديدها بعد',
+		'entretiens_regle_fondateurs_active': 'يجب أن يحضر المقابلةَ أحد المؤسسين',
+		'entretiens_fondateurs_minimum': 'أقل عدد للمؤسسين الحاضرين',
+		'lieu_reports_max': 'تأجيل ذكر المدينة',
+		'max_devices_per_student': 'أقصى عدد للأجهزة لكل طالب',
+		'pairing_code_ttl_minutes': 'صلاحية رمز دخول الطالب',
+		'kyc_retention_days': 'مدة حفظ وثائق الهوية',
+		'conservation_effacement_actif': 'الحذف التلقائي كل ليلة',
+		'recording_retention_days': 'مدة حفظ التسجيلات',
+		'compte_suppression_delai_jours': 'حذف الحساب: مهلة للتراجع',
+		'compte_anonymisation_delai_jours': 'حساب مُزال: محو البيانات بعد',
+		'join_window_minutes': 'تجهيز القاعة قبل الحصة',
+		'seances_cloture_auto_marge_minutes': 'إغلاق حصة نُسيت بعد',
+		'allow_multi_participant_sessions': 'عدة طلاب في القاعة نفسها',
+		'max_participants_per_session': 'أقصى عدد للأشخاص في القاعة',
+		'salle_second_appareil_attente_max_s': 'تبديل الجهاز أثناء الحصة: مدة الانتظار',
+		'salle_visio_minutes_forfait': 'دقائق الفيديو ضمن اشتراكنا',
+		'matching_horizon_weeks': 'الحصص المنشأة مسبقًا',
+		'remplacement_fenetre_priorite_secondes': 'التعويض: مهلة الترجيح',
+		'remplacement_entree_attendue_minutes': 'ينتظر دخول المعوِّض خلال',
+		'priere_debut_marge_minutes': 'الصلاة: لا استراحة في أول الحصة',
+		'priere_fin_marge_minutes': 'الصلاة: لا استراحة قرب النهاية',
+		'priere_marge_avant_cours_minutes': 'صلاة دخل وقتها قبيل الحصة',
+		'priere_delai_fermeture_minutes': 'تبدأ هذه الاستراحة بعد',
+		'priere_horizon_jours': 'حساب أوقات الصلاة مسبقًا',
+		'moteur_classes_seuil_conseille': 'يُنصح بالفصل ابتداءً من',
+		'moteur_enseignants_seuil_conseille': 'يُنصح بالمعلّم ابتداءً من',
+		'moteur_enseignants_candidats': 'اقتراح المرشحين المقبولين أيضًا',
+		'moteur_classes_langue_secours_famille': 'اقتراح فصل باللغة الثانية',
+		'moteur_horaire_tolerance_minutes': 'يُعدّ الموعدان متقاربين حتى',
+		'moteur_classes_ecart_tranches_bloquant': 'فارق العمر المانع من الإلحاق',
+		'candidatures_inscriptions_par_heure': 'طلبات التقدّم المقبولة في الساعة',
+		'securite_avis_par_heure_par_lien': 'آراء في الساعة من الرابط نفسه',
+		'securite_desinscription_par_heure': 'إلغاء الاشتراك في البريد في الساعة',
+		'documents_emissions_par_heure': 'البطاقات والشهادات الصادرة في الساعة',
+		'documents_verifications_par_heure': 'التحقق من الوثائق في الساعة',
+		'documents_verifications_par_heure_par_visiteur': 'التحقق في الساعة لكل زائر',
+	};
+	@override Map<String, String> get effets => {
+		'groupe_minimum_lancement': 'لا يُفتح الفصل بأقل من هذا العدد. وحين تبلغه طلبات الموعد نفسه، تُشعَر الإدارة.',
+		'groupe_capacite_enfant': 'كل فصل جديد للأطفال يأخذ هذا العدد من المقاعد. أما الفصول المفتوحة فتبقى على عددها.',
+		'groupe_capacite_adulte': 'كل فصل جديد للكبار يأخذ هذا العدد من المقاعد. أما الفصول المفتوحة فتبقى على عددها.',
+		'groupe_capacite_debutant': 'كل فصل جديد للمبتدئين يأخذ هذا العدد من المقاعد. أما الفصول المفتوحة فتبقى على عددها.',
+		'groupe_seances_par_semaine': 'عدد الأيام المقترح عند إنشاء فصل أو موعد. وهو مذكور أيضًا في العقود.',
+		'enseignant_classes_max': 'إذا بلغه المعلّم فلا يُسند إليه فصل آخر. وخفضه لا يسحب منه فصلًا يتولاه.',
+		'classes_mixite_enfants': 'نعم: يمكن أن يدرس الطفل من 6 إلى 13 سنة مع البنين والبنات. لا: لكل فصل أطفال جنس واحد.',
+		'placement_photo_enfant_obligatoire': 'نعم: لا يدخل الطفل فصلًا بلا صورة، ولا يضيفها إلا وليّه. لا: لا تُطلب الصورة.',
+		'vitrine_cartes_max': 'حين تختار الأسرة موعدًا، لا يظهر لها أكثر من هذا العدد من الخيارات.',
+		'vitrine_source_cellules': 'نعم: ترى الأسرة أيضًا المواعيد التي يتفرّغ فيها معلّم وإن لم يُفتح الفصل بعد. لا: الفصول المفتوحة فقط.',
+		'demandes_creneaux_alerte_heures': 'إذا انتظر طلب الأسرة هذه المدة، نُبّهت الإدارة إليه.',
+		'formation_delai_jours': 'إذا لم يتكوّن فصل الطالب بعد هذه الأيام، نُبّهت الإدارة.',
+		'formation_point_jours': 'كل كم يوم تقرأ الأسرة المنتظرة لفصل ما وصل إليه طلبها.',
+		'seance_duree_minutes_enfant': 'مدة الحصة في الفصول الجديدة للأطفال. وعليها تُحسب الحصة الكاملة في أجر المعلّم.',
+		'seance_duree_minutes_adulte': 'مدة الحصة في الفصول الجديدة للكبار. وعليها تُحسب الحصة الكاملة في أجر المعلّم.',
+		'salle_ouverture_enseignant_minutes': 'قبل بداية الحصة بكم يستطيع المعلّم دخول القاعة.',
+		'grace_after_end_minutes': 'يمكن أن تمتد الحصة هذه المدة، ثم تُغلق القاعة على الجميع.',
+		'salle_sorties_delai_secondes': 'بعد هذه المدة خارج التطبيق يُسجَّل الشخص خارج القاعة. وإن كان المعلّمَ، بدأ التحضير لمن يعوّضه.',
+		'salle_sorties_journal_actif': 'نعم: يُحفظ وقت كل مغادرة لمن وافق على ذلك. لا: لا يُحفظ شيء.',
+		'salle_phrase_classe_max_par_seance': 'أقصى ما يكتبه المعلّم من رسائل إلى الفصل كله خلال الحصة.',
+		'salle_phrase_classe_max_caracteres': 'لا تُرسل رسالة أطول من ذلك.',
+		'camera_auto_allow_min_age': 'دون هذه السن لا تعمل كاميرا الطالب الجديد إلا بموافقة وليّه.',
+		'child_ui_mode_max_age': 'كل طالب جديد في هذه السن أو دونها يبدأ بالواجهة الموجَّهة. ويمكن تغييرها بعد ذلك من صفحته.',
+		'seance_pause_minutes_enfant': 'الاستراحة المقترحة على المعلّم في منتصف الحصة. 0: بلا استراحة.',
+		'seance_pause_minutes_adulte': 'الاستراحة المقترحة على المعلّم في منتصف الحصة. 0: بلا استراحة.',
+		'seance_pause_rappel_minutes': 'إذا رفض المعلّم الاستراحة، اقتُرحت عليه من جديد بعد هذه المدة.',
+		'seance_pause_reste_minimum_minutes': 'لا تُقترح الاستراحة إذا كان الباقي بعدها أقل من هذه المدة.',
+		'priere_pause_minutes': 'مدة الاستراحة حين تدخل الصلاة أثناء الحصة.',
+		'priere_ramadan_en_cours': 'نعم: تأخذ استراحة المغرب مدة رمضان في كل الحصص. وتُعاد إلى «لا» عند انتهاء الشهر.',
+		'priere_pause_ramadan_maghrib_minutes': 'الوقت المتاح للإفطار والصلاة.',
+		'priere_methode_selon_pays': 'نعم: يتبع الوقت الطريقة المعتادة في بلد الشخص. لا: طريقة الأكاديمية للجميع.',
+		'priere_methode_defaut': 'الطريقة المعتمدة حين لا تُعرف طريقة البلد.',
+		'priere_ecole_asr_defaut': 'المذهب المعتمد في حساب وقت العصر.',
+		'observation_ouverture_parents': 'نعم: لوليّ الأمر أن يتابع جزءًا من حصة ابنه. لا: لا زيارة في أي فصل.',
+		'observation_max_visits_per_session': 'كم مرة يستطيع وليّ الأمر متابعة الحصة نفسها.',
+		'observation_max_seconds_per_visit': 'بعد هذه المدة تنتهي زيارة وليّ الأمر من نفسها.',
+		'observation_max_total_seconds': 'مجموع ما يقضيه وليّ الأمر في متابعة الحصة الواحدة.',
+		'remplacement_avertissement_minutes': 'يُنبَّه المعلّم الذي لم يدخل، ويمكن للمعلّمين المتفرغين أن يتقدّموا لتعويضه.',
+		'remplacement_perte_acces_minutes': 'إذا كان من يعوّضه جاهزًا تولّى الحصة، ولم يُدفع للمعلّم المنتظَر أجرها. وتُبلَّغ الأسر.',
+		'remplacement_debut_remplacant_minutes': 'الهدف: أن يكون المعوِّض قد دخل واستُؤنفت الحصة.',
+		'remplacement_seance_non_tenue_minutes': 'إذا لم يدخل أحد للتدريس، أُجّلت الحصة وحُدّد لها موعد جديد.',
+		'remplacement_alerte_direction_minutes': 'إذا لم يكن أحد يدرّس حتى هذا الوقت من الحصة، وصل تنبيه إلى الإدارة.',
+		'remplacement_seance_tardive_minutes': 'الحصة التي تُنشأ قبل موعدها بأقل من هذه المدة لا يُحسب فيها المعلّم غائبًا.',
+		'presence_seuil_retard_secondes': 'من دخل بعد هذه المدة سُجّل متأخرًا.',
+		'presence_seuil_present_pourcentage': 'القدر الذي يُحضر من الحصة ليُسجَّل الشخص حاضرًا.',
+		'assiduite_avertissements_avant_perte': 'بعد هذا العدد من الغياب دون إشعار قد يفقد المعلّم فصله، والقرار للإدارة.',
+		'assiduite_fenetre_jours': 'كل إنذار أقدم من ذلك لا يُحتسب.',
+		'absence_periode_preavis_jours': 'يُشعر المعلّم بغيابه قبل هذا العدد من الأيام على الأقل.',
+		'absence_periode_duree_max_jours': 'لا يمكن إعلان غياب أطول من ذلك في التطبيق دون الإدارة.',
+		'absence_periode_anticipation_max_jours': 'لا يُعلن الغياب قبل موعده بأكثر من هذا العدد من الأيام.',
+		'absence_periode_ouverture_heures': 'حين يُعلن الغياب، تُعرض الحصة على بقية المعلّمين قبل بدايتها بهذه المدة.',
+		'seances_reportees_delai_heures': 'إذا انقضت المدة ولم يختر أحد، حدّد التطبيق الموعد الجديد بنفسه.',
+		'seances_reportees_preavis_heures': 'لا يُحدَّد موعد جديد أقرب من هذه المدة، حتى تستعد الأسرة.',
+		'session_paid_minimum_minutes': 'من حضر من المعلّمين هذه المدة على الأقل استحق أجر الحصة كلها. ويسري على ما يُحسب من الحصص لاحقًا.',
+		'paie_duree_due_adulte_minutes': 'من حضر من المعلّمين هذه المدة على الأقل استحق أجر الحصة كلها. ويسري على ما يُحسب من الحصص لاحقًا.',
+		'paie_cours_entier_minimum_minutes': 'الحصة التي أُتمّت وكانت أقصر من المعتاد تُدفع كاملة إذا بلغت هذه المدة.',
+		'paie_presence_eleve_minutes': 'دون ذلك يُحسب غائبًا في أجر المعلّم: بالنصف إن كان شهره مدفوعًا، وإلا فلا شيء.',
+		'paie_classe_vide_minutes': 'إذا لم يحضر أي طالب، احتُسبت الحصة إن بقي المعلّم هذه المدة في القاعة.',
+		'paie_fenetre_versement_jourDebut': 'اليوم الذي يبدأ فيه الصرف من الشهر التالي. ويطّلع المعلّمون على هذا الموعد.',
+		'paie_fenetre_versement_jourFin': 'يُصرف أجر الشهر في موعد أقصاه هذا اليوم.',
+		'paie_contestation_jours': 'للمعلّم أن يعترض في خلال هذا العدد من الأيام بعد نهاية الشهر.',
+		'paie_seance_montant_max_mineur': 'يحمي من خطأ الكتابة حين تحدّد الإدارة أجر حصة بنفسها.',
+		'max_students_per_teacher': 'عدد الطلاب الذين يدرّسهم المعلّم الواحد فرديًا.',
+		'break_minutes_between_sessions': 'ما يُترك للمعلّم من راحة بين حصتين فرديتين.',
+		'contrat_signature_jours': 'عدد الأيام المتاحة لتوقيع نسخة جديدة من العقد.',
+		'contrat_preavis_fin_jours': 'مدة الإشعار المنصوص عليها في العقد لإنهائه.',
+		'contrat_preavis_taux_jours': 'مدة إشعار المعلّمين قبل أي تغيير في نصيبهم.',
+		'contrat_non_sollicitation_mois': 'لا يعرض المعلّم بعد مغادرته دروسه على أسر الأكاديمية طوال هذه المدة.',
+		'contrat_reponse_jours': 'المدة التي تلتزم فيها الأكاديمية، بحسب العقد، بالرد على طلب مكتوب.',
+		'paiement_premier_avant_cours': 'نعم: يدفع الطالب قبل دخول الحصص. واختيار «نعم» يرسل طلب الدفع فورًا إلى الأسر المعنية.',
+		'paiement_delai_jours': 'أمام الأسرة هذا العدد من الأيام للدفع. وبعده لا ينضم الطالب إلى حصصه حتى يتم الدفع.',
+		'paiement_mois_max': '1: شهر في كل مرة. وما فوقه يتيح الدفع مقدّمًا، ويُطبَّق الخصم ابتداءً من 3 أشهر.',
+		'contrat_preavis_prix_jours': 'مدة الإشعار الموعود بها للأسر في عقدها.',
+		'individuel_prix_mensuel_mineur': 'قبل الضريبة. يُعرض لكل دورة فردية جديدة، وتبقى القائمة على سعرها.',
+		'individuel_prix_mensuel_adulte_mineur': 'قبل الضريبة. يُعرض لكل دورة فردية جديدة، وتبقى القائمة على سعرها.',
+		'individuel_seances_par_semaine': 'ما يشمله سعر الدورة الفردية الجديدة من حصص.',
+		'individuel_duree_minutes': 'تُعرض لكل دورة فردية جديدة، و45 دقيقة على الأكثر.',
+		'session_duration_minutes': 'لا يخص إلا الدروس الخاصة القديمة، خارج الفصول.',
+		'pause_demande_famille_ouverte': 'نعم: يُقدَّم الطلب في التطبيق وتجيب الإدارة. لا: تكتب الأسرة إلى الإدارة.',
+		'pause_preavis_jours': 'يُقدَّم الطلب قبل بداية الشهر بهذا العدد من الأيام على الأقل.',
+		'pause_delai_reponse_jours': 'المدة التي تجيب فيها الإدارة الأسرة.',
+		'pause_max_mois_fenetre': 'عدد أشهر التوقف المسموح بها للطالب خلال المدة أدناه.',
+		'pause_fenetre_mois': 'المدة التي تُجمع فيها أشهر التوقف.',
+		'pause_exception_mois_max': 'أطول مدة توقف تمنحها الإدارة في مرة واحدة.',
+		'cahier_avis_famille': 'نعم: يصل إشعار إلى الأسرة حين يُنهي المعلّم ملاحظات الحصة. لا: تقرؤها متى شاءت.',
+		'notifications_seuil_diffusion': 'الإعلان الموجَّه إلى أكثر من هذا العدد يصل في التطبيق لا بالبريد.',
+		'courriels_non_essentiels_par_jour': 'ما زاد ينتظر إلى الغد. أما الرسائل المهمة (الرموز والدفع) فتُرسل دائمًا.',
+		'courriels_non_essentiels_par_heure': 'حتى لا يعطّل إرسال كبير الرسائل المهمة.',
+		'courriels_resume_direction_heure': 'الساعة بتوقيت باريس التي يصل فيها إلى الإدارة ملخص ما ينتظرها.',
+		'courriels_resume_direction_lignes': 'عدد الأسماء المذكورة في كل موضوع، ويُكتفى بعدّ الباقي.',
+		'demandes_creneaux_resume_heure': 'ساعة إشعار الصباح بتوقيت باريس عن طلبات الأسر.',
+		'point_seance_modifiable_heures': 'للمعلّم أن يصححها خلال هذه المدة، ثم لا تتغير.',
+		'point_seance_a_suivi_par_semaine': 'كم مرة في الأسبوع يتقدّم الطالب الذي سُجّل أنه تابع فقط.',
+		'point_seance_tient_lieu_de_cahier': 'نعم: لا يُطلب من المعلّم شيء آخر بعد الحصة. لا: يُطلب منه السجل الكامل أيضًا.',
+		'cahier_echeance_heures': 'بعد هذه المدة يُنبَّه المعلّم إلى تأخرها.',
+		'programme_age_voit_date_limite': 'من هو أصغر لا يراها إلا والداه ومعلّمه.',
+		'feedback_cadence_seances': 'سؤال قصير بلا أسماء في نهاية الحصة.',
+		'feedback_seuil_tendance': 'دون ذلك لا يرى المعلّم شيئًا، حتى لا يُعرف من أجاب.',
+		'calendrier_ramadan_jours_max': 'أطول إغلاق يقبله التقويم في رمضان.',
+		'calendrier_aid_adha_jours_max': 'أطول إغلاق يقبله التقويم في عيد الأضحى.',
+		'candidatures_inscription_publique_ouverte': 'نعم: يمكن لأي شخص أن يتقدّم من الموقع. لا: الاستمارة مغلقة.',
+		'recrutement_invitations_candidats_jour': 'ما زاد يُرسل في اليوم التالي.',
+		'cand_entretien_a_planifier_jours': 'الطلب الجاهز الذي انتظر هذه المدة يُبرَز للإدارة.',
+		'entretiens_regle_fondateurs_active': 'نعم: لا تُحدَّد مقابلة دون عدد المؤسسين أدناه. لا: يمكن لأي شخص أن يديرها.',
+		'entretiens_fondateurs_minimum': 'عدد المؤسسين المطلوب في كل مقابلة.',
+		'lieu_reports_max': 'كم مرة يستطيع الشخص تأجيل هذا السؤال.',
+		'max_devices_per_student': 'لا يدخل الطالب من أجهزة أكثر من هذا العدد.',
+		'pairing_code_ttl_minutes': 'بعد هذه المدة يبطل الرمز ويلزم رمز جديد.',
+		'kyc_retention_days': 'تُحسب من تاريخ التحقق. 90 يومًا على الأكثر كما تعد صفحة الخصوصية.',
+		'conservation_effacement_actif': 'نعم: ما تجاوز مدته يُحذف نهائيًا. لا: لا يُحذف شيء.',
+		'recording_retention_days': 'المدة التي يبقى فيها التسجيل متاحًا إن وُجد.',
+		'compte_suppression_delai_jours': 'من طلب حذف حسابه يستطيع التراجع خلال هذه المدة.',
+		'compte_anonymisation_delai_jours': 'بعد إزالة الحساب تُمحى بياناته الشخصية بانقضاء هذه المدة.',
+		'join_window_minutes': 'المدة التي تكون فيها القاعة جاهزة قبل البداية. أما دخول المعلّم فيُضبط في «الحصص والقاعة».',
+		'seances_cloture_auto_marge_minutes': 'الحصة التي لم ينهها أحد تُغلق من نفسها بعد نهايتها بهذه المدة.',
+		'allow_multi_participant_sessions': 'يجب أن يبقى على «نعم»: مع «لا» تتوقف الفصول عن العمل.',
+		'max_participants_per_session': 'الطلاب والمعلّم معًا. ويجب أن يزيد بواحد على أكبر فصل.',
+		'salle_second_appareil_attente_max_s': 'المدة المتاحة للجهاز الأول ليترك مكانه للثاني.',
+		'salle_visio_minutes_forfait': 'يُستعمل لتنبيه الإدارة قبل تجاوز اشتراك الفيديو الشهري.',
+		'matching_horizon_weeks': 'عدد الأسابيع التي أُدرجت حصصها في الجدول.',
+		'remplacement_fenetre_priorite_secondes': 'حين يقبل عدة معلّمين معًا ننتظر هذه المدة لاختيار الأنسب.',
+		'remplacement_entree_attendue_minutes': 'إذا لم يدخل بعد هذه المدة أمكن للإدارة اختيار غيره.',
+		'priere_debut_marge_minutes': 'لا استراحة للصلاة خلال هذه المدة من بداية الحصة.',
+		'priere_fin_marge_minutes': 'لا استراحة للصلاة إذا كانت الحصة تنتهي خلال هذه المدة.',
+		'priere_marge_avant_cours_minutes': 'إذا دخل وقت الصلاة قبل الحصة بهذه المدة أو أقل، خُطّط للاستراحة مع ذلك.',
+		'priere_delai_fermeture_minutes': 'موعد هذه الاستراحة محسوبًا من بداية الحصة.',
+		'priere_horizon_jours': 'عدد الأيام التي خُطّطت استراحات صلاتها.',
+		'moteur_classes_seuil_conseille': 'الدرجة التي يبلغها الفصل ليُنصح به للطالب.',
+		'moteur_enseignants_seuil_conseille': 'الدرجة التي يبلغها المعلّم ليُنصح به لفصل.',
+		'moteur_enseignants_candidats': 'نعم: يُقترح مع المعلّمين المرشحون الذين تقدّمت ملفاتهم.',
+		'moteur_classes_langue_secours_famille': 'نعم: يمكن أن يُقترح على الطالب فصل بلغته الأخرى، بدرجة أقل.',
+		'moteur_horaire_tolerance_minutes': 'كل موعدين بينهما أقل من هذه المدة يُعدّان متشابهين.',
+		'moteur_classes_ecart_tranches_bloquant': 'عدد الفئات العمرية الفاصلة الذي لا يُقترح بعده الفصل.',
+		'candidatures_inscriptions_par_heure': 'يحمي من الإرسال الآلي. وما زاد تطلب الاستمارة من صاحبه الانتظار.',
+		'securite_avis_par_heure_par_lien': 'يحمي من الإرسال الآلي.',
+		'securite_desinscription_par_heure': 'يحمي من الطلبات الآلية.',
+		'documents_emissions_par_heure': 'ما يستطيع الشخص الواحد إصداره في الساعة.',
+		'documents_verifications_par_heure': 'لجميع زوار صفحة التحقق.',
+		'documents_verifications_par_heure_par_visiteur': 'الحد نفسه لشخص واحد.',
+	};
+}
+
 // Path: admin.liensPromotion
 class _Traductions$admin$liensPromotion$ar extends Traductions$admin$liensPromotion$fr {
 	_Traductions$admin$liensPromotion$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -8660,89 +9036,7 @@ class _Traductions$admin$regles$ar extends Traductions$admin$regles$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'القواعد';
-	@override String get intro => 'القيم الافتراضية للمنصة كلها. يُوضع الاستثناء لملف محدد من «العمليات» > «القواعد الفردية»، وأبدًا من هنا.';
-	@override String get erreur => 'تعذّرت قراءة القواعد. أعد المحاولة بعد لحظة.';
-	@override String erreurEcriture({required Object message}) => 'لم يكتمل الحفظ: ⁨${message}⁩';
-	@override String get valeurInvalide => 'أدخل رقمًا صالحًا.';
-	@override String get envoyer => 'حفظ';
-	@override String get champValeur => 'القيمة';
-	@override String get dureeSeance => 'مدة الحصة';
-	@override String get dureeSeanceDetail => 'مدة حصة الدرس الخاص، قبل أي استثناء فردي. للفصل مدة عرضه، أو مدة فئته (بالغون أو أطفال).';
-	@override String get pauseEntreSeances => 'الاستراحة بين حصتين';
-	@override String get pauseEntreSeancesDetail => 'الوقت الأدنى المتروك للمعلم بين حصتين متتاليتين.';
-	@override String get depassementSeance => 'التمديد المسموح به بعد النهاية المقرّرة';
-	@override String get depassementSeanceDetail => 'بعد النهاية المقرّرة للحصة، تبقى القاعة مفتوحة هذه المدة ويحسب المؤقّت التمديد. بعدها لا يستطيع أحد الانضمام إليها.';
-	@override String get elevesParEnseignant => 'الطلاب لكل معلم';
-	@override String get elevesParEnseignantDetail => 'العدد الأقصى للطلاب الذين يمكن لمعلم متابعتهم في آن واحد.';
-	@override String get horizonAffectation => 'أفق الإسناد';
-	@override String get horizonAffectationDetail => 'عدد الأسابيع مسبقًا التي يبحث فيها الإسناد عن معلم متاح.';
-	@override String get ageCameraAuto => 'العمر الأدنى للكاميرا التلقائية';
-	@override String get ageCameraAutoDetail => 'دون هذا العمر، يبقى تشغيل الكاميرا خاضعًا لموافقة وليّ الأمر.';
-	@override String get ageInterfaceEnfant => 'العمر الأقصى لواجهة الطفل';
-	@override String get ageInterfaceEnfantDetail => 'دون هذا العمر، ينتقل الملف إلى الواجهة المبسطة عند إنشائه.';
-	@override String get appareilsParEleve => 'الأجهزة لكل طالب';
-	@override String get appareilsParEleveDetail => 'عدد الأجهزة التي يمكن أن تكون نشطة لطالب في الوقت نفسه.';
-	@override String get seancesSimultanees => 'الحصص المتزامنة لكل ملف';
-	@override String get seancesSimultaneesDetail => 'عدد الحصص التي يمكن لملف واحد متابعتها في الوقت نفسه.';
 	@override String uniteMinutes({required Object n}) => '⁨${n}⁩ د';
-	@override String uniteSemaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '⁨${n}⁩ أسبوع',
-		one: 'أسبوع واحد',
-		two: 'أسبوعان',
-		few: '⁨${n}⁩ أسابيع',
-		many: '⁨${n}⁩ أسبوعًا',
-		other: '⁨${n}⁩ أسبوع',
-	);
-	@override String uniteNombre({required Object n}) => '⁨${n}⁩';
-	@override String get classesParEnseignant => 'الحد الأقصى للفصول لكل معلّم';
-	@override String get classesParEnseignantDetail => 'عدد الفصول التي يستطيع المعلّم تولّيها في آنٍ واحد. لا يُحتسب الفصل المغلق ولا التعويض المؤقت. لا يؤدي خفض الحد إلى سحب أي فصل يتولاه المعلّم بالفعل. يختار المرشحون في استبيانهم من 1 إلى هذا العدد.';
-	@override String get remplacementSection => 'عندما لا ينضم المعلّم إلى القاعة';
-	@override String get remplacementIntro => 'تُحسب الدقائق من وقت بداية الحصة. وتأتي كل مرحلة بعد التي قبلها.';
-	@override String get remplacementAvertissement => 'تنبيه المعلّم';
-	@override String get remplacementAvertissementDetail => 'يُنبَّه المعلّم إلى أنه سيفقد الحصة. ويمكن للمعلّمين المتاحين أن يتقدّموا لتعويضه.';
-	@override String get remplacementPerte => 'فقدان الحصة';
-	@override String get remplacementPerteDetail => 'يُسجَّل المعلّم غائبًا ولا يمكنه الانضمام إلى حصة هذا اليوم. ويعوّضه معلّم تقدّم لذلك، وتُبلَّغ الأسر.';
-	@override String get remplacementObjectif => 'البديل في القاعة';
-	@override String get remplacementObjectifDetail => 'الهدف: أن يكون المعلّم البديل قد انضم إلى القاعة.';
-	@override String remplacementBornesAvertissement({required Object min, required Object max}) => 'بين ⁨${min}⁩ و⁨${max}⁩ بعد البداية. لتتجاوز ⁨${max}⁩، ارفع أولًا موعد فقدان الحصة.';
-	@override String remplacementBornesPerte({required Object min, required Object max}) => 'بين ⁨${min}⁩ و⁨${max}⁩ بعد البداية. لتنزل عن ⁨${min}⁩، اخفض أولًا موعد التنبيه. ولتتجاوز ⁨${max}⁩، ارفع أولًا الهدف.';
-	@override String remplacementBornesObjectif({required Object min}) => '⁨${min}⁩ على الأقل بعد البداية. لتنزل عن ⁨${min}⁩، اخفض أولًا موعد فقدان الحصة.';
-	@override String get remplacementOrdreRefuse => 'لم يعد ترتيب المهل محترمًا: تغيّر إعداد آخر في الأثناء. أغلق هذه النافذة، ثم أعد فتح السطر لترى القيم المحدّثة.';
-	@override late final _Traductions$admin$regles$classes$ar classes = _Traductions$admin$regles$classes$ar._(_root);
-	@override late final _Traductions$admin$regles$paiementFamilles$ar paiementFamilles = _Traductions$admin$regles$paiementFamilles$ar._(_root);
-	@override String get entretiensSection => 'المقابلات';
-	@override String get entretiensIntro => 'يُعيَّن المؤسسون من صفحة الحسابات، في عرضَي الإدارة والمعلّمين.';
-	@override String get regleFondateurs => 'اشتراط المؤسسين';
-	@override String get regleFondateursDetail => 'عند تفعيلها، لا يُحدَّد موعد مقابلة ولا يُزال مشارك إذا قلّ عدد المؤسسين عن الحد الأدنى.';
-	@override String get fondateursMinimum => 'الحد الأدنى من المؤسسين';
-	@override String get fondateursMinimumDetail => 'عدد المؤسسين المطلوب بين المشاركين في مقابلة.';
-	@override String get fondateursBornes => 'من 1 إلى 99.';
-	@override late final _Traductions$admin$regles$pause$ar pause = _Traductions$admin$regles$pause$ar._(_root);
-	@override late final _Traductions$admin$regles$paie$ar paie = _Traductions$admin$regles$paie$ar._(_root);
-}
-
-// Path: admin.fonctionnalites
-class _Traductions$admin$fonctionnalites$ar extends Traductions$admin$fonctionnalites$fr {
-	_Traductions$admin$fonctionnalites$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'الوظائف';
-	@override String get intro => 'الوظائف التي تغيّر سلوك المنصة كلها.';
-	@override String get erreur => 'تعذّرت قراءة الوظائف. أعد المحاولة بعد لحظة.';
-	@override String erreurEcriture({required Object message}) => 'لم يكتمل الحفظ: ⁨${message}⁩';
-	@override String get valeurInvalide => 'أدخل رقمًا صالحًا.';
-	@override String get envoyer => 'حفظ';
-	@override String get champValeur => 'القيمة';
-	@override String get multiParticipants => 'حصص متعددة المشاركين';
-	@override String get multiParticipantsDetail => 'يسمح بعدة طلاب في حصة الفيديو نفسها.';
-	@override String get photoEnfant => 'الصورة إلزامية لإلحاق طفل بفصل';
-	@override String get photoEnfantDetail => 'عند التشغيل لا يمكن إلحاق طفل بلا صورة بفصل: وحده ولي الأمر يستطيع رفعها من مساحته. عند الإيقاف لا تُطلب الصورة للإلحاق.';
-	@override String get participantsMax => 'الحد الأقصى للمشاركين';
-	@override String get participantsMaxDetail => 'عدد المشاركين المسموح به حين تكون الحصص متعددة المشاركين مفعَّلة.';
-	@override String uniteNombre({required Object n}) => '⁨${n}⁩';
 }
 
 // Path: admin.protectionEnfants
@@ -8781,20 +9075,6 @@ class _Traductions$admin$conservationDonnees$ar extends Traductions$admin$conser
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'الاحتفاظ بالبيانات';
-	@override String get intro => 'المدة التي تبقى فيها هذه العناصر متاحة قبل حذفها التلقائي.';
-	@override String get erreur => 'تعذّرت قراءة مدد الاحتفاظ. أعد المحاولة بعد لحظة.';
-	@override String erreurEcriture({required Object message}) => 'لم يكتمل الحفظ: ⁨${message}⁩';
-	@override String get valeurInvalide => 'أدخل رقمًا صالحًا.';
-	@override String get envoyer => 'حفظ';
-	@override String get champValeur => 'القيمة';
-	@override String get enregistrements => 'تسجيلات الحصص';
-	@override String get enregistrementsDetail => 'عدد الأيام التي يبقى فيها تسجيل الحصة متاحًا.';
-	@override String get documentsIdentite => 'وثائق الهوية';
-	@override String get documentsIdentiteDetail => 'كم يومًا تُحفظ وثيقة الهوية بعد التحقق منها. أقصاها 90 يومًا وفق ما تعهّدت به صفحة الخصوصية.';
-	@override String get effacement => 'الحذف التلقائي';
-	@override String get effacementActif => 'تُحذف كل ليلة حذفًا نهائيًا وثائق الهوية التي انقضت مدتها وملفات الحسابات المحذوفة. أما القرار، قبولًا أو رفضًا، فيبقى في الملف.';
-	@override String get effacementEteint => 'متوقف، فلا يُحذف شيء. وعند تشغيله تُحذف كل ليلة حذفًا نهائيًا وثائق الهوية التي انقضت مدتها وملفات الحسابات المحذوفة.';
 	@override String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا ملفات انقضت مدتها.',
 		one: 'ملف واحد انقضت مدته.',
@@ -8810,16 +9090,6 @@ class _Traductions$admin$conservationDonnees$ar extends Traductions$admin$conser
 		few: '⁨${n}⁩ وثائق تأخّر البتّ فيها عن هذه المدة، ولن تُحذف.',
 		many: '⁨${n}⁩ وثيقة تأخّر البتّ فيها عن هذه المدة، ولن تُحذف.',
 		other: '⁨${n}⁩ وثيقة تأخّر البتّ فيها عن هذه المدة، ولن تُحذف.',
-	);
-	@override String get suppressionCompte => 'حذف الحساب';
-	@override String get suppressionCompteDetail => 'عدد أيام التفكير قبل أن تتمكن الإدارة من معالجة طلب حذف حساب.';
-	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '⁨${n}⁩ يوم',
-		one: 'يوم واحد',
-		two: 'يومان',
-		few: '⁨${n}⁩ أيام',
-		many: '⁨${n}⁩ يومًا',
-		other: '⁨${n}⁩ يوم',
 	);
 }
 
@@ -11522,54 +11792,6 @@ class _Traductions$priere$classe$ar extends Traductions$priere$classe$fr {
 	@override String get libresAucune => 'لا توجد ساعة بدء في ذلك اليوم تتفادى كل صلوات السنة.';
 	@override String get libresInconnues => 'لا يمكن تحديد الساعات الخالية من الصلاة لهذا المعلم.';
 	@override String heureCourte({required Object h}) => '⁨${h}⁩ س';
-}
-
-// Path: priere.regles
-class _Traductions$priere$regles$ar extends Traductions$priere$regles$fr {
-	_Traductions$priere$regles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'الصلاة';
-	@override String get intro => 'توضع استراحة صلاة المعلم تلقائيًا عندما تدخل صلاة أثناء الحصة. تسري هذه الإعدادات على الأكاديمية كلها.';
-	@override String get methode => 'طريقة الحساب';
-	@override String get methodeDetail => 'زاويتا الفجر والعشاء. يمكن أن تكون للمعلم طريقته الخاصة.';
-	@override String get ecole => 'مذهب العصر';
-	@override String get ecoleDetail => 'وقت دخول العصر. يمكن أن يكون للمعلم مذهبه الخاص.';
-	@override String get pause => 'مدة استراحة الصلاة';
-	@override String get pauseDetail => 'من 5 إلى 20 دقيقة بخطوات من 5.';
-	@override String get pauseRamadan => 'استراحة المغرب في رمضان';
-	@override String get pauseRamadanDetail => 'الإفطار: من 5 إلى 20 دقيقة بخطوات من 5.';
-	@override String get ramadan => 'رمضان جارٍ';
-	@override String get ramadanDetail => 'في انتظار تقويم الأكاديمية، تضبطه الإدارة يدويًا.';
-	@override String get margeDebut => 'هامش البداية';
-	@override String get margeDebutDetail => 'الصلاة التي تدخل في هذه الدقائق الأولى تضع الاستراحة عند هذه الدقيقة من الدرس.';
-	@override String get margeFin => 'هامش النهاية';
-	@override String get margeFinDetail => 'الصلاة التي تدخل في هذه الدقائق الأخيرة تُصلّى بعد الدرس.';
-	@override String get margeAvant => 'صلاة دخلت قبل الدرس مباشرة';
-	@override String get margeAvantDetail => 'الصلاة التي دخلت قبل بداية الدرس بأقل من هذه المدة، ويخرج وقتها أثناء الدرس، لها استراحتها. يؤكدها المدير.';
-	@override String get delaiFermeture => 'بداية استراحة صلاة يخرج وقتها';
-	@override String get delaiFermetureDetail => 'تبدأ هذه الاستراحة بعد بداية الدرس بهذه المدة.';
-	@override String get horizon => 'إعادة الحساب ليلًا';
-	@override String get horizonDetail => 'كل ليلة تُعاد حسابات استراحات حصص الأيام القادمة.';
-	@override String get valeurs => 'قيم رقمية';
-	@override String get valeursDetail => 'المدد والهوامش وإعادة الحساب الليلي: تطبق رواية هذه القيم، لا تغيروها إلا لاستثناء.';
-	@override String get methodeSelonPays => 'الطريقة بحسب البلد';
-	@override String get methodeSelonPaysDetail => 'عند التفعيل تُطبَّق الطريقة المعتادة في بلد المكان (السعودية، قطر، الكويت، الإمارات، مصر، باكستان، سنغافورة، تركيا، إيران)، وفي غيرها طريقة الأكاديمية. يؤكدها المدير.';
-	@override String get lieux => 'أماكن صلاة المعلمين';
-	@override String get lieuxDetail => 'مكان كل معلم، وصلاة الجمعة، وأوقات اليوم.';
-	@override String unite({required Object n}) => '⁨${n}⁩ د';
-	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '⁨${n}⁩ يوم',
-		one: 'يوم واحد',
-		two: 'يومان',
-		few: '⁨${n}⁩ أيام',
-		many: '⁨${n}⁩ يومًا',
-		other: '⁨${n}⁩ يوم',
-	);
-	@override String get choisir => 'حفظ';
-	@override String erreurEcriture({required Object message}) => 'لم يُحفظ الإعداد (⁨${message}⁩). أعد المحاولة بعد قليل.';
 }
 
 // Path: appareils.foyer
@@ -15505,9 +15727,6 @@ class _Traductions$snt$regles$ar extends Traductions$snt$regles$fr {
 
 	// Translations
 	@override String get nonTenue => 'حصة لم تُعقد';
-	@override String get nonTenueDetail => 'إذا لم ينضمّ أي معلم إلى القاعة عند هذه المدة، تؤجَّل الحصة: يُبلَّغ الفصل وتحدّد الإدارة الموعد الجديد في الجدول.';
-	@override String bornesNonTenue({required Object min, required Object max}) => 'بين ⁨${min}⁩ و⁨${max}⁩ بعد البداية.';
-	@override String bornesObjectif({required Object min, required Object max}) => 'بين ⁨${min}⁩ و⁨${max}⁩ بعد البداية. لتجاوز ⁨${max}⁩، مدّدوا أولًا مدة الحصة التي لم تُعقد.';
 }
 
 // Path: snt.notifications
@@ -15597,23 +15816,6 @@ class _Traductions$a3bis$notifications$ar extends Traductions$a3bis$notification
 		many: 'لستم في القاعة. ادخلوا خلال ⁨${minutes}⁩ دقائق: بعد هذه المدة، إذا تقدّم معلم لاستبدالكم، فستفقدون الوصول إلى حصة اليوم.',
 		other: 'لستم في القاعة. ادخلوا خلال ⁨${minutes}⁩ دقائق: بعد هذه المدة، إذا تقدّم معلم لاستبدالكم، فستفقدون الوصول إلى حصة اليوم.',
 	);
-}
-
-// Path: a3bis.regles
-class _Traductions$a3bis$regles$ar extends Traductions$a3bis$regles$fr {
-	_Traductions$a3bis$regles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get perteDetail => 'إذا تقدّم معلم، فإنه يحل محل المعلم الذي لا يعود بإمكانه دخول حصة هذا اليوم، وتُبلَّغ الأسر. وإذا لم يتقدّم أحد، فلا يزال بإمكان المعلم الدخول: تبقى الحصة مفتوحة للاستبدال حتى نهايتها.';
-	@override String get alerteDirection => 'تنبيه الإدارة';
-	@override String get alerteDirectionDetail => 'إذا لم يكن المعلم ولا بديل في القاعة، تتلقى الإدارة تنبيهًا في التطبيق، مرة واحدة لكل حصة.';
-	@override String get avertissementDetail => 'يُنبَّه المعلم إلى أنه قد يفقد الحصة. ويمكن للمعلمين المتاحين التقدّم لاستبداله.';
-	@override String get seanceTardive => 'حصة أُنشئت متأخرة';
-	@override String get seanceTardiveDetail => 'الحصة التي أُنشئت قبل بدايتها بأقل من هذه المدة لا تُسحب من المعلم تلقائيًا أبدًا. ومع ذلك يُرسَل تنبيه الإدارة.';
-	@override String bornesAlerte({required Object min, required Object max}) => 'بين ⁨${min}⁩ و⁨${max}⁩ بعد البداية.';
-	@override String bornesTardive({required Object min, required Object max}) => 'بين ⁨${min}⁩ و⁨${max}⁩ قبل البداية.';
 }
 
 // Path: candidatsFlux.importFormulaires
@@ -16422,23 +16624,6 @@ class _Traductions$journalSorties$rapport$ar extends Traductions$journalSorties$
 	@override String minutesSecondes({required Object m, required Object s}) => '⁨${m}⁩ د ⁨${s}⁩ ث';
 	@override String resume({required Object nombre, required Object duree}) => '⁨${nombre}⁩، ⁨${duree}⁩';
 	@override String ligneEleve({required Object resume}) => 'الخروج من التطبيق: ⁨${resume}⁩';
-}
-
-// Path: journalSorties.reglages
-class _Traductions$journalSorties$reglages$ar extends Traductions$journalSorties$reglages$fr {
-	_Traductions$journalSorties$reglages$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'الخروج من التطبيق أثناء الحصة';
-	@override String get intro => 'تسري المهلة على جميع الطلاب. لا يسجّل تتبّع الخروج أي شيء دون موافقة وليّ الأمر، أو الطالب البالغ.';
-	@override String get journal => 'تدوين مرات الخروج من التطبيق';
-	@override String get journalDetail => 'لا تفعّله إلا بعد أن يعتمد المدير نصوص الموافقة. عند تفعيله، يرى وليّ الأمر والطالب البالغ صفحة الموافقة في حسابهما.';
-	@override String get delai => 'المهلة قبل الخروج من القاعة';
-	@override String get delaiDetail => 'الوقت المتروك للطالب خارج التطبيق قبل أن يخرج من القاعة.';
-	@override String get bornes => 'من 5 إلى 600 ثانية.';
-	@override String unite({required Object n}) => '⁨${n}⁩ ث';
 }
 
 // Path: calendrier.sections
@@ -17426,7 +17611,6 @@ class _Traductions$ge$vitrine$ar extends Traductions$ge$vitrine$fr {
 	// Translations
 	@override late final _Traductions$ge$vitrine$file$ar file = _Traductions$ge$vitrine$file$ar._(_root);
 	@override late final _Traductions$ge$vitrine$apercu$ar apercu = _Traductions$ge$vitrine$apercu$ar._(_root);
-	@override late final _Traductions$ge$vitrine$interrupteur$ar interrupteur = _Traductions$ge$vitrine$interrupteur$ar._(_root);
 	@override late final _Traductions$ge$vitrine$publier$ar publier = _Traductions$ge$vitrine$publier$ar._(_root);
 }
 
@@ -21165,23 +21349,6 @@ class _Traductions$salle$phraseClasse$pretes$ar extends Traductions$salle$phrase
 	@override String get micro => 'أغلقوا الميكروفون.';
 }
 
-// Path: salle.phraseClasse.reglages
-class _Traductions$salle$phraseClasse$reglages$ar extends Traductions$salle$phraseClasse$reglages$fr {
-	_Traductions$salle$phraseClasse$reglages$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'الكتابة إلى الفصل';
-	@override String get intro => 'يستطيع المعلم أن يكتب عبارة للفصل كله أثناء الحصة.';
-	@override String get longueur => 'طول العبارة';
-	@override String get longueurDetail => 'أقصى عدد من الأحرف.';
-	@override String get longueurBornes => 'من ⁨20⁩ إلى ⁨1000⁩.';
-	@override String get nombre => 'عدد العبارات في الحصة';
-	@override String get nombreDetail => 'عدد العبارات التي يستطيع المعلم إرسالها في الحصة الواحدة.';
-	@override String get nombreBornes => 'من ⁨1⁩ إلى ⁨200⁩.';
-}
-
 // Path: salle.scenePause.tu
 class _Traductions$salle$scenePause$tu$ar extends Traductions$salle$scenePause$tu$fr {
 	_Traductions$salle$scenePause$tu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -24667,6 +24834,240 @@ class _Traductions$com$annonces$demo$ar extends Traductions$com$annonces$demo$fr
 	@override late final _Traductions$com$annonces$demo$f$ar f = _Traductions$com$annonces$demo$f$ar._(_root);
 }
 
+// Path: admin.reglages.rubriques
+class _Traductions$admin$reglages$rubriques$ar extends Traductions$admin$reglages$rubriques$fr {
+	_Traductions$admin$reglages$rubriques$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$admin$reglages$rubriques$classes$ar classes = _Traductions$admin$reglages$rubriques$classes$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$cours$ar cours = _Traductions$admin$reglages$rubriques$cours$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$absences$ar absences = _Traductions$admin$reglages$rubriques$absences$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$enseignants$ar enseignants = _Traductions$admin$reglages$rubriques$enseignants$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$familles$ar familles = _Traductions$admin$reglages$rubriques$familles$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$messages$ar messages = _Traductions$admin$reglages$rubriques$messages$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$programme$ar programme = _Traductions$admin$reglages$rubriques$programme$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$inscriptions$ar inscriptions = _Traductions$admin$reglages$rubriques$inscriptions$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$securite$ar securite = _Traductions$admin$reglages$rubriques$securite$ar._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$avance$ar avance = _Traductions$admin$reglages$rubriques$avance$ar._(_root);
+}
+
+// Path: admin.reglages.liens
+class _Traductions$admin$reglages$liens$ar extends Traductions$admin$reglages$liens$fr {
+	_Traductions$admin$reglages$liens$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get priere => 'أماكن صلاة المعلّمين';
+	@override String get paie => 'الحد الأدنى لأجر التعويض';
+	@override String get contrats => 'نصوص العقود وتوقيعاتها';
+	@override String get prix => 'الأسعار والخصومات';
+	@override String get whatsapp => 'نماذج رسائل واتساب';
+	@override String get calendrier => 'التقويم والإغلاقات';
+	@override String get tirage => 'متابعة الحصص';
+	@override String get enfants => 'مسؤول حماية الأطفال';
+	@override String get kyc => 'من يتحقق من وثائق الهوية';
+}
+
+// Path: admin.reglages.unites
+class _Traductions$admin$reglages$unites$ar extends Traductions$admin$reglages$unites$fr {
+	_Traductions$admin$reglages$unites$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ دقيقة',
+		one: 'دقيقة واحدة',
+		two: 'دقيقتان',
+		few: '⁨${n}⁩ دقائق',
+		many: '⁨${n}⁩ دقيقة',
+		other: '⁨${n}⁩ دقيقة',
+	);
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ ساعة',
+		one: 'ساعة واحدة',
+		two: 'ساعتان',
+		few: '⁨${n}⁩ ساعات',
+		many: '⁨${n}⁩ ساعة',
+		other: '⁨${n}⁩ ساعة',
+	);
+	@override String secondes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ ثانية',
+		one: 'ثانية واحدة',
+		two: 'ثانيتان',
+		few: '⁨${n}⁩ ثوانٍ',
+		many: '⁨${n}⁩ ثانية',
+		other: '⁨${n}⁩ ثانية',
+	);
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ يوم',
+		one: 'يوم واحد',
+		two: 'يومان',
+		few: '⁨${n}⁩ أيام',
+		many: '⁨${n}⁩ يومًا',
+		other: '⁨${n}⁩ يوم',
+	);
+	@override String semaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ أسبوع',
+		one: 'أسبوع واحد',
+		two: 'أسبوعان',
+		few: '⁨${n}⁩ أسابيع',
+		many: '⁨${n}⁩ أسبوعًا',
+		other: '⁨${n}⁩ أسبوع',
+	);
+	@override String mois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ شهر',
+		one: 'شهر واحد',
+		two: 'شهران',
+		few: '⁨${n}⁩ أشهر',
+		many: '⁨${n}⁩ شهرًا',
+		other: '⁨${n}⁩ شهر',
+	);
+	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ سنة',
+		one: 'سنة واحدة',
+		two: 'سنتان',
+		few: '⁨${n}⁩ سنوات',
+		many: '⁨${n}⁩ سنة',
+		other: '⁨${n}⁩ سنة',
+	);
+	@override String eleves({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ طالب',
+		one: 'طالب واحد',
+		two: 'طالبان',
+		few: '⁨${n}⁩ طلاب',
+		many: '⁨${n}⁩ طالبًا',
+		other: '⁨${n}⁩ طالب',
+	);
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ شخص',
+		one: 'شخص واحد',
+		two: 'شخصان',
+		few: '⁨${n}⁩ أشخاص',
+		many: '⁨${n}⁩ شخصًا',
+		other: '⁨${n}⁩ شخص',
+	);
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ فصل',
+		one: 'فصل واحد',
+		two: 'فصلان',
+		few: '⁨${n}⁩ فصول',
+		many: '⁨${n}⁩ فصلًا',
+		other: '⁨${n}⁩ فصل',
+	);
+	@override String cours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ حصة',
+		one: 'حصة واحدة',
+		two: 'حصتان',
+		few: '⁨${n}⁩ حصص',
+		many: '⁨${n}⁩ حصة',
+		other: '⁨${n}⁩ حصة',
+	);
+	@override String parSemaine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ في الأسبوع',
+		one: 'مرة في الأسبوع',
+		two: 'مرتان في الأسبوع',
+		few: '⁨${n}⁩ في الأسبوع',
+		many: '⁨${n}⁩ في الأسبوع',
+		other: '⁨${n}⁩ في الأسبوع',
+	);
+	@override String fois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ مرة',
+		one: 'مرة واحدة',
+		two: 'مرتان',
+		few: '⁨${n}⁩ مرات',
+		many: '⁨${n}⁩ مرة',
+		other: '⁨${n}⁩ مرة',
+	);
+	@override String visites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ زيارة',
+		one: 'زيارة واحدة',
+		two: 'زيارتان',
+		few: '⁨${n}⁩ زيارات',
+		many: '⁨${n}⁩ زيارة',
+		other: '⁨${n}⁩ زيارة',
+	);
+	@override String messages({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ رسالة',
+		one: 'رسالة واحدة',
+		two: 'رسالتان',
+		few: '⁨${n}⁩ رسائل',
+		many: '⁨${n}⁩ رسالة',
+		other: '⁨${n}⁩ رسالة',
+	);
+	@override String caracteres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ حرف',
+		one: 'حرف واحد',
+		two: 'حرفان',
+		few: '⁨${n}⁩ أحرف',
+		many: '⁨${n}⁩ حرفًا',
+		other: '⁨${n}⁩ حرف',
+	);
+	@override String avertissements({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ إنذار',
+		one: 'إنذار واحد',
+		two: 'إنذاران',
+		few: '⁨${n}⁩ إنذارات',
+		many: '⁨${n}⁩ إنذارًا',
+		other: '⁨${n}⁩ إنذار',
+	);
+	@override String courriels({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ رسالة',
+		one: 'رسالة واحدة',
+		two: 'رسالتان',
+		few: '⁨${n}⁩ رسائل',
+		many: '⁨${n}⁩ رسالة',
+		other: '⁨${n}⁩ رسالة',
+	);
+	@override String lignes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ سطر',
+		one: 'سطر واحد',
+		two: 'سطران',
+		few: '⁨${n}⁩ أسطر',
+		many: '⁨${n}⁩ سطرًا',
+		other: '⁨${n}⁩ سطر',
+	);
+	@override String reponses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ إجابة',
+		one: 'إجابة واحدة',
+		two: 'إجابتان',
+		few: '⁨${n}⁩ إجابات',
+		many: '⁨${n}⁩ إجابة',
+		other: '⁨${n}⁩ إجابة',
+	);
+	@override String appareils({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ جهاز',
+		one: 'جهاز واحد',
+		two: 'جهازان',
+		few: '⁨${n}⁩ أجهزة',
+		many: '⁨${n}⁩ جهازًا',
+		other: '⁨${n}⁩ جهاز',
+	);
+	@override String tranches({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ فئة',
+		one: 'فئة واحدة',
+		two: 'فئتان',
+		few: '⁨${n}⁩ فئات',
+		many: '⁨${n}⁩ فئة',
+		other: '⁨${n}⁩ فئة',
+	);
+	@override String inscriptions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${n}⁩ طلب',
+		one: 'طلب واحد',
+		two: 'طلبان',
+		few: '⁨${n}⁩ طلبات',
+		many: '⁨${n}⁩ طلبًا',
+		other: '⁨${n}⁩ طلب',
+	);
+	@override String nombre({required Object n}) => '⁨${n}⁩';
+	@override String pourcent({required Object n}) => '⁨${n}%⁩';
+	@override String heureDuJour({required Object n}) => '⁨${n}:00⁩';
+	@override String jourDuMois({required Object n}) => 'يوم ⁨${n}⁩';
+}
+
 // Path: admin.liensPromotion.periode
 class _Traductions$admin$liensPromotion$periode$ar extends Traductions$admin$liensPromotion$periode$fr {
 	_Traductions$admin$liensPromotion$periode$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -26149,7 +26550,6 @@ class _Traductions$admin$finance$reglagesPaie$ar extends Traductions$admin$finan
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Traductions$admin$finance$reglagesPaie$point$ar point = _Traductions$admin$finance$reglagesPaie$point$ar._(_root);
 	@override String get titre => 'الحد الأدنى لصرف أجور الاستبدال';
 	@override String get intro => 'تُجمع حصص الاستبدال التي يقدّمها المعلّم. وتُصرف له حين يبلغ مجموعها هذا الحد الأدنى؛ وإلا تنتظر الشهر التالي، ولا تضيع أبدًا.';
 	@override String get jamaisFixe => 'لم يُحدَّد حد أدنى: تُصرف أجور الاستبدال كل شهر.';
@@ -27570,147 +27970,6 @@ class _Traductions$admin$planClasse$brouillon$ar extends Traductions$admin$planC
 	@override String get repartirDetail => 'ينشئ إصدارًا جديدًا فيه مراحل الأساسيات الأربع وأهدافها ومواده ومددها. لا تُعدَّل هذه المسودة ولا تُمحى: تبقى في القائمة. راجع الإصدار الجديد ثم انشره.';
 	@override String get repartirEnvoyer => 'إنشاء الإصدار بالأساسيات';
 	@override String repartirErreur({required Object message}) => 'الإصدار الجديد غير مؤكَّد: ⁨${message}⁩';
-}
-
-// Path: admin.regles.classes
-class _Traductions$admin$regles$classes$ar extends Traductions$admin$regles$classes$fr {
-	_Traductions$admin$regles$classes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'الفصول';
-	@override String get intro => 'عدد الطلاب اللازم لفتح فصل، وأكبر عدد من الطلاب في الفصل. لا يتجاوز الحد الأدنى أبدًا أي حد أقصى.';
-	@override String get minimum => 'الحد الأدنى من الطلاب لفتح فصل';
-	@override String get minimumDetail => 'لا يُنشأ فصل بعدد أقل من الطلاب. وعندما تبلغ طلبات الموعد نفسه هذا العدد، تُبلَّغ الإدارة.';
-	@override String get maxEnfants => 'الحد الأقصى من الطلاب في فصل الأطفال';
-	@override String get maxEnfantsDetail => 'لا يستقبل فصل الأطفال طلابًا أكثر من هذا العدد.';
-	@override String get maxAdultes => 'الحد الأقصى من الطلاب في فصل الكبار';
-	@override String get maxAdultesDetail => 'لا يستقبل فصل الكبار طلابًا أكثر من هذا العدد.';
-	@override String get maxDebutants => 'الحد الأقصى من الطلاب في فصل المبتدئين';
-	@override String get maxDebutantsDetail => 'لا يستقبل فصل المبتدئين طلابًا أكثر من هذا العدد.';
-	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '⁨${n}⁩ طالب',
-		one: 'طالب واحد',
-		two: 'طالبان',
-		few: '⁨${n}⁩ طلاب',
-		many: '⁨${n}⁩ طالبًا',
-		other: '⁨${n}⁩ طالب',
-	);
-	@override String bornesMinimum({required Object max}) => 'من 1 إلى ⁨${max}⁩، وهو أصغر الحدود القصوى. لتتجاوزه، ارفع أولًا الحدود القصوى.';
-	@override String bornesMaximum({required Object min, required Object max}) => 'من ⁨${min}⁩، وهو الحد الأدنى لفتح فصل، إلى ⁨${max}⁩. لتنزل عنه، اخفض أولًا الحد الأدنى.';
-	@override String get refus => 'لا يمكن أن يتجاوز الحد الأدنى لفتح فصل الحد الأقصى للفصل: تغيّر إعداد آخر في الأثناء. أغلق هذه النافذة، ثم أعد فتح السطر لترى القيم المحدّثة.';
-	@override String refusValeur({required Object max}) => 'يجب أن يكون عدد الطلاب عددًا صحيحًا من 1 إلى ⁨${max}⁩. اختر قيمة أخرى.';
-}
-
-// Path: admin.regles.paiementFamilles
-class _Traductions$admin$regles$paiementFamilles$ar extends Traductions$admin$regles$paiementFamilles$fr {
-	_Traductions$admin$regles$paiementFamilles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get individuel => 'سعر الدرس الفردي';
-	@override String get individuelDetail => 'في الشهر، من دون الضرائب. يُقترح لكل درس فردي جديد؛ أما سعر درس قائم فيُغيَّر من صفحة فصله.';
-	@override String get individuelEnfant => 'سعر الدرس الفردي للأطفال';
-	@override String get individuelAdulte => 'سعر الدرس الفردي للكبار';
-	@override String get individuelAdulteDetail => 'في الشهر، من دون الضرائب. يُقترح لكل درس فردي جديد لطالب من الكبار.';
-	@override String get individuelSeances => 'حصص الدرس الفردي';
-	@override String get individuelSeancesDetail => 'عدد الحصص الأسبوعية المقترح لكل درس فردي جديد.';
-	@override String get individuelDuree => 'مدة الحصة الفردية';
-	@override String get individuelDureeDetail => 'المدة المقترحة لكل درس فردي جديد، ولا تتجاوز 45 دقيقة.';
-	@override String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '⁨${n}⁩ حصة أسبوعيًا',
-		one: 'حصة واحدة أسبوعيًا',
-		two: 'حصتان أسبوعيًا',
-		few: '⁨${n}⁩ حصص أسبوعيًا',
-		many: '⁨${n}⁩ حصة أسبوعيًا',
-		other: '⁨${n}⁩ حصة أسبوعيًا',
-	);
-	@override String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '⁨${n}⁩ دقيقة',
-		one: 'دقيقة واحدة',
-		two: 'دقيقتان',
-		few: '⁨${n}⁩ دقائق',
-		many: '⁨${n}⁩ دقيقة',
-		other: '⁨${n}⁩ دقيقة',
-	);
-	@override String bornesIndividuel({required Object min, required Object max}) => 'من ⁨${min}⁩ إلى ⁨${max}⁩ في الشهر.';
-	@override String refusIndividuel({required Object min, required Object max}) => 'لم يُقبل هذا السعر: يتراوح بين ⁨${min}⁩ و⁨${max}⁩ في الشهر. لم يتغيّر شيء.';
-	@override String get section => 'دفع الأسر';
-	@override String get intro => 'ما يمكن للأسرة دفعه دفعة واحدة، لكل ملف.';
-	@override String get moisMax => 'الأشهر القابلة للدفع دفعة واحدة';
-	@override String get moisMaxDetail => '1: تدفع كل أسرة شهرًا واحدًا في كل مرة. وفوق ذلك، يمكنها دفع عدة أشهر مقدّمًا، بما فيها المبلغ المستحق؛ ويُطبَّق خصم الدفع المقدّم ابتداءً من 3 أشهر.';
-	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
-		zero: '⁨${n}⁩ شهر',
-		one: 'شهر واحد',
-		two: 'شهران',
-		few: '⁨${n}⁩ أشهر',
-		many: '⁨${n}⁩ شهرًا',
-		other: '⁨${n}⁩ شهر',
-	);
-	@override String bornes({required Object min, required Object max}) => 'عدد الأشهر من ⁨${min}⁩ إلى ⁨${max}⁩. يُحتسب المبلغ المستحق ضمن هذا العدد ويُدفع دائمًا كاملًا.';
-	@override String refus({required Object min, required Object max}) => 'لم يُقبل هذا العدد: عدد الأشهر من ⁨${min}⁩ إلى ⁨${max}⁩. لم يتغيّر شيء: اختر عددًا آخر.';
-}
-
-// Path: admin.regles.pause
-class _Traductions$admin$regles$pause$ar extends Traductions$admin$regles$pause$fr {
-	_Traductions$admin$regles$pause$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'الاستراحة أثناء الحصة';
-	@override String get intro => 'افتراضيًا، لكل حصة من حصص الفصل استراحة بعد منتصفها مباشرة. يقترحها شريط المؤقّت على المعلّم، فيقبلها أو يرفضها. ويستطيع المعلّم أيضًا ضبط استراحة فصله.';
-	@override String get adultes => 'استراحة فصول البالغين';
-	@override String get adultesDetail => 'مدة الاستراحة الافتراضية لفصل البالغين. 0: بلا استراحة. تُقرَّب إلى مضاعفات 5 دقائق، من 5 إلى 30.';
-	@override String get enfants => 'استراحة فصول الأطفال';
-	@override String get enfantsDetail => 'مدة الاستراحة الافتراضية لفصل الأطفال. 0: بلا استراحة. تُقرَّب إلى مضاعفات 5 دقائق، من 5 إلى 30.';
-	@override String get rappel => 'التذكير بعد الرفض';
-	@override String get rappelDetail => 'إذا رفض المعلّم الاستراحة، تُقترح عليه من جديد بعد هذه المدة: الاستراحة حقّ.';
-	@override String get reste => 'وقت الدرس الباقي بعد الاستراحة';
-	@override String get resteDetail => 'لا تُقترح الاستراحة إذا بقي بعدها من الدرس أقل من هذه المدة.';
-	@override String get bornesDuree => 'من 0 إلى 30 دقيقة.';
-	@override String get bornesRappel => 'من 1 إلى 60 دقيقة.';
-	@override String get bornesReste => 'من 0 إلى 60 دقيقة.';
-}
-
-// Path: admin.regles.paie
-class _Traductions$admin$regles$paie$ar extends Traductions$admin$regles$paie$fr {
-	_Traductions$admin$regles$paie$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'راتب المعلّمين';
-	@override String get intro => 'يُصرف راتب الشهر بين هذين اليومين من الشهر التالي. يرى المعلّمون هذين التاريخين في «دخلي».';
-	@override String get debut => 'أول يوم للصرف';
-	@override String get debutDetail => 'اليوم من الشهر التالي الذي يبدأ فيه صرف الراتب.';
-	@override String get fin => 'آخر يوم للصرف';
-	@override String get finDetail => 'في هذا اليوم على أبعد تقدير يُصرف راتب الشهر.';
-	@override String jour({required Object n}) => 'اليوم ⁨${n}⁩';
-	@override String get premier => 'اليوم 1';
-	@override String bornesDebut({required Object max}) => 'بين اليوم 1 واليوم ⁨${max}⁩، آخر يوم للصرف.';
-	@override String bornesFin({required Object min}) => 'بين اليوم ⁨${min}⁩، أول يوم للصرف، واليوم 28.';
-	@override String get plafond => 'الحدّ الأقصى لمبلغ يُحدَّد لحصة';
-	@override String get plafondDetail => 'حين ينتظر احتساب حصة في الراتب قراركم، لا يمكن أن يتجاوز المبلغ الذي تحددونه هذا الحدّ. إنه يحمي من خطأ في الكتابة.';
-	@override String bornesPlafond({required Object min, required Object max}) => 'بين ⁨${min}⁩ و⁨${max}⁩.';
-	@override String refusPlafond({required Object min, required Object max}) => 'لم يُقبل هذا الحدّ: يمتد من ⁨${min}⁩ إلى ⁨${max}⁩. لم يتغيّر شيء: اختر مبلغًا آخر.';
-	@override String get introDurees => 'ما يلزم ليُحتسب للمعلّم راتب الحصة. يقرأ الراتب هذه القيم حين يحتسب الحصة ويكتبها عليها: التغيير يسري على الحصص التي تُحتسب بعده، ولا يمسّ أبدًا الحصص المحتسبة من قبل.';
-	@override String get dureeEnfants => 'الحصة كاملة، فصول الأطفال';
-	@override String get dureeAdultes => 'الحصة كاملة، فصول البالغين';
-	@override String get dureeDetail => 'المعلّم الحاضر في القاعة هذه المدة على الأقل تُحتسب له الحصة كلها في الراتب. وإذا كانت مدة الحصة المقرَّرة أقصر من المعتاد، كفاه حضور ثلاثة أرباعها. ودون ذلك يُحتسب له بقدر دقائق حضوره. وعند الاستبدال، تُقسَم الحصة بين المعلّمين بحسب دقائقهم.';
-	@override String get presenceEleve => 'الحد الأدنى لحضور الطالب';
-	@override String get presenceEleveDetail => 'يُعدّ الطالب حاضرًا ابتداءً من هذه المدة في القاعة. ودون ذلك يُعدّ غائبًا: بالنصف إن كان شهره مدفوعًا، وإلا فلا شيء.';
-	@override String get classeVide => 'حضور المعلّم حين لا يأتي أي طالب';
-	@override String get classeVideDetail => 'حين لا يأتي أي طالب، تُحتسب الحصة إذا دخل المعلّم المنتظر في الموعد وبقي في القاعة هذه المدة على الأقل.';
-	@override String bornesMinutes({required Object min, required Object max}) => 'بين ⁨${min}⁩ د و⁨${max}⁩ د.';
-	@override String refusMinutes({required Object min, required Object max}) => 'لم تُقبل هذه القيمة: تمتد من ⁨${min}⁩ د إلى ⁨${max}⁩ د. لم يتغيّر شيء: اختر قيمة أخرى.';
-	@override String get refus => 'لم تُقبل هذه الأيام: تمتد من اليوم 1 إلى اليوم 28، ويأتي أول يوم قبل آخر يوم. لم يتغيّر شيء: اختر أيامًا أخرى.';
-	@override String get contestation => 'مهلة الاعتراض على راتب حصة';
-	@override String get contestationDetail => 'يمكن للمعلّم أن يعترض على احتساب حصة في الراتب خلال هذا العدد من الأيام بعد نهاية شهر تلك الحصة. تراجع الإدارة حينها أوقاته المقيسة وتقرّر.';
-	@override String bornesJours({required Object min, required Object max}) => 'عدد الأيام بين ⁨${min}⁩ و⁨${max}⁩.';
-	@override String refusJours({required Object min, required Object max}) => 'لم تُقبل هذه المهلة: عدد أيامها من ⁨${min}⁩ إلى ⁨${max}⁩. لم يتغيّر شيء: اختر عددًا آخر.';
 }
 
 // Path: admin.programmes.contenu
@@ -34614,24 +34873,6 @@ class _Traductions$ge$vitrine$apercu$ar extends Traductions$ge$vitrine$apercu$fr
 	@override String fuseau({required Object fuseau}) => 'الساعات المعروضة: ⁨${fuseau}⁩';
 }
 
-// Path: ge.vitrine.interrupteur
-class _Traductions$ge$vitrine$interrupteur$ar extends Traductions$ge$vitrine$interrupteur$fr {
-	_Traductions$ge$vitrine$interrupteur$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'التعيين المباشر من العائلة';
-	@override String get detail => 'إذا فُعّل، تُعيَّن العائلة بنقرة واحدة على بطاقة دون الإدارة، ويبدأ الدفع الأول فورًا. وإذا أُطفئ، فاختيار العائلة طلب تعيّنه الإدارة بنقرة واحدة.';
-	@override String get nonBranche => 'غير موصول بالخادم بعد: يبقى المفتاح مطفأً. اليوم، اختيار بطاقة يرسل طلبًا تعيّنونه بنقرة واحدة في «فصول للفتح».';
-	@override String get eteint => 'مطفأ';
-	@override String get allume => 'مفعّل';
-	@override String get avertissement => 'إذا فُعّل، تُعيَّن العائلة دون موافقتكم. لا تفعّلوه إلا بعد عشرة تعيينات فعلية دون خطأ.';
-	@override String get motif => 'ضبط من الإعدادات';
-	@override String get erreur => 'لم يتأكد الضبط. أعيدوا تحميل الصفحة لرؤية الحالة الفعلية.';
-	@override String get lecture => 'تعذّرت قراءة حالة هذا الضبط. لم يتغيّر شيء.';
-}
-
 // Path: ge.vitrine.publier
 class _Traductions$ge$vitrine$publier$ar extends Traductions$ge$vitrine$publier$fr {
 	_Traductions$ge$vitrine$publier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -37487,6 +37728,116 @@ class _Traductions$com$annonces$demo$f$ar extends Traductions$com$annonces$demo$
 	@override String get controleurReponse => 'رد الإدارة على تقريرك';
 }
 
+// Path: admin.reglages.rubriques.classes
+class _Traductions$admin$reglages$rubriques$classes$ar extends Traductions$admin$reglages$rubriques$classes$fr {
+	_Traductions$admin$reglages$rubriques$classes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الفصول والإلحاق';
+	@override String get contenu => 'عدد الطلاب والأعمار وطلبات الأسر';
+}
+
+// Path: admin.reglages.rubriques.cours
+class _Traductions$admin$reglages$rubriques$cours$ar extends Traductions$admin$reglages$rubriques$cours$fr {
+	_Traductions$admin$reglages$rubriques$cours$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الحصص والقاعة';
+	@override String get contenu => 'المدة والدخول والاستراحات والصلاة وزيارة الأولياء';
+}
+
+// Path: admin.reglages.rubriques.absences
+class _Traductions$admin$reglages$rubriques$absences$ar extends Traductions$admin$reglages$rubriques$absences$fr {
+	_Traductions$admin$reglages$rubriques$absences$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الغياب والتعويض';
+	@override String get contenu => 'غياب المعلّم وتأجيل الحصص والإنذارات';
+}
+
+// Path: admin.reglages.rubriques.enseignants
+class _Traductions$admin$reglages$rubriques$enseignants$ar extends Traductions$admin$reglages$rubriques$enseignants$fr {
+	_Traductions$admin$reglages$rubriques$enseignants$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'المعلّمون والأجور';
+	@override String get contenu => 'الحصص المدفوعة ويوم الصرف والعقد';
+}
+
+// Path: admin.reglages.rubriques.familles
+class _Traductions$admin$reglages$rubriques$familles$ar extends Traductions$admin$reglages$rubriques$familles$fr {
+	_Traductions$admin$reglages$rubriques$familles$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'مدفوعات الأسر';
+	@override String get contenu => 'المهلة والدفع المقدّم والدروس الفردية والتوقف';
+}
+
+// Path: admin.reglages.rubriques.messages
+class _Traductions$admin$reglages$rubriques$messages$ar extends Traductions$admin$reglages$rubriques$messages$fr {
+	_Traductions$admin$reglages$rubriques$messages$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الرسائل والإشعارات';
+	@override String get contenu => 'البريد وملخص الصباح ونماذج واتساب';
+}
+
+// Path: admin.reglages.rubriques.programme
+class _Traductions$admin$reglages$rubriques$programme$ar extends Traductions$admin$reglages$rubriques$programme$fr {
+	_Traductions$admin$reglages$rubriques$programme$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'البرنامج والمتابعة';
+	@override String get contenu => 'ملاحظات الحصة والمواعيد والتقويم';
+}
+
+// Path: admin.reglages.rubriques.inscriptions
+class _Traductions$admin$reglages$rubriques$inscriptions$ar extends Traductions$admin$reglages$rubriques$inscriptions$fr {
+	_Traductions$admin$reglages$rubriques$inscriptions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'التسجيل وطلبات التدريس';
+	@override String get contenu => 'المرشحون والمقابلات والدعوات';
+}
+
+// Path: admin.reglages.rubriques.securite
+class _Traductions$admin$reglages$rubriques$securite$ar extends Traductions$admin$reglages$rubriques$securite$fr {
+	_Traductions$admin$reglages$rubriques$securite$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'الأمان والبيانات';
+	@override String get contenu => 'الأجهزة ووثائق الهوية والحسابات المحذوفة';
+}
+
+// Path: admin.reglages.rubriques.avance
+class _Traductions$admin$reglages$rubriques$avance$ar extends Traductions$admin$reglages$rubriques$avance$fr {
+	_Traductions$admin$reglages$rubriques$avance$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'متقدّم';
+	@override String get contenu => 'لا تُغيَّر إلا بمساعدة من يتولى شؤون التطبيق';
+}
+
 // Path: admin.candidatures.entretiensPremier.colonnes
 class _Traductions$admin$candidatures$entretiensPremier$colonnes$ar extends Traductions$admin$candidatures$entretiensPremier$colonnes$fr {
 	_Traductions$admin$candidatures$entretiensPremier$colonnes$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -38225,35 +38576,6 @@ class _Traductions$admin$finance$seancesPaie$manque$ar extends Traductions$admin
 	@override String get erreurEnvoi => 'لم يتأكد ذلك: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة: الإجراء نفسه لا يُكتب مرتين أبدًا.';
 	@override String get deja => 'كان هذا المبلغ قد أُرجع من قبل: لم يكتب ضغطكم شيئًا إضافيًا.';
 	@override String get notification => 'نقص مبلغ لرد ما دفعته أسرة: يجب إرجاعه. اطّلعوا عليه في المالية، أجور المعلمين.';
-}
-
-// Path: admin.finance.reglagesPaie.point
-class _Traductions$admin$finance$reglagesPaie$point$ar extends Traductions$admin$finance$reglagesPaie$point$fr {
-	_Traductions$admin$finance$reglagesPaie$point$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'نقطة نهاية الحصة';
-	@override String resume({required Object heures, required Object n}) => 'يمكن تصحيحها خلال ⁨${heures}⁩ س بعد الإرسال · «تابَعَ» تُحتسب ⁨${n}⁩ مرة في الأسبوع على الأكثر';
-	@override String get changer => 'تغيير إعدادات النقطة';
-	@override String get intro => 'تسري هذه الإعدادات على كل الفصول، للنقاط المرسلة من الآن.';
-	@override String get heures => 'مهلة تصحيح نقطة مرسلة';
-	@override String get heuresDetail => 'خلال هذه المهلة يصحّح المعلّم نقطته. بين 1 و168 ساعة.';
-	@override String heuresValeur({required Object n}) => '⁨${n}⁩ س';
-	@override String get heuresMoins => 'ساعة أقل';
-	@override String get heuresPlus => 'ساعة أكثر';
-	@override String get aSuivi => '«تابَعَ» تُحتسب «مُتقَن»';
-	@override String get aSuiviDetail => 'على الأكثر هذا العدد من المرات في الأسبوع ولكل مرحلة. صفر: أبدًا.';
-	@override String aSuiviValeur({required Object n}) => '⁨${n}⁩ في الأسبوع';
-	@override String get aSuiviMoins => 'مرة أقل';
-	@override String get aSuiviPlus => 'مرة أكثر';
-	@override String get confirmer => 'تطبيق الإعدادات';
-	@override String get attente => 'جارٍ إرسال الإعدادات…';
-	@override String get erreurValeur => 'رفضت أكاديمية الرواية هذه الإعدادات: إحدى القيم خارج حدودها. تحقّقوا من المهلة (1 إلى 168 ساعة) ومن «تابَعَ» (0 إلى 7).';
-	@override String get erreurDroit => 'الإدارة وحدها تغيّر هذه الإعدادات. سجّلوا الدخول من جديد بحساب الإدارة.';
-	@override String get erreurEnvoi => 'لم تتأكد الإعدادات: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة.';
-	@override String get erreurLecture => 'تعذرت قراءة إعدادات نقطة نهاية الحصة: قد لا يكون الطلب قد وصل إلى أكاديمية الرواية. أعيدوا المحاولة بعد لحظة.';
 }
 
 // Path: admin.finance.paieWise.lien

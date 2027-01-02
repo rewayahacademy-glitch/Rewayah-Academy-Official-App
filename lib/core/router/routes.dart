@@ -1158,20 +1158,24 @@ abstract final class Routes {
   /// septembre 2026.
   static const String adminConfiguration = '/admin/configuration';
 
-  /// « Lieux de priere » de la direction, un onglet de la Configuration.
+  /// « Lieux de priere » de la direction, atteinte depuis les reglages.
   static const String adminConfigurationPriere = '/admin/configuration/priere';
 
-  /// Regles, fonction primaire de Configuration : les defauts de plateforme,
-  /// jamais les surcharges par profil.
-  static const String adminConfigurationRegles = '/admin/configuration/regles';
+  /// Une rubrique des reglages (`RubriqueReglages.name`).
+  static String reglagesRubrique(String rubrique) =>
+      '$adminConfiguration/rubrique/$rubrique';
 
-  /// Fonctionnalites, sous Configuration.
-  static const String adminConfigurationFonctionnalites =
-      '/admin/configuration/fonctionnalites';
+  /// Le motif de la route d'une rubrique.
+  static const String adminConfigurationRubriqueMotif =
+      '$adminConfiguration/rubrique/:rubrique';
 
-  /// Conservation des donnees, sous Configuration.
-  static const String adminConfigurationConservationDonnees =
-      '/admin/configuration/conservation-donnees';
+  /// Les derniers changements des reglages.
+  static const String adminConfigurationChangements =
+      '$adminConfiguration/changements';
+
+  /// Les modeles de messages WhatsApp.
+  static const String adminConfigurationWhatsapp =
+      '$adminConfiguration/whatsapp';
 
   /// Politique de genre pour la revue KYC, sous Configuration. Onglet et
   /// contenu reserves a la capacite Super Admin lue par le port.

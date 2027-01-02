@@ -19,17 +19,15 @@
 // l'etat introuvable ramene a la page Eleves (la page Personnes s'en va).
 library;
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/admin/reglages/reglage.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/gestion_eleves/corrections_dossier.dart'
     show faitsCorrectionsProvider;
-import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe, isolerSens;
 import '../../core/i18n/strings.g.dart';
 import '../../core/magasin/version_magasin.dart';
@@ -47,7 +45,6 @@ import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
-import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_lignes.dart';
@@ -61,6 +58,7 @@ import '../../core/widgets/status_pill.dart';
 import '../absences_eleve/section_absences_eleve.dart';
 import '../admin_admissions/ligne_whatsapp_direction.dart';
 import '../admin_admissions/reponses_admission.dart';
+import '../admin_reglages/section_reglages.dart';
 import '../candidature/onglet_dossier.dart' show Depliant;
 import '../carte_membre/ligne_carte_membre.dart';
 import '../foyer/fiche_eleve_page.dart' show ColonnesFiche, SurfaceFiche;
@@ -202,21 +200,27 @@ class _Corps extends ConsumerWidget {
         // CY-E1 : les regles de l'eleve, sorties de l'ancienne page « Demandes
         // et regles », s'ouvrent ici.
         Ecart.vMd,
-        LienFleche(
-          key: const ValueKey<String>('fiche-eleve-regles'),
-          libelle: t.cy.regles.lien,
-          onPress: () => unawaited(
-            AppBottomSheet.ouvrir<void>(
+        if (ref.watch(regleLAcademieProvider))
+          SectionReglagesPersonne(
+            profilId: f.id,
+            agit: PorteeReglage.eleve,
+            onExceptions: () => ouvrirReglesPersonne(
               context,
-              titre: t.cy.regles.titre(
-                dePrenom: deDevant(f.prenom ?? f.libelle),
-              ),
-              libelleFermer: t.cy.regles.fermer,
-              constructeur: (BuildContext _) =>
-                  FeuilleRegles(profilId: f.id, prenom: f.prenom ?? f.libelle),
+              profilId: f.id,
+              prenom: f.prenom ?? f.libelle,
+            ),
+          )
+        else
+          LienFleche(
+            key: const ValueKey<String>('fiche-eleve-regles'),
+            libelle: t.cy.regles.lien,
+            onPress: () => ouvrirReglesPersonne(
+              context,
+              profilId: f.id,
+              prenom: f.prenom ?? f.libelle,
             ),
           ),
-        ),
+        Ecart.vMd,
         // Tous ses papiers (carte, fiche, certificat), sur une seule page.
         LienCarteMembre(
           personneId: f.id,

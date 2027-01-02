@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
-import '../../core/admin/admin_domaine.dart';
-import '../../core/capacites/port_politique_revue_kyc.dart';
+import '../../core/admin/reglages/reglage.dart';
 import '../../core/domain/enums.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -13,6 +12,8 @@ import '../../core/icons/app_icons.dart';
 import '../../core/priere/libelle_priere.dart';
 import '../../core/priere/lieu_priere.dart';
 import '../../core/priere/service_priere.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
 import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
@@ -26,7 +27,6 @@ import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 
 /// La liste a lire de la direction : zone, cinq heures du jour, methode appliquee
 /// et son origine, par enseignant. Aucune coordonnee.
@@ -139,12 +139,9 @@ class LieuxPrierePage extends ConsumerWidget {
 
     return PageShell(
       titre: t.priere.direction.titre,
-      entete: SousNavigationDomaine(
-        onglets: ongletsConfiguration(
-          politiqueRevueKyc: ref.watch(peutReglerPolitiqueKycProvider),
-        ),
-        // Ouverte depuis la section « La priere » de Regles.
-        indexActif: 0,
+      onRetour: () => retourBureau(
+        context,
+        repli: Routes.reglagesRubrique(RubriqueReglages.cours.name),
       ),
       // Un texte suivi ne s'etire pas sur tout un ecran d'ordinateur (B4, 800 px).
       child: Align(

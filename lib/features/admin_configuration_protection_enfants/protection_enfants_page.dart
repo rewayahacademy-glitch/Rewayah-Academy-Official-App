@@ -3,14 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/reglages/reglage.dart';
 import '../../core/admin/service_configuration.dart';
-import '../../core/capacites/port_politique_revue_kyc.dart';
 import '../../core/conformite/representant_ue.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/protection_enfants/responsable_protection.dart';
 import '../../core/reseau/message_serveur.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -19,7 +20,6 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/zone_saisie.dart';
 
 /// Configuration > Protection des enfants : le responsable de la protection des
@@ -67,10 +67,6 @@ class ProtectionEnfantsPage extends ConsumerWidget {
     'protection-enfants-enregistrer',
   );
 
-  /// Son rang parmi les onglets de Configuration, avant les contrats.
-  static int indexOnglet({required bool politiqueRevueKyc}) =>
-      politiqueRevueKyc ? 4 : 3;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final TextTheme textes = Theme.of(context).textTheme;
@@ -78,13 +74,12 @@ class ProtectionEnfantsPage extends ConsumerWidget {
       responsableProtectionProvider,
     );
     final AsyncValue<String> representant = ref.watch(representantUeProvider);
-    final bool kyc = ref.watch(peutReglerPolitiqueKycProvider);
 
     return PageShell(
       titre: t.admin.protectionEnfants.titre,
-      entete: SousNavigationDomaine(
-        onglets: ongletsConfiguration(politiqueRevueKyc: kyc),
-        indexActif: indexOnglet(politiqueRevueKyc: kyc),
+      onRetour: () => retourBureau(
+        context,
+        repli: Routes.reglagesRubrique(RubriqueReglages.securite.name),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -9,8 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/admin/admin_domaine.dart';
-import '../../core/capacites/port_politique_revue_kyc.dart';
+import '../../core/admin/reglages/reglage.dart';
 import '../../core/contrats/contrats.dart';
 import '../../core/documents/carte_membre.dart' show LangueCarte;
 import '../../core/fraicheur/avis_ephemere.dart';
@@ -19,6 +18,8 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
@@ -32,7 +33,6 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../../core/widgets/status_pill.dart';
 import '../../core/widgets/zone_saisie.dart';
 import '../carte_membre/textes_carte.dart' show dateCarte;
@@ -81,17 +81,12 @@ class ContratsDirectionPage extends ConsumerWidget {
       contratsDirectionProvider,
     );
     final bool horsLigne = ref.watch(horsLigneProvider).value ?? false;
-    final List<({String libelle, String chemin})> onglets =
-        ongletsConfiguration(
-          politiqueRevueKyc: ref.watch(peutReglerPolitiqueKycProvider),
-        );
     void relire() => ref.invalidate(contratsDirectionProvider);
     return PageShell(
       titre: t.contrats.direction.titre,
-      // Le dernier onglet.
-      entete: SousNavigationDomaine(
-        onglets: onglets,
-        indexActif: onglets.length - 1,
+      onRetour: () => retourBureau(
+        context,
+        repli: Routes.reglagesRubrique(RubriqueReglages.enseignants.name),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

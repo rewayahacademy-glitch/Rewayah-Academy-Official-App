@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../admin/admin_domaine.dart';
+import '../admin/reglages/reglage.dart';
 import '../domain/enums.dart';
 import '../i18n/strings.g.dart';
 import '../session/session_state.dart';
@@ -335,6 +336,23 @@ PlanFil? planFilPour(SessionState session) {
             ...ongletsPedagogie(),
             ...ongletsFinance(),
             ...ongletsConfiguration(politiqueRevueKyc: true),
+            for (final RubriqueReglages r in RubriqueReglages.values)
+              (
+                libelle: r.textes.titre,
+                chemin: Routes.reglagesRubrique(r.name),
+              ),
+            (
+              libelle: t.admin.reglages.changements,
+              chemin: Routes.adminConfigurationChangements,
+            ),
+            (
+              libelle: t.whatsapp.modeles.reglagesSection,
+              chemin: Routes.adminConfigurationWhatsapp,
+            ),
+            (
+              libelle: t.admin.reglages.liens.priere,
+              chemin: Routes.adminConfigurationPriere,
+            ),
             ...ongletsSecurite(),
             ...ongletsCommunications(),
             ...ciblesRechercheAdmin(voitDirection: session.peutVoirDirection),

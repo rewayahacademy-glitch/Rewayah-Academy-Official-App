@@ -1041,7 +1041,6 @@ class _Traductions$priere$en extends Traductions$priere$fr {
 	@override late final _Traductions$priere$enseignant$en enseignant = _Traductions$priere$enseignant$en._(_root);
 	@override late final _Traductions$priere$direction$en direction = _Traductions$priere$direction$en._(_root);
 	@override late final _Traductions$priere$classe$en classe = _Traductions$priere$classe$en._(_root);
-	@override late final _Traductions$priere$regles$en regles = _Traductions$priere$regles$en._(_root);
 }
 
 // Path: eleveConnexion
@@ -1143,6 +1142,7 @@ class _Traductions$admin$en extends Traductions$admin$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$admin$reglages$en reglages = _Traductions$admin$reglages$en._(_root);
 	@override late final _Traductions$admin$liensPromotion$en liensPromotion = _Traductions$admin$liensPromotion$en._(_root);
 	@override late final _Traductions$admin$personnesPage$en personnesPage = _Traductions$admin$personnesPage$en._(_root);
 	@override late final _Traductions$admin$listeEnseignants$en listeEnseignants = _Traductions$admin$listeEnseignants$en._(_root);
@@ -1158,7 +1158,6 @@ class _Traductions$admin$en extends Traductions$admin$fr {
 	@override late final _Traductions$admin$diagnostics$en diagnostics = _Traductions$admin$diagnostics$en._(_root);
 	@override late final _Traductions$admin$qualite$en qualite = _Traductions$admin$qualite$en._(_root);
 	@override late final _Traductions$admin$regles$en regles = _Traductions$admin$regles$en._(_root);
-	@override late final _Traductions$admin$fonctionnalites$en fonctionnalites = _Traductions$admin$fonctionnalites$en._(_root);
 	@override late final _Traductions$admin$protectionEnfants$en protectionEnfants = _Traductions$admin$protectionEnfants$en._(_root);
 	@override late final _Traductions$admin$conservationDonnees$en conservationDonnees = _Traductions$admin$conservationDonnees$en._(_root);
 	@override late final _Traductions$admin$politiqueRevueKyc$en politiqueRevueKyc = _Traductions$admin$politiqueRevueKyc$en._(_root);
@@ -2388,7 +2387,6 @@ class _Traductions$a3bis$en extends Traductions$a3bis$fr {
 	// Translations
 	@override late final _Traductions$a3bis$salle$en salle = _Traductions$a3bis$salle$en._(_root);
 	@override late final _Traductions$a3bis$notifications$en notifications = _Traductions$a3bis$notifications$en._(_root);
-	@override late final _Traductions$a3bis$regles$en regles = _Traductions$a3bis$regles$en._(_root);
 }
 
 // Path: payUx
@@ -2706,7 +2704,6 @@ class _Traductions$journalSorties$en extends Traductions$journalSorties$fr {
 	@override late final _Traductions$journalSorties$texte$en texte = _Traductions$journalSorties$texte$en._(_root);
 	@override late final _Traductions$journalSorties$accord$en accord = _Traductions$journalSorties$accord$en._(_root);
 	@override late final _Traductions$journalSorties$rapport$en rapport = _Traductions$journalSorties$rapport$en._(_root);
-	@override late final _Traductions$journalSorties$reglages$en reglages = _Traductions$journalSorties$reglages$en._(_root);
 }
 
 // Path: calendrier
@@ -4574,7 +4571,6 @@ class _Traductions$salle$phraseClasse$en extends Traductions$salle$phraseClasse$
 	@override String get retirer => 'Remove';
 	@override String get retirerEchec => 'We could not remove the message. Try again.';
 	@override late final _Traductions$salle$phraseClasse$pretes$en pretes = _Traductions$salle$phraseClasse$pretes$en._(_root);
-	@override late final _Traductions$salle$phraseClasse$reglages$en reglages = _Traductions$salle$phraseClasse$reglages$en._(_root);
 }
 
 // Path: salle.entreeAppareils
@@ -6968,50 +6964,6 @@ class _Traductions$priere$classe$en extends Traductions$priere$classe$fr {
 	@override String heureCourte({required Object h}) => '${h}:00';
 }
 
-// Path: priere.regles
-class _Traductions$priere$regles$en extends Traductions$priere$regles$fr {
-	_Traductions$priere$regles$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'Prayer';
-	@override String get intro => 'The teacher\'s prayer break is placed automatically when a prayer falls during the session. These settings apply to the whole academy.';
-	@override String get methode => 'Calculation method';
-	@override String get methodeDetail => 'The Fajr and Isha angles. A teacher can have their own.';
-	@override String get ecole => 'School for Asr';
-	@override String get ecoleDetail => 'The entry time of Asr. A teacher can have their own.';
-	@override String get pause => 'Prayer break length';
-	@override String get pauseDetail => 'From 5 to 20 minutes, in steps of 5.';
-	@override String get pauseRamadan => 'Maghrib break during Ramadan';
-	@override String get pauseRamadanDetail => 'The breaking of the fast: from 5 to 20 minutes, in steps of 5.';
-	@override String get ramadan => 'Ramadan in progress';
-	@override String get ramadanDetail => 'Pending the academy\'s calendar, the management sets it by hand.';
-	@override String get margeDebut => 'Margin at the start';
-	@override String get margeDebutDetail => 'A prayer that falls in these first minutes places the break at that minute of the class.';
-	@override String get margeFin => 'Margin at the end';
-	@override String get margeFinDetail => 'A prayer that falls in these last minutes is prayed after the class.';
-	@override String get margeAvant => 'Prayer that began just before the class';
-	@override String get margeAvantDetail => 'A prayer that began less than this long before the class starts, and whose time closes during the class, gets its break. To be approved by the director.';
-	@override String get delaiFermeture => 'Start of the break for a closing prayer';
-	@override String get delaiFermetureDetail => 'This break starts this long after the start of the class.';
-	@override String get horizon => 'Night recalculation';
-	@override String get horizonDetail => 'Every night, the breaks of the next days\' sessions are recalculated.';
-	@override String get valeurs => 'Numeric values';
-	@override String get valeursDetail => 'Lengths, margins and night recalculation: Rewayah applies these values, only change them for an exception.';
-	@override String get methodeSelonPays => 'Method by country';
-	@override String get methodeSelonPaysDetail => 'When on, the usual method of the location\'s country applies (Saudi Arabia, Qatar, Kuwait, Emirates, Egypt, Pakistan, Singapore, Turkey, Iran); elsewhere, the academy\'s method. To be approved by the director.';
-	@override String get lieux => 'Teachers\' prayer locations';
-	@override String get lieuxDetail => 'Each teacher\'s location, Friday prayer, times of the day.';
-	@override String unite({required Object n}) => '${n} min';
-	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} day',
-		other: '${n} days',
-	);
-	@override String get choisir => 'Save';
-	@override String erreurEcriture({required Object message}) => 'The setting is not confirmed (${message}). Check its value, then try again in a moment.';
-}
-
 // Path: eleveConnexion.profils
 class _Traductions$eleveConnexion$profils$en extends Traductions$eleveConnexion$profils$fr {
 	_Traductions$eleveConnexion$profils$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -7957,6 +7909,382 @@ class _Traductions$dossiers$accesKyc$en extends Traductions$dossiers$accesKyc$fr
 	@override late final _Traductions$dossiers$accesKyc$refus$en refus = _Traductions$dossiers$accesKyc$refus$en._(_root);
 }
 
+// Path: admin.reglages
+class _Traductions$admin$reglages$en extends Traductions$admin$reglages$fr {
+	_Traductions$admin$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Settings';
+	@override String get intro => 'What the academy decides once, for everyone.';
+	@override String get chercher => 'Find a setting';
+	@override String get chercherAide => 'For example: late, price, break';
+	@override String get aucun => 'No setting matches';
+	@override String get aucunAide => 'Try a shorter word, or open a section.';
+	@override String get changements => 'Latest changes';
+	@override String get changementsDetail => 'Who changed what, and when';
+	@override String get changementsVide => 'No changes yet';
+	@override String get changementsVideAide => 'Each setting you change is listed here, with the value before.';
+	@override String get changementsErreur => 'The changes could not be loaded. Try again in a moment.';
+	@override String get erreur => 'The settings could not be loaded. Try again in a moment.';
+	@override String get avertissement => 'These settings keep the app running. A wrong value can disturb every lesson. If in doubt, leave them alone.';
+	@override String get oui => 'Yes';
+	@override String get non => 'No';
+	@override String get partout => 'Everywhere';
+	@override String get avant => 'Now';
+	@override String get apres => 'After';
+	@override String get valeur => 'Value';
+	@override String get enregistrer => 'Save';
+	@override String get continuer => 'Continue';
+	@override String get confirmer => 'Confirm the change';
+	@override String get renoncer => 'Change nothing';
+	@override String get argent => 'This setting affects money. Read it again before you confirm.';
+	@override String get droits => 'This setting affects people\'s rights. Read it again before you confirm.';
+	@override String bornes({required Object min, required Object max}) => 'From ${min} to ${max}.';
+	@override String enregistre({required Object titre, required Object valeur}) => '${titre}: ${valeur}';
+	@override String get refus => 'This value was not accepted: another setting may have changed in the meantime. Close this, then open the line again.';
+	@override String get echec => 'Nothing has changed. Check your connection, then try again.';
+	@override String dernier({required Object quand, required Object qui, required Object avant, required Object apres}) => 'Changed ${quand} by ${qui}: ${avant} before, ${apres} after.';
+	@override String dernierSansNom({required Object quand, required Object avant, required Object apres}) => 'Changed ${quand}: ${avant} before, ${apres} after.';
+	@override String revenir({required Object valeur}) => 'Go back to ${valeur}';
+	@override String get sectionTitre => 'Settings';
+	@override String get commePartout => 'Same as everywhere';
+	@override String get classeSeulement => 'For this class only.';
+	@override String get personneSeulement => 'For this person only.';
+	@override String revenirPartout({required Object valeur}) => 'Go back to ${valeur}, as everywhere';
+	@override String get propre => 'Its own';
+	@override String get voirReglage => 'See the setting';
+	@override String get exceptions => 'Set differently for';
+	@override String get ouvrirSection => 'What applies here, and what applies everywhere';
+	@override String get motifIci => 'Set for this class, from its settings';
+	@override String get motifRetour => 'Back to the academy\'s common setting';
+	@override String get aussi => 'Also to set';
+	@override String partoutSauf({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Everywhere except ${n} class. See it',
+		other: 'Everywhere except ${n} classes. See them',
+	);
+	@override late final _Traductions$admin$reglages$rubriques$en rubriques = _Traductions$admin$reglages$rubriques$en._(_root);
+	@override Map<String, String> get groupes => {
+		'ouvrir': 'Opening a class',
+		'composer': 'Who goes with whom',
+		'demandes': 'Family requests',
+		'durees': 'Lesson length',
+		'salle': 'In the room',
+		'pause': 'Break during the lesson',
+		'priere': 'Prayer',
+		'parents': 'Parent visits',
+		'retard': 'The teacher is not there',
+		'presence': 'Attendance and warnings',
+		'annoncees': 'Planned absence',
+		'reports': 'Postponed lesson',
+		'compte': 'What is paid',
+		'versement': 'Pay day',
+		'limites': 'One-to-one lessons',
+		'contrat': 'The contract',
+		'payer': 'Paying',
+		'individuel': 'One-to-one lessons',
+		'pauses': 'A month off',
+		'familles': 'To families',
+		'courriels': 'Emails',
+		'resume': 'Morning summary',
+		'point': 'After the lesson',
+		'suivi': 'The student',
+		'calendrier': 'Calendar',
+		'candidats': 'Applications',
+		'entretiens': 'Interviews',
+		'comptes': 'New accounts',
+		'appareils': 'Devices',
+		'donnees': 'Data we keep',
+		'moteur': 'Placement suggestions',
+		'protections': 'Protection from automated use',
+	};
+	@override late final _Traductions$admin$reglages$liens$en liens = _Traductions$admin$reglages$liens$en._(_root);
+	@override late final _Traductions$admin$reglages$unites$en unites = _Traductions$admin$reglages$unites$en._(_root);
+	@override Map<String, String> get titres => {
+		'groupe_minimum_lancement': 'Students needed to open a class',
+		'groupe_capacite_enfant': 'Places in a children\'s class',
+		'groupe_capacite_adulte': 'Places in an adult class',
+		'groupe_capacite_debutant': 'Places in a beginners\' class',
+		'groupe_seances_par_semaine': 'Lessons a week in a new class',
+		'enseignant_classes_max': 'Most classes per teacher',
+		'classes_mixite_enfants': 'Boys and girls together up to age 13',
+		'placement_photo_enfant_obligatoire': 'Photo required before placing a child',
+		'vitrine_cartes_max': 'Most classes shown to a family',
+		'vitrine_source_cellules': 'Also offer times with no open class',
+		'demandes_creneaux_alerte_heures': 'Reminder about an unanswered request',
+		'formation_delai_jours': 'Wait before an alert: class still forming',
+		'formation_point_jours': 'Updates to a family that is waiting',
+		'seance_duree_minutes_enfant': 'Length of a children\'s lesson',
+		'seance_duree_minutes_adulte': 'Length of an adult lesson',
+		'salle_ouverture_enseignant_minutes': 'How early the teacher can go in',
+		'grace_after_end_minutes': 'Room stays open after the planned end',
+		'salle_sorties_delai_secondes': 'Leaving the app during a lesson',
+		'salle_sorties_journal_actif': 'Record when people leave during a lesson',
+		'salle_phrase_classe_max_par_seance': 'Messages to the class, per lesson',
+		'salle_phrase_classe_max_caracteres': 'Length of a message to the class',
+		'camera_auto_allow_min_age': 'Camera without asking the parent, from age',
+		'child_ui_mode_max_age': 'Guided interface up to age',
+		'seance_pause_minutes_enfant': 'Break in a children\'s lesson',
+		'seance_pause_minutes_adulte': 'Break in an adult lesson',
+		'seance_pause_rappel_minutes': 'Break declined: offer again after',
+		'seance_pause_reste_minimum_minutes': 'Lesson time left to offer a break',
+		'priere_pause_minutes': 'Prayer break',
+		'priere_ramadan_en_cours': 'It is Ramadan',
+		'priere_pause_ramadan_maghrib_minutes': 'Maghrib break during Ramadan',
+		'priere_methode_selon_pays': 'Prayer times follow the country',
+		'priere_methode_defaut': 'The academy\'s calculation method',
+		'priere_ecole_asr_defaut': 'Asr time',
+		'observation_ouverture_parents': 'Parents can watch a lesson',
+		'observation_max_visits_per_session': 'Visits per parent, per lesson',
+		'observation_max_seconds_per_visit': 'Length of one visit',
+		'observation_max_total_seconds': 'Total visiting time, per lesson',
+		'remplacement_avertissement_minutes': 'Teacher missing: warned after',
+		'remplacement_perte_acces_minutes': 'Teacher missing: loses the lesson after',
+		'remplacement_debut_remplacant_minutes': 'Replacement in the room by',
+		'remplacement_seance_non_tenue_minutes': 'No teacher at all: lesson postponed after',
+		'remplacement_alerte_direction_minutes': 'The management is alerted after',
+		'remplacement_seance_tardive_minutes': 'Lesson added at the last minute',
+		'presence_seuil_retard_secondes': 'Late from',
+		'presence_seuil_present_pourcentage': 'Present from',
+		'assiduite_avertissements_avant_perte': 'Warnings before losing a class',
+		'assiduite_fenetre_jours': 'A warning counts for',
+		'absence_periode_preavis_jours': 'Planned absence: notice needed',
+		'absence_periode_duree_max_jours': 'Planned absence: longest allowed',
+		'absence_periode_anticipation_max_jours': 'Planned absence: how far ahead',
+		'absence_periode_ouverture_heures': 'Start looking for a replacement',
+		'seances_reportees_delai_heures': 'Postponed lesson: set the new date within',
+		'seances_reportees_preavis_heures': 'Postponed lesson: notice for the family',
+		'session_paid_minimum_minutes': 'Children\'s lesson paid in full from',
+		'paie_duree_due_adulte_minutes': 'Adult lesson paid in full from',
+		'paie_cours_entier_minimum_minutes': 'Shorter lesson: paid in full from',
+		'paie_presence_eleve_minutes': 'A student counts as present from',
+		'paie_classe_vide_minutes': 'No students: the teacher waits at least',
+		'paie_fenetre_versement_jourDebut': 'Pay day: first day',
+		'paie_fenetre_versement_jourFin': 'Pay day: last day',
+		'paie_contestation_jours': 'Time to dispute pay for a lesson',
+		'paie_seance_montant_max_mineur': 'Highest amount set by hand for a lesson',
+		'max_students_per_teacher': 'Most one-to-one students',
+		'break_minutes_between_sessions': 'Free time between one-to-one lessons',
+		'contrat_signature_jours': 'Contract: time to sign',
+		'contrat_preavis_fin_jours': 'Contract: notice to end it',
+		'contrat_preavis_taux_jours': 'Contract: notice before a pay change',
+		'contrat_non_sollicitation_mois': 'Contract: no approaching our families for',
+		'contrat_reponse_jours': 'Contract: reply to a request within',
+		'paiement_premier_avant_cours': 'First month paid before the first lesson',
+		'paiement_delai_jours': 'Days to pay before lessons close',
+		'paiement_mois_max': 'Months a family can pay at once',
+		'contrat_preavis_prix_jours': 'Notice to families before a price change',
+		'individuel_prix_mensuel_mineur': 'One-to-one lessons for a child, per month',
+		'individuel_prix_mensuel_adulte_mineur': 'One-to-one lessons for an adult, per month',
+		'individuel_seances_par_semaine': 'One-to-one lessons a week',
+		'individuel_duree_minutes': 'Length of a one-to-one lesson',
+		'session_duration_minutes': 'Former private lessons: length',
+		'pause_demande_famille_ouverte': 'Families can ask for a month off',
+		'pause_preavis_jours': 'Month off: notice needed',
+		'pause_delai_reponse_jours': 'Month off: answer within',
+		'pause_max_mois_fenetre': 'Most months off',
+		'pause_fenetre_mois': 'Months off are counted over',
+		'pause_exception_mois_max': 'Longest pause the management can grant',
+		'cahier_avis_famille': 'Tell families when a lesson is over',
+		'notifications_seuil_diffusion': 'Announcements without email above',
+		'courriels_non_essentiels_par_jour': 'Most information emails a day',
+		'courriels_non_essentiels_par_heure': 'Most information emails an hour',
+		'courriels_resume_direction_heure': 'Morning summary: time sent',
+		'courriels_resume_direction_lignes': 'Morning summary: lines per topic',
+		'demandes_creneaux_resume_heure': 'Class request summary: time',
+		'point_seance_modifiable_heures': 'Correct end-of-lesson notes within',
+		'point_seance_a_suivi_par_semaine': '"Followed" counts as "Acquired"',
+		'point_seance_tient_lieu_de_cahier': 'End-of-lesson notes are enough',
+		'cahier_echeance_heures': 'End-of-lesson notes due within',
+		'programme_age_voit_date_limite': 'Students see their target dates from',
+		'feedback_cadence_seances': 'Ask students if they understood, every',
+		'feedback_seuil_tendance': 'Answers before a result is shown',
+		'calendrier_ramadan_jours_max': 'Ramadan: most days closed',
+		'calendrier_aid_adha_jours_max': 'Eid al-Adha: most days closed',
+		'candidatures_inscription_publique_ouverte': 'Teacher applications are open',
+		'recrutement_invitations_candidats_jour': 'Most candidate invitations a day',
+		'cand_entretien_a_planifier_jours': 'Reminder: interview to plan after',
+		'entretiens_regle_fondateurs_active': 'A founder must be at the interview',
+		'entretiens_fondateurs_minimum': 'Founders present, at least',
+		'lieu_reports_max': 'Putting off the city question',
+		'max_devices_per_student': 'Most devices per student',
+		'pairing_code_ttl_minutes': 'Student sign-in code valid for',
+		'kyc_retention_days': 'Identity documents kept for',
+		'conservation_effacement_actif': 'Automatic deletion every night',
+		'recording_retention_days': 'Recordings kept for',
+		'compte_suppression_delai_jours': 'Deleting an account: time to reconsider',
+		'compte_anonymisation_delai_jours': 'Removed account: personal data erased after',
+		'join_window_minutes': 'Room made ready before the lesson',
+		'seances_cloture_auto_marge_minutes': 'Close a forgotten lesson after',
+		'allow_multi_participant_sessions': 'Several students in the same room',
+		'max_participants_per_session': 'Most people in a room',
+		'salle_second_appareil_attente_max_s': 'Switching device during a lesson: wait',
+		'salle_visio_minutes_forfait': 'Video minutes in our plan',
+		'matching_horizon_weeks': 'Lessons created ahead',
+		'remplacement_fenetre_priorite_secondes': 'Replacement: time to choose between teachers',
+		'remplacement_entree_attendue_minutes': 'Replacement expected in the room within',
+		'priere_debut_marge_minutes': 'Prayer: no break right at the start',
+		'priere_fin_marge_minutes': 'Prayer: no break near the end',
+		'priere_marge_avant_cours_minutes': 'Prayer due just before the lesson',
+		'priere_delai_fermeture_minutes': 'That break starts after',
+		'priere_horizon_jours': 'Prayer times worked out ahead',
+		'moteur_classes_seuil_conseille': 'Class "recommended" from',
+		'moteur_enseignants_seuil_conseille': 'Teacher "recommended" from',
+		'moteur_enseignants_candidats': 'Also suggest accepted candidates',
+		'moteur_classes_langue_secours_famille': 'Suggest a class in the second language',
+		'moteur_horaire_tolerance_minutes': 'Two times are "close" up to',
+		'moteur_classes_ecart_tranches_bloquant': 'Age gap that rules out a class',
+		'candidatures_inscriptions_par_heure': 'Applications accepted per hour',
+		'securite_avis_par_heure_par_lien': 'Reviews per hour from one link',
+		'securite_desinscription_par_heure': 'Email unsubscribes per hour',
+		'documents_emissions_par_heure': 'Cards and certificates issued per hour',
+		'documents_verifications_par_heure': 'Document checks per hour',
+		'documents_verifications_par_heure_par_visiteur': 'Document checks per hour, per visitor',
+	};
+	@override Map<String, String> get effets => {
+		'groupe_minimum_lancement': 'A class does not open with fewer students. As soon as requests for the same time reach this number, the management is told.',
+		'groupe_capacite_enfant': 'New children\'s classes get this many places. Classes already open keep their own number.',
+		'groupe_capacite_adulte': 'New adult classes get this many places. Classes already open keep their own number.',
+		'groupe_capacite_debutant': 'New beginners\' classes get this many places. Classes already open keep their own number.',
+		'groupe_seances_par_semaine': 'The number of days offered when a class or a time is created. It also appears in contracts.',
+		'enseignant_classes_max': 'Past this number, a teacher cannot be given another class. Lowering it takes no class away.',
+		'classes_mixite_enfants': 'Yes: a child aged 6 to 13 can join a class of boys and girls. No: each children\'s class is for one or the other.',
+		'placement_photo_enfant_obligatoire': 'Yes: a child without a photo cannot join a class, and only the parent can add one. No: no photo is asked for.',
+		'vitrine_cartes_max': 'When a family picks a time, it sees at most this many options.',
+		'vitrine_source_cellules': 'Yes: families also see times when a teacher is free, even if no class exists yet. No: only open classes.',
+		'demandes_creneaux_alerte_heures': 'A family request that has waited this long is flagged to the management.',
+		'formation_delai_jours': 'If a student\'s class has not formed after this many days, the management is alerted.',
+		'formation_point_jours': 'How often a family waiting for a class reads where its request stands.',
+		'seance_duree_minutes_enfant': 'How long a lesson lasts in new children\'s classes. Teacher pay uses it to count a full lesson.',
+		'seance_duree_minutes_adulte': 'How long a lesson lasts in new adult classes. Teacher pay uses it to count a full lesson.',
+		'salle_ouverture_enseignant_minutes': 'How long before the start the teacher can enter the room.',
+		'grace_after_end_minutes': 'A lesson can run over by this long. Then the room closes for everyone.',
+		'salle_sorties_delai_secondes': 'After this long outside the app, the person is marked as out of the room. For the teacher, a replacement gets ready.',
+		'salle_sorties_journal_actif': 'Yes: the time of each exit is kept, for people who agreed to it. No: nothing is kept.',
+		'salle_phrase_classe_max_par_seance': 'The teacher can write at most this many messages to the whole class during a lesson.',
+		'salle_phrase_classe_max_caracteres': 'A longer message is not sent.',
+		'camera_auto_allow_min_age': 'Below this age, a new student\'s camera waits for a parent\'s agreement.',
+		'child_ui_mode_max_age': 'A new student of this age or younger gets the guided interface. It can then be changed on their page.',
+		'seance_pause_minutes_enfant': 'The break offered to the teacher halfway through. 0: no break.',
+		'seance_pause_minutes_adulte': 'The break offered to the teacher halfway through. 0: no break.',
+		'seance_pause_rappel_minutes': 'If the teacher declines the break, it is offered again after this long.',
+		'seance_pause_reste_minimum_minutes': 'The break is no longer offered if less than this would be left after it.',
+		'priere_pause_minutes': 'How long the break lasts when a prayer falls during a lesson.',
+		'priere_ramadan_en_cours': 'Yes: the Maghrib break takes its Ramadan length in every lesson. Set it back to No when the month ends.',
+		'priere_pause_ramadan_maghrib_minutes': 'The time given to break the fast and pray.',
+		'priere_methode_selon_pays': 'Yes: times follow the usual method of the person\'s country. No: the academy\'s method for everyone.',
+		'priere_methode_defaut': 'The method used when the country\'s own is not known.',
+		'priere_ecole_asr_defaut': 'The school followed to work out Asr time.',
+		'observation_ouverture_parents': 'Yes: a parent can watch part of their child\'s lesson. No: no visits, in any class.',
+		'observation_max_visits_per_session': 'How many times a parent can come and watch the same lesson.',
+		'observation_max_seconds_per_visit': 'After this long, the parent\'s visit ends by itself.',
+		'observation_max_total_seconds': 'The total time a parent can spend watching one lesson.',
+		'remplacement_avertissement_minutes': 'A teacher who has not come in is warned, and free teachers can offer to step in.',
+		'remplacement_perte_acces_minutes': 'If a replacement is ready, they take the lesson and the expected teacher is not paid for it. Families are told.',
+		'remplacement_debut_remplacant_minutes': 'The target: the replacement has come in and the lesson has resumed.',
+		'remplacement_seance_non_tenue_minutes': 'If nobody has come in to teach, the lesson is postponed and a new date is set.',
+		'remplacement_alerte_direction_minutes': 'If nobody is teaching by this point of the lesson, the management gets an alert.',
+		'remplacement_seance_tardive_minutes': 'A lesson created less than this long before it starts never marks the teacher as absent.',
+		'presence_seuil_retard_secondes': 'Anyone who comes in after this long is marked late.',
+		'presence_seuil_present_pourcentage': 'The share of the lesson someone must attend to be marked present.',
+		'assiduite_avertissements_avant_perte': 'After this many absences without notice, a teacher can lose the class; the management decides.',
+		'assiduite_fenetre_jours': 'An older warning no longer counts.',
+		'absence_periode_preavis_jours': 'A teacher announces an absence at least this many days ahead.',
+		'absence_periode_duree_max_jours': 'A longer absence cannot be announced in the app without the management.',
+		'absence_periode_anticipation_max_jours': 'An absence cannot be announced further ahead than this.',
+		'absence_periode_ouverture_heures': 'When an absence is announced, the lesson is offered to other teachers this long before it starts.',
+		'seances_reportees_delai_heures': 'After that, if nobody has chosen, the app sets the new date itself.',
+		'seances_reportees_preavis_heures': 'A new date is never sooner than this, so the family has time to plan.',
+		'session_paid_minimum_minutes': 'A teacher present for at least this long is paid for the whole lesson. Applies to lessons counted from now on.',
+		'paie_duree_due_adulte_minutes': 'A teacher present for at least this long is paid for the whole lesson. Applies to lessons counted from now on.',
+		'paie_cours_entier_minimum_minutes': 'A lesson taught to the end but shorter than usual is paid in full if it lasted at least this long.',
+		'paie_presence_eleve_minutes': 'Below this, the student counts as absent in teacher pay: half if the month is paid, otherwise nothing.',
+		'paie_classe_vide_minutes': 'When no student comes, the lesson counts if the teacher stayed in the room this long.',
+		'paie_fenetre_versement_jourDebut': 'The day of the following month when payments start. Teachers see this date.',
+		'paie_fenetre_versement_jourFin': 'The month\'s pay is sent by this day.',
+		'paie_contestation_jours': 'A teacher can dispute it up to this many days after the month ends.',
+		'paie_seance_montant_max_mineur': 'Guards against a typing mistake when the management sets the pay for a lesson.',
+		'max_students_per_teacher': 'How many students one teacher can teach one to one.',
+		'break_minutes_between_sessions': 'The rest a teacher gets between two one-to-one lessons.',
+		'contrat_signature_jours': 'How many days people have to sign a new version of the contract.',
+		'contrat_preavis_fin_jours': 'The notice written in the contract for ending it.',
+		'contrat_preavis_taux_jours': 'The notice owed to teachers before their share changes.',
+		'contrat_non_sollicitation_mois': 'After leaving, a teacher does not offer lessons to the academy\'s families for this long.',
+		'contrat_reponse_jours': 'The time the academy gives itself, in the contract, to answer a written request.',
+		'paiement_premier_avant_cours': 'Yes: a placed student pays before joining lessons. Switching to Yes sends the payment request to the families concerned straight away.',
+		'paiement_delai_jours': 'The family has this many days to pay. After that the student cannot join lessons until payment is made.',
+		'paiement_mois_max': '1: one month at a time. More lets families pay ahead, with the discount from 3 months.',
+		'contrat_preavis_prix_jours': 'The notice promised to families in their agreement.',
+		'individuel_prix_mensuel_mineur': 'Before tax. Offered for each new one-to-one course; existing ones keep their price.',
+		'individuel_prix_mensuel_adulte_mineur': 'Before tax. Offered for each new one-to-one course; existing ones keep their price.',
+		'individuel_seances_par_semaine': 'How many lessons the price of a new one-to-one course covers.',
+		'individuel_duree_minutes': 'Offered for each new one-to-one course, 45 minutes at most.',
+		'session_duration_minutes': 'Only for former private lessons, outside classes.',
+		'pause_demande_famille_ouverte': 'Yes: they ask in the app and the management answers. No: they write to the management.',
+		'pause_preavis_jours': 'The request comes at least this many days before the month starts.',
+		'pause_delai_reponse_jours': 'How long the management takes to answer the family.',
+		'pause_max_mois_fenetre': 'How many months off a student may take over the period below.',
+		'pause_fenetre_mois': 'The period over which months off add up.',
+		'pause_exception_mois_max': 'The longest pause the management can grant in one go.',
+		'cahier_avis_famille': 'Yes: families get a notice once the teacher has finished the end-of-lesson notes. No: they read them whenever they like.',
+		'notifications_seuil_diffusion': 'An announcement to more people than this arrives in the app, not by email.',
+		'courriels_non_essentiels_par_jour': 'The rest wait until the next day. Important emails (codes, payments) always go out.',
+		'courriels_non_essentiels_par_heure': 'Keeps a large mailing from holding up important emails.',
+		'courriels_resume_direction_heure': 'The time, in Paris, of the email that sums up what is waiting for the management.',
+		'courriels_resume_direction_lignes': 'How many names are listed for each topic; the rest are counted.',
+		'demandes_creneaux_resume_heure': 'The time, in Paris, of the morning notice about family requests.',
+		'point_seance_modifiable_heures': 'The teacher can still correct them during this time. After that they are final.',
+		'point_seance_a_suivi_par_semaine': 'How many times a week a student only marked as having followed still moves forward.',
+		'point_seance_tient_lieu_de_cahier': 'Yes: the teacher has nothing else to fill in after the lesson. No: the full record is asked for too.',
+		'cahier_echeance_heures': 'After this long, the teacher is told they are overdue.',
+		'programme_age_voit_date_limite': 'Younger students do not; only their parents and teacher see them.',
+		'feedback_cadence_seances': 'One short question, without names, at the end of a lesson.',
+		'feedback_seuil_tendance': 'Below this the teacher sees nothing, so nobody can be recognised.',
+		'calendrier_ramadan_jours_max': 'The longest closure the calendar accepts for Ramadan.',
+		'calendrier_aid_adha_jours_max': 'The longest closure the calendar accepts for Eid al-Adha.',
+		'candidatures_inscription_publique_ouverte': 'Yes: anyone can apply from the website. No: the form is closed.',
+		'recrutement_invitations_candidats_jour': 'The rest go out the next day.',
+		'cand_entretien_a_planifier_jours': 'An application that has been ready this long is brought to the management\'s attention.',
+		'entretiens_regle_fondateurs_active': 'Yes: an interview cannot be planned without the number of founders below. No: anyone can lead it.',
+		'entretiens_fondateurs_minimum': 'How many founders are needed at each interview.',
+		'lieu_reports_max': 'How many times someone can put off telling us their city.',
+		'max_devices_per_student': 'A student cannot be signed in on more devices than this.',
+		'pairing_code_ttl_minutes': 'After this long the student\'s code stops working and a new one is needed.',
+		'kyc_retention_days': 'Counted from the check. 90 days at most, as the Privacy page promises.',
+		'conservation_effacement_actif': 'Yes: whatever has passed its time is deleted for good. No: nothing is deleted.',
+		'recording_retention_days': 'How long a recording stays available, if there is one.',
+		'compte_suppression_delai_jours': 'Someone who asks to delete their account can change their mind during this time.',
+		'compte_anonymisation_delai_jours': 'Once an account is removed, its personal data is erased after this long.',
+		'join_window_minutes': 'How long before the start the room is ready. Teacher entry is set under Lessons and room.',
+		'seances_cloture_auto_marge_minutes': 'A lesson nobody ended closes by itself this long after its end.',
+		'allow_multi_participant_sessions': 'Keep this on Yes: with No, classes stop working.',
+		'max_participants_per_session': 'Students and teacher together. Must be at least one more than the largest class.',
+		'salle_second_appareil_attente_max_s': 'How long the first device has to hand over to the second.',
+		'salle_visio_minutes_forfait': 'Used to warn the management before the month\'s video plan runs out.',
+		'matching_horizon_weeks': 'How many weeks of lessons are already on the timetable.',
+		'remplacement_fenetre_priorite_secondes': 'When several teachers accept together, we wait this long to pick the best match.',
+		'remplacement_entree_attendue_minutes': 'If they have not come in by then, the management can pick someone else.',
+		'priere_debut_marge_minutes': 'No prayer break during this time after the lesson starts.',
+		'priere_fin_marge_minutes': 'No prayer break if the lesson ends within this time.',
+		'priere_marge_avant_cours_minutes': 'If a prayer falls within this time before the lesson, the break is still planned.',
+		'priere_delai_fermeture_minutes': 'When that break comes, counted from the start of the lesson.',
+		'priere_horizon_jours': 'How many days of prayer breaks are already planned.',
+		'moteur_classes_seuil_conseille': 'The score a class needs to be recommended for a student.',
+		'moteur_enseignants_seuil_conseille': 'The score a teacher needs to be recommended for a class.',
+		'moteur_enseignants_candidats': 'Yes: candidates whose files are moving forward are suggested along with teachers.',
+		'moteur_classes_langue_secours_famille': 'Yes: a class in the student\'s other language can be suggested, with a lower score.',
+		'moteur_horaire_tolerance_minutes': 'Two times less than this apart count as similar.',
+		'moteur_classes_ecart_tranches_bloquant': 'From this many age groups apart, a class is no longer suggested.',
+		'candidatures_inscriptions_par_heure': 'Guards against automated submissions. Past this, the form asks people to wait.',
+		'securite_avis_par_heure_par_lien': 'Guards against automated submissions.',
+		'securite_desinscription_par_heure': 'Guards against automated requests.',
+		'documents_emissions_par_heure': 'How many one person can issue in an hour.',
+		'documents_verifications_par_heure': 'Across all visitors to the verification page.',
+		'documents_verifications_par_heure_par_visiteur': 'The same limit, for one person.',
+	};
+}
+
 // Path: admin.liensPromotion
 class _Traductions$admin$liensPromotion$en extends Traductions$admin$liensPromotion$fr {
 	_Traductions$admin$liensPromotion$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -8717,85 +9045,7 @@ class _Traductions$admin$regles$en extends Traductions$admin$regles$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Rules';
-	@override String get intro => 'The default values for the whole platform. An exception for a specific profile is set from Operations > Individual rules, never here.';
-	@override String get erreur => 'The rules could not be read. Try again in a moment.';
-	@override String erreurEcriture({required Object message}) => 'The saving did not go through: ${message}';
-	@override String get valeurInvalide => 'Enter a valid number.';
-	@override String get envoyer => 'Save';
-	@override String get champValeur => 'Value';
-	@override String get dureeSeance => 'Session length';
-	@override String get dureeSeanceDetail => 'The length of a private lesson session, before any individual exception. A class has the length of its offer, or that of its audience (adults or children).';
-	@override String get pauseEntreSeances => 'Break between two sessions';
-	@override String get pauseEntreSeancesDetail => 'The minimum time left to a teacher between two consecutive sessions.';
-	@override String get depassementSeance => 'Overrun allowed after the planned end';
-	@override String get depassementSeanceDetail => 'After a session\'s planned end, the room stays open for this time and the timer counts the overrun. After that, no one can join it.';
-	@override String get elevesParEnseignant => 'Students per teacher';
-	@override String get elevesParEnseignantDetail => 'The maximum number of students a teacher can follow in parallel.';
-	@override String get horizonAffectation => 'Assignment horizon';
-	@override String get horizonAffectationDetail => 'The number of weeks ahead over which assignment looks for an available teacher.';
-	@override String get ageCameraAuto => 'Minimum age for automatic camera';
-	@override String get ageCameraAutoDetail => 'Below this age, turning on the camera stays subject to the guardian\'s agreement.';
-	@override String get ageInterfaceEnfant => 'Maximum age for the child interface';
-	@override String get ageInterfaceEnfantDetail => 'Below this age, a profile switches to the simplified interface when created.';
-	@override String get appareilsParEleve => 'Devices per student';
-	@override String get appareilsParEleveDetail => 'The number of devices a student can have active at the same time.';
-	@override String get seancesSimultanees => 'Simultaneous sessions per profile';
-	@override String get seancesSimultaneesDetail => 'The number of sessions the same profile can follow at the same time.';
 	@override String uniteMinutes({required Object n}) => '${n} min';
-	@override String uniteSemaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} wk',
-		other: '${n} wk',
-	);
-	@override String uniteNombre({required Object n}) => '${n}';
-	@override String get classesParEnseignant => 'Classes at most per teacher';
-	@override String get classesParEnseignantDetail => 'The number of classes a teacher can hold at the same time. A closed class and a one-off replacement do not count. A decrease removes no class already held. In their questionnaire, candidates choose from 1 up to this number.';
-	@override String get remplacementSection => 'When the teacher has not joined the room';
-	@override String get remplacementIntro => 'The minutes count from the session\'s start time. Each step comes after the previous one.';
-	@override String get remplacementAvertissement => 'Warning to the teacher';
-	@override String get remplacementAvertissementDetail => 'The teacher is warned that they are about to lose the session. Free teachers can offer to replace them.';
-	@override String get remplacementPerte => 'Loss of the session';
-	@override String get remplacementPerteDetail => 'The teacher is marked absent and can no longer join today\'s session. A teacher who offered replaces them, and families are notified.';
-	@override String get remplacementObjectif => 'Replacement in the room';
-	@override String get remplacementObjectifDetail => 'The goal: the replacement has joined the room.';
-	@override String remplacementBornesAvertissement({required Object min, required Object max}) => 'Between ${min} and ${max} after the start. To go beyond ${max}, first raise the loss of the session.';
-	@override String remplacementBornesPerte({required Object min, required Object max}) => 'Between ${min} and ${max} after the start. To go below ${min}, first lower the warning. To go beyond ${max}, first raise the goal.';
-	@override String remplacementBornesObjectif({required Object min}) => 'At least ${min} after the start. To go below ${min}, first lower the loss of the session.';
-	@override String get remplacementOrdreRefuse => 'The order of the delays is no longer respected: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values.';
-	@override late final _Traductions$admin$regles$classes$en classes = _Traductions$admin$regles$classes$en._(_root);
-	@override late final _Traductions$admin$regles$paiementFamilles$en paiementFamilles = _Traductions$admin$regles$paiementFamilles$en._(_root);
-	@override String get entretiensSection => 'Interviews';
-	@override String get entretiensIntro => 'Founders are ticked in Accounts, Management and Teachers views.';
-	@override String get regleFondateurs => 'Require founders';
-	@override String get regleFondateursDetail => 'When on, an interview cannot be scheduled, and a participant cannot be removed, with fewer founders than the minimum.';
-	@override String get fondateursMinimum => 'Minimum founders';
-	@override String get fondateursMinimumDetail => 'The number of founders required among an interview\'s participants.';
-	@override String get fondateursBornes => 'From 1 to 99.';
-	@override late final _Traductions$admin$regles$pause$en pause = _Traductions$admin$regles$pause$en._(_root);
-	@override late final _Traductions$admin$regles$paie$en paie = _Traductions$admin$regles$paie$en._(_root);
-}
-
-// Path: admin.fonctionnalites
-class _Traductions$admin$fonctionnalites$en extends Traductions$admin$fonctionnalites$fr {
-	_Traductions$admin$fonctionnalites$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Features';
-	@override String get intro => 'Features that change the behaviour of the whole platform.';
-	@override String get erreur => 'The features could not be read. Try again in a moment.';
-	@override String erreurEcriture({required Object message}) => 'The saving did not go through: ${message}';
-	@override String get valeurInvalide => 'Enter a valid number.';
-	@override String get envoyer => 'Save';
-	@override String get champValeur => 'Value';
-	@override String get multiParticipants => 'Multi-participant sessions';
-	@override String get multiParticipantsDetail => 'Allows several students in the same video session.';
-	@override String get photoEnfant => 'Photo required to place a child';
-	@override String get photoEnfantDetail => 'When on, a child without a photo cannot be placed in a class: only their guardian can upload it from their space. When off, the photo is no longer required to place a child.';
-	@override String get participantsMax => 'Maximum participants';
-	@override String get participantsMaxDetail => 'The number of participants allowed when multi-participant sessions are on.';
-	@override String uniteNombre({required Object n}) => '${n}';
 }
 
 // Path: admin.protectionEnfants
@@ -8834,20 +9084,6 @@ class _Traductions$admin$conservationDonnees$en extends Traductions$admin$conser
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Data retention';
-	@override String get intro => 'How long these items stay accessible before their automatic deletion.';
-	@override String get erreur => 'The retention periods could not be read. Try again in a moment.';
-	@override String erreurEcriture({required Object message}) => 'The saving did not go through: ${message}';
-	@override String get valeurInvalide => 'Enter a valid number.';
-	@override String get envoyer => 'Save';
-	@override String get champValeur => 'Value';
-	@override String get enregistrements => 'Session recordings';
-	@override String get enregistrementsDetail => 'The number of days a session recording stays accessible.';
-	@override String get documentsIdentite => 'ID documents';
-	@override String get documentsIdentiteDetail => 'How many days an ID document is kept once it has been checked. 90 at most: the privacy policy says so.';
-	@override String get effacement => 'Automatic erasure';
-	@override String get effacementActif => 'Every night, ID documents past this limit and files from deleted accounts are permanently erased. The decision, approved or rejected, stays on file.';
-	@override String get effacementEteint => 'Off: nothing is erased. Once on, ID documents past this limit and files from deleted accounts are permanently erased every night.';
 	@override String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} file is past its limit.',
 		other: '${n} files are past their limit.',
@@ -8855,12 +9091,6 @@ class _Traductions$admin$conservationDonnees$en extends Traductions$admin$conser
 	@override String effacementAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} document has been waiting for a decision longer than this: it is not erased.',
 		other: '${n} documents have been waiting for a decision longer than this: they are not erased.',
-	);
-	@override String get suppressionCompte => 'Account deletion';
-	@override String get suppressionCompteDetail => 'The number of days of reflection before the management can process an account deletion request.';
-	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} d',
-		other: '${n} d',
 	);
 }
 
@@ -15156,9 +15386,6 @@ class _Traductions$snt$regles$en extends Traductions$snt$regles$fr {
 
 	// Translations
 	@override String get nonTenue => 'Session not held';
-	@override String get nonTenueDetail => 'If no teacher has joined the room by this deadline, the session is postponed: the class is notified and the management sets the new date in the schedule.';
-	@override String bornesNonTenue({required Object min, required Object max}) => 'Between ${min} and ${max} after the start.';
-	@override String bornesObjectif({required Object min, required Object max}) => 'Between ${min} and ${max} after the start. To go beyond ${max}, first lengthen the session not held.';
 }
 
 // Path: snt.notifications
@@ -15244,23 +15471,6 @@ class _Traductions$a3bis$notifications$en extends Traductions$a3bis$notification
 		one: 'You are not in the room. Come in within the minute: after that, if a teacher has offered to replace you, you lose access to today\'s session.',
 		other: 'You are not in the room. Come in within ${minutes} minutes: after that, if a teacher has offered to replace you, you lose access to today\'s session.',
 	);
-}
-
-// Path: a3bis.regles
-class _Traductions$a3bis$regles$en extends Traductions$a3bis$regles$fr {
-	_Traductions$a3bis$regles$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get perteDetail => 'If a teacher has offered, they replace the teacher, who can no longer join today\'s session, and families are notified. If nobody has offered, the teacher can still come in: the session stays open to replacement until it ends.';
-	@override String get alerteDirection => 'Management alert';
-	@override String get alerteDirectionDetail => 'If neither the teacher nor a replacement is in the room, the management receives an alert in the app, once per session.';
-	@override String get avertissementDetail => 'The teacher is warned that they risk losing the session. Free teachers can offer to replace them.';
-	@override String get seanceTardive => 'Session created late';
-	@override String get seanceTardiveDetail => 'A session created less than this delay before its start is never taken from the teacher automatically. The management alert is still sent.';
-	@override String bornesAlerte({required Object min, required Object max}) => 'Between ${min} and ${max} after the start.';
-	@override String bornesTardive({required Object min, required Object max}) => 'Between ${min} and ${max} before the start.';
 }
 
 // Path: candidatsFlux.importFormulaires
@@ -16019,23 +16229,6 @@ class _Traductions$journalSorties$rapport$en extends Traductions$journalSorties$
 	@override String ligneEleve({required Object resume}) => 'Exits from the app: ${resume}';
 }
 
-// Path: journalSorties.reglages
-class _Traductions$journalSorties$reglages$en extends Traductions$journalSorties$reglages$fr {
-	_Traductions$journalSorties$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'Exits from the app during a session';
-	@override String get intro => 'The delay applies to all students. The exits log records nothing without the agreement of the guardian, or of the adult student.';
-	@override String get journal => 'Record exits from the app';
-	@override String get journalDetail => 'Turn on only after the director has validated the agreement texts. Once on, the guardian and the adult student see the agreement page in their Account.';
-	@override String get delai => 'Delay before leaving the room';
-	@override String get delaiDetail => 'The time a student is given outside the app before they leave the room.';
-	@override String get bornes => 'From 5 to 600 seconds.';
-	@override String unite({required Object n}) => '${n} s';
-}
-
 // Path: calendrier.sections
 class _Traductions$calendrier$sections$en extends Traductions$calendrier$sections$fr {
 	_Traductions$calendrier$sections$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -16755,7 +16948,6 @@ class _Traductions$ge$vitrine$en extends Traductions$ge$vitrine$fr {
 	// Translations
 	@override late final _Traductions$ge$vitrine$file$en file = _Traductions$ge$vitrine$file$en._(_root);
 	@override late final _Traductions$ge$vitrine$apercu$en apercu = _Traductions$ge$vitrine$apercu$en._(_root);
-	@override late final _Traductions$ge$vitrine$interrupteur$en interrupteur = _Traductions$ge$vitrine$interrupteur$en._(_root);
 	@override late final _Traductions$ge$vitrine$publier$en publier = _Traductions$ge$vitrine$publier$en._(_root);
 }
 
@@ -20160,23 +20352,6 @@ class _Traductions$salle$phraseClasse$pretes$en extends Traductions$salle$phrase
 	@override String get micro => 'Mute your microphone.';
 }
 
-// Path: salle.phraseClasse.reglages
-class _Traductions$salle$phraseClasse$reglages$en extends Traductions$salle$phraseClasse$reglages$fr {
-	_Traductions$salle$phraseClasse$reglages$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'Write to the class';
-	@override String get intro => 'During a session, the teacher can write a message to the whole class.';
-	@override String get longueur => 'Message length';
-	@override String get longueurDetail => 'The most characters a message can have.';
-	@override String get longueurBornes => 'From 20 to 1000.';
-	@override String get nombre => 'Messages per session';
-	@override String get nombreDetail => 'How many messages a teacher can send during one session.';
-	@override String get nombreBornes => 'From 1 to 200.';
-}
-
 // Path: salle.scenePause.tu
 class _Traductions$salle$scenePause$tu$en extends Traductions$salle$scenePause$tu$fr {
 	_Traductions$salle$scenePause$tu$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -22197,6 +22372,148 @@ class _Traductions$dossiers$accesKyc$refus$en extends Traductions$dossiers$acces
 	@override String get genreDifferent => 'This document is reserved for an administrator of the same gender as the applicant.';
 	@override String get adminSansGenre => 'Your gender is not recorded: no document can be opened. Ask the management to record it.';
 	@override String get profilNonAutorise => 'Your profile cannot view ID documents.';
+}
+
+// Path: admin.reglages.rubriques
+class _Traductions$admin$reglages$rubriques$en extends Traductions$admin$reglages$rubriques$fr {
+	_Traductions$admin$reglages$rubriques$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Traductions$admin$reglages$rubriques$classes$en classes = _Traductions$admin$reglages$rubriques$classes$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$cours$en cours = _Traductions$admin$reglages$rubriques$cours$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$absences$en absences = _Traductions$admin$reglages$rubriques$absences$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$enseignants$en enseignants = _Traductions$admin$reglages$rubriques$enseignants$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$familles$en familles = _Traductions$admin$reglages$rubriques$familles$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$messages$en messages = _Traductions$admin$reglages$rubriques$messages$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$programme$en programme = _Traductions$admin$reglages$rubriques$programme$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$inscriptions$en inscriptions = _Traductions$admin$reglages$rubriques$inscriptions$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$securite$en securite = _Traductions$admin$reglages$rubriques$securite$en._(_root);
+	@override late final _Traductions$admin$reglages$rubriques$avance$en avance = _Traductions$admin$reglages$rubriques$avance$en._(_root);
+}
+
+// Path: admin.reglages.liens
+class _Traductions$admin$reglages$liens$en extends Traductions$admin$reglages$liens$fr {
+	_Traductions$admin$reglages$liens$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get priere => 'Teachers\' prayer locations';
+	@override String get paie => 'Minimum paid for a replacement';
+	@override String get contrats => 'Contract texts and signatures';
+	@override String get prix => 'Prices and discounts';
+	@override String get whatsapp => 'WhatsApp message templates';
+	@override String get calendrier => 'Calendar and closures';
+	@override String get tirage => 'Lesson observations';
+	@override String get enfants => 'Child protection lead';
+	@override String get kyc => 'Who checks identity documents';
+}
+
+// Path: admin.reglages.unites
+class _Traductions$admin$reglages$unites$en extends Traductions$admin$reglages$unites$fr {
+	_Traductions$admin$reglages$unites$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} minute',
+		other: '${n} minutes',
+	);
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} hour',
+		other: '${n} hours',
+	);
+	@override String secondes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} second',
+		other: '${n} seconds',
+	);
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day',
+		other: '${n} days',
+	);
+	@override String semaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} week',
+		other: '${n} weeks',
+	);
+	@override String mois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} month',
+		other: '${n} months',
+	);
+	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} year old',
+		other: '${n} years old',
+	);
+	@override String eleves({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student',
+		other: '${n} students',
+	);
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} person',
+		other: '${n} people',
+	);
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} class',
+		other: '${n} classes',
+	);
+	@override String cours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} lesson',
+		other: '${n} lessons',
+	);
+	@override String parSemaine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} a week',
+		other: '${n} a week',
+	);
+	@override String fois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'once',
+		other: '${n} times',
+	);
+	@override String visites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} visit',
+		other: '${n} visits',
+	);
+	@override String messages({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} message',
+		other: '${n} messages',
+	);
+	@override String caracteres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} character',
+		other: '${n} characters',
+	);
+	@override String avertissements({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} warning',
+		other: '${n} warnings',
+	);
+	@override String courriels({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} email',
+		other: '${n} emails',
+	);
+	@override String lignes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} line',
+		other: '${n} lines',
+	);
+	@override String reponses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} answer',
+		other: '${n} answers',
+	);
+	@override String appareils({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} device',
+		other: '${n} devices',
+	);
+	@override String tranches({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} age group',
+		other: '${n} age groups',
+	);
+	@override String inscriptions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} application',
+		other: '${n} applications',
+	);
+	@override String nombre({required Object n}) => '${n}';
+	@override String pourcent({required Object n}) => '${n}%';
+	@override String heureDuJour({required Object n}) => '${n}:00';
+	@override String jourDuMois({required Object n}) => 'day ${n}';
 }
 
 // Path: admin.liensPromotion.periode
@@ -24261,131 +24578,6 @@ class _Traductions$admin$regroupements$liste$en extends Traductions$admin$regrou
 	@override String resume({required Object debut, required Object fin, required Object total}) => 'Grouped requests ${debut} to ${fin} of ${total}';
 }
 
-// Path: admin.regles.classes
-class _Traductions$admin$regles$classes$en extends Traductions$admin$regles$classes$fr {
-	_Traductions$admin$regles$classes$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'Classes';
-	@override String get intro => 'The number of students needed to open a class, and the most students a class can hold. The minimum never exceeds a maximum.';
-	@override String get minimum => 'Minimum students to open a class';
-	@override String get minimumDetail => 'A class is not created with fewer students. When requests for the same time slot reach this number, the administration is notified.';
-	@override String get maxEnfants => 'Students at most per children\'s class';
-	@override String get maxEnfantsDetail => 'A children\'s class takes no more students than this number.';
-	@override String get maxAdultes => 'Students at most per adults\' class';
-	@override String get maxAdultesDetail => 'An adults\' class takes no more students than this number.';
-	@override String get maxDebutants => 'Students at most per beginners\' class';
-	@override String get maxDebutantsDetail => 'A beginners\' class takes no more students than this number.';
-	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} student',
-		other: '${n} students',
-	);
-	@override String bornesMinimum({required Object max}) => 'From 1 to ${max}, the smallest of the maximums. To go higher, first raise the maximums.';
-	@override String bornesMaximum({required Object min, required Object max}) => 'From ${min}, the minimum to open a class, to ${max}. To go lower, first lower the minimum.';
-	@override String get refus => 'The minimum to open a class cannot exceed the maximum of a class: another setting changed in the meantime. Close this window, then reopen the row to see the up-to-date values.';
-	@override String refusValeur({required Object max}) => 'The number of students must be a whole number from 1 to ${max}. Choose another value.';
-}
-
-// Path: admin.regles.paiementFamilles
-class _Traductions$admin$regles$paiementFamilles$en extends Traductions$admin$regles$paiementFamilles$fr {
-	_Traductions$admin$regles$paiementFamilles$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get individuel => 'Price of private lessons';
-	@override String get individuelDetail => 'Per month, before tax. Suggested for each new set of private lessons; an existing price is changed on the class page.';
-	@override String get individuelEnfant => 'Private lessons price, child';
-	@override String get individuelAdulte => 'Private lessons price, adult';
-	@override String get individuelAdulteDetail => 'Per month, before tax. Suggested for each adult starting private lessons.';
-	@override String get individuelSeances => 'Private lessons: sessions';
-	@override String get individuelSeancesDetail => 'How many sessions per week are suggested for new private lessons.';
-	@override String get individuelDuree => 'Length of an individual session';
-	@override String get individuelDureeDetail => 'Suggested for new private lessons, 45 minutes at most.';
-	@override String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} per week',
-		other: '${n} per week',
-	);
-	@override String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} minute',
-		other: '${n} minutes',
-	);
-	@override String bornesIndividuel({required Object min, required Object max}) => 'From ${min} to ${max} per month.';
-	@override String refusIndividuel({required Object min, required Object max}) => 'This price was not accepted: it ranges from ${min} to ${max} per month. Nothing has changed.';
-	@override String get section => 'Family payments';
-	@override String get intro => 'What a family can pay at once, for each profile.';
-	@override String get moisMax => 'Months payable at once';
-	@override String get moisMaxDetail => '1: each family pays one month at a time. Above 1, it can pay several months ahead, what is due included; the pay-ahead discount applies from 3 months.';
-	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} month',
-		other: '${n} months',
-	);
-	@override String bornes({required Object min, required Object max}) => 'From ${min} to ${max} months. What is due counts in this number and is always paid in full.';
-	@override String refus({required Object min, required Object max}) => 'This number was not accepted: it runs from ${min} to ${max} months. Nothing changed: choose another number.';
-}
-
-// Path: admin.regles.pause
-class _Traductions$admin$regles$pause$en extends Traductions$admin$regles$pause$fr {
-	_Traductions$admin$regles$pause$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'Break during the session';
-	@override String get intro => 'By default, each session of a class has a break, just after the middle. The timer bar offers it to the teacher, who accepts or declines. The teacher can also set their class\'s break.';
-	@override String get adultes => 'Adults\' classes break';
-	@override String get adultesDetail => 'The default break length of an adults\' class. 0: no break. Rounded to 5 minutes, from 5 to 30.';
-	@override String get enfants => 'Children\'s classes break';
-	@override String get enfantsDetail => 'The default break length of a children\'s class. 0: no break. Rounded to 5 minutes, from 5 to 30.';
-	@override String get rappel => 'Reminder after a refusal';
-	@override String get rappelDetail => 'If the teacher declines the break, it is offered again after this delay: the break is a right.';
-	@override String get reste => 'Class remaining after the break';
-	@override String get resteDetail => 'The break is no longer offered if less than this amount of class would remain after it.';
-	@override String get bornesDuree => 'From 0 to 30 minutes.';
-	@override String get bornesRappel => 'From 1 to 60 minutes.';
-	@override String get bornesReste => 'From 0 to 60 minutes.';
-}
-
-// Path: admin.regles.paie
-class _Traductions$admin$regles$paie$en extends Traductions$admin$regles$paie$fr {
-	_Traductions$admin$regles$paie$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get section => 'Teachers\' pay';
-	@override String get intro => 'A month\'s pay is paid between these two days of the following month. Teachers see these dates on "My earnings".';
-	@override String get debut => 'First payment day';
-	@override String get debutDetail => 'The day of the following month when pay payments begin.';
-	@override String get fin => 'Last payment day';
-	@override String get finDetail => 'At the latest on this day, the month\'s pay is paid.';
-	@override String jour({required Object n}) => 'the ${n}';
-	@override String get premier => 'the 1st';
-	@override String bornesDebut({required Object max}) => 'Between the 1st and the ${max}, the last payment day.';
-	@override String bornesFin({required Object min}) => 'Between the ${min}, the first payment day, and the 28th.';
-	@override String get plafond => 'Ceiling for an amount set for one session';
-	@override String get plafondDetail => 'When a session\'s pay awaits your decision, the amount you set cannot exceed this ceiling. It guards against a typing mistake.';
-	@override String bornesPlafond({required Object min, required Object max}) => 'Between ${min} and ${max}.';
-	@override String refusPlafond({required Object min, required Object max}) => 'This ceiling was not accepted: it runs from ${min} to ${max}. Nothing changed: choose another amount.';
-	@override String get introDurees => 'What a teacher needs to be paid for a session. Pay reads these values when it counts the session and writes them on the session: a change applies to sessions counted afterwards, never to sessions already counted.';
-	@override String get dureeEnfants => 'Full session, children\'s classes';
-	@override String get dureeAdultes => 'Full session, adults\' classes';
-	@override String get dureeDetail => 'A teacher present in the room for at least this time is paid for the whole session. When a session is scheduled shorter than the standard length, three quarters of it is enough. Below that, they are paid according to their minutes of presence. When there is a replacement, the session is shared between the teachers according to their minutes.';
-	@override String get presenceEleve => 'Minimum attendance of a student';
-	@override String get presenceEleveDetail => 'A student counts as present from this time in the room. Below that, they count as absent: half if their month is paid, otherwise not at all.';
-	@override String get classeVide => 'Teacher\'s presence when no student comes';
-	@override String get classeVideDetail => 'When no student comes, the session is counted if the expected teacher came in on time and stayed in the room for at least this time.';
-	@override String bornesMinutes({required Object min, required Object max}) => 'Between ${min} and ${max} minutes.';
-	@override String refusMinutes({required Object min, required Object max}) => 'This value was not accepted: it runs from ${min} to ${max} minutes. Nothing changed: choose another value.';
-	@override String get refus => 'These days were not accepted: they run from the 1st to the 28th, and the first day comes before the last. Nothing changed: choose other days.';
-	@override String get contestation => 'Time to dispute the pay for a session';
-	@override String get contestationDetail => 'A teacher can dispute the pay for a session up to this number of days after the end of that session\'s month. The management then reviews the measured times and decides.';
-	@override String bornesJours({required Object min, required Object max}) => 'Between ${min} and ${max} days.';
-	@override String refusJours({required Object min, required Object max}) => 'This time was not accepted: it runs from ${min} to ${max} days. Nothing changed: choose another number.';
-}
-
 // Path: admin.programmes.contenu
 class _Traductions$admin$programmes$contenu$en extends Traductions$admin$programmes$contenu$fr {
 	_Traductions$admin$programmes$contenu$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -25507,7 +25699,6 @@ class _Traductions$admin$finance$reglagesPaie$en extends Traductions$admin$finan
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Traductions$admin$finance$reglagesPaie$point$en point = _Traductions$admin$finance$reglagesPaie$point$en._(_root);
 	@override String get titre => 'Minimum payout for replacements';
 	@override String get intro => 'A teacher\'s replacement sessions add up. They are paid once their total reaches this minimum; otherwise they wait for the following month, and are never lost.';
 	@override String get jamaisFixe => 'No minimum set: replacements are paid every month.';
@@ -33247,24 +33438,6 @@ class _Traductions$ge$vitrine$apercu$en extends Traductions$ge$vitrine$apercu$fr
 	@override String fuseau({required Object fuseau}) => 'Times shown: ${fuseau}';
 }
 
-// Path: ge.vitrine.interrupteur
-class _Traductions$ge$vitrine$interrupteur$en extends Traductions$ge$vitrine$interrupteur$fr {
-	_Traductions$ge$vitrine$interrupteur$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'Direct placement by the family';
-	@override String get detail => 'Switched on, the family would be placed in one click on a card, without the administration, and the first payment would start at once. Switched off, a family\'s choice is a request that the administration places in one click.';
-	@override String get nonBranche => 'Not connected to the server yet: the switch stays off. Today, choosing a card sends a request, which you place in one click in "Classes to open".';
-	@override String get eteint => 'Off';
-	@override String get allume => 'On';
-	@override String get avertissement => 'Switched on, the family is placed without your approval. Switch it on only after ten real placements without error.';
-	@override String get motif => 'Setting changed from Configuration';
-	@override String get erreur => 'The setting was not confirmed. Reload the page to see the real state.';
-	@override String get lecture => 'The state of this setting could not be read. Nothing is changed.';
-}
-
 // Path: ge.vitrine.publier
 class _Traductions$ge$vitrine$publier$en extends Traductions$ge$vitrine$publier$fr {
 	_Traductions$ge$vitrine$publier$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -36224,6 +36397,116 @@ class _Traductions$recrutement$talents$disponibilite$pas_maintenant$en extends T
 	@override String get description => 'You just want the academy to know your talents.';
 }
 
+// Path: admin.reglages.rubriques.classes
+class _Traductions$admin$reglages$rubriques$classes$en extends Traductions$admin$reglages$rubriques$classes$fr {
+	_Traductions$admin$reglages$rubriques$classes$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Classes and placement';
+	@override String get contenu => 'Class size, ages, family requests';
+}
+
+// Path: admin.reglages.rubriques.cours
+class _Traductions$admin$reglages$rubriques$cours$en extends Traductions$admin$reglages$rubriques$cours$fr {
+	_Traductions$admin$reglages$rubriques$cours$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Lessons and room';
+	@override String get contenu => 'Length, entry, breaks, prayer, parent visits';
+}
+
+// Path: admin.reglages.rubriques.absences
+class _Traductions$admin$reglages$rubriques$absences$en extends Traductions$admin$reglages$rubriques$absences$fr {
+	_Traductions$admin$reglages$rubriques$absences$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Absences and replacements';
+	@override String get contenu => 'Missing teacher, postponed lesson, warnings';
+}
+
+// Path: admin.reglages.rubriques.enseignants
+class _Traductions$admin$reglages$rubriques$enseignants$en extends Traductions$admin$reglages$rubriques$enseignants$fr {
+	_Traductions$admin$reglages$rubriques$enseignants$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Teachers and pay';
+	@override String get contenu => 'Paid lessons, pay day, contract';
+}
+
+// Path: admin.reglages.rubriques.familles
+class _Traductions$admin$reglages$rubriques$familles$en extends Traductions$admin$reglages$rubriques$familles$fr {
+	_Traductions$admin$reglages$rubriques$familles$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Family payments';
+	@override String get contenu => 'Time to pay, paying ahead, one-to-one, months off';
+}
+
+// Path: admin.reglages.rubriques.messages
+class _Traductions$admin$reglages$rubriques$messages$en extends Traductions$admin$reglages$rubriques$messages$fr {
+	_Traductions$admin$reglages$rubriques$messages$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Messages and notifications';
+	@override String get contenu => 'Emails, morning summary, WhatsApp templates';
+}
+
+// Path: admin.reglages.rubriques.programme
+class _Traductions$admin$reglages$rubriques$programme$en extends Traductions$admin$reglages$rubriques$programme$fr {
+	_Traductions$admin$reglages$rubriques$programme$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Programme and progress';
+	@override String get contenu => 'End-of-lesson notes, dates, calendar';
+}
+
+// Path: admin.reglages.rubriques.inscriptions
+class _Traductions$admin$reglages$rubriques$inscriptions$en extends Traductions$admin$reglages$rubriques$inscriptions$fr {
+	_Traductions$admin$reglages$rubriques$inscriptions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Sign-ups and applications';
+	@override String get contenu => 'Candidates, interviews, invitations';
+}
+
+// Path: admin.reglages.rubriques.securite
+class _Traductions$admin$reglages$rubriques$securite$en extends Traductions$admin$reglages$rubriques$securite$fr {
+	_Traductions$admin$reglages$rubriques$securite$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Security and data';
+	@override String get contenu => 'Devices, identity documents, deleted accounts';
+}
+
+// Path: admin.reglages.rubriques.avance
+class _Traductions$admin$reglages$rubriques$avance$en extends Traductions$admin$reglages$rubriques$avance$fr {
+	_Traductions$admin$reglages$rubriques$avance$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Advanced';
+	@override String get contenu => 'Change these only with the person who looks after the app';
+}
+
 // Path: admin.candidatures.entretiensPremier.colonnes
 class _Traductions$admin$candidatures$entretiensPremier$colonnes$en extends Traductions$admin$candidatures$entretiensPremier$colonnes$fr {
 	_Traductions$admin$candidatures$entretiensPremier$colonnes$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -37268,35 +37551,6 @@ class _Traductions$admin$finance$seancesPaie$manque$en extends Traductions$admin
 	@override String get erreurEnvoi => 'This is not confirmed: the request may not have reached Rewayah. Try again: the same step is never written twice.';
 	@override String get deja => 'This amount was already put back: your tap wrote nothing more.';
 	@override String get notification => 'An amount was missing to refund a family: it is to be put back. See it in Finance, Teachers\' pay.';
-}
-
-// Path: admin.finance.reglagesPaie.point
-class _Traductions$admin$finance$reglagesPaie$point$en extends Traductions$admin$finance$reglagesPaie$point$fr {
-	_Traductions$admin$finance$reglagesPaie$point$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get titre => 'End-of-session check-in';
-	@override String resume({required Object heures, required Object n}) => 'Can be corrected ${heures} h after sending · "Followed" counts at most ${n} times a week';
-	@override String get changer => 'Change the check-in settings';
-	@override String get intro => 'These settings apply to all classes, for check-ins sent from now on.';
-	@override String get heures => 'Time to correct a sent check-in';
-	@override String get heuresDetail => 'During this time, the teacher can correct the check-in. Between 1 and 168 hours.';
-	@override String heuresValeur({required Object n}) => '${n} h';
-	@override String get heuresMoins => 'One hour less';
-	@override String get heuresPlus => 'One hour more';
-	@override String get aSuivi => '"Followed" counted as "Acquired"';
-	@override String get aSuiviDetail => 'At most this many times a week and per stage. 0: never.';
-	@override String aSuiviValeur({required Object n}) => '${n} a week';
-	@override String get aSuiviMoins => 'One time less';
-	@override String get aSuiviPlus => 'One time more';
-	@override String get confirmer => 'Apply the settings';
-	@override String get attente => 'Sending the settings…';
-	@override String get erreurValeur => 'Rewayah refused these settings: a value is out of range. Check the time (1 to 168 h) and "Followed" (0 to 7).';
-	@override String get erreurDroit => 'Only the management changes these settings. Sign in again with the management account.';
-	@override String get erreurEnvoi => 'The settings are not confirmed: the request may not have reached Rewayah. Try again.';
-	@override String get erreurLecture => 'The end-of-session check-in settings could not be read: the request may not have reached Rewayah. Try again in a moment.';
 }
 
 // Path: admin.finance.paieWise.lien

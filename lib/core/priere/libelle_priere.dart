@@ -35,3 +35,14 @@ String libelleEcoleAsr(Madhab ecole) => switch (ecole) {
   Madhab.shafi => t.priere.ecoles.shafi,
   Madhab.hanafi => t.priere.ecoles.hanafi,
 };
+
+/// Les methodes, du code du serveur au nom affiche.
+Map<String, String> libellesMethodes() => <String, String>{
+  for (final MethodeCalcul m in MethodeCalcul.values)
+    m.valeurSql: libelleMethode(m),
+};
+
+/// Les ecoles pour l'Asr, du code du serveur au nom affiche.
+Map<String, String> libellesEcolesAsr() => <String, String>{
+  for (final Madhab m in Madhab.values) m.valeurSql: libelleEcoleAsr(m),
+};

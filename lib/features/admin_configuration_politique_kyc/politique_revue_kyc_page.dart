@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/reglages/reglage.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_politique_revue_kyc.dart';
 import '../../core/capacites/port_revue_dossiers.dart';
 import '../../core/dossier/service_validation.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/reseau/service_reseau.dart';
+import '../../core/router/retour_bureau.dart';
+import '../../core/router/routes.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
-import '../../core/widgets/sous_navigation_domaine.dart';
 import '../admin_dossiers/etat_file_dossiers.dart';
 
 /// Configuration > Politique de genre pour la revue KYC.
@@ -115,9 +116,9 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
       }
       return PageShell(
         titre: t.admin.politiqueRevueKyc.titre,
-        entete: SousNavigationDomaine(
-          onglets: ongletsConfiguration(politiqueRevueKyc: true),
-          indexActif: 3,
+        onRetour: () => retourBureau(
+          context,
+          repli: Routes.reglagesRubrique(RubriqueReglages.securite.name),
         ),
         // Une seule colonne bornee, calee au debut : jamais un mobile etire sur
         // bureau.

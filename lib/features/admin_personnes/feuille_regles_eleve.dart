@@ -28,6 +28,21 @@ import '../../core/widgets/bento_tile.dart';
 import '../../core/widgets/choice_card_group.dart';
 import '../../core/widgets/selecteur_motif.dart';
 
+/// Ouvre les regles de [prenom] : en poser une, ou en retirer une.
+void ouvrirReglesPersonne(
+  BuildContext context, {
+  required String profilId,
+  required String prenom,
+}) => unawaited(
+  AppBottomSheet.ouvrir<void>(
+    context,
+    titre: t.cy.regles.titre(dePrenom: deDevant(prenom)),
+    libelleFermer: t.cy.regles.fermer,
+    constructeur: (BuildContext _) =>
+        FeuilleRegles(profilId: profilId, prenom: prenom),
+  ),
+);
+
 /// La feuille de regles d'un profil.
 ///
 /// Chaque regle montre **cote a cote** la valeur de la plateforme et celle qui

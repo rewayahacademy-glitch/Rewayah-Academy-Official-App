@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/reglages/reglage.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
@@ -624,12 +625,25 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           ?.a(CapaciteDirection.reglagesMixiteEnfants) ??
       false;
 
+  /// Le super administrateur regle sur la page des reglages ; une personne qui
+  /// n'a que ce droit garde la feuille de ses deux bascules.
+  void _ouvrirReglages() {
+    final bool tout =
+        ref.read(capacitesDirectionProvider).value?.superAdministrateur ??
+        false;
+    if (!tout) return ouvrirReglagesClasses(context);
+    unawaited(
+      GoRouter.of(context)
+          .push<void>(Routes.reglagesRubrique(RubriqueReglages.classes.name)),
+    );
+  }
+
   Widget _boutonReglages() => BoutonIcone(
     key: ClassesPage.cleReglages,
     icone: AppIcons.reglages,
     forme: FormeBoutonIcone.carre,
     libelle: t.ge.classes.reglages.action,
-    onPress: () => ouvrirReglagesClasses(context),
+    onPress: _ouvrirReglages,
   );
 
   /// Au telephone seulement : la page garde sa colonne et son bouton flottant.
@@ -668,7 +682,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
             key: ClassesPage.cleReglages,
             libelle: t.ge.classes.reglages.action,
             alignerEnDebut: true,
-            onPress: () => ouvrirReglagesClasses(context),
+            onPress: _ouvrirReglages,
           )
         : null;
     return Column(

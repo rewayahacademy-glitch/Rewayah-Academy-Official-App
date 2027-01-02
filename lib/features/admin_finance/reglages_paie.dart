@@ -14,11 +14,6 @@
 // erreur (phrase et « Reessayer »), indisponible. Hors ligne : la lecture
 // echoue et dit « Reessayer » ; la feuille dit l'echec sans rien perdre de la
 // saisie.
-//
-// Second reglage : le point de fin de seance (`point_seance.*`, migration
-// 20261211297100) : delai de correction, « A suivi » compte comme « Acquis » au
-// plus N fois par semaine, le point tient lieu de cahier. Deux nombres au pas a
-// pas, un interrupteur, la meme attente et la meme coche de reussite.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,10 +35,7 @@ import '../../core/widgets/skeleton.dart';
 import '../comptable/paiements/paiements_donnees.dart'
     show obligationPayableProvider, obligationsPayablesProvider;
 import 'paiements/paiements_page.dart' show mineurDepuisSaisie;
-import 'reglages_point_seance_feuille.dart';
 
-export 'reglages_point_seance_feuille.dart'
-    show FeuillePointSeance, ouvrirReglagesPointSeance;
 // Les seances dont la paie attend la direction, posees avant ces reglages en
 // tete de la paie des enseignants.
 export 'seances_paie_a_decider.dart' show BlocSeancesPaieADecider;
@@ -73,11 +65,6 @@ class BlocReglagesPaie extends StatelessWidget {
   /// La cle du lien qui ouvre la feuille du minimum.
   static const Key cleChanger = ValueKey<String>('reglages-paie-changer');
 
-  /// La cle du lien qui ouvre la feuille du point de fin de seance.
-  static const Key cleChangerPoint = ValueKey<String>(
-    'reglages-paie-changer-point',
-  );
-
   @override
   Widget build(BuildContext context) => Semantics(
     key: cle,
@@ -85,7 +72,7 @@ class BlocReglagesPaie extends StatelessWidget {
     child: const Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: <Widget>[_LigneMinimum(), _LignePointSeance()],
+      children: <Widget>[_LigneMinimum()],
     ),
   );
 }
@@ -395,86 +382,6 @@ class _FeuilleMinimumRemplacementEtat
           onPress: _fixer,
         ),
       ],
-    );
-  }
-}
-
-/// Les reglages du point de fin de seance que la direction change elle-meme :
-/// delai de correction, « A suivi » par semaine, le point tient lieu de cahier.
-class _LignePointSeance extends ConsumerWidget {
-  const _LignePointSeance();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<ReglagesPointSeance> valeur = ref.watch(
-      reglagesPointSeanceProvider,
-    );
-    if (valeur.hasError && valeur.error is CapaciteIndisponible) {
-      return const SizedBox.shrink();
-    }
-    final AppPalette palette = AppPalette.of(context);
-    final TextTheme textes = Theme.of(context).textTheme;
-    final p = t.admin.finance.reglagesPaie.point;
-    final Widget enTete = Semantics(
-      header: true,
-      child: Text(
-        p.titre,
-        style: palette.inkStrong.applyTo(
-          textes.titleSmall ?? const TextStyle(),
-        ),
-      ),
-    );
-    final TextStyle corps = palette.inkStrong.applyTo(
-      textes.bodyMedium ?? const TextStyle(),
-    );
-    final List<Widget> enfants;
-    if (valeur.hasValue) {
-      final ReglagesPointSeance r = valeur.requireValue;
-      enfants = <Widget>[
-        enTete,
-        Text(
-          p.resume(heures: r.modifiableHeures, n: r.aSuiviParSemaine),
-          style: corps,
-        ),
-        LienFleche(
-          key: BlocReglagesPaie.cleChangerPoint,
-          libelle: p.changer,
-          legende: true,
-          onPress: () async {
-            final bool fait = await ouvrirReglagesPointSeance(context, r);
-            if (fait) ref.invalidate(reglagesPointSeanceProvider);
-          },
-        ),
-      ];
-    } else if (valeur.hasError) {
-      enfants = <Widget>[
-        enTete,
-        Text(
-          p.erreurLecture,
-          style: palette.inkAlert.applyTo(
-            textes.bodyMedium ?? const TextStyle(),
-          ),
-        ),
-        LienFleche(
-          libelle: t.commun.reessayer,
-          legende: true,
-          onPress: () => ref.invalidate(reglagesPointSeanceProvider),
-        ),
-      ];
-    } else {
-      return const Padding(
-        padding: EdgeInsets.only(top: AppSpacing.sm),
-        child: Skeleton.texte(lignes: 1),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: Wrap(
-        spacing: AppSpacing.lg,
-        runSpacing: AppSpacing.xs,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: enfants,
-      ),
     );
   }
 }

@@ -37,16 +37,10 @@ import '../../features/admin_classes/projection_classes.dart'
     deferred as d_classes_projection;
 import '../../features/admin_comptes/comptes_page.dart'
     deferred as d_comptes_page;
-import '../../features/admin_configuration_conservation_donnees/conservation_donnees_page.dart'
-    deferred as d_conservation_donnees_page;
-import '../../features/admin_configuration_fonctionnalites/fonctionnalites_page.dart'
-    deferred as d_fonctionnalites_page;
 import '../../features/admin_configuration_politique_kyc/politique_revue_kyc_page.dart'
     deferred as d_politique_revue_kyc_page;
 import '../../features/admin_configuration_protection_enfants/protection_enfants_page.dart'
     deferred as d_protection_enfants_page;
-import '../../features/admin_configuration_regles/regles_page.dart'
-    deferred as d_regles_page;
 import '../../features/admin_courriels/courriels_page.dart'
     deferred as d_courriels_page;
 import '../../features/admin_demandes_creneaux/demandes_creneaux_page.dart'
@@ -118,6 +112,12 @@ import '../../features/admin_personnes/fiche_eleve_direction_page.dart'
     deferred as d_fiche_eleve_direction_page;
 import '../../features/admin_planning/planning_page.dart'
     deferred as d_planning_page;
+import '../../features/admin_reglages/modeles_whatsapp_page.dart'
+    deferred as d_modeles_whatsapp_page;
+import '../../features/admin_reglages/reglages_page.dart'
+    deferred as d_reglages_page;
+import '../../features/admin_reglages/rubrique_reglages_page.dart'
+    deferred as d_rubrique_reglages_page;
 import '../../features/admin_reprises/reprises_page.dart'
     deferred as d_reprises_page;
 import '../../features/admin_suppressions/suppressions_page.dart'
@@ -335,6 +335,7 @@ import '../../features/ville/ville_page.dart';
 import '../accessibilite/mode_accessibilite.dart';
 import '../admin/admin_domaine.dart';
 import '../admin/port_classes_admin.dart' as classes_admin show ClasseListee;
+import '../admin/reglages/reglage.dart';
 import '../admin/sous_liens_coquille.dart';
 import '../admission/port_admissions_direction.dart'
     show DemandeAdmissionAOuvrir, PopulationAdmission;
@@ -556,7 +557,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_chiffres_page', d_chiffres_page.loadLibrary),
   ('d_communaute_page', d_communaute_page.loadLibrary),
   ('d_comptes_page', d_comptes_page.loadLibrary),
-  ('d_conservation_donnees_page', d_conservation_donnees_page.loadLibrary),
   ('d_contractuels_page', d_contractuels_page.loadLibrary),
   ('d_courriels_page', d_courriels_page.loadLibrary),
   ('d_demandes_creneaux_page', d_demandes_creneaux_page.loadLibrary),
@@ -572,7 +572,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_fiche_page', d_fiche_page.loadLibrary),
   ('d_fil_profil_paiement_page', d_fil_profil_paiement_page.loadLibrary),
   ('d_finance_page', d_finance_page.loadLibrary),
-  ('d_fonctionnalites_page', d_fonctionnalites_page.loadLibrary),
   ('d_groupes_page', d_groupes_page.loadLibrary),
   ('d_import_inscriptions_page', d_import_inscriptions_page.loadLibrary),
   ('d_import_page', d_import_page.loadLibrary),
@@ -592,6 +591,9 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_classes_page', d_classes_page.loadLibrary),
   ('d_classes_projection', d_classes_projection.loadLibrary),
   ('d_planning_page', d_planning_page.loadLibrary),
+  ('d_modeles_whatsapp_page', d_modeles_whatsapp_page.loadLibrary),
+  ('d_reglages_page', d_reglages_page.loadLibrary),
+  ('d_rubrique_reglages_page', d_rubrique_reglages_page.loadLibrary),
   ('d_politique_revue_kyc_page', d_politique_revue_kyc_page.loadLibrary),
   ('d_profil_paiement_page', d_profil_paiement_page.loadLibrary),
   ('d_programmes_page', d_programmes_page.loadLibrary),
@@ -602,7 +604,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_qualite_page', d_qualite_page.loadLibrary),
   ('d_rapports_page', d_rapports_page.loadLibrary),
   ('d_rapprochement_page', d_rapprochement_page.loadLibrary),
-  ('d_regles_page', d_regles_page.loadLibrary),
   ('d_lieux_priere_page', d_lieux_priere_page.loadLibrary),
   ('d_priere_enseignant_page', d_priere_enseignant_page.loadLibrary),
   ('d_reprises_page', d_reprises_page.loadLibrary),
@@ -3524,27 +3525,81 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ],
       ),
-      // Domaine Configuration : la racine redirige vers Regles, sa fonction
-      // primaire -- meme mecanique que Pedagogie plus haut. Academie, Classe
-      // en ligne, Notifications et Localisation n'ont pas de route : aucune
-      // fonction reelle derriere elles, voir `ongletsConfiguration()`.
+      // Les reglages : un accueil court, une page par rubrique, et les derniers
+      // changements. Les anciennes pages (Regles, Fonctionnalites, Conservation
+      // des donnees) y menent.
       GoRouteSure(
         path: Routes.adminConfiguration,
-        redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminConfigurationRegles,
-      ),
-      GoRouteSure(
-        path: Routes.adminConfigurationRegles,
         builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
           domaine: AdminDomaine.configuration,
           child: PageDifferee(
-            cle: 'd_regles_page',
-            charger: d_regles_page.loadLibrary,
-            construire: () => d_regles_page.ReglesPage(),
+            cle: 'd_reglages_page',
+            charger: d_reglages_page.loadLibrary,
+            construire: () => d_reglages_page.ReglagesPage(),
           ),
         ),
       ),
-      // Les lieux de priere des enseignants, un onglet de la Configuration (la
+      GoRouteSure(
+        path: Routes.adminConfigurationRubriqueMotif,
+        builder: (BuildContext contexte, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.configuration,
+          child: PageDifferee(
+            cle: 'd_rubrique_reglages_page',
+            charger: d_rubrique_reglages_page.loadLibrary,
+            construire: () => d_rubrique_reglages_page.RubriqueReglagesPage(
+              rubrique:
+                  RubriqueReglages.values
+                      .asNameMap()[etat.pathParameters['rubrique']] ??
+                  RubriqueReglages.classes,
+              onRetour: () =>
+                  retourBureau(contexte, repli: Routes.adminConfiguration),
+            ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: Routes.adminConfigurationChangements,
+        builder: (BuildContext contexte, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.configuration,
+          child: PageDifferee(
+            cle: 'd_reglages_page',
+            charger: d_reglages_page.loadLibrary,
+            construire: () => d_reglages_page.ChangementsReglagesPage(
+              onRetour: () =>
+                  retourBureau(contexte, repli: Routes.adminConfiguration),
+            ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: Routes.adminConfigurationWhatsapp,
+        builder: (BuildContext contexte, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.configuration,
+          child: PageDifferee(
+            cle: 'd_modeles_whatsapp_page',
+            charger: d_modeles_whatsapp_page.loadLibrary,
+            construire: () => d_modeles_whatsapp_page.ModelesWhatsappPage(
+              onRetour: () => retourBureau(
+                contexte,
+                repli: Routes.reglagesRubrique(RubriqueReglages.messages.name),
+              ),
+            ),
+          ),
+        ),
+      ),
+      for (final (String ancienne, RubriqueReglages? rubrique)
+          in const <(String, RubriqueReglages?)>[
+            ('regles', null),
+            ('fonctionnalites', RubriqueReglages.classes),
+            ('conservation-donnees', RubriqueReglages.securite),
+          ])
+        GoRouteSure(
+          path: '${Routes.adminConfiguration}/$ancienne',
+          redirect: (BuildContext _, GoRouterState _) => rubrique == null
+              ? Routes.adminConfiguration
+              : Routes.reglagesRubrique(rubrique.name),
+        ),
+      // Les lieux de priere des enseignants, atteints depuis les reglages (la
       // direction pose le lieu, le serveur calcule).
       GoRouteSure(
         path: Routes.adminConfigurationPriere,
@@ -3554,29 +3609,6 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
             cle: 'd_lieux_priere_page',
             charger: d_lieux_priere_page.loadLibrary,
             construire: () => d_lieux_priere_page.LieuxPrierePage(),
-          ),
-        ),
-      ),
-      GoRouteSure(
-        path: Routes.adminConfigurationFonctionnalites,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.configuration,
-          child: PageDifferee(
-            cle: 'd_fonctionnalites_page',
-            charger: d_fonctionnalites_page.loadLibrary,
-            construire: () => d_fonctionnalites_page.FonctionnalitesPage(),
-          ),
-        ),
-      ),
-      GoRouteSure(
-        path: Routes.adminConfigurationConservationDonnees,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.configuration,
-          child: PageDifferee(
-            cle: 'd_conservation_donnees_page',
-            charger: d_conservation_donnees_page.loadLibrary,
-            construire: () =>
-                d_conservation_donnees_page.ConservationDonneesPage(),
           ),
         ),
       ),

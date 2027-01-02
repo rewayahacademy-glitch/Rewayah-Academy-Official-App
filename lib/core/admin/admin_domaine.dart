@@ -335,27 +335,15 @@ ongletsFinance() => <({String libelle, String chemin})>[
   (libelle: t.admin.finance.paieEnseignants, chemin: Routes.adminFinancePaie),
 ];
 
-/// Les fonctions livrees du domaine Configuration, dans l'ordre du contrat
-/// metier parmi les sept qu'il liste. **Seules celles construites y figurent**
-/// : Academie, Classe en ligne, Notifications et Localisation n'ont ni route ni
-/// ecran -- les y lister ferait echouer la navigation au clic, exactement ce
-/// que l'audit interdit pour un domaine sans fonction reelle. Cette liste
-/// grandit lot par lot, jamais d'un coup comme Pedagogie.
+/// Les pages des reglages montrees dans le panneau : l'accueil, puis celles qui
+/// ne sont pas de simples valeurs. Les rubriques s'ouvrent depuis l'accueil.
 ///
 /// [politiqueRevueKyc] ajoute l'onglet de la politique de genre ; il ne vaut
 /// vrai que pour la capacite Super Admin lue par le port.
 List<({String libelle, String chemin})> ongletsConfiguration({
   bool politiqueRevueKyc = false,
 }) => <({String libelle, String chemin})>[
-  (libelle: t.admin.regles.titre, chemin: Routes.adminConfigurationRegles),
-  (
-    libelle: t.admin.fonctionnalites.titre,
-    chemin: Routes.adminConfigurationFonctionnalites,
-  ),
-  (
-    libelle: t.admin.conservationDonnees.titre,
-    chemin: Routes.adminConfigurationConservationDonnees,
-  ),
+  (libelle: t.admin.reglages.titre, chemin: Routes.adminConfiguration),
   if (politiqueRevueKyc)
     (
       libelle: t.admin.politiqueRevueKyc.titre,

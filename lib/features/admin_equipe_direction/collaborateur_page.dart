@@ -21,6 +21,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/reglages/reglage.dart';
+import '../../core/domain/enums.dart';
 import '../../core/equipe/modeles_equipe.dart' show Attribution;
 import '../../core/equipe/port_equipe.dart'
     show attributionsDeProvider, missionsProvider, portEquipeProvider;
@@ -51,6 +53,8 @@ import '../admin_equipe/feuilles_equipe.dart'
     show FeuilleAMotif, FeuilleMissionPersonne, GesteAMotif;
 import '../admin_equipe/libelles_equipe.dart'
     show libelleCoteEquipe, phraseDuree, phrasePerimetre;
+import '../admin_personnes/feuille_regles_eleve.dart' show ouvrirReglesPersonne;
+import '../admin_reglages/section_reglages.dart';
 import '../carte_membre/ligne_carte_membre.dart';
 import 'equipe_direction_page.dart' show EquipeDirectionPage;
 import 'feuilles_equipe_direction.dart';
@@ -461,6 +465,19 @@ class _EtatCollaborateur extends ConsumerState<CollaborateurPage> {
           EmptyState(message: r.historique.aucune, icone: AppIcons.dossiers)
         else
           _historique(c.historique),
+        if (c.ligne.role == AppRole.teacher.valeurSql) ...<Widget>[
+          Ecart.vXl,
+          SectionReglagesPersonne(
+            profilId: widget.profilId,
+            agit: PorteeReglage.enseignant,
+            onExceptions: () => ouvrirReglesPersonne(
+              context,
+              profilId: widget.profilId,
+              prenom: c.ligne.nom,
+            ),
+          ),
+          Ecart.vMd,
+        ],
         LienCarteMembre(
           personneId: widget.profilId,
           onPress: () => context.push(

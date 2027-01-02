@@ -9,6 +9,7 @@ import '../../core/admin/creation_classe_refusee.dart';
 import '../../core/admin/enseignants_classe.dart';
 import '../../core/admin/personnes_proposables.dart';
 import '../../core/admin/port_classes_admin.dart';
+import '../../core/admin/reglages/reglage.dart';
 import '../../core/admin/service_comptes.dart';
 import '../../core/admin/service_groupes.dart';
 import '../../core/admin/service_plan_classe.dart';
@@ -61,6 +62,7 @@ import '../admin_admissions/ligne_whatsapp_direction.dart'
     show ecrireSurWhatsapp, entreeEcrireWhatsapp, whatsappDansLesListes;
 import '../admin_classes/ligne_vers_classe.dart' show classeListeDeLigne;
 import '../admin_fusion/feuilles_fusion.dart';
+import '../admin_reglages/section_reglages.dart';
 import '../cours_direct/carte_cours_direct.dart';
 import '../cours_direct/feuille_remplacer.dart';
 import '../creneaux/plages.dart' show jourCapitalise, nommerHeure;
@@ -1538,7 +1540,9 @@ class _FeuilleCreationEtat extends ConsumerState<_FeuilleCreation> {
               onPress: () {
                 final GoRouter routeur = GoRouter.of(context);
                 Navigator.of(context).pop();
-                routeur.go(Routes.adminConfigurationRegles);
+                routeur.go(
+                  Routes.reglagesRubrique(RubriqueReglages.classes.name),
+                );
               },
             ),
           ],
@@ -1687,6 +1691,16 @@ class _FeuilleDetail extends ConsumerWidget {
         // (inspecteur) et sur telephone (feuille).
         PaiementsClasse(classeId: groupe.id),
         InterrupteursClasse(classeId: groupe.id),
+        SectionReglagesClasse(
+          classeId: groupe.id,
+          type: groupe.type,
+          places: groupe.seuilMax,
+          onVisites: () => _ouvrirObservation(context, ref, groupe),
+          onChange: () => ref
+            ..invalidate(groupesProvider)
+            ..invalidate(pageClassesAdminProvider),
+        ),
+        Ecart.vMd,
         GroupePartageClasse(classeId: groupe.id, nomClasse: groupe.libelle),
         Ecart.vMd,
         // Les cahiers de la classe, en lecture seule.
