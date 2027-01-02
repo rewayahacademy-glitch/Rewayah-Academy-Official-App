@@ -73,6 +73,26 @@ Une seule fonction de phrases, `textes_cours.dart`, pour la carte, l'aperçu, la
 
 L'enfant ne lit jamais d'argent. Une visite chez une enseignante garde la règle en place (`regarder_permis`).
 
+## 5 bis. La liste des enseignants dit qui est en classe
+Directeur, 02/01/2027 : « devant chaque nom, je peux voir s'il est en classe actuellement ou pas, s'il devrait être en
+classe, et voir […] un effet visuel ». N'existe pas aujourd'hui (vérifié : aucune présence dans la liste).
+
+| Situation | Devant le nom | Mots |
+|---|---|---|
+| Dans la salle | point vert, halo qui respire | « En classe avec Aya et Bilal » |
+| Devrait y être | point rouge, fixe | « Attendu en classe depuis 4 min » |
+| Sorti pendant le cours | point rouge, fixe | « A quitté la salle à 18 h 12 » |
+| Cours dans l'heure | rien | « Cours dans 20 min » |
+| Autrement | rien | la ligne d'aujourd'hui, inchangée |
+
+- Même source : `cours_en_direct`, une lecture pour toute la liste, jamais une par enseignant. Même signal.
+- Un seul composant du point, dans `lib/core/`, repris par la page Classes, le dossier de l'enseignant et l'équipe.
+- Le remplaçant qui tient le cours est « En classe » ; le titulaire remplacé n'est pas « attendu ».
+- Un élève dont tout le monde a prévenu de l'absence : l'enseignant n'est pas « attendu ».
+- Le halo s'arrête si l'appareil demande moins d'animations ; l'état se lit toujours dans les mots, pas dans la couleur.
+- Toucher l'état ouvre l'aperçu du cours. Filtre « En classe (n) ».
+- On ne dit que « en classe ». « En ligne dans l'application » n'est pas mesuré : ne pas l'écrire.
+
 ## 6. Réglages
 Aperçu, « Réglages de la classe » : le composant du lot des réglages (`claude/reglages-ranges`), pas un autre.
 
