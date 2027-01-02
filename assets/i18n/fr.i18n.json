@@ -497,8 +497,7 @@
     "etagere": {
       "etape": "Étape {numero}",
       "coranCouverture": {
-        "titre": "القرآن الكريم",
-        "edition": "مصحف المدينة"
+        "titre": "القرآن الكريم"
       },
       "intro": "Touchez un document\u00a0: il s'ouvre et la classe le voit.",
       "reprise": "La classe s'était arrêtée page {page}.",
@@ -11819,34 +11818,19 @@
     "accueil": {
       "rejoindre": "Rejoindre",
       "coran": "Le Coran",
-      "coranDetail": "À lire quand tu veux",
       "coranEcouter": "Écouter\u00a0: Le Coran",
       "prochainCours": "Prochain cours",
       "coursEnDirect": "C'est l'heure de ton cours",
       "avec": "Avec {prenom}",
-      "dansMinutes": "Dans {minutes} min",
-      "dansHeures": "Dans {heures} h {minutes}",
-      "demainA": "Demain à {heure}",
-      "dansJours(param=jours)": {
-        "one": "Dans {jours} jour",
-        "other": "Dans {jours} jours"
-      },
-      "imminent": "C'est presque l'heure",
       "aucunCours": "Pas de cours aujourd'hui",
       "aucunCoursDetail": "Ton enseignant prépare le prochain.",
       "erreurCours": "Tes cours n'ont pas pu être lus. Réessaie dans un instant.",
       "erreurCoursHorsLigneTitre": "Tes cours ne sont pas disponibles",
-      "prochainAujourdhui": "Ton prochain cours est plus tard aujourd'hui.",
-      "prochainDemain": "Ton prochain cours est demain.",
       "annulee": "Ce cours n'aura pas lieu",
       "horsLigne": "Entrée en attente",
       "horsLigneDetail": "Tu pourras entrer dès que le réseau revient.",
       "pausePriere": "Pause de prière",
       "pausePriereDetail": "À {heure}",
-      "prochainDansJours(param=jours)": {
-        "one": "Ton prochain cours est dans {jours} jour.",
-        "other": "Ton prochain cours est dans {jours} jours."
-      },
       "entreeSePrepare": "Ton entrée se prépare. Réessaie dans un instant."
     },
     "coran": {
@@ -24311,9 +24295,15 @@
     "reviser": "Réviser",
     "derniereFois": "La dernière fois, {jour}",
     "aSuivi": "{prenom} a suivi",
+    "tuAsSuivi": "Tu as suivi ton cours",
+    "relisVu": "Relis ce que tu as vu",
     "revoirVu": "Relire ce qui a été vu",
     "voir": "Voir",
     "voirLecteur": "Voir la dernière séance",
+    "tesProchainsCours": "Tes prochains cours",
+    "separateur": ", ",
+    "tonLivre": "Ton livre",
+    "jeuAvec": "Avec Bilal et Khadija",
     "premierCours": "Votre premier cours",
     "premiereEtape": "Vous commencez par l'étape «\u00a0{etape}\u00a0».",
     "votreChemin": "Votre chemin",
@@ -25717,6 +25707,7 @@
     "pasDeCoursPlusieursElles": "Pas de cours : élèves absentes, prévenues.",
     "libre": "Vous n'avez pas besoin d'entrer en salle.",
     "enfantNeutre": "Pas de cours ce jour-là : ton absence était annoncée.",
+    "carte": "Absence annoncée ce jour-là.",
     "section": {
       "aucune": "Aucune absence annoncée.",
       "noter": "Noter une absence",
@@ -25730,7 +25721,7 @@
     "feuille": {
       "titre": "Noter une absence",
       "titreModifier": "Modifier l'absence",
-      "phrase": "{prenom} ne sera pas en cours ces jours-là. L'enseignant est prévenu si un cours a lieu dans les 24 heures.",
+      "phrase": "{prenom} ne sera pas en cours ces jours-là. La famille reçoit un avis\u00a0; l'enseignant aussi, si un cours a lieu dans les 24 heures.",
       "phraseSeance": "Choisissez l'élève qui a prévenu.",
       "du": "Premier jour",
       "au": "Dernier jour, compris",
@@ -25757,7 +25748,7 @@
       "phraseNom": "{prenom} avait prévenu : la séance se lira « Pas de cours : élève absent, prévenu ». L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
       "phrasePlusieurs": "Les élèves de cette séance avaient tous prévenu : {prenoms}. L'absence est retirée du compte de l'enseignant et la nouvelle date à fixer disparaît.",
       "manque": "Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.",
-      "reportAnnonce": "La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction."
+      "reportAnnonce": "La famille avait reçu l'avis de report\u00a0; elle lira que le cours n'avait pas lieu et qu'aucune nouvelle date n'est à attendre."
     },
     "action": "Noter l'absence d'un élève {deClasse}",
     "planning": {
@@ -25777,7 +25768,16 @@
       "present": "Un élève annoncé absent est de nouveau attendu.",
       "presentQuand": "{quand} : {eleve} est de nouveau attendu dans la classe {classe}.",
       "corrigee": "Votre séance est corrigée : l'élève avait prévenu, l'absence est retirée de votre compte.",
-      "corrigeeQuand": "{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer."
+      "corrigeeQuand": "{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer.",
+      "foyerNotee": "{quand}\u00a0: absence notée pour {eleve}.",
+      "foyerChangee": "{quand}\u00a0: nouvelles dates de l'absence pour {eleve}.",
+      "foyerAnnulee": "{quand}\u00a0: absence annulée pour {eleve}. Les cours ont lieu comme prévu.",
+      "soiNotee": "{quand}\u00a0: votre absence est notée.",
+      "soiChangee": "{quand}\u00a0: nouvelles dates de votre absence.",
+      "soiAnnulee": "{quand}\u00a0: votre absence est annulée. Vos cours ont lieu comme prévu.",
+      "familleSansDates": "Une absence annoncée a changé\u00a0: voyez vos cours dans l'application.",
+      "familleCorrigee": "Pas de cours\u00a0: l'absence était annoncée. Aucune nouvelle date n'est à attendre.",
+      "familleCorrigeeQuand": "{quand}\u00a0: pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre."
     },
     "viendra": "Si l'élève vient quand même, nous vous préviendrons."
   }

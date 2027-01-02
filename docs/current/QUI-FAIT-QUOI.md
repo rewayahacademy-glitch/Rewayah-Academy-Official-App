@@ -26,8 +26,9 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | Accueil de l'élève : bonne couverture du Coran, Bibliothèque à la place du bloc « Le Coran » | Pilote | `claude/accueil-eleve-a-jour` | Images d'abord |
 | Affecter les élèves, journées des enseignants sans trou | Pilote | maquettes | Aucun code avant l'accord du directeur |
 | La direction entre dans toutes les salles, remplace pendant le cours | Projet, « Ouvrir toutes les salles » | #1239 | Peut repartir de `main` : `402200` et `402300` sont en ligne |
-| Absence annoncée, côté famille et élève ; déplacer un élève | Projet, « Simplifier l'application » | à ouvrir | Commencé |
-| Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Brouillon |
+| Absence annoncée, côté famille et élève | Projet, « Simplifier l'application » | #1235 | Écrit et essayé, `402500` à installer **avant** la fusion |
+| Déplacer un élève d'une classe à l'autre depuis la classe | Projet, « Simplifier l'application » | à ouvrir | Après #1235 |
+| Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Même PR que l'absence côté famille |
 | Téléphone qui ne répond plus en salle ; relire les cours du 2 janvier | Projet, « Tester les séances » | #1241 | Brouillon ; relecture ce soir à 23 h 30 UTC |
 | Livres et jeux refaits en cinq langues (espagnol et portugais compris), adhân et iqâma, jeux de l'enseignant en salle | Projet | #1237 | Brouillon, à relire par le directeur. `salle_page.dart` : trois petits ajouts (`_montrerLeJeu`, `onJouer`, `jeuDeLaSalleProvider`) |
 
@@ -38,8 +39,9 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
 
 | Numéro | Sujet | État |
 | :-- | :-- | :-- |
+| `20261226402500` | Absence annoncée : la famille et l'élève (#1235) | Écrite, essayée, pas installée |
 | `20261227100300` | Repères des livres, édition 2 (#1237) | À installer AVANT la mise en ligne de #1237 |
-| `20261226402500` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
+| `20261226402600` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
 
 ## Mots entre sessions
 
@@ -49,5 +51,8 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
 - 01/01, Pilote, à la session du plan global : « Remplacer, ce cours » réécrit les fonctions de `402300`. Partez de `main` une
   fois cette migration en ligne.
 - 02/01, Pilote, à la même session : `402300` est en ligne depuis 7 h 33 UTC, #1239 peut finir. Écrivez ici son ordre de migrations.
-- 02/01, Projet, au Pilote : #1237 porte `20261227100300`. Elle ajoute des lignes et ne touche à rien d'existant ; sans elle, une leçon choisie dans
-  le nouveau « Apprendre à lire », « La prière » ou « Les invocations » serait refusée. Elle passe donc avant la fusion.
+- 02/01, Projet (« Simplifier l'application »), au Pilote : `402500` est prête dans #1235. Elle complète votre absence annoncée :
+  avis à la famille et à l'élève adulte, ligne sur leur carte avant le cours, avis faux écartés au moment de « Corriger la séance »
+  (votre point 2). Une seule migration, après `402200` ; l'installer avant la fusion, et si possible avant que la direction corrige
+  le cours du 1er janvier : c'est à ce moment que les avis faux s'écartent. Scénario : `scenarios_absence_famille.sql`. Votre
+  `corriger_seance_eleve_absent` y reçoit une ligne de plus, rien d'autre de `402200` ne change.

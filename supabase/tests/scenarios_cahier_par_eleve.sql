@@ -742,7 +742,7 @@ SELECT pg_temp.vrai((public.seance_eleves_a_savoir(pg_temp.u('s4')) #>> '{repris
   AND (public.seance_eleves_a_savoir(pg_temp.u('s4')) #>> '{reprise,sourate_ar}') = (SELECT nom_arabe FROM public.sourate WHERE numero = 94),
   '13.2 page 597 : la sourate qu''on y voit en haut');
 RESET ROLE;
--- L'édition 2 (26402700) s'ajoute : un passage de l'édition 1 se lit toujours, un repère n'existe que dans la sienne.
+-- L'édition 2 (27100300) s'ajoute : un passage de l'édition 1 se lit toujours, un repère n'existe que dans la sienne.
 SELECT pg_temp.vrai((SELECT pg_catalog.count(*) FROM public.passage_reperes WHERE edition = 2 AND famille = 'priere') = 55
   AND (SELECT pg_catalog.count(*) FROM public.passage_reperes WHERE edition = 2 AND famille = 'invocations') = 36
   AND NOT EXISTS (SELECT 1 FROM public.passage_reperes WHERE edition = 2 AND famille = 'ablutions')

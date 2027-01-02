@@ -60,6 +60,7 @@ class SuiviPedagogique {
     this.rythme = Rythme.inconnu,
     this.pageReprise,
     this.niveauNom,
+    this.cohorte,
     this.matierePrincipale,
     this.matiereSecondaire,
     this.entreeLe,
@@ -82,6 +83,7 @@ class SuiviPedagogique {
       rythme = Rythme.inconnu,
       pageReprise = null,
       niveauNom = null,
+      cohorte = null,
       matierePrincipale = null,
       matiereSecondaire = null,
       entreeLe = null,
@@ -123,6 +125,7 @@ class SuiviPedagogique {
           ? pageLue
           : null,
       niveauNom: _texte(n['nom']),
+      cohorte: _texte(n['cohorte']),
       matierePrincipale: _texte(etape['matiere_principale']),
       matiereSecondaire: _texte(etape['matiere_secondaire']),
       entreeLe: etape['entree_le'] is String
@@ -215,6 +218,10 @@ class SuiviPedagogique {
 
   /// Le nom du niveau (« Les bases »), nul s'il manque.
   final String? niveauNom;
+
+  /// La tranche d'age de l'eleve (`enfant_6_9`, `ado_14_17`…), telle que le
+  /// serveur la retient pour ses durees ; nulle quand il ne la donne pas.
+  final String? cohorte;
 
   /// La matiere principale de l'etape pour la tranche d'age de l'eleve.
   final String? matierePrincipale;

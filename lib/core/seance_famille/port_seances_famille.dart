@@ -124,6 +124,7 @@ SeanceFamille seanceFamilleDepuis(Seance seance) => SeanceFamille(
   classePublic: seance.classePublic,
   classeGenre: seance.classeGenre,
   motifAnnulation: seance.motifAnnulation,
+  absenceAnnoncee: seance.absenceAnnoncee,
 );
 
 /// La meme seance, avec la fenetre et les heures rendues par l'horloge
@@ -168,6 +169,7 @@ SeanceFamille avecHorlogeServeur(
     classePublic: seance.classePublic,
     classeGenre: seance.classeGenre,
     motifAnnulation: seance.motifAnnulation,
+    absenceAnnoncee: seance.absenceAnnoncee,
   );
 }
 

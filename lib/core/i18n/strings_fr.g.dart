@@ -7171,6 +7171,12 @@ class Traductions$cartesEleve$fr {
 	/// fr: '{prenom} a suivi'
 	String aSuivi({required Object prenom}) => '${prenom} a suivi';
 
+	/// fr: 'Tu as suivi ton cours'
+	String get tuAsSuivi => 'Tu as suivi ton cours';
+
+	/// fr: 'Relis ce que tu as vu'
+	String get relisVu => 'Relis ce que tu as vu';
+
 	/// fr: 'Relire ce qui a été vu'
 	String get revoirVu => 'Relire ce qui a été vu';
 
@@ -7179,6 +7185,18 @@ class Traductions$cartesEleve$fr {
 
 	/// fr: 'Voir la dernière séance'
 	String get voirLecteur => 'Voir la dernière séance';
+
+	/// fr: 'Tes prochains cours'
+	String get tesProchainsCours => 'Tes prochains cours';
+
+	/// fr: ', '
+	String get separateur => ', ';
+
+	/// fr: 'Ton livre'
+	String get tonLivre => 'Ton livre';
+
+	/// fr: 'Avec Bilal et Khadija'
+	String get jeuAvec => 'Avec Bilal et Khadija';
 
 	/// fr: 'Votre premier cours'
 	String get premierCours => 'Votre premier cours';
@@ -7942,6 +7960,9 @@ class Traductions$absenceEleve$fr {
 
 	/// fr: 'Pas de cours ce jour-là : ton absence était annoncée.'
 	String get enfantNeutre => 'Pas de cours ce jour-là : ton absence était annoncée.';
+
+	/// fr: 'Absence annoncée ce jour-là.'
+	String get carte => 'Absence annoncée ce jour-là.';
 
 	late final Traductions$absenceEleve$section$fr section = Traductions$absenceEleve$section$fr.internal(_root);
 	late final Traductions$absenceEleve$feuille$fr feuille = Traductions$absenceEleve$feuille$fr.internal(_root);
@@ -22654,9 +22675,6 @@ class Traductions$eleve$accueil$fr {
 	/// fr: 'Le Coran'
 	String get coran => 'Le Coran';
 
-	/// fr: 'À lire quand tu veux'
-	String get coranDetail => 'À lire quand tu veux';
-
 	/// fr: 'Écouter : Le Coran'
 	String get coranEcouter => 'Écouter : Le Coran';
 
@@ -22669,24 +22687,6 @@ class Traductions$eleve$accueil$fr {
 	/// fr: 'Avec {prenom}'
 	String avec({required Object prenom}) => 'Avec ${prenom}';
 
-	/// fr: 'Dans {minutes} min'
-	String dansMinutes({required Object minutes}) => 'Dans ${minutes} min';
-
-	/// fr: 'Dans {heures} h {minutes}'
-	String dansHeures({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}';
-
-	/// fr: 'Demain à {heure}'
-	String demainA({required Object heure}) => 'Demain à ${heure}';
-
-	/// fr: '(one) {Dans {jours} jour} (other) {Dans {jours} jours}'
-	String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Dans ${jours} jour',
-		other: 'Dans ${jours} jours',
-	);
-
-	/// fr: 'C'est presque l'heure'
-	String get imminent => 'C\'est presque l\'heure';
-
 	/// fr: 'Pas de cours aujourd'hui'
 	String get aucunCours => 'Pas de cours aujourd\'hui';
 
@@ -22698,12 +22698,6 @@ class Traductions$eleve$accueil$fr {
 
 	/// fr: 'Tes cours ne sont pas disponibles'
 	String get erreurCoursHorsLigneTitre => 'Tes cours ne sont pas disponibles';
-
-	/// fr: 'Ton prochain cours est plus tard aujourd'hui.'
-	String get prochainAujourdhui => 'Ton prochain cours est plus tard aujourd\'hui.';
-
-	/// fr: 'Ton prochain cours est demain.'
-	String get prochainDemain => 'Ton prochain cours est demain.';
 
 	/// fr: 'Ce cours n'aura pas lieu'
 	String get annulee => 'Ce cours n\'aura pas lieu';
@@ -22719,12 +22713,6 @@ class Traductions$eleve$accueil$fr {
 
 	/// fr: 'À {heure}'
 	String pausePriereDetail({required Object heure}) => 'À ${heure}';
-
-	/// fr: '(one) {Ton prochain cours est dans {jours} jour.} (other) {Ton prochain cours est dans {jours} jours.}'
-	String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Ton prochain cours est dans ${jours} jour.',
-		other: 'Ton prochain cours est dans ${jours} jours.',
-	);
 
 	/// fr: 'Ton entrée se prépare. Réessaie dans un instant.'
 	String get entreeSePrepare => 'Ton entrée se prépare. Réessaie dans un instant.';
@@ -40784,8 +40772,8 @@ class Traductions$absenceEleve$feuille$fr {
 	/// fr: 'Modifier l'absence'
 	String get titreModifier => 'Modifier l\'absence';
 
-	/// fr: '{prenom} ne sera pas en cours ces jours-là. L'enseignant est prévenu si un cours a lieu dans les 24 heures.'
-	String phrase({required Object prenom}) => '${prenom} ne sera pas en cours ces jours-là. L\'enseignant est prévenu si un cours a lieu dans les 24 heures.';
+	/// fr: '{prenom} ne sera pas en cours ces jours-là. La famille reçoit un avis ; l'enseignant aussi, si un cours a lieu dans les 24 heures.'
+	String phrase({required Object prenom}) => '${prenom} ne sera pas en cours ces jours-là. La famille reçoit un avis ; l\'enseignant aussi, si un cours a lieu dans les 24 heures.';
 
 	/// fr: 'Choisissez l'élève qui a prévenu.'
 	String get phraseSeance => 'Choisissez l\'élève qui a prévenu.';
@@ -40868,8 +40856,8 @@ class Traductions$absenceEleve$corriger$fr {
 	/// fr: 'Cette séance avait plusieurs élèves. Notez d'abord l'absence de chacun ; il manque : {prenoms}.'
 	String manque({required Object prenoms}) => 'Cette séance avait plusieurs élèves. Notez d\'abord l\'absence de chacun ; il manque : ${prenoms}.';
 
-	/// fr: 'La famille avait reçu l'avis de report ; elle ne sera pas prévenue de la correction.'
-	String get reportAnnonce => 'La famille avait reçu l\'avis de report ; elle ne sera pas prévenue de la correction.';
+	/// fr: 'La famille avait reçu l'avis de report ; elle lira que le cours n'avait pas lieu et qu'aucune nouvelle date n'est à attendre.'
+	String get reportAnnonce => 'La famille avait reçu l\'avis de report ; elle lira que le cours n\'avait pas lieu et qu\'aucune nouvelle date n\'est à attendre.';
 }
 
 // Path: absenceEleve.planning
@@ -40927,6 +40915,33 @@ class Traductions$absenceEleve$notifications$fr {
 
 	/// fr: '{quand}, classe {classe} : l'élève avait prévenu. L'absence est retirée de votre compte et la séance n'est plus à reprogrammer.'
 	String corrigeeQuand({required Object quand, required Object classe}) => '${quand}, classe ${classe} : l\'élève avait prévenu. L\'absence est retirée de votre compte et la séance n\'est plus à reprogrammer.';
+
+	/// fr: '{quand} : absence notée pour {eleve}.'
+	String foyerNotee({required Object quand, required Object eleve}) => '${quand} : absence notée pour ${eleve}.';
+
+	/// fr: '{quand} : nouvelles dates de l'absence pour {eleve}.'
+	String foyerChangee({required Object quand, required Object eleve}) => '${quand} : nouvelles dates de l\'absence pour ${eleve}.';
+
+	/// fr: '{quand} : absence annulée pour {eleve}. Les cours ont lieu comme prévu.'
+	String foyerAnnulee({required Object quand, required Object eleve}) => '${quand} : absence annulée pour ${eleve}. Les cours ont lieu comme prévu.';
+
+	/// fr: '{quand} : votre absence est notée.'
+	String soiNotee({required Object quand}) => '${quand} : votre absence est notée.';
+
+	/// fr: '{quand} : nouvelles dates de votre absence.'
+	String soiChangee({required Object quand}) => '${quand} : nouvelles dates de votre absence.';
+
+	/// fr: '{quand} : votre absence est annulée. Vos cours ont lieu comme prévu.'
+	String soiAnnulee({required Object quand}) => '${quand} : votre absence est annulée. Vos cours ont lieu comme prévu.';
+
+	/// fr: 'Une absence annoncée a changé : voyez vos cours dans l'application.'
+	String get familleSansDates => 'Une absence annoncée a changé : voyez vos cours dans l\'application.';
+
+	/// fr: 'Pas de cours : l'absence était annoncée. Aucune nouvelle date n'est à attendre.'
+	String get familleCorrigee => 'Pas de cours : l\'absence était annoncée. Aucune nouvelle date n\'est à attendre.';
+
+	/// fr: '{quand} : pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre.'
+	String familleCorrigeeQuand({required Object quand}) => '${quand} : pas de cours, l\'absence était annoncée. Aucune nouvelle date n\'est à attendre.';
 }
 
 // Path: commun.etats.recharge1
@@ -41260,9 +41275,6 @@ class Traductions$salle$etagere$coranCouverture$fr {
 
 	/// fr: 'القرآن الكريم'
 	String get titre => 'القرآن الكريم';
-
-	/// fr: 'مصحف المدينة'
-	String get edition => 'مصحف المدينة';
 }
 
 // Path: salle.etagere.demo

@@ -36,6 +36,7 @@ import '../widgets/section_header.dart';
 import 'affichage_planche.dart';
 import 'corps_documents.dart';
 import 'document_planche.dart';
+import 'documents_apprendre.dart' show cheminFicheDocument, idDocumentCoran;
 import 'livres_a_venir.dart';
 
 /// La planche. Se pose dans une colonne de la page : elle ne defile pas.
@@ -271,31 +272,54 @@ class _PlancheEtat extends ConsumerState<PlancheDocuments> {
       surOuvrir(document);
       return;
     }
-    switch (document.ouverture) {
-      // Un livre a venir : le corps commun l'a deja dit.
-      case Bientot():
-        return;
-      case OuvrirDansLApplication(:final String chemin, :final String? version):
-        // Toucher la couverture ouvre le document ; sa page prend la suite
-        // quand il ne s'ouvre pas, et dit pourquoi.
-        if (version != null && !ref.read(aSonLecteurProvider)(document.id)) {
-          if (_enOuverture != null) return;
-          setState(() => _enOuverture = document.id);
-          final bool ouvert = await ouvrirVersion(
-            ref,
-            version,
-            ressource: document.id,
-          );
-          if (!mounted) return;
-          setState(() => _enOuverture = null);
-          if (ouvert) return;
-        }
-        // `go`, comme la Bibliotheque d'origine et l'accueil : l'adresse
-        // change, le retour est celui de la fiche (`?retour=`). Un lien
-        // externe s'ouvre aussi par SA fiche : elle relit l'adresse et
-        // demande la confirmation avant de quitter l'application (le chemin
-        // de la Bibliotheque une, un seul).
-        context.go(chemin);
-    }
+    if (_enOuverture != null) return;
+    await ouvrirDocument(
+      context,
+      ref,
+      document,
+      enOuverture: (String? id) => setState(() => _enOuverture = id),
+    );
+  }
+}
+
+/// Ouvre [document] : d'un seul toucher quand il se lit tel quel, sinon par son
+/// adresse. [enOuverture] recoit son identifiant pendant qu'il s'ouvre, puis
+/// `null`. [retour] : l'ecran ou ramene le retour de sa fiche, la Bibliotheque
+/// par defaut. Le meme geste sur la planche et sur l'accueil.
+Future<void> ouvrirDocument(
+  BuildContext context,
+  WidgetRef ref,
+  DocumentPlanche document, {
+  required ValueChanged<String?> enOuverture,
+  String? retour,
+}) async {
+  switch (document.ouverture) {
+    // Un livre a venir : le corps commun l'a deja dit.
+    case Bientot():
+      return;
+    case OuvrirDansLApplication(:final String chemin, :final String? version):
+      // Toucher la couverture ouvre le document ; sa page prend la suite
+      // quand il ne s'ouvre pas, et dit pourquoi.
+      if (version != null && !ref.read(aSonLecteurProvider)(document.id)) {
+        enOuverture(document.id);
+        final bool ouvert = await ouvrirVersion(
+          ref,
+          version,
+          ressource: document.id,
+        );
+        if (!context.mounted) return;
+        enOuverture(null);
+        if (ouvert) return;
+      }
+      // `go`, comme la Bibliotheque d'origine et l'accueil : l'adresse
+      // change, le retour est celui de la fiche (`?retour=`). Un lien
+      // externe s'ouvre aussi par SA fiche : elle relit l'adresse et
+      // demande la confirmation avant de quitter l'application (le chemin
+      // de la Bibliotheque une, un seul).
+      context.go(
+        retour == null || document.id == idDocumentCoran
+            ? chemin
+            : cheminFicheDocument(document.id, retour: retour),
+      );
   }
 }

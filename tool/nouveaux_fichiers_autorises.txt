@@ -303,3 +303,4 @@ lib/core/livres_classe/bouches_donnees.g.dart | SUPPORTS-TROIS-LANGUES (directeu
 lib/core/livres_classe/voix_du_jeu_en.g.dart | SUPPORTS-CINQ-LANGUES (directeur, 02/01/2027 : « le user n'en a besoin que d'une ») : où est la voix de chaque phrase des jeux, en anglais, lu à la demande
 lib/core/livres_classe/voix_du_jeu_es.g.dart | SUPPORTS-CINQ-LANGUES (directeur, 02/01/2027 : « le user n'en a besoin que d'une ») : où est la voix de chaque phrase des jeux, en espagnol, lu à la demande
 lib/core/livres_classe/voix_du_jeu_pt.g.dart | SUPPORTS-CINQ-LANGUES (directeur, 02/01/2027 : « le user n'en a besoin que d'une ») : où est la voix de chaque phrase des jeux, en portugais, lu à la demande
+lib/core/salle_attente/ligne_absence_annoncee.dart | ABSENCE-FAMILLE (02/01/2027) : la ligne de l'absence annoncee sur le cours, une seule pour l'accueil de la famille, sa page de classe et l'eleve ; aucun fichier ne la dit (ligne_remplacant_seance.dart dit le remplacant)

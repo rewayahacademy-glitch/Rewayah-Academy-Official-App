@@ -99,6 +99,9 @@ const String leconOuverture = 'ouverture';
 /// Son fichier, sous `web/supports/`.
 const String pageLeconOuverture = 'lettres.html';
 
+/// Le jeu des points de la premiere lecon, pour qui n'est plus un enfant.
+const String leconPoints = 'L1';
+
 /// Ce que « Jouer » ouvre dans « Les lettres », pour le chapitre de code [code]
 /// et de rang [rang] (depuis zero) ; `null` : cette page n'a pas de jeu.
 String? jeuDuChapitre(String? code, int rang) => code == null
