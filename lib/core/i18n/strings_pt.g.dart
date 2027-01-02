@@ -3969,7 +3969,7 @@ class _Traductions$coursDirect$pt extends Traductions$coursDirect$fr {
 	@override String rendre({required Object nom}) => 'Devolver a aula a ${nom}';
 	@override String get donner => 'Dou eu esta aula';
 	@override String get reporter => 'Adiar a aula';
-	@override String autres({required Object deClasse}) => 'Outras ações para a sessão ${deClasse}';
+	@override String autres({required Object deClasse}) => 'Outras ações para a sessão de ${deClasse}';
 	@override String get echecEntree => 'Não foi possível abrir a sala. Tente de novo daqui a pouco.';
 	@override String get lecture => 'Não foi possível ler as aulas em direto. Tente de novo daqui a pouco.';
 	@override String rendreQuestion({required Object nom}) => 'Devolver esta aula a ${nom}?';
@@ -19490,7 +19490,7 @@ class _Traductions$coursDirect$feuille$pt extends Traductions$coursDirect$feuill
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object deClasse}) => 'Substituir o professor ${deClasse}';
+	@override String titre({required Object deClasse}) => 'Substituir o professor de ${deClasse}';
 	@override String get portee => 'Para que sessões?';
 	@override String get ceCours => 'Esta sessão';
 	@override String get prochains => 'As próximas';

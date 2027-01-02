@@ -24983,7 +24983,7 @@
     "rendre": "Devolver la clase a {nom}",
     "donner": "Doy yo esta clase",
     "reporter": "Aplazar la clase",
-    "autres": "Otras acciones para la sesión {deClasse}",
+    "autres": "Otras acciones para la sesión de {deClasse}",
     "echecEntree": "No se ha podido abrir la sala. Inténtelo de nuevo en un momento.",
     "lecture": "No se han podido leer las clases en directo. Inténtelo de nuevo en un momento.",
     "rendreQuestion": "¿Devolver esta clase a {nom}?",
@@ -25011,7 +25011,7 @@
       "visiteDetail": "Ahora da esta clase una profesora. Solo una mujer del equipo puede mirarla sin ser vista. Usted puede entrar con el nombre «Dirección»."
     },
     "feuille": {
-      "titre": "Sustituir al profesor {deClasse}",
+      "titre": "Sustituir al profesor de {deClasse}",
       "portee": "¿Para qué sesiones?",
       "ceCours": "Esta sesión",
       "prochains": "Las próximas",
