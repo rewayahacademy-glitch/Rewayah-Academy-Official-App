@@ -195,6 +195,10 @@ Future<RapportLot?> ouvrirFeuilleLot(
   ),
 );
 
+/// La cle d'un lot dont on n'a pas eu la reponse, par geste et personnes.
+final Provider<Map<String, String>> _lotsIncertainsProvider =
+    Provider<Map<String, String>>((Ref _) => <String, String>{});
+
 /// Le corps de la feuille du traitement groupe.
 class FeuilleLot extends ConsumerStatefulWidget {
   /// Cree la feuille.
@@ -290,6 +294,22 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
 
   GesteLot get _geste => widget.geste;
 
+  /// Les lots sans reponse, gardes hors de la feuille : rouverte, elle rejoue la
+  /// meme demande au lieu d'ecrire une seconde fois aux memes personnes.
+  late final Map<String, String> _incertaines = ref.read(
+    _lotsIncertainsProvider,
+  );
+  late final String _lot = <String>[
+    _geste.name,
+    ...(widget.ids.toList()..sort()),
+  ].join(' ');
+
+  /// La reponse est connue, ou ne l'est pas ([cle] a garder).
+  void _retenir(String? cle) {
+    if (!_empreinteCouvreContenu) return;
+    cle == null ? _incertaines.remove(_lot) : _incertaines[_lot] = cle;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -310,7 +330,8 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
       _refusGeste = null;
       _refusLot = null;
       _autre = null;
-      _cle = null;
+      _cle = _incertaines[_lot];
+      _incertain = _cle != null;
     });
     final PortCandidaturesDirection? port = ref.read(
       portCandidaturesDirectionProvider,
@@ -477,6 +498,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
           repriseLe: _geste == GesteLot.mettreEnPause ? _reprise : null,
         ),
       );
+      _retenir(null);
       // La page relit sa liste, que la feuille soit encore la ou non.
       widget.onRapport(rapport);
       if (!mounted) return;
@@ -486,6 +508,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
         _rapport = rapport;
       });
     } on GesteNonConfirme catch (e) {
+      _retenir(cle);
       // La cle est gardee : « Reessayer » rejoue le meme lot.
       if (!mounted) return;
       setState(() {
@@ -494,6 +517,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
         _refusGeste = e;
       });
     } on RefusLot catch (e) {
+      _retenir(null);
       if (!mounted) return;
       setState(() {
         _enCours = false;
@@ -504,6 +528,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
         _cle = null;
       });
     } on RefusGeste catch (e) {
+      _retenir(null);
       if (!mounted) return;
       setState(() {
         _enCours = false;
@@ -512,6 +537,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
         _cle = null;
       });
     } on Object catch (e) {
+      _retenir(cle);
       if (!mounted) return;
       setState(() {
         _enCours = false;
@@ -528,7 +554,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
   @override
   Widget build(BuildContext context) {
     final RapportLot? rapport = _rapport;
-    return Column(
+    final Widget corps = Column(
       key: FeuilleLot.cle,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -536,6 +562,8 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
           ? _rendreRapport(context, rapport)
           : _rendreAvant(context),
     );
+    // Pendant l'envoi, rien ne ferme la feuille.
+    return _enCours ? PopScope<Object?>(canPop: false, child: corps) : corps;
   }
 
   Widget _texte(String texte, {bool fort = false}) => TexteSansCoupure(
@@ -591,7 +619,7 @@ class _EtatFeuilleLot extends ConsumerState<FeuilleLot> {
   Widget _annuler() => ActionPrincipale(
     key: FeuilleLot.cleAnnuler,
     libelle: t.commun.annuler,
-    onPress: () => widget.onFermer(null),
+    onPress: () => _enCours ? null : widget.onFermer(null),
     niveau: NiveauAction.secondaire,
   );
 

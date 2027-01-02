@@ -23,8 +23,9 @@ class LienExporter extends ConsumerWidget {
   /// Ce que la liste montre.
   final SujetExport sujet;
 
-  /// La liste filtree, avec les lignes cochees.
-  final SourceListe Function() liste;
+  /// La liste filtree, avec les lignes cochees ; `null` : la lecture a echoue,
+  /// et l'a dit.
+  final FutureOr<SourceListe?> Function() liste;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
@@ -35,16 +36,15 @@ class LienExporter extends ConsumerWidget {
           libelle: t.choisir.actions.exporter,
           icone: AppIcons.fichierPdf,
           fleche: false,
-          onPress: () {
-            final SourceListe source = liste();
-            unawaited(
-              ouvrirExporter(
-                context,
-                ref,
-                sujet: sujet,
-                ids: <String>[for (final LigneListe l in source.choisis) l.id],
-                liste: source,
-              ),
+          onPress: () async {
+            final SourceListe? source = await liste();
+            if (source == null || !context.mounted) return;
+            await ouvrirExporter(
+              context,
+              ref,
+              sujet: sujet,
+              ids: <String>[for (final LigneListe l in source.choisis) l.id],
+              liste: source,
             );
           },
         );

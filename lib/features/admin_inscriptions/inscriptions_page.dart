@@ -129,6 +129,12 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   /// La selection : la demande par son identifiant.
   final Map<String, LigneArrivee> _choisies = <String, LigneArrivee>{};
 
+  /// Les demandes dont l'e-mail est parti : elles ne restent pas cochees.
+  final Set<String> _servies = <String>{};
+
+  /// Un envoi groupe est en cours : la page ne se quitte pas au milieu.
+  bool _envoiGroupe = false;
+
   @override
   void didUpdateWidget(InscriptionsPage ancien) {
     super.didUpdateWidget(ancien);
@@ -227,8 +233,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
   /// partiel) ou un envoi non fait est un echec, jamais une coche.
   void _apresGeste(RetourAvis retour) {
     setState(() {
+      _relacherServies();
       _mode = _Mode.liste;
-      _choisies.clear();
       _numeroRetour++;
       _retour = retour.message;
       _natureRetour = retour.nature;
@@ -236,8 +242,17 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
     relireInscriptions(ref);
   }
 
-  /// Le retour de la page d'une operation groupee : la selection reste.
-  void _revenirALaListe() => setState(() => _mode = _Mode.liste);
+  /// Seules les demandes qui n'ont rien recu restent cochees.
+  void _relacherServies() {
+    _servies.forEach(_choisies.remove);
+    _servies.clear();
+  }
+
+  /// Le retour de la page d'une operation groupee.
+  void _revenirALaListe() => setState(() {
+    _mode = _Mode.liste;
+    _relacherServies();
+  });
 
   int get _retenus =>
       (_filtre.type != null ? 1 : 0) + (_filtre.mesDossiers ? 1 : 0);
@@ -803,16 +818,22 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
 
   Widget _pageGroupe(CapacitesDirection cap) {
     final List<LigneArrivee> lignes = _choisies.values.toList();
-    return PageShell(
+    final Widget page = PageShell(
       titre: t.ge.inscriptions.ecrire.groupe(n: lignes.length),
-      onRetour: _revenirALaListe,
+      onRetour: _envoiGroupe ? null : _revenirALaListe,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
-          child: PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
+          child: PanneauEcrireGroupe(
+            demandes: lignes,
+            onFait: _apresGeste,
+            onServie: _servies.add,
+            onEnvoi: (bool enCours) => setState(() => _envoiGroupe = enCours),
+          ),
         ),
       ),
     );
+    return _envoiGroupe ? PopScope<Object?>(canPop: false, child: page) : page;
   }
 }

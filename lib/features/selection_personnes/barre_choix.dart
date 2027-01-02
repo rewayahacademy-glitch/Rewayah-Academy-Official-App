@@ -18,6 +18,7 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/barre_selection.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../exporter/exporter.dart';
+import 'actions_groupees.dart' show annoncerExclues;
 
 /// Une action sur les personnes cochees.
 @immutable
@@ -69,13 +70,25 @@ List<ActionChoix> actionExporter(
           onPress: () async {
             final SourceListe? source = await liste();
             if (source == null || !context.mounted) return;
+            final List<ExclueExport> sans = exclues();
+            // Tous exclus : la feuille, sans identifiant, prendrait toute la
+            // liste. On le dit et on s'arrete.
+            if (source.choisis.isEmpty && sans.isNotEmpty) {
+              await annoncerExclues(
+                context,
+                titre: t.choisir.actions.exporter,
+                faisables: 0,
+                exclues: sans,
+              );
+              return;
+            }
             await ouvrirExporter(
               context,
               ref,
               sujet: sujet,
               ids: <String>[for (final LigneListe l in source.choisis) l.id],
               liste: source,
-              exclues: exclues(),
+              exclues: sans,
             );
           },
         ),

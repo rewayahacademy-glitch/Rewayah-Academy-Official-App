@@ -210,14 +210,15 @@ class _FamillesPageState extends ConsumerState<FamillesPage> {
   );
 
   Future<void> _ecrire() async {
-    final bool ecrit = await ecrireAuxFamilles(
+    final Set<String> servis = await ecrireAuxFamilles(
       context,
       familles: <FamilleAEcrire>[
         for (final LigneFamille f in _choisies.values)
           (foyer: f.id, nom: f.nom),
       ],
     );
-    if (ecrit && mounted) setState(_choisies.clear);
+    if (servis.isEmpty || !mounted) return;
+    setState(() => servis.forEach(_choisies.remove));
   }
 
   /// La barre des familles cochees ; [lignes] : celles qui sont a l'ecran.

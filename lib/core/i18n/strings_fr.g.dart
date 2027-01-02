@@ -7967,6 +7967,15 @@ class Traductions$choisir$fr {
 	String get lectureEchec => 'Les personnes choisies n\'ont pas pu être lues. Rien n\'a été fait. Réessayez.';
 
 	late final Traductions$choisir$ecrire$fr ecrire = Traductions$choisir$ecrire$fr.internal(_root);
+
+	/// fr: 'Un message part à {max} personnes au plus, et vous en avez choisi {n}. Rien n'est parti. Retirez-en de la sélection.'
+	String tropDeMessages({required Object max, required Object n}) => 'Un message part à ${max} personnes au plus, et vous en avez choisi ${n}. Rien n\'est parti. Retirez-en de la sélection.';
+
+	/// fr: '(one) {{noms} et {n} autre.} (other) {{noms} et {n} autres.}'
+	String nomsEtAutres({required num n, required Object noms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${noms} et ${n} autre.',
+		other: '${noms} et ${n} autres.',
+	);
 }
 
 // Path: semaine

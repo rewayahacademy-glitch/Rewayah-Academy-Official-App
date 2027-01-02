@@ -7,19 +7,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/admin/service_comptes.dart'
     show CompteAdmin, comptesProvider;
-import '../../core/enseignants/modeles_enseignants.dart';
+import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/i18n/strings.g.dart';
 import '../admin_candidature/references_dossiers.dart';
 import '../admin_candidatures/libelles_candidatures.dart' show nomAffiche;
 import '../admin_comptes/gestes_compte.dart' show profilsAvecDossierPossible;
 import 'actions_groupees.dart';
 
-/// Les comptes de ces [enseignants], et ceux dont le dossier n'est relie a
+/// Les comptes de ces [dossiers], et ceux dont le dossier n'est relie a
 /// aucun compte. Leve si les comptes ou leurs dossiers ne se lisent pas : on ne
 /// dit jamais « sans compte » faute d'avoir lu.
 Future<({List<CompteAdmin> comptes, List<Exclue> sans})> comptesDesEnseignants(
   WidgetRef ref,
-  List<LigneEnseignant> enseignants,
+  List<LigneCandidature> dossiers,
 ) async {
   final ProviderSubscription<AsyncValue<List<CompteAdmin>>> ecoute = ref
       .listenManual(comptesProvider, (_, _) {});
@@ -43,13 +43,12 @@ Future<({List<CompteAdmin> comptes, List<Exclue> sans})> comptesDesEnseignants(
     };
     return (
       comptes: <CompteAdmin>[
-        for (final LigneEnseignant l in enseignants)
-          ?parReference[l.dossier.reference],
+        for (final LigneCandidature l in dossiers) ?parReference[l.reference],
       ],
       sans: <Exclue>[
-        for (final LigneEnseignant l in enseignants)
-          if (!parReference.containsKey(l.dossier.reference))
-            (nom: nomAffiche(l.dossier), raison: t.choisir.raisons.sansCompte),
+        for (final LigneCandidature l in dossiers)
+          if (!parReference.containsKey(l.reference))
+            (nom: nomAffiche(l), raison: t.choisir.raisons.sansCompte),
       ],
     );
   } finally {

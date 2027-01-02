@@ -4057,6 +4057,11 @@ class _Traductions$choisir$en extends Traductions$choisir$fr {
 	@override String get lecture => 'Loading the people you selected.';
 	@override String get lectureEchec => 'We could not load the people you selected. Nothing was done. Please try again.';
 	@override late final _Traductions$choisir$ecrire$en ecrire = _Traductions$choisir$ecrire$en._(_root);
+	@override String tropDeMessages({required Object max, required Object n}) => 'You can write to up to ${max} people at a time, and you selected ${n}. Nothing was sent. Remove some from the selection.';
+	@override String nomsEtAutres({required num n, required Object noms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${noms} and ${n} other.',
+		other: '${noms} and ${n} others.',
+	);
 }
 
 // Path: semaine

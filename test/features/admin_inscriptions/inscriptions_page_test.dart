@@ -47,6 +47,7 @@ import 'package:rewayah_academy/features/admin_inscriptions/libelles_inscription
     show choixDeLaDemande, libelleVue, phraseRefusAdmission;
 import 'package:rewayah_academy/features/admin_inscriptions/panneau_decision.dart';
 import 'package:rewayah_academy/features/admin_inscriptions/panneau_ecrire_groupe.dart';
+import 'package:rewayah_academy/features/selection_personnes/barre_choix.dart';
 
 import '../../capture/outil_capture.dart'
     show capturerVue, chargerPolicesDuDepot, masquerRubanDebug, sautSansCapture;
@@ -648,6 +649,8 @@ void main() {
       await _toucher(tester, 'groupe-ecrire');
       await _toucher(tester, 'groupe-terminer');
       attendreAvisEchec(tester, i.ecrire.groupeResultat(ok: '0', ko: '1'));
+      // Rien n'est parti : elle reste cochee, et un second essai garde sa cle.
+      expect(find.byType(BarreChoix), findsOneWidget);
     });
 
     testWidgets('dossier : la decision prise ailleurs est un echec', (

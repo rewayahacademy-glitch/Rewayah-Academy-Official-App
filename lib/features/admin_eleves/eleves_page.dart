@@ -468,7 +468,7 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   static String _nomDe(LigneEleve e) => nomComplet(e.prenom, e.nom);
 
   Future<void> _ecrireAuxFamilles() async {
-    final bool ecrit = await ecrireAuxFamilles(
+    final Set<String> servis = await ecrireAuxFamilles(
       context,
       familles: <FamilleAEcrire>[
         for (final LigneEleve e in _choisis.values)
@@ -481,7 +481,12 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
             (nom: _nomDe(e), raison: t.choisir.raisons.sansFamille),
       ],
     );
-    if (ecrit && mounted) setState(_choisis.clear);
+    if (servis.isEmpty || !mounted) return;
+    setState(
+      () => _choisis.removeWhere(
+        (String _, LigneEleve e) => servis.contains(e.famille?.id),
+      ),
+    );
   }
 
   /// « Ajouter a une classe » : les eleves acceptes et sans classe ; les

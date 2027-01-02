@@ -61,7 +61,7 @@ const List<String> _noms = <String>['Exemple', 'Modele', 'Essai'];
 String prenomDe(int i) => _prenoms[i % 10];
 
 /// Son nom.
-String nomDe(int i) => _noms[i ~/ 10];
+String nomDe(int i) => i < combien ? _noms[i ~/ 10] : 'Exemple ${i ~/ 10}';
 
 /// Les deux.
 String personne(int i) => '${prenomDe(i)} ${nomDe(i)}';
@@ -77,6 +77,9 @@ class Releve {
 
   /// Les e-mails aux familles.
   final FauxContactFamille courriels = FauxContactFamille();
+
+  /// Le nombre de lectures de la liste des enseignants.
+  int lecturesEnseignants = 0;
 
   /// Les placements.
   final FauxPlacement placements = FauxPlacement();
@@ -143,7 +146,8 @@ class _Comptes implements ServiceComptes {
 }
 
 class _Enseignants implements PortEnseignants {
-  _Enseignants(this.lignes);
+  _Enseignants(this.releve, this.lignes);
+  final Releve releve;
   final List<LigneEnseignant> lignes;
 
   @override
@@ -151,15 +155,20 @@ class _Enseignants implements PortEnseignants {
     required FiltreEnseignants filtre,
     required TriEnseignants tri,
     required int page,
-  }) async => PageEnseignants(
-    lignes: lignes,
-    total: lignes.length,
-    page: page,
-    taillePage: 50,
-    compteurs: const CompteursEnseignants(
-      parPhase: <PhaseEnseignant, int>{PhaseEnseignant.enPoste: 30},
-    ),
-  );
+  }) async {
+    releve.lecturesEnseignants++;
+    return PageEnseignants(
+      lignes: lignes.skip((page - 1) * 50).take(50).toList(),
+      total: lignes.length,
+      page: page,
+      taillePage: 50,
+      compteurs: CompteursEnseignants(
+        parPhase: <PhaseEnseignant, int>{
+          PhaseEnseignant.enPoste: lignes.length,
+        },
+      ),
+    );
+  }
 }
 
 /// Les eleves : un sur trois sans famille, un sur deux deja en classe.
@@ -202,7 +211,7 @@ CompteAdmin _compte(int i, AppRole role) => CompteAdmin(
   detailsServis: true,
 );
 
-List<Override> _communes(Releve r, AppRole role) => <Override>[
+List<Override> _communes(Releve r, AppRole role, int nombre) => <Override>[
   portRetraitsComptesProvider.overrideWithValue(_Retraits(r)),
   portListeImprimeeProvider.overrideWithValue(_Papiers(r)),
   capacitesDirectionProvider.overrideWith(
@@ -211,15 +220,15 @@ List<Override> _communes(Releve r, AppRole role) => <Override>[
   portContactFamilleProvider.overrideWithValue(r.courriels),
   portPlacementProvider.overrideWithValue(r.placements),
   serviceComptesProvider.overrideWithValue(
-    _Comptes(<CompteAdmin>[for (int i = 0; i < combien; i++) _compte(i, role)]),
+    _Comptes(<CompteAdmin>[for (int i = 0; i < nombre; i++) _compte(i, role)]),
   ),
   portCompteursProvider.overrideWithValue(
     FauxCompteurs(const CompteursGestion()),
   ),
   portElevesProvider.overrideWithValue(FauxEleves(eleves: elevesACocher())),
   portEnseignantsProvider.overrideWithValue(
-    _Enseignants(<LigneEnseignant>[
-      for (int i = 0; i < combien; i++)
+    _Enseignants(r, <LigneEnseignant>[
+      for (int i = 0; i < nombre; i++)
         LigneEnseignant(
           dossier: ligneTest(id: 'c$i', nom: personne(i)),
           phase: PhaseEnseignant.enPoste,
@@ -244,7 +253,11 @@ class ListeACocher {
     required this.plus,
     this.avant,
     this.role = AppRole.teacher,
+    this.nombre = combien,
   });
+
+  /// Le nombre de comptes et d'enseignants servis.
+  final int nombre;
 
   /// Le role des comptes servis.
   final AppRole role;
@@ -287,7 +300,7 @@ class ListeACocher {
         '/admin/inscriptions/:reference',
         '/admin/equipe-direction/:id',
       ],
-      surcharges: <Override>[..._communes(r, role), ...plus()],
+      surcharges: <Override>[..._communes(r, role, nombre), ...plus()],
       largeur: taille.width,
       hauteur: taille.height,
       direction: direction,
@@ -297,6 +310,26 @@ class ListeACocher {
     return r;
   }
 }
+
+/// Les candidatures, [nombre] en tout, cinquante par page.
+ListeACocher candidaturesACocher([int nombre = combien]) => ListeACocher(
+  nom: 'candidatures',
+  nombre: nombre,
+  chemin: '/admin/personnes/candidatures',
+  ecran: (_) => CandidaturesPage(ouvrirCandidature: (LigneCandidature _) {}),
+  cleLigne: (int i) => cleCandidature('c$i'),
+  plus: () => <Override>[
+    portCandidaturesDirectionProvider.overrideWithValue(
+      FauxCandidaturesDirection(
+        lignes: <LigneCandidature>[
+          for (int i = 0; i < nombre; i++)
+            ligneTest(id: 'c$i', nom: personne(i)),
+        ],
+        capacitesRendues: capacitesGestes,
+      ),
+    ),
+  ],
+);
 
 /// Les sept listes, et « par famille ».
 final List<ListeACocher> listesACocher = <ListeACocher>[
@@ -402,23 +435,7 @@ final List<ListeACocher> listesACocher = <ListeACocher>[
     ],
     role: AppRole.associe,
   ),
-  ListeACocher(
-    nom: 'candidatures',
-    chemin: '/admin/personnes/candidatures',
-    ecran: (_) => CandidaturesPage(ouvrirCandidature: (LigneCandidature _) {}),
-    cleLigne: (int i) => cleCandidature('c$i'),
-    plus: () => <Override>[
-      portCandidaturesDirectionProvider.overrideWithValue(
-        FauxCandidaturesDirection(
-          lignes: <LigneCandidature>[
-            for (int i = 0; i < combien; i++)
-              ligneTest(id: 'c$i', nom: personne(i)),
-          ],
-          capacitesRendues: capacitesGestes,
-        ),
-      ),
-    ],
-  ),
+  candidaturesACocher(),
   ListeACocher(
     nom: 'inscriptions',
     chemin: '/admin/inscriptions',

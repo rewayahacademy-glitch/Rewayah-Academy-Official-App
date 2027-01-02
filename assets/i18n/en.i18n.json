@@ -1243,14 +1243,14 @@
       "finieTitre": "The session is over.",
       "fermeA": "The room closes at {heure}.",
       "fermeDansTitre(plural)": {
-        "one": "The room closes in {n} minute",
-        "other": "The room closes in {n} minutes"
+        "one": "The room closes in {n}\u00a0minute",
+        "other": "The room closes in {n}\u00a0minutes"
       },
       "fermeDansMoinsUneMinute": "The room closes in less than a minute",
       "fermeDansCinq": "At {heure}, the room closes for the whole class.",
       "compteTitre(plural)": {
-        "one": "The room closes in {n} s",
-        "other": "The room closes in {n} s"
+        "one": "The room closes in {n}\u00a0s",
+        "other": "The room closes in {n}\u00a0s"
       },
       "compteEnseignant": "Then your end-of-session screen opens.",
       "compteClasse": "The session is ending.",
@@ -9612,7 +9612,7 @@
       "plusAujourdhui": "+{n} today",
       "plusSeptJours": "+{n} in 7 days",
       "hausseSeptJours": "+{part} compared with the 7 days before",
-      "baisseSeptJours": "−{part} compared with the 7 days before",
+      "baisseSeptJours": "\u2212{part} compared with the 7 days before",
       "pays": "Countries the applications come from",
       "coran": "Applicants who state they have memorised the whole Quran",
       "partReponses": "{part} of the answers received",
@@ -11553,7 +11553,7 @@
       "remplacement": "Replacement",
       "mentionCommunaute": "Mention in the Community",
       "reponseCommunaute": "Reply in the Community",
-      "messageAdministration": "Message from ⁦@:commun.staff.designation⁩",
+      "messageAdministration": "Message from \u2066@:commun.staff.designation\u2069",
       "dossierATraiter": "File to handle",
       "signalementCommunaute": "Report in the Community",
       "reponseFil": "Reply in a conversation",
@@ -11561,7 +11561,7 @@
       "evenementOperationnel": "Academy event",
       "mission": "Mission",
       "changementMission": "Mission change",
-      "reponseAdministration": "Reply from ⁦@:commun.staff.designation⁩",
+      "reponseAdministration": "Reply from \u2066@:commun.staff.designation\u2069",
       "mentionStudio": "Mention in The Studio",
       "reponseStudio": "Reply in The Studio",
       "decisionDemandee": "Decision requested",
@@ -12805,7 +12805,7 @@
       "echecRien": "The sending is not confirmed: it may not have reached Rewayah. Your choice stays selected; try again in a moment. If the problem continues, write to the administration.",
       "envoyeTitre": "Report sent",
       "envoyePhrase": "It has been passed on to the administration. To come back to it, open it in History and choose \"Add an addendum\".",
-      "ecrireAdmin": "Write to ⁦@:commun.staff.designation⁩",
+      "ecrireAdmin": "Write to \u2066@:commun.staff.designation\u2069",
       "visiteEnCours": "Passing the visit on to the administration.",
       "visiteTransmise": "The visit and its automatic log have been passed on to the administration.",
       "visiteEchec": "Passing on the visit is not confirmed: it may not have reached Rewayah. Try again; the visit's log stays saved.",
@@ -15561,7 +15561,7 @@
         "titreCandidature": "Talk about the application",
         "titreObjet": "Talk about this",
         "ecrireFamille": "Write to the family",
-        "ecrireAdministration": "Write to ⁦@:commun.staff.designation⁩",
+        "ecrireAdministration": "Write to \u2066@:commun.staff.designation\u2069",
         "ecrireA": "Write to {nom}",
         "conversationAvec": "Conversation with {nom}",
         "replier": "Fold the conversation",
@@ -18635,9 +18635,9 @@
       "echec": "The academy messages could not be loaded"
     },
     "notifications": {
-      "message": "⁦@:commun.staff.designation⁩ has written to you.",
-      "messageEnfant": "⁦@:commun.staff.designation⁩ has written to you about {prenom}.",
-      "messageSoi": "⁦@:commun.staff.designation⁩ has written to you."
+      "message": "\u2066@:commun.staff.designation\u2069 has written to you.",
+      "messageEnfant": "\u2066@:commun.staff.designation\u2069 has written to you about {prenom}.",
+      "messageSoi": "\u2066@:commun.staff.designation\u2069 has written to you."
     }
   },
   "snt": {
@@ -18664,8 +18664,8 @@
       "erreurLecture": "The postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment.",
       "feuilleTitre": "Set the new date",
       "feuilleSeance": "{classe}, session planned for {quand}",
-      "feuilleContexte": "The new session is held with {enseignant}, the usual teacher, and lasts {minutes} minutes, like the postponed session. The new date is announced as soon as you set it.",
-      "feuilleContexteSansNom": "The new session is held with the usual teacher and lasts {minutes} minutes, like the postponed session. The new date is announced as soon as you set it.",
+      "feuilleContexte": "The new session is held with {enseignant}, the usual teacher, and lasts {minutes}\u00a0minutes, like the postponed session. The new date is announced as soon as you set it.",
+      "feuilleContexteSansNom": "The new session is held with the usual teacher and lasts {minutes}\u00a0minutes, like the postponed session. The new date is announced as soon as you set it.",
       "jour": "Day of the new session",
       "heure": "Time",
       "quand": "{jour} at {heure}",
@@ -23959,9 +23959,9 @@
       "choisir": "Choose the new date",
       "horsLigne": "No connection: reconnect the device to set the new date.",
       "fixee": "New date set by you and announced: {quand}.",
-      "feuilleContexte": "The new session is held with you and lasts {minutes} minutes, like the postponed session. The new date is announced as soon as you set it.",
-      "preavis": "Choose a time at least {heures} hours from now: students and families must be told in time.",
-      "refusTropProche": "The date is not set: that time is too close. Choose one at least {heures} hours from now, so that students and families are told in time.",
+      "feuilleContexte": "The new session is held with you and lasts {minutes}\u00a0minutes, like the postponed session. The new date is announced as soon as you set it.",
+      "preavis": "Choose a time at least {heures}\u00a0hours from now: students and families must be told in time.",
+      "refusTropProche": "The date is not set: that time is too close. Choose one at least {heures}\u00a0hours from now, so that students and families are told in time.",
       "refusTropProcheSansHeures": "The date is not set: that time is too close to tell students and families in time. Choose a later day.",
       "refusNonAutorise": "The date is not set: you no longer teach these lessons. The management will set the new date.",
       "erreurLecture": "Your postponed sessions could not be loaded: the request may not have reached Rewayah. Try again in a moment."
@@ -24823,7 +24823,7 @@
       "other": "{n} days ago"
     },
     "avecUnParent": "Read with a parent",
-    "luAilleurs": "Read elsewhere: page {page}",
+    "luAilleurs": "Read elsewhere: page\u00a0{page}",
     "revenir": "Back to where I was"
   },
   "programmeBases": {
@@ -25176,6 +25176,11 @@
         "other": "We could not confirm {n} e‑mails:"
       },
       "reessayer": "Try these again"
+    },
+    "tropDeMessages": "You can write to up to {max} people at a time, and you selected {n}. Nothing was sent. Remove some from the selection.",
+    "nomsEtAutres(param=n)": {
+      "one": "{noms} and {n} other.",
+      "other": "{noms} and {n} others."
     }
   },
   "semaine": {

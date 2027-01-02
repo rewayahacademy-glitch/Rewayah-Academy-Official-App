@@ -11,7 +11,6 @@ import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
-import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
 import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
@@ -151,7 +150,8 @@ void main() {
       expect(find.text(t.choisir.ecrire.partis(n: 2)), findsOneWidget);
       await tester.tap(find.byKey(FeuilleEcrireFamilles.cleFermer));
       await laisser(tester);
-      expect(find.byKey(ElevesPage.cleBarreSelection), findsNothing);
+      // Celle qui n'a rien recu reste seule cochee.
+      expect(find.text(t.ge.eleves.choisis(n: 1)), findsOneWidget);
     });
 
     testWidgets('eleves, $ou : « Ajouter a une classe » nomme ceux qui en ont '

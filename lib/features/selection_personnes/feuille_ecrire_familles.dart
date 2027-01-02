@@ -1,7 +1,7 @@
 // « Ecrire » aux familles des personnes cochees : le meme e-mail, un envoi par
 // famille (le serveur n'a pas d'envoi groupe), et le bilan de chaque famille.
-// Une cle par famille : « Reessayer » ne fait pas partir deux fois le meme
-// e-mail.
+// Une cle par famille et par texte, gardee hors de la feuille : ni « Reessayer »
+// ni une feuille rouverte ne fait partir deux fois le meme e-mail.
 library;
 
 import 'dart:async';
@@ -26,8 +26,38 @@ import 'actions_groupees.dart';
 /// Une famille a qui l'on ecrit.
 typedef FamilleAEcrire = ({String foyer, String nom});
 
-/// Ouvre la feuille ; rend vrai si au moins un e-mail a ete mis en file.
-Future<bool> ecrireAuxFamilles(
+/// La cle de chaque envoi deja tente : la meme personne, le meme texte, la meme
+/// cle, meme si l'ecran a ete ferme entre-temps. Le serveur rend alors le
+/// premier envoi au lieu d'en faire un second.
+final Provider<Map<String, String>> _clesEnvoisProvider =
+    Provider<Map<String, String>>((Ref _) => <String, String>{});
+
+/// La cle de l'envoi de ce texte a [destinataire].
+String cleEnvoi(
+  WidgetRef ref,
+  String destinataire, {
+  required String sujet,
+  required String message,
+}) => ref
+    .read(_clesEnvoisProvider)
+    .putIfAbsent(
+      <String>[destinataire, sujet, message].join('\n'),
+      () => const Uuid().v4(),
+    );
+
+/// Ce qui est parti, garde hors de la feuille : elle peut disparaitre, jamais
+/// ce qu'elle a envoye.
+class SuiviEnvoi {
+  /// Les foyers dont l'e-mail est en file.
+  final Set<String> servis = <String>{};
+
+  /// L'envoi en cours ; il finit meme si la feuille n'est plus la.
+  Future<void> enVol = Future<void>.value();
+}
+
+/// Ouvre la feuille ; rend les foyers dont l'e-mail a ete mis en file, et eux
+/// seulement : les autres restent coches.
+Future<Set<String>> ecrireAuxFamilles(
   BuildContext context, {
   required List<FamilleAEcrire> familles,
   List<Exclue> exclues = const <Exclue>[],
@@ -43,17 +73,24 @@ Future<bool> ecrireAuxFamilles(
       faisables: 0,
       exclues: exclues,
     );
-    return false;
+    return const <String>{};
   }
-  return await AppBottomSheet.ouvrir<bool>(
-        context,
-        titre: t.choisir.ecrire.titre(n: uniques.length),
-        constructeur: (BuildContext _) => FeuilleEcrireFamilles(
-          familles: uniques.values.toList(growable: false),
-          exclues: exclues,
-        ),
-      ) ??
-      false;
+  final SuiviEnvoi suivi = SuiviEnvoi();
+  await AppBottomSheet.ouvrir<void>(
+    context,
+    titre: t.choisir.ecrire.titre(n: uniques.length),
+    constructeur: (BuildContext _) => FeuilleEcrireFamilles(
+      familles: uniques.values.toList(growable: false),
+      exclues: exclues,
+      suivi: suivi,
+    ),
+  );
+  try {
+    await suivi.enVol;
+  } on Object {
+    // Cet envoi n'est pas confirme : sa famille reste cochee.
+  }
+  return suivi.servis;
 }
 
 /// Le corps de la feuille.
@@ -62,6 +99,7 @@ class FeuilleEcrireFamilles extends ConsumerStatefulWidget {
   const FeuilleEcrireFamilles({
     required this.familles,
     required this.exclues,
+    required this.suivi,
     super.key,
   });
 
@@ -70,6 +108,9 @@ class FeuilleEcrireFamilles extends ConsumerStatefulWidget {
 
   /// Les personnes a qui l'on ne peut pas ecrire.
   final List<Exclue> exclues;
+
+  /// Ce qui est parti.
+  final SuiviEnvoi suivi;
 
   /// La cle du bilan.
   static const Key cleBilan = ValueKey<String>('ecrire-familles-bilan');
@@ -87,15 +128,13 @@ class FeuilleEcrireFamilles extends ConsumerStatefulWidget {
 class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
   final TextEditingController _sujet = TextEditingController();
   final TextEditingController _message = TextEditingController();
-  final Map<String, String> _cles = <String, String>{};
 
   /// Le rang de l'envoi en cours, 0 hors envoi.
   int _rang = 0;
   int _sur = 0;
   String? _erreur;
 
-  /// Les familles dont l'e-mail est en file.
-  final Set<String> _partis = <String>{};
+  Set<String> get _partis => widget.suivi.servis;
 
   /// Celles dont l'e-mail n'est pas confirme, et pourquoi ; `null` avant le
   /// premier envoi.
@@ -136,13 +175,16 @@ class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
       });
       final FamilleAEcrire f = reste[i];
       try {
-        await port.ecrire(
-          f.foyer,
-          sujet: sujet,
-          message: message,
-          cle: _cles.putIfAbsent(f.foyer, () => const Uuid().v4()),
-        );
-        _partis.add(f.foyer);
+        final SuiviEnvoi suivi = widget.suivi;
+        suivi.enVol = port
+            .ecrire(
+              f.foyer,
+              sujet: sujet,
+              message: message,
+              cle: cleEnvoi(ref, f.foyer, sujet: sujet, message: message),
+            )
+            .then((_) => suivi.servis.add(f.foyer));
+        await suivi.enVol;
       } on GesteRefuse catch (x) {
         refus.add((nom: f.nom, raison: phraseDuCode(t, x.code, x.params)));
       } on CapaciteManquante {
@@ -164,8 +206,14 @@ class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
     });
   }
 
+  /// Pendant l'envoi, rien ne ferme la feuille (Echap, retour, toucher a cote,
+  /// glissement) : on ne quitte pas au milieu sans savoir qui a recu quoi.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _rang > 0
+      ? PopScope<Object?>(canPop: false, child: _corps(context))
+      : _corps(context);
+
+  Widget _corps(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final e = t.ge.familles.ecrire;
     final k = t.choisir.ecrire;
@@ -181,6 +229,11 @@ class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
             liveRegion: true,
             child: Text(k.partis(n: _partis.length), style: textes.titleMedium),
           ),
+          for (final FamilleAEcrire f in widget.familles)
+            if (_partis.contains(f.foyer)) ...<Widget>[
+              Ecart.vXs,
+              Text(f.nom, style: textes.bodyMedium),
+            ],
           if (refus.isNotEmpty) ...<Widget>[
             Ecart.vMd,
             Text(k.nonPartis(n: refus.length), style: textes.titleSmall),
@@ -206,7 +259,7 @@ class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
             key: FeuilleEcrireFamilles.cleFermer,
             libelle: t.commun.fermer,
             niveau: NiveauAction.secondaire,
-            onPress: () => Navigator.of(context).pop(_partis.isNotEmpty),
+            onPress: () => unawaited(Navigator.of(context).maybePop()),
           ),
         ],
       );

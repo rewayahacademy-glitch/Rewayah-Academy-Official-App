@@ -251,6 +251,35 @@ void main() {
       },
     );
 
+    testWidgets('une panne incertaine, la feuille fermee puis rouverte : la '
+        'meme cle, jamais un second envoi', (WidgetTester tester) async {
+      final FauxCandidaturesDirection port = await _monter(tester, 2)
+        ..erreurLot = (DemandeLot d, int essai) =>
+            essai == 1 ? const GesteNonConfirme() : null;
+      await tester.tap(caseDeLaPage());
+      await laisser(tester);
+      for (int essai = 0; essai < 2; essai++) {
+        await _ouvrirLot(tester, GesteLot.ecrire);
+        await tester.enterText(find.byKey(FeuilleLot.cleMotif), 'Bonjour.');
+        await tester.enterText(find.byKey(FeuilleLot.cleNombre), '2');
+        final Finder valider = find.byKey(FeuilleLot.cleValider);
+        await tester.ensureVisible(valider);
+        await tester.tap(valider);
+        await laisser(tester);
+        if (essai == 0) {
+          await tester.ensureVisible(find.byKey(FeuilleLot.cleAnnuler));
+          await tester.tap(find.byKey(FeuilleLot.cleAnnuler));
+          await laisser(tester);
+          expect(find.byType(FeuilleLot), findsNothing);
+        }
+      }
+      expect(port.appelsLot, hasLength(2));
+      expect(
+        port.appelsLot[1].cleIdempotence,
+        port.appelsLot[0].cleIdempotence,
+      );
+    });
+
     testWidgets(
       'R4 : la cle refusee apres une panne incertaine dit que le premier '
       'envoi est peut-etre parti, et invite a verifier les conversations',
