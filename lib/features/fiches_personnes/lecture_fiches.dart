@@ -668,7 +668,7 @@ Future<FicheLue> _votreEnseignant(
       ouverture: mot == null ? null : '« $mot »',
       sousOuverture: mot == null
           ? null
-          : k.aLaFamille(nom: ens, prenom: prenom),
+          : k.aLaFamille(nom: ens, dePrenom: deDevant(prenom)),
       blocs: <BlocFaits>[
         BlocFaits.sansVides(ens, <(String, String?)>[
           (k.langues, v?.personne.langues.map(nomDeLangue).nonNulls.join(', ')),

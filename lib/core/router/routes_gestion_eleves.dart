@@ -21,7 +21,7 @@ abstract final class RoutesGestionEleves {
   /// Le motif du dossier d'un eleve. Capacite : `eleves.voir`.
   static const String eleve = '/admin/eleves/:eleveId';
 
-  /// La fiche d'un eleve a imprimer ou a partager. Capacite : `eleves.voir`.
+  /// L'ancienne page de la fiche a partager : redirigee vers le dossier.
   static const String ficheEleve = '/admin/eleves/:eleveId/fiche';
 
   /// La carte de membre d'une personne, depuis son dossier (eleve, tuteur,
@@ -105,10 +105,6 @@ abstract final class RoutesGestionEleves {
   /// L'adresse du dossier d'un eleve.
   static String elevePour(String eleveId) =>
       '$eleves/${Uri.encodeComponent(eleveId)}';
-
-  /// L'adresse de la fiche a imprimer ou a partager d'un eleve.
-  static String fichePour(String eleveId) =>
-      '$eleves/${Uri.encodeComponent(eleveId)}/fiche';
 
   /// L'adresse de la carte de membre de [profilId].
   static String carteMembrePour(String profilId) =>

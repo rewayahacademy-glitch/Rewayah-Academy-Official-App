@@ -67,12 +67,11 @@ void main() {
       fixerVueCapture(tester, const Size(390, 640), 1);
       await tester.pumpWidget(
         hoteCapture(
-          Padding(
-            padding: const EdgeInsets.all(16),
+          const Padding(
+            padding: EdgeInsets.all(16),
             child: SectionDocumentsAttestes(
               personneId: 'p',
               demandee: 'p',
-              fiche: () {},
             ),
           ),
           surcharges: <Override>[

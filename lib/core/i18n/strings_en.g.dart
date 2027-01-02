@@ -19856,7 +19856,7 @@ class _Traductions$papiers$fiche$en extends Traductions$papiers$fiche$fr {
 	@override String vosCours({required Object prenom}) => 'Your lessons with ${prenom}';
 	@override String enseignantDeEleve({required Object dePrenom}) => 'Teacher of ${dePrenom}';
 	@override String enseignanteDe({required Object dePrenom}) => 'Teacher of ${dePrenom}';
-	@override String aLaFamille({required Object nom, required Object prenom}) => '${nom}, to ${prenom}’s family';
+	@override String aLaFamille({required Object nom, required Object dePrenom}) => '${nom}, to ${dePrenom}’s family';
 	@override String get age => 'Age';
 	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n}',

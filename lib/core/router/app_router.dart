@@ -246,8 +246,6 @@ import '../../features/eleve_connexion/scanner_page.dart';
 import '../../features/enseignant_classes/mes_classes_page.dart';
 import '../../features/fiche_groupe/fiche_groupe_page.dart'
     deferred as d_fiche_groupe_page;
-import '../../features/fiche_partage/fiche_partage_page.dart'
-    deferred as d_fiche_partage_page;
 import '../../features/foyer/creer_mon_profil_page.dart';
 import '../../features/foyer/fiche/acces_page.dart';
 import '../../features/foyer/fiche/camera_page.dart';
@@ -551,7 +549,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_travail_praxis_page', d_travail_praxis_page.loadLibrary),
   ('d_enseignants_page', d_enseignants_page.loadLibrary),
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
-  ('d_fiche_partage_page', d_fiche_partage_page.loadLibrary),
   ('d_eleves_page', d_eleves_page.loadLibrary),
   ('d_familles_page', d_familles_page.loadLibrary),
   ('d_famille_page', d_famille_page.loadLibrary),
@@ -3064,23 +3061,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // La fiche d'un eleve a imprimer ou a partager, ouverte depuis son
-      // dossier ; la page n'ecrit rien.
+      // L'ancienne page « Fiche a partager » : sa fiche et son envoi sont dans
+      // « Exporter » du dossier.
       GoRouteSure(
         path: RoutesGestionEleves.ficheEleve,
-        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
-          domaine: AdminDomaine.elevesFamilles,
-          child: GardeCapacite(
-            capacite: CapaciteDirection.elevesVoir,
-            child: PageDifferee(
-              cle: 'd_fiche_partage_page',
-              charger: d_fiche_partage_page.loadLibrary,
-              construire: () => d_fiche_partage_page.FichePartagePage(
-                eleveId: etat.pathParameters['eleveId'] ?? '',
-              ),
-            ),
-          ),
-        ),
+        redirect: (BuildContext _, GoRouterState etat) =>
+            RoutesGestionEleves.elevePour(etat.pathParameters['eleveId'] ?? ''),
       ),
       // La liste des eleves : `?vue=a_placer`, `demandes`, `en_pause`, `partis`...
       // (`sans_classe` reste lue) ; `?q=` la recherche ; `?volet=` un apercu.
@@ -3194,8 +3180,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           child: _carteMembre(
             () => retourBureau(contexte, repli: Routes.admin),
             personneId: etat.pathParameters['profilId'] ?? '',
-            onFiche: (String id) =>
-                contexte.push(RoutesGestionEleves.fichePour(id)),
+            direction: true,
           ),
         ),
       ),
@@ -4157,14 +4142,14 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
 Widget _carteMembre(
   VoidCallback retour, {
   String? personneId,
-  ValueChanged<String>? onFiche,
+  bool direction = false,
 }) => PageDifferee(
   cle: 'd_carte_membre_page',
   charger: d_carte_membre_page.loadLibrary,
   construire: () => d_carte_membre_page.CarteMembrePage(
     onRetour: retour,
     personneId: personneId,
-    onFiche: onFiche,
+    direction: direction,
   ),
 );
 

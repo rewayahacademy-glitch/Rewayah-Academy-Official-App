@@ -8184,10 +8184,10 @@ class Traductions$exporter$fr {
 	// Translations
 
 	/// fr: 'Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.'
-	String get villeInconnue => 'Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.';
+	String get villeInconnue => 'Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.';
 
 	/// fr: ' : '
-	String get separateur => ' : ';
+	String get separateur => ' : ';
 
 	/// fr: 'Reçu du {date}'
 	String recuDu({required Object date}) => 'Reçu du ${date}';
@@ -8211,7 +8211,7 @@ class Traductions$exporter$fr {
 	String get envoyer => 'Envoyer dans l’application';
 
 	/// fr: 'L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.'
-	String get envoiPasBranche => 'L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.';
+	String get envoiPasBranche => 'L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.';
 
 	/// fr: 'La fenêtre d’impression est ouverte.'
 	String get impressionOuverte => 'La fenêtre d’impression est ouverte.';
@@ -8223,7 +8223,7 @@ class Traductions$exporter$fr {
 	String get liste => 'La liste (tableau)';
 
 	/// fr: 'Pas encore disponible : {liste}.'
-	String pasEncore({required Object liste}) => 'Pas encore disponible : ${liste}.';
+	String pasEncore({required Object liste}) => 'Pas encore disponible : ${liste}.';
 
 	late final Traductions$exporter$papier$fr papier = Traductions$exporter$papier$fr.internal(_root);
 	late final Traductions$exporter$aVenir$fr aVenir = Traductions$exporter$aVenir$fr.internal(_root);
@@ -40725,8 +40725,8 @@ class Traductions$papiers$fiche$fr {
 	/// fr: 'L’enseignante {dePrenom}'
 	String enseignanteDe({required Object dePrenom}) => 'L’enseignante ${dePrenom}';
 
-	/// fr: '{nom}, à la famille de {prenom}'
-	String aLaFamille({required Object nom, required Object prenom}) => '${nom}, à la famille de ${prenom}';
+	/// fr: '{nom}, à la famille {dePrenom}'
+	String aLaFamille({required Object nom, required Object dePrenom}) => '${nom}, à la famille ${dePrenom}';
 
 	/// fr: 'Âge'
 	String get age => 'Âge';
@@ -40905,7 +40905,7 @@ class Traductions$exporter$aVenir$fr {
 	String get suivi => 'suivi (étape, présences, à réviser)';
 
 	/// fr: 'attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)'
-	String get documentsEnseignant => 'attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)';
+	String get documentsEnseignant => 'attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)';
 
 	/// fr: 'dossier de candidature'
 	String get dossierCandidature => 'dossier de candidature';

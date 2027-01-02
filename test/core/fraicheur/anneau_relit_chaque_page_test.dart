@@ -77,7 +77,6 @@ const Map<String, String> _pagesLaissees = <String, String>{
   'eleve_connexion/eleve_connexion_page.dart':
       'les profils gardes sur l appareil',
   'eleve_connexion/scanner_page.dart': 'la camera',
-  'fiche_partage/fiche_partage_page.dart': 'un document prepare une fois',
   'partage_offre/partage_offre_page.dart': 'une image preparee une fois',
   'parcours_offres/choisir_classe_page.dart':
       'sa vitrine passe par un fournisseur',

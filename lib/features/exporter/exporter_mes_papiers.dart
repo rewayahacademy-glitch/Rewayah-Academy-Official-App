@@ -28,6 +28,7 @@ class ExporterMesPapiers extends ConsumerWidget {
     required this.espaces,
     required this.personneId,
     required this.demandee,
+    this.direction = false,
     super.key,
   });
 
@@ -36,6 +37,9 @@ class ExporterMesPapiers extends ConsumerWidget {
 
   /// Ce que la page a demande au serveur ; nul : sa propre page.
   final String? demandee;
+
+  /// La direction sur la page d'une personne : les papiers d'un eleve.
+  final bool direction;
 
   /// Ses espaces.
   final Set<EspaceCarte> espaces;
@@ -60,6 +64,19 @@ class ExporterMesPapiers extends ConsumerWidget {
         : espaces.contains(EspaceCarte.tuteur)
         ? Routes.tuteurSemaine
         : null;
+    if (direction && espaces.contains(EspaceCarte.eleve)) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+          child: BoutonExporter(
+            sujet: SujetExport.eleve,
+            id: personneId,
+            liens: certificat,
+          ),
+        ),
+      );
+    }
     final bool eleve =
         soi && semaine == null && espaces.contains(EspaceCarte.eleve);
     if (semaine == null && !eleve && certificat.isEmpty && recus.isEmpty) {

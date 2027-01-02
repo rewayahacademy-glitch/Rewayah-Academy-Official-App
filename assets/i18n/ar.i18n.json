@@ -26799,7 +26799,7 @@
       "vosCours": "دروسك مع ⁨{prenom}⁩",
       "enseignantDeEleve": "معلّم ⁨{dePrenom}⁩",
       "enseignanteDe": "معلّمة ⁨{dePrenom}⁩",
-      "aLaFamille": "⁨{nom}⁩، إلى أسرة ⁨{prenom}⁩",
+      "aLaFamille": "⁨{nom}⁩، إلى أسرة ⁨{dePrenom}⁩",
       "age": "العمر",
       "ans(plural, param=n)": {"zero": "⁨{n}⁩ سنة", "one": "سنة واحدة", "two": "سنتان", "few": "⁨{n}⁩ سنوات", "many": "⁨{n}⁩ سنة", "other": "⁨{n}⁩ سنة"},
       "langue": "اللغة",

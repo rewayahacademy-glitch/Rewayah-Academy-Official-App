@@ -104,12 +104,12 @@ class CarteMembrePage extends ConsumerWidget {
   const CarteMembrePage({
     required this.onRetour,
     this.personneId,
-    this.onFiche,
+    this.direction = false,
     super.key,
   });
 
-  /// Ouvre la fiche de cette personne, si c'est un eleve ; la direction seule.
-  final ValueChanged<String>? onFiche;
+  /// Ouverte par la direction depuis un dossier.
+  final bool direction;
 
   /// La personne demandee : une demande, jamais une autorisation.
   final String? personneId;
@@ -168,15 +168,6 @@ class CarteMembrePage extends ConsumerWidget {
                           SectionDocumentsAttestes(
                             personneId: d.personneId,
                             demandee: personneId,
-                            fiche: switch (onFiche) {
-                              final ValueChanged<String> ouvrir
-                                  when d.places.any(
-                                    (PlaceCarte p) =>
-                                        p.espace == EspaceCarte.eleve,
-                                  ) =>
-                                () => ouvrir(d.personneId),
-                              _ => null,
-                            },
                           ),
                         ],
                       ),

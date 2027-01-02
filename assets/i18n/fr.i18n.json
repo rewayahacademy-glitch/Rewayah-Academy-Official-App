@@ -25478,7 +25478,7 @@
       "vosCours": "Vos cours avec {prenom}",
       "enseignantDeEleve": "L’enseignant {dePrenom}",
       "enseignanteDe": "L’enseignante {dePrenom}",
-      "aLaFamille": "{nom}, à la famille de {prenom}",
+      "aLaFamille": "{nom}, à la famille {dePrenom}",
       "age": "Âge",
       "ans(plural, param=n)": {"one": "{n} an", "other": "{n} ans"},
       "langue": "Langue",
@@ -25538,8 +25538,8 @@
     }
   },
   "exporter": {
-    "villeInconnue": "Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.",
-    "separateur": " : ",
+    "villeInconnue": "Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.",
+    "separateur": " : ",
     "recuDu": "Reçu du {date}",
     "titre": "Exporter",
     "voir": "Voir",
@@ -25547,11 +25547,11 @@
     "imprimer": "Imprimer",
     "partager": "Partager",
     "envoyer": "Envoyer dans l’application",
-    "envoiPasBranche": "L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.",
+    "envoiPasBranche": "L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.",
     "impressionOuverte": "La fenêtre d’impression est ouverte.",
     "partage": "Partagé.",
     "liste": "La liste (tableau)",
-    "pasEncore": "Pas encore disponible : {liste}.",
+    "pasEncore": "Pas encore disponible : {liste}.",
     "papier": {
       "ficheComplete": "Fiche complète",
       "emploi": "Emploi du temps",
@@ -25562,7 +25562,7 @@
     },
     "aVenir": {
       "suivi": "suivi (étape, présences, à réviser)",
-      "documentsEnseignant": "attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)",
+      "documentsEnseignant": "attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)",
       "dossierCandidature": "dossier de candidature",
       "famille": "fiche de la famille, emploi du temps des enfants",
       "classe": "fiche de la classe, liste d’appel, suivi",

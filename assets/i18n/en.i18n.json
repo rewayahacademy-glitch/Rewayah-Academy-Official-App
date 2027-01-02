@@ -25487,7 +25487,7 @@
       "vosCours": "Your lessons with {prenom}",
       "enseignantDeEleve": "Teacher of {dePrenom}",
       "enseignanteDe": "Teacher of {dePrenom}",
-      "aLaFamille": "{nom}, to {prenom}’s family",
+      "aLaFamille": "{nom}, to {dePrenom}’s family",
       "age": "Age",
       "ans(plural, param=n)": {"one": "{n}", "other": "{n}"},
       "langue": "Language",

@@ -20605,7 +20605,7 @@ class _Traductions$papiers$fiche$ar extends Traductions$papiers$fiche$fr {
 	@override String vosCours({required Object prenom}) => 'دروسك مع ⁨${prenom}⁩';
 	@override String enseignantDeEleve({required Object dePrenom}) => 'معلّم ⁨${dePrenom}⁩';
 	@override String enseignanteDe({required Object dePrenom}) => 'معلّمة ⁨${dePrenom}⁩';
-	@override String aLaFamille({required Object nom, required Object prenom}) => '⁨${nom}⁩، إلى أسرة ⁨${prenom}⁩';
+	@override String aLaFamille({required Object nom, required Object dePrenom}) => '⁨${nom}⁩، إلى أسرة ⁨${dePrenom}⁩';
 	@override String get age => 'العمر';
 	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: '⁨${n}⁩ سنة',

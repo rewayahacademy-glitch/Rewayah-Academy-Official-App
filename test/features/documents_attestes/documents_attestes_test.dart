@@ -48,7 +48,6 @@ Future<void> _monter(
   WidgetTester tester,
   FauxPortAttestes port, {
   FauxEnregistrement? fichiers,
-  VoidCallback? fiche,
 }) async {
   tester.view.physicalSize = const Size(390, 1600);
   tester.view.devicePixelRatio = 1;
@@ -72,11 +71,7 @@ Future<void> _monter(
                       ),
                     ),
               ),
-              SectionDocumentsAttestes(
-                personneId: 'p',
-                demandee: 'p',
-                fiche: fiche,
-              ),
+              const SectionDocumentsAttestes(personneId: 'p', demandee: 'p'),
             ],
           ),
         ),
@@ -125,20 +120,6 @@ void main() {
       '7K2M-9QXR-4TBD',
     );
     expect(DocumentAtteste.depuis(<String, Object?>{'code': 'x'}), isNull);
-  });
-
-  testWidgets('la fiche de l eleve est une ligne des documents, meme seule', (
-    WidgetTester tester,
-  ) async {
-    int ouvertures = 0;
-    await _monter(
-      tester,
-      FauxPortAttestes(const DocumentsPersonne()),
-      fiche: () => ouvertures++,
-    );
-    expect(find.text(t.fichePartage.ligne), findsOneWidget);
-    await tester.tap(find.byKey(ClesAttestes.fiche));
-    expect(ouvertures, 1);
   });
 
   testWidgets('rien a imprimer : rien ne s affiche', (

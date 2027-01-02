@@ -11,6 +11,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/admin/fiche_eleve_direction.dart';
 import '../../core/contrats/contrats.dart';
 import '../../core/documents/ecrivain_pdf.dart';
 import '../../core/documents/habillage_papier.dart';
@@ -31,6 +32,7 @@ import '../fiches_personnes/imprimer_fiches.dart';
 import '../fiches_personnes/lecture_fiches.dart';
 import '../listes_imprimees/feuille_liste.dart' show ouvrirFeuilleListe;
 import 'catalogue.dart';
+import 'envoi_whatsapp.dart';
 import 'papiers_prets.dart';
 
 export 'catalogue.dart' show PapierExport, SujetExport;
@@ -185,7 +187,16 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
             ),
         ];
   late PapierPret? _papier = _papiers.firstOrNull;
-  late AppLocale _langue = widget.langue ?? LocaleSettings.currentLocale;
+
+  /// La langue touchee dans la feuille ; sinon celle du destinataire quand
+  /// elle est connue, sinon celle de l'ecran.
+  AppLocale? _choisie;
+  AppLocale? _duDestinataire;
+  AppLocale get _langue =>
+      _choisie ??
+      widget.langue ??
+      _duDestinataire ??
+      LocaleSettings.currentLocale;
   _Geste? _enCours;
   int _fait = 0;
   String? _phrase;
@@ -241,6 +252,21 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
       for (final FicheLue f in fiches)
         () => pageFiche(f(), date: date, signataire: signataire),
     ];
+  }
+
+  /// La feuille de la fiche de [eleve], pour l'envoi a sa famille.
+  Future<Uint8List> _imageFiche(String eleve) async {
+    await _langue.build();
+    final FicheLue f = await _lire(PapierExport.ficheEleve, eleve);
+    final String? signataire = await _signataire();
+    final DateTime date = widget.horloge();
+    final PagePeinte peinte = await _peindre(
+      () => pageFiche(f(), date: date, signataire: signataire),
+      200,
+    );
+    final Uint8List png = await peinte.enPng();
+    peinte.fermer();
+    return png;
   }
 
   /// Note au journal du serveur, comme les listes.
@@ -437,6 +463,23 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
         ref.watch(portPartageOffreProvider).niveau == NiveauPartage.image;
     final _Geste? enCours = _enCours;
     final int total = widget.ids.isEmpty ? 1 : widget.ids.length;
+    // La fiche d'un seul eleve, ouverte depuis sa page : ce papier va a sa
+    // famille (sauf « Votre nouvel eleve », qui va a l'enseignant).
+    final String? eleve =
+        widget.papiers.isEmpty &&
+            widget.sujet == SujetExport.eleve &&
+            widget.ids.length == 1
+        ? widget.ids.single
+        : null;
+    _duDestinataire =
+        eleve == null || papier?.cle == PapierExport.nouvelEleve.name
+        ? null
+        : langueDuDestinataire(
+            ref
+                .watch(ficheEleveDirectionProvider(eleve))
+                .value
+                ?.langueCommunication,
+          );
 
     Widget bouton(_Geste g, String libelle, {bool principal = false}) =>
         ActionPrincipale(
@@ -498,7 +541,7 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
                   key: ValueKey<String>('exporter-langue-${l.languageCode}'),
                   libelle: nom,
                   retenue: l == _langue,
-                  onPress: () => changer(() => _langue = l),
+                  onPress: () => changer(() => _choisie = l),
                 ),
             ],
           ),
@@ -513,6 +556,12 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
               if (partageable) bouton(_Geste.partager, k.partager),
             ],
           ),
+          if (eleve != null && papier.cle == PapierExport.ficheEleve.name)
+            EnvoiWhatsappPapier(
+              key: ValueKey<String>('whatsapp-${_langue.languageCode}'),
+              eleveId: eleve,
+              image: () => _imageFiche(eleve),
+            ),
         ],
         if (liste != null) ...<Widget>[
           Ecart.vMd,
