@@ -149,7 +149,6 @@ import '../../features/candidature/lettre/lettre_candidats_page.dart'
 import '../../features/carte_membre/carte_membre_page.dart'
     deferred as d_carte_membre_page;
 import '../../features/classe_tuteur/classe_tuteur_page.dart';
-import '../../features/classe_tuteur/planning_classe_page.dart';
 import '../../features/classe_tuteur/progression_classe_page.dart';
 import '../../features/classe_tuteur/ressources_classe_page.dart';
 import '../../features/classe_tuteur/travail_classe_page.dart'
@@ -314,6 +313,7 @@ import '../../features/revue_groupe/revue_groupe_page.dart'
     deferred as d_revue_groupe_page;
 import '../../features/salle/salle_page.dart' deferred as d_salle_page;
 import '../../features/salle_seance/portee_outils_salle.dart';
+import '../../features/semaine/semaine_page.dart' deferred as d_semaine_page;
 import '../../features/studio/a_faire_page.dart' deferred as d_studio_a_faire;
 import '../../features/studio/ressources_page.dart'
     deferred as d_studio_ressources;
@@ -429,6 +429,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_ajouter_enfant_page',
     'd_appairage_page',
     'd_travail_classe_page',
+    'd_semaine_page',
     'routes_tc_c.d_mushaf_page',
   },
   AppRole.student: <String>{
@@ -441,6 +442,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'routes_accueil_adulte.d_parcours_offres_page',
     'routes_accueil_adulte.d_historique_seances_adulte_page',
     'routes_accueil_adulte.d_travail_classe_page',
+    'routes_accueil_adulte.d_semaine_page',
     'routes_tc_c.d_mushaf_page',
   },
   AppRole.teacher: <String>{
@@ -456,6 +458,7 @@ const Map<AppRole, Set<String>> _morceauxDuRole = <AppRole, Set<String>>{
     'd_publier_annonce_classe_page',
     'd_communaute_page',
     'd_creneaux_page',
+    'd_semaine_page',
     'd_recevoir_paiements_page',
     'd_carte_membre_page',
     'd_contrat_page',
@@ -630,6 +633,7 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_ajouter_enfant_page', d_ajouter_enfant_page.loadLibrary),
   ('d_recevoir_paiements_page', d_recevoir_paiements_page.loadLibrary),
   ('d_creneaux_page', d_creneaux_page.loadLibrary),
+  ('d_semaine_page', d_semaine_page.loadLibrary),
   ('d_avis_public_page', d_avis_public_page.loadLibrary),
   ('d_remplacements_page', d_remplacements_page.loadLibrary),
 ];
@@ -1455,6 +1459,19 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       (GoRouterState _) => const NotificationsPage(),
                     ),
                   ),
+                  // « La semaine » : tous les enfants du foyer.
+                  GoRouteSure(
+                    path: 'semaine',
+                    pageBuilder: glissee(
+                      (GoRouterState _) => PageDifferee(
+                        cle: 'd_semaine_page',
+                        charger: d_semaine_page.loadLibrary,
+                        construire: () => d_semaine_page.SemainePage(
+                          pour: d_semaine_page.PourQui.famille,
+                        ),
+                      ),
+                    ),
+                  ),
                   // Le suivi de l'attente de la classe d'un enfant.
                   GoRouteSure(
                     path: 'attente/:demandeId',
@@ -1515,14 +1532,13 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                       ),
                     ),
                     routes: <RouteBase>[
+                      // Le planning par classe est devenu « La semaine » de
+                      // tous les enfants (02/01/2027) : les notifications deja
+                      // envoyees gardent cette adresse.
                       GoRouteSure(
-                        path: 'planning',
-                        pageBuilder: glissee(
-                          (GoRouterState etat) => PlanningClassePage(
-                            classeId: _parametre(etat, 'classeId'),
-                            eleveId: _eleve(etat),
-                          ),
-                        ),
+                        path: Routes.segmentPlanning,
+                        redirect: (BuildContext _, GoRouterState _) =>
+                            Routes.tuteurSemaine,
                       ),
                       GoRouteSure(
                         path: 'travail',
@@ -2005,6 +2021,17 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
                     path: 'a-terminer',
                     builder: (BuildContext _, GoRouterState _) =>
                         const ListeATerminerPage(),
+                  ),
+                  // « Ma semaine » : ses cours et ses heures libres.
+                  GoRouteSure(
+                    path: 'semaine',
+                    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+                      cle: 'd_semaine_page',
+                      charger: d_semaine_page.loadLibrary,
+                      construire: () => d_semaine_page.SemainePage(
+                        pour: d_semaine_page.PourQui.enseignant,
+                      ),
+                    ),
                   ),
                   // L'ecran commun des remplacements, ou mene « Voir tout » des
                   // remplacements de la Journee.

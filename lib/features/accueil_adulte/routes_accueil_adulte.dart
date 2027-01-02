@@ -38,6 +38,7 @@ import '../foyer/routes_n2_foyer_adulte.dart' show RoutesN2;
 import '../mon_espace_adulte/mes_finances_page.dart';
 import '../parcours_offres/parcours_offres_page.dart'
     deferred as d_parcours_offres_page;
+import '../semaine/semaine_page.dart' deferred as d_semaine_page;
 import '../suivi_famille/suivi_famille_page.dart';
 import '../tc_mes_groupes/routes_tc_a.dart' show preparerSalleEleve;
 import 'accueil_adulte_page.dart';
@@ -48,6 +49,7 @@ import 'retour_accueil_famille.dart';
 const String _cleParcours = 'routes_accueil_adulte.d_parcours_offres_page';
 const String _cleSeances =
     'routes_accueil_adulte.d_historique_seances_adulte_page';
+const String _cleSemaine = 'routes_accueil_adulte.d_semaine_page';
 const String _cleTravail = 'routes_accueil_adulte.d_travail_classe_page';
 
 /// Le parcours, les seances passees et le travail de l'eleve adulte, charges a
@@ -56,6 +58,7 @@ final List<MorceauDiffere> morceauxDifferesAccueilAdulte = <MorceauDiffere>[
   (_cleParcours, d_parcours_offres_page.loadLibrary),
   (_cleSeances, d_historique_seances_adulte_page.loadLibrary),
   (_cleTravail, d_travail_classe_page.loadLibrary),
+  (_cleSemaine, d_semaine_page.loadLibrary),
 ];
 
 /// Ou mene `/eleve` : l'Accueil adulte quand la capacite est servie, sinon
@@ -160,6 +163,18 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
           d_historique_seances_adulte_page.HistoriqueSeancesAdultePage(
             onRetour: () => GoRouter.of(contexte).go(Routes.eleveAdulte),
           ),
+    ),
+  ),
+  // « Ma semaine » ; un enfant en est renvoye a son accueil.
+  GoRouteSure(
+    path: Routes.eleveAdulteSemaine,
+    redirect: (BuildContext contexte, GoRouterState _) =>
+        _redirectionFinances(contexte),
+    builder: (BuildContext _, GoRouterState _) => PageDifferee(
+      cle: _cleSemaine,
+      charger: d_semaine_page.loadLibrary,
+      construire: () =>
+          d_semaine_page.SemainePage(pour: d_semaine_page.PourQui.soi),
     ),
   ),
   GoRouteSure(

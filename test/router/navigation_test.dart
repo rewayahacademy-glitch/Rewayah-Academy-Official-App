@@ -21,7 +21,6 @@ import 'package:rewayah_academy/features/appareils/appairage_page.dart';
 import 'package:rewayah_academy/features/appareils/appareils_eleve_page.dart';
 import 'package:rewayah_academy/features/appareils/appareils_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/classe_tuteur_page.dart';
-import 'package:rewayah_academy/features/classe_tuteur/planning_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/progression_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/ressources_classe_page.dart';
 import 'package:rewayah_academy/features/classe_tuteur/travail_classe_page.dart';
@@ -45,6 +44,7 @@ import 'package:rewayah_academy/features/foyer/fiche_eleve_page.dart';
 import 'package:rewayah_academy/features/foyer/foyer_page.dart';
 import 'package:rewayah_academy/features/notifications/notifications_page.dart';
 import 'package:rewayah_academy/features/parcours_offres/parcours_offres_page.dart';
+import 'package:rewayah_academy/features/semaine/semaine_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_observations_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/detail_seance_page.dart';
 import 'package:rewayah_academy/features/suivi_foyer/observations_page.dart';
@@ -276,7 +276,7 @@ void main() {
       (Routes.tuteurAccueil, AccueilFamillePage, 0),
       (Routes.tuteurNotifications, NotificationsPage, null),
       (Routes.classePour('g1', eleveId: 'e1'), ClasseTuteurPage, 0),
-      (Routes.classeSousPage('g1', 'planning'), PlanningClassePage, 0),
+      (Routes.tuteurSemaine, SemainePage, 0),
       (Routes.classeSousPage('g1', 'travail'), TravailClassePage, 0),
       (Routes.classeSousPage('g1', 'ressources'), RessourcesClassePage, 0),
       (Routes.classeSousPage('g1', 'progression'), ProgressionClassePage, 0),
@@ -329,7 +329,7 @@ void main() {
       AccueilFamillePage: 'test/features/accueil_famille_test.dart',
       NotificationsPage: 'test/features/notifications/notifications_test.dart',
       ClasseTuteurPage: 'test/features/accueil_famille_test.dart',
-      PlanningClassePage: classe,
+      SemainePage: classe,
       TravailClassePage: classe,
       RessourcesClassePage: classe,
       ProgressionClassePage: classe,

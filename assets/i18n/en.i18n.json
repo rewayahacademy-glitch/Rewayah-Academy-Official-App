@@ -497,8 +497,7 @@
     "etagere": {
       "etape": "Stage {numero}",
       "coranCouverture": {
-        "titre": "القرآن الكريم",
-        "edition": "مصحف المدينة"
+        "titre": "القرآن الكريم"
       },
       "intro": "Tap a document: it opens and the class sees it.",
       "reprise": "The class had stopped at page {page}.",
@@ -11577,34 +11576,19 @@
     "accueil": {
       "rejoindre": "Join",
       "coran": "The Quran",
-      "coranDetail": "To read whenever you want",
       "coranEcouter": "Listen: The Quran",
       "prochainCours": "Next class",
       "coursEnDirect": "It's time for your class",
       "avec": "With {prenom}",
-      "dansMinutes": "In {minutes} min",
-      "dansHeures": "In {heures} h {minutes}",
-      "demainA": "Tomorrow at {heure}",
-      "dansJours(param=jours)": {
-        "one": "In {jours} day",
-        "other": "In {jours} days"
-      },
-      "imminent": "It is almost time",
       "aucunCours": "No class today",
       "aucunCoursDetail": "Your teacher is preparing the next one.",
       "erreurCours": "Your classes could not be loaded. Try again in a moment.",
       "erreurCoursHorsLigneTitre": "Your classes are not available",
-      "prochainAujourdhui": "Your next class is later today.",
-      "prochainDemain": "Your next class is tomorrow.",
       "annulee": "This class will not take place",
       "horsLigne": "Entry pending",
       "horsLigneDetail": "You will be able to enter as soon as the network is back.",
       "pausePriere": "Prayer break",
       "pausePriereDetail": "At {heure}",
-      "prochainDansJours(param=jours)": {
-        "one": "Your next class is in {jours} day.",
-        "other": "Your next class is in {jours} days."
-      },
       "entreeSePrepare": "Your entry is getting ready. Try again in a moment."
     },
     "coran": {
@@ -11849,7 +11833,6 @@
         "retour": "Back to the list"
       }
     },
-    "planning": "Schedule",
     "travail": "Before the next class",
     "ressources": "Library",
     "progression": "Progress",
@@ -11904,14 +11887,6 @@
         "one": "{nombre} visit left for this session",
         "other": "{nombre} visits left for this session"
       }
-    },
-    "pagePlanning": {
-      "prochaines": "Upcoming sessions",
-      "ligne": "{heure} · {duree}",
-      "ligneFuseau": "{heure} ({fuseau}) · {duree}",
-      "aucune": "No upcoming session for now",
-      "aucuneDetail": "{dePrenom}'s next sessions will appear here as soon as they are scheduled.",
-      "indisponible": "The class schedule is not yet linked to this space."
     },
     "pageTravail": {
       "aucun": "Nothing to prepare for now",
@@ -24048,9 +24023,15 @@
     "reviser": "Review",
     "derniereFois": "Last time, {jour}",
     "aSuivi": "{prenom} followed the lesson",
+    "tuAsSuivi": "You followed your lesson",
+    "relisVu": "Read again what you saw",
     "revoirVu": "Go over what was covered",
     "voir": "View",
     "voirLecteur": "View the last session",
+    "tesProchainsCours": "Your next classes",
+    "separateur": ", ",
+    "tonLivre": "Your book",
+    "jeuAvec": "With Bilal and Khadija",
     "premierCours": "Your first class",
     "premiereEtape": "You start with the stage “{etape}”.",
     "votreChemin": "Your journey",
@@ -25359,6 +25340,60 @@
       "familleCorrigeeQuand": "{quand}: there was no lesson, as the absence had been announced. There is no new date to wait for."
     },
     "viendra": "If the student comes anyway, we will let you know."
+  },
+  "semaine": {
+    "titre": "The week ahead",
+    "mienne": "My week",
+    "chezVous": "Your local time, {aVille}",
+    "cetteSemaine": "This week",
+    "suivante": "Next week",
+    "plusTard": "Later on",
+    "partielle": "Some of the details could not be loaded.",
+    "rienCetteSemaine": "No more lessons this week.",
+    "rienSuivante": "Nothing planned yet.",
+    "aujourdhui": "Today, {jour}",
+    "ailleurs": "{heure} {aVille}",
+    "ailleursJour": "{jour} {heure} {aVille}",
+    "chez": "{heure} for {prenom}",
+    "chezJour": "{jour} {heure} for {prenom}",
+    "avec": "With {nomme}",
+    "avecRemplacant": "With {nomme}, covering this lesson",
+    "premierCours": "First lesson",
+    "premierCoursDe": "First lesson for {prenoms}",
+    "remplaceLeVotre": "Covering for your teacher",
+    "remplacement": "You are covering this class",
+    "absents": "Away, told us ahead: {prenoms}",
+    "votreAbsence": "You are marked as away",
+    "remplacantConfirme": "You are away, a colleague is covering",
+    "annulee": "Lesson cancelled",
+    "reportee": "Lesson postponed. New date to come.",
+    "reporteeAu": "Lesson moved to {quand}",
+    "terminee": "Lesson finished",
+    "interrompue": "Lesson cut short",
+    "eleveAbsent": "The student did not come",
+    "libre": "Free {plages}",
+    "plage": "{de} to {a}",
+    "plagesEt": "{premieres} and {derniere}",
+    "minuit": "midnight",
+    "changerHeures": "Change my free hours",
+    "videTitre": "No lessons this week or next",
+    "videEnseignant": "Your lessons will be listed here, day by day. Make sure your free hours are up to date.",
+    "videFamille": "Your children's lessons will be listed here, day by day, as soon as they are set.",
+    "videAdulte": "Your lessons will be listed here, day by day, as soon as they are set.",
+    "erreur": "We could not load the week. Try again in a moment.",
+    "dansLaVille": "in {ville}",
+    "villes(map)": {
+      "africaAlgiers": "Algiers",
+      "africaCairo": "Cairo",
+      "asiaDubai": "Dubai",
+      "asiaKuwait": "Kuwait",
+      "asiaBeirut": "Beirut",
+      "asiaRiyadh": "Riyadh",
+      "europeLondon": "London",
+      "europeLisbon": "Lisbon",
+      "europeBrussels": "Brussels",
+      "americaMontreal": "Montreal"
+    }
   },
   "placer": {
     "titre": "Students waiting for a teacher",

@@ -158,6 +158,8 @@ Future<GoRouter> monterRouteur(
   ServiceAuth? auth,
   // Le foyer, pour l'accueil de la famille.
   ServiceAppairage? appairage,
+  // Ses classes ; nul, « pas encore relie ».
+  PortClassesFoyer? classesFoyer,
   // La couche des avis, comme `RewayahApp` : leurs boutons se touchent.
   bool avis = false,
 }) async {
@@ -177,7 +179,7 @@ Future<GoRouter> monterRouteur(
         // Le port K6 est branche sur Supabase en production (revue C, M2) :
         // le routeur des tests transverses garde l'etat « pas encore relie ».
         portClassesFoyerProvider.overrideWithValue(
-          const ClassesFoyerIndisponible(),
+          classesFoyer ?? const ClassesFoyerIndisponible(),
         ),
         ...surcharges,
       ],

@@ -294,7 +294,7 @@ void main() {
       await _ouvrirLaClasse(tester);
       expect(find.byKey(EntreeMessagesContexte.cleObjet), findsNothing);
       expect(find.text(t.com.messages.entree.titreClasse), findsNothing);
-      expect(find.text(t.classe.planning), findsOneWidget);
+      expect(find.text(t.semaine.titre), findsOneWidget);
     });
   });
 

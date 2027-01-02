@@ -31,7 +31,6 @@ import '../ma_classe_adulte/ma_classe_adulte_page.dart'
 import '../point_seance/carte_lecon.dart';
 import '../point_seance/historique_seances.dart' show phraseTravailDuPoint;
 import 'contexte_classe.dart';
-import 'planning_classe_page.dart' show CleEleveClasse;
 
 /// Le travail d'un eleve dans sa classe, le plus urgent d'abord.
 ///
@@ -71,6 +70,9 @@ List<LearningAssignment> travauxAffiches(
     StatutAssignation.annule => (libelle: s.aFaire, ton: TonEtat.neutre),
   };
 }
+
+/// La classe et l'eleve d'une lecture de sous-page.
+typedef CleEleveClasse = ({String classeId, String eleveId});
 
 /// Le travail de la classe pour l'eleve, lu par la famille.
 ///

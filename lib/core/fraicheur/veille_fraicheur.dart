@@ -26,8 +26,6 @@ import '../../features/admin_personnes/dossier/fournisseurs_dossier.dart'
     show dossierEleveProvider, familleDossierProvider;
 import '../../features/classe_tuteur/contexte_classe.dart'
     show contexteClasseProvider;
-import '../../features/classe_tuteur/planning_classe_page.dart'
-    show planningClasseProvider;
 import '../../features/com_annonces/port_annonces.dart'
     show annoncesDeClasseProvider;
 import '../../features/com_annonces/port_annonces_direction.dart'
@@ -44,6 +42,7 @@ import '../../features/ma_classe_adulte/ma_classe_adulte_page.dart'
     show maClasseAdulteProvider;
 import '../../features/notifications/notifications_page.dart'
     show notificationsTuteurProvider;
+import '../../features/semaine/semaine_donnees.dart' show coursParEleveProvider;
 import '../accessibilite/port_reponse_presentation.dart'
     show demandesPresentationProvider;
 import '../admin/fiche_eleve_direction.dart' show ficheEleveDirectionProvider;
@@ -159,7 +158,7 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     (Ref ref) => ref.invalidate(historiqueSeancesProvider),
     (Ref ref) => ref.invalidate(leconDuJourProvider),
     (Ref ref) => ref.invalidate(maProgressionProvider),
-    (Ref ref) => ref.invalidate(planningClasseProvider),
+    (Ref ref) => ref.invalidate(coursParEleveProvider),
     (Ref ref) => ref.invalidate(seancesProvider),
     (Ref ref) => ref.invalidate(seancesEnseignantProvider),
     (Ref ref) => ref.invalidate(rosterSeanceProvider),

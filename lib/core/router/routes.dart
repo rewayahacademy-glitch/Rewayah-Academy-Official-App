@@ -197,6 +197,9 @@ abstract final class Routes {
   /// espace (H19-F, S1-04). Meme adresse que `RoutesN2.eleveAdulteClasse`.
   static const String eleveAdulteClasse = '$eleveAdulte/classe';
 
+  /// « Ma semaine » de l'eleve adulte : la meme page que celle de la famille.
+  static const String eleveAdulteSemaine = '$eleveAdulte/semaine';
+
   /// L'historique de ses seances passees, « Voir tout » des dernieres
   /// seances de l'Accueil adulte (D6).
   static const String eleveAdulteSeances = '/eleve/adulte/seances';
@@ -455,6 +458,9 @@ abstract final class Routes {
   /// Alias de l'Historique (arbre du mandat) : redirige vers [tuteurSuivi].
   static const String tuteurHistoriqueAlias = '/tuteur/historique';
 
+  /// « La semaine » de tous les enfants du foyer, dans la branche Accueil.
+  static const String tuteurSemaine = '/tuteur/semaine';
+
   /// Racine du detail des seances, deuxieme racine de la branche Historique.
   static const String tuteurSeances = '/tuteur/seances';
 
@@ -482,14 +488,17 @@ abstract final class Routes {
         : <String, String>{'eleve': eleveId},
   ).toString();
 
-  /// Une sous-page de la classe : `planning`, `travail`, `ressources`,
+  /// Une sous-page de la classe : `travail`, `ressources`,
   /// `progression` ou `observer`.
   static String classeSousPage(String classeId, String segment) =>
       '$tuteurClasses/$classeId/$segment';
 
+  /// L'ancien planning d'une classe : ecrit dans des notifications deja
+  /// envoyees, il mene a [tuteurSemaine].
+  static const String segmentPlanning = 'planning';
+
   /// Les segments des sous-pages de la classe.
   static const List<String> segmentsClasse = <String>[
-    'planning',
     'travail',
     'ressources',
     'progression',
@@ -644,6 +653,9 @@ abstract final class Routes {
 
   /// Mes Classes, deuxieme destination de la barre enseignant.
   static const String enseignantClasses = '/enseignant/classes';
+
+  /// « Ma semaine » de l'enseignant, dans la branche Aujourd'hui.
+  static const String enseignantSemaine = '$enseignantJournee/semaine';
 
   /// Disponibilites et feed de matching.
   static const String enseignantCreneaux = '/enseignant/creneaux';

@@ -497,8 +497,7 @@
     "etagere": {
       "etape": "Étape {numero}",
       "coranCouverture": {
-        "titre": "القرآن الكريم",
-        "edition": "مصحف المدينة"
+        "titre": "القرآن الكريم"
       },
       "intro": "Touchez un document\u00a0: il s'ouvre et la classe le voit.",
       "reprise": "La classe s'était arrêtée page {page}.",
@@ -11574,34 +11573,19 @@
     "accueil": {
       "rejoindre": "Rejoindre",
       "coran": "Le Coran",
-      "coranDetail": "À lire quand tu veux",
       "coranEcouter": "Écouter\u00a0: Le Coran",
       "prochainCours": "Prochain cours",
       "coursEnDirect": "C'est l'heure de ton cours",
       "avec": "Avec {prenom}",
-      "dansMinutes": "Dans {minutes} min",
-      "dansHeures": "Dans {heures} h {minutes}",
-      "demainA": "Demain à {heure}",
-      "dansJours(param=jours)": {
-        "one": "Dans {jours} jour",
-        "other": "Dans {jours} jours"
-      },
-      "imminent": "C'est presque l'heure",
       "aucunCours": "Pas de cours aujourd'hui",
       "aucunCoursDetail": "Ton enseignant prépare le prochain.",
       "erreurCours": "Tes cours n'ont pas pu être lus. Réessaie dans un instant.",
       "erreurCoursHorsLigneTitre": "Tes cours ne sont pas disponibles",
-      "prochainAujourdhui": "Ton prochain cours est plus tard aujourd'hui.",
-      "prochainDemain": "Ton prochain cours est demain.",
       "annulee": "Ce cours n'aura pas lieu",
       "horsLigne": "Entrée en attente",
       "horsLigneDetail": "Tu pourras entrer dès que le réseau revient.",
       "pausePriere": "Pause de prière",
       "pausePriereDetail": "À {heure}",
-      "prochainDansJours(param=jours)": {
-        "one": "Ton prochain cours est dans {jours} jour.",
-        "other": "Ton prochain cours est dans {jours} jours."
-      },
       "entreeSePrepare": "Ton entrée se prépare. Réessaie dans un instant."
     },
     "coran": {
@@ -11843,7 +11827,6 @@
         "retour": "Retour à la liste"
       }
     },
-    "planning": "Planning",
     "travail": "Avant le prochain cours",
     "ressources": "Bibliothèque",
     "progression": "Progression",
@@ -11898,14 +11881,6 @@
         "one": "{nombre} visite restante pour cette séance",
         "other": "{nombre} visites restantes pour cette séance"
       }
-    },
-    "pagePlanning": {
-      "prochaines": "Prochaines séances",
-      "ligne": "{heure} · {duree}",
-      "ligneFuseau": "{heure} ({fuseau}) · {duree}",
-      "aucune": "Aucune séance à venir pour l'instant",
-      "aucuneDetail": "Les prochaines séances {dePrenom} apparaîtront ici dès qu'elles seront programmées.",
-      "indisponible": "Le planning de la classe n'est pas encore relié à cet espace."
     },
     "pageTravail": {
       "aucun": "Rien à préparer pour l'instant",
@@ -24039,9 +24014,15 @@
     "reviser": "Réviser",
     "derniereFois": "La dernière fois, {jour}",
     "aSuivi": "{prenom} a suivi",
+    "tuAsSuivi": "Tu as suivi ton cours",
+    "relisVu": "Relis ce que tu as vu",
     "revoirVu": "Relire ce qui a été vu",
     "voir": "Voir",
     "voirLecteur": "Voir la dernière séance",
+    "tesProchainsCours": "Tes prochains cours",
+    "separateur": ", ",
+    "tonLivre": "Ton livre",
+    "jeuAvec": "Avec Bilal et Khadija",
     "premierCours": "Votre premier cours",
     "premiereEtape": "Vous commencez par l'étape «\u00a0{etape}\u00a0».",
     "votreChemin": "Votre chemin",
@@ -25350,6 +25331,60 @@
       "familleCorrigeeQuand": "{quand}\u00a0: pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre."
     },
     "viendra": "Si l'élève vient quand même, nous vous préviendrons."
+  },
+  "semaine": {
+    "titre": "La semaine",
+    "mienne": "Ma semaine",
+    "chezVous": "Heure de chez vous, {aVille}",
+    "cetteSemaine": "Cette semaine",
+    "suivante": "La semaine prochaine",
+    "plusTard": "Plus tard",
+    "partielle": "Une partie des informations n'a pas pu être lue.",
+    "rienCetteSemaine": "Plus aucun cours cette semaine.",
+    "rienSuivante": "Aucun cours pour l'instant.",
+    "aujourdhui": "Aujourd'hui, {jour}",
+    "ailleurs": "{heure} {aVille}",
+    "ailleursJour": "{jour}, {heure} {aVille}",
+    "chez": "{heure} chez {prenom}",
+    "chezJour": "{jour}, {heure} chez {prenom}",
+    "avec": "Avec {nomme}",
+    "avecRemplacant": "Avec {nomme}, en remplacement",
+    "premierCours": "Premier cours",
+    "premierCoursDe": "Premier cours de {prenoms}",
+    "remplaceLeVotre": "Remplace votre enseignant",
+    "remplacement": "Vous remplacez l'enseignant de cette classe",
+    "absents": "Absence prévenue : {prenoms}",
+    "votreAbsence": "Votre absence est notée",
+    "remplacantConfirme": "Absence notée, un remplaçant fera cours",
+    "annulee": "Séance annulée",
+    "reportee": "Séance reportée. Nouvelle date à venir.",
+    "reporteeAu": "Séance reportée au {quand}",
+    "terminee": "Séance terminée",
+    "interrompue": "Séance interrompue",
+    "eleveAbsent": "L'élève n'est pas venu",
+    "libre": "Libre {plages}",
+    "plage": "de {de} à {a}",
+    "plagesEt": "{premieres} et {derniere}",
+    "minuit": "minuit",
+    "changerHeures": "Changer mes heures libres",
+    "videTitre": "Aucun cours cette semaine ni la suivante",
+    "videEnseignant": "Vos cours s'écriront ici, jour par jour. Vérifiez que vos heures libres sont à jour.",
+    "videFamille": "Les cours de vos enfants s'écriront ici, jour par jour, dès qu'ils seront fixés.",
+    "videAdulte": "Vos cours s'écriront ici, jour par jour, dès qu'ils seront fixés.",
+    "erreur": "La semaine n'a pas pu être lue. Réessayez dans un instant.",
+    "dansLaVille": "à {ville}",
+    "villes(map)": {
+      "africaAlgiers": "Alger",
+      "africaCairo": "Le Caire",
+      "asiaDubai": "Dubaï",
+      "asiaKuwait": "Koweït",
+      "asiaBeirut": "Beyrouth",
+      "asiaRiyadh": "Riyad",
+      "europeLondon": "Londres",
+      "europeLisbon": "Lisbonne",
+      "europeBrussels": "Bruxelles",
+      "americaMontreal": "Montréal"
+    }
   },
   "placer": {
     "titre": "Élèves à placer",

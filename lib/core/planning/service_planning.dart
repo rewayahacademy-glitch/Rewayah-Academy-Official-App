@@ -113,6 +113,7 @@ class Seance {
     this.classeNom,
     this.aCreer = false,
     this.motifAnnulation,
+    this.remplacee = false,
     this.absenceAnnoncee = false,
   });
 
@@ -183,6 +184,7 @@ class Seance {
       texte: json['motif_annulation'],
       code: json['motif_annulation_code'],
     ),
+    remplacee: _remplacee(json),
     absenceAnnoncee: json['absence_annoncee'] == true,
   );
 
@@ -302,6 +304,9 @@ class Seance {
   /// Pourquoi la seance est annulee, quand le serveur le dit ; `null` pour une
   /// seance qui n'est pas annulee, ou sans motif.
   final MotifAnnulation? motifAnnulation;
+
+  /// Vrai quand un remplacant donne la seance : [enseignantPrenom] est le sien.
+  final bool remplacee;
 
   /// Vrai quand l'eleve a une absence annoncee ce jour-la et n'est pas entre.
   final bool absenceAnnoncee;
