@@ -15,6 +15,7 @@ import { quotidien } from './modeles_quotidien.ts'
 import { resumeDirection } from './modeles_resume_direction.ts'
 import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
+import { quandLocal } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
 export const INSTALLER_AR: MotsInstaller = {
@@ -289,6 +290,19 @@ const MODELES: Record<string, Fabrique> = {
       avec('غدًا الحصة الأولى.', precisions(d, P, { premiere: true })) + ' احرصوا على الدخول من التطبيق قبل الموعد ببضع دقائق.',
       d.format === 'individuel' ? 'عرض الدروس' : 'عرض الفصل', '/tuteur')
   },
+  // RAPPEL-COURS (02/01/2027) : une heure avant chaque cours, a qui le telephone ne recoit pas.
+  rappel_cours: (d) => {
+    const P = PRECISIONS_AR
+    const q = quandLocal(d, 'debut_local', P.locale, P.a)
+    if (d.portee === 'sans_eleve') {
+      return avis(d, 'لا درس: لا يُنتظر حضور أي طالب', 'لا درس: لا يُنتظر حضور أي طالب',
+        avec(`لا يُنتظر حضور أي طالب في درسكم${q ? ` (${q})` : ''}، فلا داعي لحضوركم.`, precisions(d, P, { eleves: false })) + ' وإن تغيّر الأمر قبل الموعد أرسلنا إليكم تذكيرًا.', 'فتح التطبيق', '/enseignant/journee')
+    }
+    const foyer = d.portee === 'foyer'
+    return avis(d, foyer ? 'درس يبدأ قريبًا' : 'درسكم يبدأ قريبًا', foyer ? 'درس يبدأ قريبًا' : 'درسكم يبدأ قريبًا',
+      avec(foyer ? `نذكّركم بدرس أسرتكم${q ? `: ${q}` : ''}.` : `نذكّركم بدرسكم${q ? `: ${q}` : ''}.`, precisions(d, P, { eleves: foyer })) + ' يُستحسن الدخول من التطبيق قبل الموعد ببضع دقائق.',
+      'فتح التطبيق', foyer ? '/tuteur' : d.portee === 'soi' ? '/eleve' : '/enseignant/journee')
+  },
   tout_est_pret: (d) => {
     const P = PRECISIONS_AR
     // Un cours individuel n'a pas de nom de classe a dire.
@@ -312,9 +326,18 @@ const MODELES: Record<string, Fabrique> = {
   demande_close: (d) => avis(d, 'أُغلق طلبك', 'أُغلق طلبك',
     'أُغلق طلبك لحجز موعد. ردّ الإدارة في التطبيق.',
     'قراءة الرد', '/tuteur/demandes'),
-  classe_changee: (d) => avis(d, 'تغيير الفصل، في الموعد نفسه', 'تغيير الفصل',
+  classe_changee: (d) => {
+    // 02/01/2027 : l'horaire change aussi ; la nouvelle classe et le prochain cours se disent.
+    if (d.horaire_change === true) {
+      const soi = d.portee === 'soi'
+      return avis(d, 'فصل جديد وموعد جديد', 'فصل جديد وموعد جديد',
+        avec(soi ? 'تنتقل إلى فصل آخر، ويتغيّر موعد حصصك.' : 'ينتقل أحد طلاب أسرتك إلى فصل آخر، ويتغيّر موعد حصصه.', precisions(d, PRECISIONS_AR, { premiere: true })) + ' الموعد الجديد كاملًا في التطبيق.',
+        'عرض الفصل الجديد', soi ? '/eleve' : '/tuteur')
+    }
+    return avis(d, 'تغيير الفصل، في الموعد نفسه', 'تغيير الفصل',
     'انتقل أحد طلاب أسرتك إلى فصل آخر في الموعد نفسه.',
-    'عرض التفاصيل', '/tuteur/demandes'),
+    'عرض التفاصيل', '/tuteur/demandes')
+  },
   // بطاقة 27/10/2026، السطر 15: الأحداث التسعة للفصول والحصص.
   // COURRIELS-UX (UX-026, FN-108) : la classe, l'enfant, la premiere seance et son fuseau.
   classe_creee: (d) => {

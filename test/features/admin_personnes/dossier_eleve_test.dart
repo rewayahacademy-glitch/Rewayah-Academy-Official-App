@@ -160,6 +160,7 @@ class _FauxConseils extends FauxConseils {
     String? apprenant,
     String? curseur,
     int taille = 20,
+    bool transfert = false,
   }) async {
     if (erreur != null) Error.throwWithStackTrace(erreur!, StackTrace.current);
     return super.classesConseillees(

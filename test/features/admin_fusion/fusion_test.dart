@@ -18,12 +18,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/admin/fusion_classes_supabase.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/port_fusion_classes.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
+import 'package:rewayah_academy/core/gestion_eleves/port_conseils.dart';
+import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
@@ -39,6 +42,7 @@ import '../../support/demo/classes_admin_demo.dart';
 import '../../support/demo/fusion_demo.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_classes.dart';
+import '../../support/gestion_eleves/faux_conseils.dart';
 
 final DateTime _maintenant = DateTime(2026, 10, 10, 18, 5);
 
@@ -61,9 +65,45 @@ class _Banc {
   late final ClassesAdminDemo classesDemo;
   late final FusionDemo fusion;
 
+  /// Le moteur : n° 11 au meme horaire, une classe du jeudi, une classe ou est
+  /// deja le frere.
+  late final FauxConseils conseils = FauxConseils(<Conseil>[
+    if (classesDemo.toutes().any((ClasseListee c) => c.id == _id(11)))
+      _conseil(_id(11), classe(11).nom, 1, 18),
+    _conseil('jeudi', 'Ad-Duha', 4, 19, minute: 30),
+    _conseil('frere', 'Al-Mulk', 6, 15, bloque: 'fratrie_meme_classe'),
+  ]);
+
   ClasseListee classe(int n) =>
       classesDemo.toutes().firstWhere((ClasseListee c) => c.id == _id(n));
 }
+
+Conseil _conseil(
+  String id,
+  String nom,
+  int jour,
+  int heure, {
+  int minute = 0,
+  String? bloque,
+}) => Conseil.depuisJson(<String, Object?>{
+  'classe_id': id,
+  'libelle': nom,
+  'bande': bloque == null ? 'possible' : 'ne_convient_pas',
+  'blocages': <Object?>[
+    if (bloque != null) <String, Object?>{'code': bloque},
+  ],
+  'classe': <String, Object?>{
+    'places': 2,
+    'creneaux': <Object?>[
+      <String, Object?>{
+        'jour': jour,
+        'heure': heure,
+        'minute': minute,
+        'fuseau': 'Europe/Paris',
+      },
+    ],
+  },
+});
 
 Future<void> _monter(
   WidgetTester tester,
@@ -82,6 +122,7 @@ Future<void> _monter(
       overrides: <Override>[
         portFusionClassesProvider.overrideWithValue(banc.fusion),
         portClassesAdminProvider.overrideWithValue(banc.classesDemo),
+        portConseilsProvider.overrideWithValue(banc.conseils),
         horsLigneProvider.overrideWith(
           (Ref _) => Stream<bool>.value(horsLigneReseau),
         ),
@@ -455,7 +496,7 @@ void main() {
       await _monter(
         tester,
         banc,
-        (_Banc b) => FeuilleTransfert(classe: b.classe(4)),
+        (_Banc b) => FeuilleTransfert(sourceId: _id(4)),
       );
       await _toucher(tester, _cle('transfert-eleve-${_id(4)}-e3'));
       await _toucher(tester, _cle('transfert-cible-${_id(11)}'));
@@ -471,7 +512,9 @@ void main() {
       );
       expect(banc.fusion.transfertsFaits, 0);
 
+      // Un autre eleve : ses classes se relisent, rien n'est choisi d'avance.
       await _toucher(tester, _cle('transfert-eleve-${_id(4)}-e0'));
+      await _toucher(tester, _cle('transfert-cible-${_id(11)}'));
       await _toucher(tester, _bouton('transfert-confirmer'));
       expect(banc.fusion.transfertsFaits, 1);
       expect(_cle('transfert-fait'), findsOneWidget);
@@ -494,7 +537,7 @@ void main() {
       await _monter(
         tester,
         banc,
-        (_Banc b) => FeuilleTransfert(classe: b.classe(4)),
+        (_Banc b) => FeuilleTransfert(sourceId: _id(4)),
       );
       await _toucher(tester, _bouton('transfert-confirmer'));
       expect(find.text(t.admin.fusion.manqueEleve), findsOneWidget);
@@ -503,6 +546,100 @@ void main() {
       expect(find.text(t.admin.fusion.manqueCible), findsOneWidget);
       expect(banc.fusion.ecrituresRecues, 0);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('un autre horaire se choisit, avec son jour et son heure ; '
+        'une classe qui ne convient pas dit pourquoi', (
+      WidgetTester tester,
+    ) async {
+      final _Banc banc = _Banc();
+      int faits = 0;
+      await _monter(
+        tester,
+        banc,
+        (_Banc b) => FeuilleTransfert(
+          sourceId: _id(4),
+          eleve: MembreTransferable(
+            eleveId: '${_id(4)}-e0',
+            prenom: prenomDemo(0),
+          ),
+          surFait: () => faits++,
+        ),
+      );
+      // Depuis le dossier, l'eleve est deja choisi.
+      expect(_cle('transfert-eleve'), findsNothing);
+      expect(_cle('transfert-cible-jeudi'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: _cle('transfert-cible-jeudi'),
+          matching: find.textContaining('19:30'),
+        ),
+        findsOneWidget,
+      );
+      // Celle du frere ne se choisit pas ; sa raison se lit a la demande.
+      expect(_cle('transfert-cible-frere'), findsNothing);
+      expect(find.text('Al-Mulk'), findsNothing);
+      await _toucher(tester, _cle('transfert-autres-classes'));
+      expect(find.text('Al-Mulk'), findsOneWidget);
+      expect(
+        find.text(t.ge.moteurs.raisons.fratrie_meme_classe),
+        findsOneWidget,
+      );
+
+      await _toucher(tester, _cle('transfert-cible-${_id(11)}'));
+      await _toucher(tester, _bouton('transfert-confirmer'));
+      expect(faits, 1);
+      expect(find.text(t.admin.fusion.famillePrevenue), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('aucune classe possible, ou lecture en echec : dit en clair', (
+      WidgetTester tester,
+    ) async {
+      final _Banc banc = _Banc();
+      const MembreTransferable eleve = MembreTransferable(
+        eleveId: 'e',
+        prenom: 'Adam',
+      );
+      banc.conseils.classes.removeWhere((Conseil c) => c.conforme);
+      await _monter(
+        tester,
+        banc,
+        (_Banc b) => FeuilleTransfert(sourceId: _id(4), eleve: eleve),
+      );
+      expect(_cle('transfert-aucune-cible'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      banc.conseils.erreurLecture = Exception('panne');
+      await _monter(
+        tester,
+        banc,
+        (_Banc b) => FeuilleTransfert(sourceId: _id(4), eleve: eleve),
+      );
+      expect(_cle('transfert-cibles-erreur'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    test('un refus du serveur dit sa regle, jamais « sans raison »', () {
+      for (final String code in <String>[
+        'type_incompatible',
+        'fratrie_meme_classe',
+        'genre_incompatible',
+        'photo_manquante',
+        'format_different',
+      ]) {
+        final ResultatTransfert r = resultatTransfertJson(<String, dynamic>{
+          'statut': 'refuse',
+          'raison': 'autre',
+          'motif': code,
+        });
+        final String dit = libelleRefusTransfert(
+          r as TransfertRefuse,
+          prenom: 'Adam',
+          cible: 'Ad-Duha',
+        );
+        expect(dit, isNot(contains(t.admin.fusion.motif.inconnu)));
+        expect(dit, phraseDeCle(t, 'ge.codes.$code', <String, Object?>{}));
+      }
     });
 
     testWidgets('classe sans eleve : etat vide', (WidgetTester tester) async {
@@ -515,7 +652,7 @@ void main() {
       await _monter(
         tester,
         banc,
-        (_Banc b) => FeuilleTransfert(classe: b.classe(12)),
+        (_Banc b) => FeuilleTransfert(sourceId: _id(12)),
       );
       expect(_cle('transfert-aucun-eleve'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
@@ -588,7 +725,7 @@ void main() {
         await _monter(
           tester,
           banc,
-          (_Banc b) => FeuilleTransfert(classe: b.classe(4)),
+          (_Banc b) => FeuilleTransfert(sourceId: _id(4)),
           taille: const Size(320, 4000),
           echelle: 2,
           direction: direction,

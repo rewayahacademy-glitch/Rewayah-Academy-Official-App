@@ -56,6 +56,7 @@ class FauxConseils implements PortConseils {
     String? apprenant,
     String? curseur,
     int taille = 20,
+    bool transfert = false,
   }) async {
     if (retenue != null) await retenue!.future;
     if (erreurLecture != null) throw erreurLecture!;

@@ -45,10 +45,11 @@ class ConseilsSupabase implements PortConseils {
     String? apprenant,
     String? curseur,
     int taille = 20,
+    bool transfert = false,
   }) => _lire('classes_conseillees', <String, Object?>{
     'p_eleve_id': eleve,
     'p_apprenant_id': apprenant,
-    'p_mode': 'placement',
+    'p_mode': transfert ? 'transfert' : 'placement',
     'p_curseur': curseur,
     'p_taille': taille,
   });

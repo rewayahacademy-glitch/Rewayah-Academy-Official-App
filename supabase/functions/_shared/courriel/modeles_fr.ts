@@ -333,6 +333,19 @@ export const MODELES: Record<string, Fabrique> = {
       avec('C’est demain : le premier cours.', precisions(d, P, { premiere: true })) + ' Pensez à vous connecter quelques minutes avant l’heure depuis l’application.',
       d.format === 'individuel' ? 'Voir le cours' : 'Voir la classe', '/tuteur')
   },
+  // RAPPEL-COURS (02/01/2027) : une heure avant chaque cours, a qui le telephone ne recoit pas.
+  rappel_cours: (d) => {
+    const P = PRECISIONS_FR
+    const q = quandLocal(d, 'debut_local', P.locale, P.a)
+    if (d.portee === 'sans_eleve') {
+      return avis(d, 'Pas de cours : aucun élève n’est attendu', 'Pas de cours : aucun élève n’est attendu',
+        avec(`Aucun élève n’est attendu à votre cours${q ? ` (${q})` : ''} : vous n’avez pas à venir.`, precisions(d, P, { eleves: false })) + ' Si un élève est attendu d’ici là, vous recevrez un rappel.', 'Ouvrir l’application', '/enseignant/journee')
+    }
+    const foyer = d.portee === 'foyer'
+    return avis(d, foyer ? 'Un cours commence bientôt' : 'Votre cours commence bientôt', foyer ? 'Un cours commence bientôt' : 'Votre cours commence bientôt',
+      avec(foyer ? `Rappel du cours de votre foyer${q ? ` : ${q}` : ''}.` : `Rappel de votre cours${q ? ` : ${q}` : ''}.`, precisions(d, P, { eleves: foyer })) + ' Entrez quelques minutes avant l’heure, depuis l’application.',
+      'Ouvrir l’application', foyer ? '/tuteur' : d.portee === 'soi' ? '/eleve' : '/enseignant/journee')
+  },
   tout_est_pret: (d) => {
     const P = PRECISIONS_FR
     // Un cours individuel n'a pas de nom de classe a dire.
@@ -356,9 +369,18 @@ export const MODELES: Record<string, Fabrique> = {
   demande_close: (d) => avis(d, 'Votre demande est clôturée', 'Votre demande est clôturée',
     'Votre demande de créneau a été clôturée. La réponse de la direction est dans l’application.',
     'Lire la réponse', '/tuteur/demandes'),
-  classe_changee: (d) => avis(d, 'Changement de classe, même horaire', 'Changement de classe',
+  classe_changee: (d) => {
+    // 02/01/2027 : l'horaire change aussi ; la nouvelle classe et le prochain cours se disent.
+    if (d.horaire_change === true) {
+      const soi = d.portee === 'soi'
+      return avis(d, 'Changement de classe et d’horaire', 'Changement de classe et d’horaire',
+        avec(soi ? 'Vous changez de classe, et votre horaire change aussi.' : 'Un élève de votre foyer change de classe, et son horaire change aussi.', precisions(d, PRECISIONS_FR, { premiere: true })) + ' Tout le nouvel horaire est dans l’application.',
+        'Voir la nouvelle classe', soi ? '/eleve' : '/tuteur')
+    }
+    return avis(d, 'Changement de classe, même horaire', 'Changement de classe',
     'Un élève de votre foyer a rejoint une autre classe, au même horaire.',
-    'Voir le détail', '/tuteur/demandes'),
+    'Voir le détail', '/tuteur/demandes')
+  },
   // Fiche « Fraicheur et notifications » (27/10/2026), ligne 15 : les neuf
   // evenements des classes et des seances (migration 20261027120000). Le
   // lien reel vient de `destination` (accueil de l'eleve, classe ou planning

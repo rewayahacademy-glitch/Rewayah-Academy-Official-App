@@ -137,6 +137,8 @@ const Set<String> evenementsNotificationConnus = <String>{
   'absence_periode',
   // Un eleve a prevenu de son absence, a l'enseignant du cours.
   'eleve_absent_annonce',
+  // Un cours commence bientot : a qui le donne et a qui le suit.
+  'rappel_cours',
   // Poses par le serveur seul, a la direction. Un versement de paie manquant le
   // 3 du mois (P9 du guide) et une garantie de demande a rembourser
   // (VT-PAIEMENT).
@@ -762,6 +764,8 @@ NotificationTuteur notificationDepuis(
 const Set<String> motsNotification = <String>{
   'etat',
   'debut_local',
+  // Le prochain cours dans la nouvelle classe (changement de classe).
+  'prochaine_local',
   'motif',
   // A qui le fait arrive (soi, foyer, classe, direction).
   'portee',
@@ -852,6 +856,8 @@ const Set<String> drapeauxNotification = <String>{
   'sans_cours',
   // La direction rend son cours au titulaire.
   'rendu',
+  // Le changement de classe change aussi l'horaire.
+  'horaire_change',
   // La demande de paiement est la premiere (« derniere etape »).
   'premier',
   // La notification regroupe plusieurs demandes.
@@ -936,6 +942,11 @@ Map<String, dynamic> _parametresAffichables(
                 if (c[k] is int || c[k] is String) k: c[k],
             },
       ];
+    } else if (cle == 'eleves' &&
+        (evenement == 'classe_changee' || evenement == 'rappel_cours') &&
+        brut is List) {
+      // Les prenoms des enfants du foyer, dits a leur famille.
+      valeurs[cle] = List<String>.unmodifiable(brut.whereType<String>());
     } else if (cle == 'eleves' && brut is Map) {
       // Combien d'eleves attendent ; jamais la liste des eleves.
       valeurs[cle] = <String, dynamic>{
@@ -943,10 +954,11 @@ Map<String, dynamic> _parametresAffichables(
           if (e.key is String && e.value is num) e.key as String: e.value,
       };
     } else if ((evenement == 'remboursement_demande' ||
-            evenement == 'paiement_relance') &&
+            evenement == 'paiement_relance' ||
+            (evenement == 'paiement_recu' && bruts['portee'] == 'direction')) &&
         ((cle == 'montant_mineur' && brut is int) ||
             (cle == 'devise' && brut is String))) {
-      // La somme rendue, ou a payer, telle que le serveur l'ecrit.
+      // La somme rendue, a payer ou recue, telle que le serveur l'ecrit.
       valeurs[cle] = brut;
     } else if (evenement == 'paiement_verifie' &&
         ((const <String>{'reste_mineur', 'frais_mineur'}.contains(cle) &&
@@ -1006,6 +1018,7 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'creneau_change' ||
   'classe_supprimee' => TypeNotification.changementPlanning,
   'seance_annulee' ||
+  'rappel_cours' ||
   'seance_deplacee' ||
   'seance_reportee' ||
   'seance_reportee_fixee' ||

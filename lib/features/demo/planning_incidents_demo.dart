@@ -28,7 +28,8 @@ const List<String?> _enseignants = <String?>[
 
 /// Le planning fictif : une seance par classe et par jour de cours, dont
 /// une annulee, une sans enseignant et une en incident.
-class PlanningDirectionDemo implements PortPlanningDirection {
+class PlanningDirectionDemo
+    implements PortPlanningDirection, PortCoursTermines {
   /// Cree le double ; [maintenant] donne l'instant courant.
   PlanningDirectionDemo({DateTime Function()? maintenant, this.latence})
     : _maintenant = maintenant ?? DateTime.now;
@@ -37,6 +38,28 @@ class PlanningDirectionDemo implements PortPlanningDirection {
 
   /// Un delai simule, pour voir l'etat de chargement.
   final Duration? latence;
+
+  @override
+  Future<Map<String, CoursTermine>> coursTermines(DateTime lundi) async {
+    int rang = 0;
+    return <String, CoursTermine>{
+      for (final SeancePlanning s in await semaine(lundi))
+        if (s.statut == StatutSeance.terminee)
+          s.id: <CoursTermine>[
+            const CoursTermine(
+              presents: 3,
+              inscrits: 4,
+              point: PointCoursTermine.envoye,
+            ),
+            const CoursTermine(
+              presents: 1,
+              inscrits: 1,
+              point: PointCoursTermine.aEcrire,
+            ),
+            const CoursTermine(presents: 0, inscrits: 2),
+          ][rang++ % 3],
+    };
+  }
 
   @override
   Future<List<SeancePlanning>> semaine(DateTime lundi) async {

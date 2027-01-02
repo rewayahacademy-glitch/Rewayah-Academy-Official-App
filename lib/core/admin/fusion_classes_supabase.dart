@@ -11,7 +11,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../classes/nom_classe_distinct.dart';
-import '../gestion_eleves/reponse_geste.dart' show signalerGeste;
+import '../gestion_eleves/reponse_geste.dart' show phraseDeCle, signalerGeste;
 import '../i18n/strings.g.dart';
 import 'port_fusion_classes.dart';
 
@@ -176,7 +176,10 @@ ResultatFusion resultatFusionJson(Map<String, dynamic> r) =>
         elevesDeplaces: _entier(r['eleves_deplaces']),
       ),
       'deja_faite' => const FusionDejaFaite(),
-      'refusee' => FusionRefusee(motifRefusClasse(r['motif'])),
+      'refusee' => FusionRefusee(
+        motifRefusClasse(r['motif']),
+        phrase: phraseReglePlacement(r['motif']),
+      ),
       _ => throw const FormatException('Statut de fusion inconnu.'),
     };
 
@@ -198,6 +201,7 @@ ResultatTransfert resultatTransfertJson(Map<String, dynamic> r) =>
         _ => TransfertRefuse(
           RaisonRefusTransfert.autre,
           motif: motifRefusClasse(r['motif']),
+          phrase: phraseReglePlacement(r['motif']),
         ),
       },
       _ => throw const FormatException('Statut de transfert inconnu.'),
@@ -216,6 +220,25 @@ String motifRefusClasse(Object? code) {
     _ => m.inconnu,
   };
 }
+
+/// La phrase d'une regle de placement qui a refuse (`ge.codes.*`, la meme que
+/// dans le dossier de l'eleve) ; nulle pour un motif propre a la fusion.
+String? phraseReglePlacement(Object? code) => switch (code) {
+  'type_incompatible' ||
+  'fratrie_meme_classe' ||
+  'genre_incompatible' ||
+  'genre_classe_a_regler' ||
+  'genre_eleve_inconnu' ||
+  'mixite_enfants_fermee' ||
+  'mixite_enfants_tranche' ||
+  'photo_manquante' ||
+  'format_different' => phraseDeCle(
+    t,
+    'ge.codes.$code',
+    const <String, Object?>{},
+  ),
+  _ => null,
+};
 
 /// Une ligne de `historique_classe` ; nulle quand son type est inconnu.
 EvenementClasse? evenementClasseJson(Map<String, dynamic> e) {

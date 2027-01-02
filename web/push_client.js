@@ -119,6 +119,10 @@
     // autorisation deja donnee n'est pas redemandee : ce chemin part sans geste.
     activer: function (cle, renouveler) {
       if (!prisEnCharge()) return Promise.resolve(JSON.stringify({ erreur: 'non_pris_en_charge' }));
+      // Sans geste, jamais de demande : l'application la posera elle-meme.
+      if (renouveler && Notification.permission !== 'granted') {
+        return Promise.resolve(JSON.stringify({ erreur: 'ignore' }));
+      }
       var autorisation = Notification.permission === 'granted'
         ? Promise.resolve('granted')
         : Notification.requestPermission();

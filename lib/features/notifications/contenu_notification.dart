@@ -352,7 +352,8 @@ NotificationContenu contenuNotificationPour(
     },
     'controle_mission_attribuee' => evenements.controleMissionAttribuee,
     'controle_mission_non_controlee' => evenements.controleMissionNonControlee,
-    'classe_changee' => evenements.classeChangee,
+    'classe_changee' =>
+      _classeChangeeHoraire(params, portee) ?? evenements.classeChangee,
     'paiement_relance' =>
       params['premier'] == true
           ? textePremierPaiement(params)
@@ -374,7 +375,8 @@ NotificationContenu contenuNotificationPour(
         ),
       ),
     ),
-    'paiement_recu' => evenements.paiementRecu,
+    'paiement_recu' =>
+      gestion ? _paiementRecuDirection(params) : evenements.paiementRecu,
     // FN-115b : la famille et la direction ne lisent pas la meme phrase.
     'remboursement_effectue' =>
       gestion
@@ -514,6 +516,7 @@ NotificationContenu contenuNotificationPour(
           .classeARetirerNom(enseignant: enseignant, classe: classe),
     ),
     'absence_periode' => _absencePeriode(params),
+    'rappel_cours' => _rappelCours(params, portee),
     'eleve_absent_annonce' when portee == 'foyer' || portee == 'soi' =>
       _absenceFamille(params, soi: portee == 'soi'),
     'eleve_absent_annonce' => _eleveAbsent(params),
@@ -1219,6 +1222,40 @@ String _absencePeriode(Map<String, dynamic> params) {
   };
 }
 
+/// Un cours commence bientot, a l'heure de la personne ; ou aucun eleve n'est
+/// attendu, et l'enseignant n'a pas a venir.
+String _rappelCours(Map<String, dynamic> params, String? portee) {
+  final n = t.notifications.rappelCours;
+  final String? quand = quandDepuis(params);
+  // Un cours individuel n'a pas de nom de classe a dire.
+  final String? classe = params['format'] == 'individuel'
+      ? null
+      : _texteParam(params, 'classe');
+  if (portee == 'sans_eleve') {
+    return quand == null || classe == null
+        ? n.sansEleve
+        : n.sansEleveClasse(quand: quand, classe: classe);
+  }
+  if (quand == null) return n.sansDate;
+  if (portee == 'foyer') {
+    final Object? prenoms = params['eleves'];
+    final List<String> eleves = prenoms is List
+        ? prenoms.whereType<String>().toList()
+        : const <String>[];
+    return eleves.isEmpty
+        ? n.foyerSansNom(quand: quand)
+        : n.foyer(
+            eleves: eleves
+                .map(isolerSens)
+                .join(t.recrutement.parcours.creneaux.separateurListe),
+            quand: quand,
+          );
+  }
+  return classe == null || portee == 'soi'
+      ? n.cours(quand: quand)
+      : n.classe(classe: classe, quand: quand);
+}
+
 /// A l'enseignant : un eleve a prevenu de son absence (ou est de nouveau
 /// attendu), ou sa seance passee est corrigee. Jamais le motif.
 String _eleveAbsent(Map<String, dynamic> params) {
@@ -1241,6 +1278,50 @@ String _eleveAbsent(Map<String, dynamic> params) {
           ? n.absentQuand(quand: quand, eleve: eleve, classe: classe)
           : n.absent,
   };
+}
+
+/// A la direction : la somme recue, et pour qui.
+String _paiementRecuDirection(Map<String, dynamic> params) {
+  final e = t.notifications.evenements;
+  final Object? mineur = params['montant_mineur'];
+  final Object? devise = params['devise'];
+  if (mineur is! int || devise is! String) return e.paiementRecuDirection;
+  final String montant = formaterMontant(Montant(mineur, devise));
+  final Object? nombre = params['nombre'];
+  return switch (_texteParam(params, 'eleve')) {
+    final String eleve => e.paiementRecuPour(eleve: eleve, montant: montant),
+    _ when nombre is int => e.paiementRecuPlusieurs(
+      nombre: '$nombre',
+      montant: montant,
+    ),
+    _ => e.paiementRecuDirection,
+  };
+}
+
+/// L'eleve change de classe et d'horaire : la nouvelle classe et le prochain
+/// cours, a l'heure de la famille. Nul quand l'horaire ne change pas.
+String? _classeChangeeHoraire(Map<String, dynamic> params, String portee) {
+  if (params['horaire_change'] != true) return null;
+  final e = t.notifications.evenements;
+  final String? classe = _texteParam(params, 'classe');
+  final Object? eleves = params['eleves'];
+  final String? eleve = eleves is List && eleves.isNotEmpty
+      ? '${eleves.first}'
+      : null;
+  final String phrase = switch ((portee, classe, eleve)) {
+    ('soi', final String c, _) => e.classeChangeeHoraireSoi(classe: c),
+    (_, final String c, final String p) => e.classeChangeeHoraireFoyer(
+      eleve: p,
+      classe: c,
+    ),
+    _ => e.classeChangeeHoraire,
+  };
+  final String? quand = quandDepuis(<String, dynamic>{
+    'debut_local': params['prochaine_local'],
+  });
+  return quand == null
+      ? phrase
+      : '$phrase ${e.classeChangeeProchain(quand: quand)}';
 }
 
 /// A la famille ou a l'eleve adulte : son absence est notee, changee ou annulee,

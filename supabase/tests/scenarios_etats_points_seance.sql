@@ -146,6 +146,37 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.vrai(pg_temp.etats() ? 'refus', '12. refuse a un eleve');
 RESET ROLE;
 
+-- La direction lit les memes etats sur son planning (COURS-TERMINES, migration 20261226402900).
+CREATE FUNCTION pg_temp.termines(p_jours int DEFAULT 8) RETURNS jsonb
+LANGUAGE plpgsql AS $$
+BEGIN
+  RETURN public.cours_termines_direction(pg_catalog.now() - pg_catalog.make_interval(days => p_jours), pg_catalog.now());
+EXCEPTION
+  WHEN insufficient_privilege THEN RETURN '{"refus": true}'::jsonb;
+  WHEN invalid_parameter_value THEN RETURN '{"periode": true}'::jsonb;
+END $$;
+GRANT EXECUTE ON FUNCTION pg_temp.termines(int) TO authenticated, anon;
+SELECT pg_temp.vrai(
+  NOT pg_catalog.has_function_privilege('anon', 'public.cours_termines_direction(timestamptz,timestamptz)', 'EXECUTE'),
+  '14. rien pour anon');
+SELECT pg_temp.qui(pg_temp.u('b1'), 'teacher');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.termines() ? 'refus', '15. refuse a un enseignant');
+RESET ROLE;
+SELECT pg_temp.qui(pg_temp.u('a1'), 'admin');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.vrai(pg_temp.termines() -> pg_temp.u('s2')::text = '{"presents":2,"inscrits":2,"point":"a_ecrire"}'::jsonb,
+                    '16. deux presents, point a ecrire');
+SELECT pg_temp.vrai(pg_temp.termines() -> pg_temp.u('s3')::text = '{"presents":2,"inscrits":2,"point":"envoye"}'::jsonb,
+                    '17. point envoye');
+SELECT pg_temp.vrai(pg_temp.termines() -> pg_temp.u('s4')::text = '{"presents":0,"inscrits":2}'::jsonb,
+                    '18. personne : aucun point attendu');
+SELECT pg_temp.vrai(pg_temp.termines() -> pg_temp.u('s5')::text ->> 'point' = 'a_ecrire', '19. le cours du remplacant aussi');
+SELECT pg_temp.vrai(NOT pg_temp.termines() ?| ARRAY[pg_temp.u('s1')::text, pg_temp.u('s6')::text, pg_temp.u('s7')::text],
+                    '20. hors periode, en cours ou annule : rien');
+SELECT pg_temp.vrai(pg_temp.termines(9) ? 'periode', '21. huit jours au plus');
+RESET ROLE;
+
 -- Sans reglage lisible, aucune seance n'attend de point.
 UPDATE public.app_config SET value = '"illisible"'::jsonb WHERE key = 'point_seance.debut';
 SELECT pg_temp.qui(pg_temp.u('b1'), 'teacher');

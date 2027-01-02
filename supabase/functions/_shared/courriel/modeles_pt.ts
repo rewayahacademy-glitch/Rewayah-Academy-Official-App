@@ -13,6 +13,7 @@ import { quotidien } from './modeles_quotidien.ts'
 import { resumeDirection } from './modeles_resume_direction.ts'
 import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
+import { quandLocal } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
 export const INSTALLER_PT: MotsInstaller = {
@@ -179,6 +180,19 @@ const MODELES: Record<string, Fabrique> = {
       avec('É amanhã: a primeira aula.', precisions(d, P, { premiere: true })) + ' Lembre-se de entrar alguns minutos antes pela aplicação.',
       d.format === 'individuel' ? 'Ver as aulas' : 'Ver a turma', '/tuteur')
   },
+  // RAPPEL-COURS (02/01/2027) : une heure avant chaque cours, a qui le telephone ne recoit pas.
+  rappel_cours: (d) => {
+    const P = PRECISIONS_PT
+    const q = quandLocal(d, 'debut_local', P.locale, P.a)
+    if (d.portee === 'sans_eleve') {
+      return avis(d, 'Não há aula: nenhum aluno é esperado', 'Não há aula: nenhum aluno é esperado',
+        avec(`Nenhum aluno é esperado na sua aula${q ? ` (${q})` : ''}: não precisa de vir.`, precisions(d, P, { eleves: false })) + ' Se isso mudar antes da hora, receberá um lembrete.', 'Abrir a aplicação', '/enseignant/journee')
+    }
+    const foyer = d.portee === 'foyer'
+    return avis(d, foyer ? 'Uma aula começa em breve' : 'A sua aula começa em breve', foyer ? 'Uma aula começa em breve' : 'A sua aula começa em breve',
+      avec(foyer ? `Lembramos a aula da sua família${q ? `: ${q}` : ''}.` : `Lembramos a sua aula${q ? `: ${q}` : ''}.`, precisions(d, P, { eleves: foyer })) + ' Entre alguns minutos antes, pela aplicação.',
+      'Abrir a aplicação', foyer ? '/tuteur' : d.portee === 'soi' ? '/eleve' : '/enseignant/journee')
+  },
   tout_est_pret: (d) => {
     const P = PRECISIONS_PT
     // Un cours individuel n'a pas de nom de classe a dire.
@@ -202,9 +216,18 @@ const MODELES: Record<string, Fabrique> = {
   demande_close: (d) => avis(d, 'O seu pedido foi encerrado', 'O seu pedido foi encerrado',
     'O seu pedido de horário foi encerrado. A resposta da direção está na aplicação.',
     'Ler a resposta', '/tuteur/demandes'),
-  classe_changee: (d) => avis(d, 'Mudança de turma, mesmo horário', 'Mudança de turma',
+  classe_changee: (d) => {
+    // 02/01/2027 : l'horaire change aussi ; la nouvelle classe et le prochain cours se disent.
+    if (d.horaire_change === true) {
+      const soi = d.portee === 'soi'
+      return avis(d, 'Nova turma e novo horário', 'Nova turma e novo horário',
+        avec(soi ? 'Passa para outra turma, com um horário diferente.' : 'Um aluno do seu agregado familiar passa para outra turma, com um horário diferente.', precisions(d, PRECISIONS_PT, { premiere: true })) + ' Todo o novo horário está na aplicação.',
+        'Ver a nova turma', soi ? '/eleve' : '/tuteur')
+    }
+    return avis(d, 'Mudança de turma, mesmo horário', 'Mudança de turma',
     'Um aluno do seu agregado familiar passou para outra turma, no mesmo horário.',
-    'Ver o detalhe', '/tuteur/demandes'),
+    'Ver o detalhe', '/tuteur/demandes')
+  },
   // Ficha de 27/10/2026, linha 15: os nove eventos de turmas e sessões.
   // COURRIELS-UX (UX-026, FN-108) : la classe, l'enfant, la premiere seance et son fuseau.
   classe_creee: (d) => {

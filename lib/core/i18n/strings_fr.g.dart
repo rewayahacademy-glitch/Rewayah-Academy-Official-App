@@ -3051,6 +3051,7 @@ class Traductions$notifications$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$notifications$rappelCours$fr rappelCours = Traductions$notifications$rappelCours$fr.internal(_root);
 	late final Traductions$notifications$cloche$fr cloche = Traductions$notifications$cloche$fr.internal(_root);
 	late final Traductions$notifications$evenements$fr evenements = Traductions$notifications$evenements$fr.internal(_root);
 	late final Traductions$notifications$filtres$fr filtres = Traductions$notifications$filtres$fr.internal(_root);
@@ -19980,6 +19981,15 @@ class Traductions$admin$planning$fr {
 	/// fr: 'Terminée'
 	String get statutTerminee => 'Terminée';
 
+	/// fr: 'Aucun élève présent.'
+	String get termineAucunPresent => 'Aucun élève présent.';
+
+	/// fr: 'Point de fin de séance envoyé.'
+	String get terminePointEnvoye => 'Point de fin de séance envoyé.';
+
+	/// fr: 'Point de fin de séance pas encore envoyé.'
+	String get terminePointAttendu => 'Point de fin de séance pas encore envoyé.';
+
 	/// fr: 'Incident technique'
 	String get statutIncident => 'Incident technique';
 
@@ -20390,11 +20400,23 @@ class Traductions$admin$fusion$fr {
 	/// fr: 'Il faut une classe du même horaire et de la même catégorie, avec de la place pour tous les élèves de celle-ci.'
 	String get aucuneCibleDetail => 'Il faut une classe du même horaire et de la même catégorie, avec de la place pour tous les élèves de celle-ci.';
 
+	/// fr: 'Aucune classe ne convient pour l'instant'
+	String get aucuneClasse => 'Aucune classe ne convient pour l\'instant';
+
+	/// fr: 'Il faut une classe ouverte, faite pour cet élève, avec une place libre.'
+	String get aucuneClasseDetail => 'Il faut une classe ouverte, faite pour cet élève, avec une place libre.';
+
 	/// fr: 'Les classes parallèles n'ont pas pu être lues. Réessayez dans un instant.'
 	String get erreurCibles => 'Les classes parallèles n\'ont pas pu être lues. Réessayez dans un instant.';
 
+	/// fr: 'Les classes n'ont pas pu être lues. Réessayez dans un instant.'
+	String get erreurClasses => 'Les classes n\'ont pas pu être lues. Réessayez dans un instant.';
+
 	/// fr: 'La liste des classes parallèles n'a pas pu être chargée'
 	String get sansDonneesCibles => 'La liste des classes parallèles n\'a pas pu être chargée';
+
+	/// fr: 'La liste des classes n'a pas pu être chargée'
+	String get sansDonneesClasses => 'La liste des classes n\'a pas pu être chargée';
 
 	/// fr: 'Ce qui va se passer'
 	String get apercuTitre => 'Ce qui va se passer';
@@ -20441,6 +20463,9 @@ class Traductions$admin$fusion$fr {
 	/// fr: 'Les familles ont été prévenues.'
 	String get famillesPrevenues => 'Les familles ont été prévenues.';
 
+	/// fr: 'La famille est prévenue.'
+	String get famillePrevenue => 'La famille est prévenue.';
+
 	/// fr: 'Un autre membre de la direction vient de fusionner cette classe : rien n'a été fait en double. Fermez cette feuille pour retrouver la liste à jour.'
 	String get fusionDejaFaite => 'Un autre membre de la direction vient de fusionner cette classe : rien n\'a été fait en double. Fermez cette feuille pour retrouver la liste à jour.';
 
@@ -20458,8 +20483,11 @@ class Traductions$admin$fusion$fr {
 	/// fr: 'Transférer un élève {deLibelle}'
 	String transfertTitre({required Object deLibelle}) => 'Transférer un élève ${deLibelle}';
 
-	/// fr: 'Choisissez l'élève, puis la classe parallèle qui l'accueille. Le transfert est tracé, et la famille en est prévenue.'
-	String get transfertContexte => 'Choisissez l\'élève, puis la classe parallèle qui l\'accueille. Le transfert est tracé, et la famille en est prévenue.';
+	/// fr: 'Choisissez l'élève, puis sa nouvelle classe, au même horaire ou à un autre. Ses cours à venir passent dans la nouvelle classe, et la famille est prévenue.'
+	String get transfertContexte => 'Choisissez l\'élève, puis sa nouvelle classe, au même horaire ou à un autre. Ses cours à venir passent dans la nouvelle classe, et la famille est prévenue.';
+
+	/// fr: 'Choisissez la nouvelle classe, au même horaire ou à un autre. Les cours à venir passent dans la nouvelle classe, et la famille est prévenue.'
+	String get transfertContexteEleve => 'Choisissez la nouvelle classe, au même horaire ou à un autre. Les cours à venir passent dans la nouvelle classe, et la famille est prévenue.';
 
 	/// fr: 'Élève à transférer'
 	String get eleveTitre => 'Élève à transférer';
@@ -21774,6 +21802,36 @@ class Traductions$historique$compteRendu$fr {
 	String get etatAcquis => 'Acquis';
 }
 
+// Path: notifications.rappelCours
+class Traductions$notifications$rappelCours$fr {
+	Traductions$notifications$rappelCours$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rappel : votre cours avec la classe {classe}, {quand}.'
+	String classe({required Object classe, required Object quand}) => 'Rappel : votre cours avec la classe ${classe}, ${quand}.';
+
+	/// fr: 'Rappel : votre cours, {quand}.'
+	String cours({required Object quand}) => 'Rappel : votre cours, ${quand}.';
+
+	/// fr: 'Rappel : cours de {eleves}, {quand}.'
+	String foyer({required Object eleves, required Object quand}) => 'Rappel : cours de ${eleves}, ${quand}.';
+
+	/// fr: 'Rappel : un cours de votre foyer, {quand}.'
+	String foyerSansNom({required Object quand}) => 'Rappel : un cours de votre foyer, ${quand}.';
+
+	/// fr: 'Rappel : un cours commence bientôt.'
+	String get sansDate => 'Rappel : un cours commence bientôt.';
+
+	/// fr: '{quand} : aucun élève n'est attendu dans la classe {classe}. Vous n'avez pas à venir.'
+	String sansEleveClasse({required Object quand, required Object classe}) => '${quand} : aucun élève n\'est attendu dans la classe ${classe}. Vous n\'avez pas à venir.';
+
+	/// fr: 'Aucun élève n'est attendu à votre prochain cours. Vous n'avez pas à venir.'
+	String get sansEleve => 'Aucun élève n\'est attendu à votre prochain cours. Vous n\'avez pas à venir.';
+}
+
 // Path: notifications.cloche
 class Traductions$notifications$cloche$fr {
 	Traductions$notifications$cloche$fr.internal(this._root);
@@ -21982,6 +22040,18 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Un élève de la famille a rejoint une autre classe, au même horaire.'
 	String get classeChangee => 'Un élève de la famille a rejoint une autre classe, au même horaire.';
 
+	/// fr: '{eleve} change de classe et d'horaire : sa nouvelle classe est « {classe} ».'
+	String classeChangeeHoraireFoyer({required Object eleve, required Object classe}) => '${eleve} change de classe et d\'horaire : sa nouvelle classe est « ${classe} ».';
+
+	/// fr: 'Vous changez de classe et d'horaire : votre nouvelle classe est « {classe} ».'
+	String classeChangeeHoraireSoi({required Object classe}) => 'Vous changez de classe et d\'horaire : votre nouvelle classe est « ${classe} ».';
+
+	/// fr: 'La classe et l'horaire changent. Le nouvel horaire est dans le planning.'
+	String get classeChangeeHoraire => 'La classe et l\'horaire changent. Le nouvel horaire est dans le planning.';
+
+	/// fr: 'Prochain cours : {quand}.'
+	String classeChangeeProchain({required Object quand}) => 'Prochain cours : ${quand}.';
+
 	/// fr: 'Un paiement arrive à échéance. Il se règle dans Paiements.'
 	String get paiementRelance => 'Un paiement arrive à échéance. Il se règle dans Paiements.';
 
@@ -21996,6 +22066,15 @@ class Traductions$notifications$evenements$fr {
 
 	/// fr: 'Le paiement est reçu. Le solde est à jour.'
 	String get paiementRecu => 'Le paiement est reçu. Le solde est à jour.';
+
+	/// fr: 'Paiement reçu pour {eleve} : {montant}.'
+	String paiementRecuPour({required Object eleve, required Object montant}) => 'Paiement reçu pour ${eleve} : ${montant}.';
+
+	/// fr: 'Paiement reçu pour {nombre} élèves : {montant}.'
+	String paiementRecuPlusieurs({required Object nombre, required Object montant}) => 'Paiement reçu pour ${nombre} élèves : ${montant}.';
+
+	/// fr: 'Une famille a payé.'
+	String get paiementRecuDirection => 'Une famille a payé.';
 
 	/// fr: 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s'en occupe.'
 	String get paiementAVerifier => 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s\'en occupe.';
@@ -34532,6 +34611,9 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Cette classe n'est pas faite pour ce public : choisissez une classe d'enfants ou d'adultes, selon l'élève.'
 	String get type_incompatible => 'Cette classe n\'est pas faite pour ce public : choisissez une classe d\'enfants ou d\'adultes, selon l\'élève.';
+
+	/// fr: 'Un élève ne passe pas d'une classe à un cours individuel par ce geste : le prix n'est pas le même. Choisissez une autre classe.'
+	String get format_different => 'Un élève ne passe pas d\'une classe à un cours individuel par ce geste : le prix n\'est pas le même. Choisissez une autre classe.';
 
 	/// fr: 'Le genre de cette classe ne correspond pas à celui de l'élève : choisissez une classe de son genre.'
 	String get genre_incompatible => 'Le genre de cette classe ne correspond pas à celui de l\'élève : choisissez une classe de son genre.';
@@ -78765,8 +78847,8 @@ class Traductions$ge$eleves$dossier$placement$fr {
 	/// fr: 'Ouvrir la classe'
 	String get ouvrirClasse => 'Ouvrir la classe';
 
-	/// fr: 'Transférer vers une classe parallèle'
-	String get transferer => 'Transférer vers une classe parallèle';
+	/// fr: 'Changer de classe'
+	String get transferer => 'Changer de classe';
 
 	/// fr: 'Retirer de la classe'
 	String get retirer => 'Retirer de la classe';
@@ -78852,30 +78934,6 @@ class Traductions$ge$eleves$dossier$placement$fr {
 
 	/// fr: 'Transférer {prenom}'
 	String transfertTitre({required Object prenom}) => 'Transférer ${prenom}';
-
-	/// fr: 'Seules les classes parallèles qui ont de la place sont proposées.'
-	String get transfertIntro => 'Seules les classes parallèles qui ont de la place sont proposées.';
-
-	/// fr: 'Aucune classe parallèle n'a de place.'
-	String get transfertAucune => 'Aucune classe parallèle n\'a de place.';
-
-	/// fr: 'Les classes parallèles n'ont pas pu être lues. Rien n'est changé.'
-	String get transfertErreur => 'Les classes parallèles n\'ont pas pu être lues. Rien n\'est changé.';
-
-	/// fr: 'Transférer ici'
-	String get transfertAction => 'Transférer ici';
-
-	/// fr: 'Cette classe n'a plus de place.'
-	String get transfertPlein => 'Cette classe n\'a plus de place.';
-
-	/// fr: 'Une séance de l'élève chevauche cette classe.'
-	String get transfertChevauche => 'Une séance de l\'élève chevauche cette classe.';
-
-	/// fr: 'Le transfert est refusé : {motif}'
-	String transfertAutre({required Object motif}) => 'Le transfert est refusé : ${motif}';
-
-	/// fr: '{prenom} est transféré dans {classe}.'
-	String transfertFait({required Object prenom, required Object classe}) => '${prenom} est transféré dans ${classe}.';
 
 	/// fr: '{prenom} est placé dans {classe}.'
 	String placeFait({required Object prenom, required Object classe}) => '${prenom} est placé dans ${classe}.';

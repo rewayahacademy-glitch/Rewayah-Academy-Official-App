@@ -178,6 +178,7 @@ class _Traductions$notifications$ar extends Traductions$notifications$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$notifications$rappelCours$ar rappelCours = _Traductions$notifications$rappelCours$ar._(_root);
 	@override late final _Traductions$notifications$cloche$ar cloche = _Traductions$notifications$cloche$ar._(_root);
 	@override late final _Traductions$notifications$evenements$ar evenements = _Traductions$notifications$evenements$ar._(_root);
 	@override String get titre => 'الإشعارات';
@@ -4300,6 +4301,22 @@ class _Traductions$semaine$ar extends Traductions$semaine$fr {
 	};
 }
 
+// Path: notifications.rappelCours
+class _Traductions$notifications$rappelCours$ar extends Traductions$notifications$rappelCours$fr {
+	_Traductions$notifications$rappelCours$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String classe({required Object classe, required Object quand}) => 'تذكير: درسكم مع الفصل ⁨${classe}⁩، ⁨${quand}⁩.';
+	@override String cours({required Object quand}) => 'تذكير: درسكم، ⁨${quand}⁩.';
+	@override String foyer({required Object eleves, required Object quand}) => 'تذكير: درس ⁨${eleves}⁩، ⁨${quand}⁩.';
+	@override String foyerSansNom({required Object quand}) => 'تذكير: درس لأسرتكم، ⁨${quand}⁩.';
+	@override String get sansDate => 'تذكير: درس يبدأ قريبًا.';
+	@override String sansEleveClasse({required Object quand, required Object classe}) => '⁨${quand}⁩: لا يُنتظر حضور أي طالب في الفصل ⁨${classe}⁩، فلا داعي لحضوركم.';
+	@override String get sansEleve => 'لا يُنتظر حضور أي طالب في درسكم القادم، فلا داعي لحضوركم.';
+}
+
 // Path: notifications.cloche
 class _Traductions$notifications$cloche$ar extends Traductions$notifications$cloche$fr {
 	_Traductions$notifications$cloche$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -4380,11 +4397,18 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get controleMissionAttribuee => 'تم إسناد مهمة مراقبة إليك.';
 	@override String get controleMissionNonControlee => 'لم تتم مراجعة مهمة مراقبة.';
 	@override String get classeChangee => 'انتقل أحد طلاب العائلة إلى فصل آخر في الموعد نفسه.';
+	@override String classeChangeeHoraireFoyer({required Object eleve, required Object classe}) => 'فصل جديد وموعد جديد لـ⁨${eleve}⁩: «⁨${classe}⁩».';
+	@override String classeChangeeHoraireSoi({required Object classe}) => 'لكم فصل جديد وموعد جديد: «⁨${classe}⁩».';
+	@override String get classeChangeeHoraire => 'تغيّر الفصل وموعده. تجدون الموعد الجديد في الجدول.';
+	@override String classeChangeeProchain({required Object quand}) => 'الحصة القادمة: ⁨${quand}⁩.';
 	@override String get paiementRelance => 'يحين موعد دفعة قريبًا. يمكنك سدادها من صفحة المدفوعات.';
 	@override String get paiementPremier => 'الخطوة الأخيرة: سداد الدفعة لحجز المكان قبل الحصة الأولى. يمكنك سدادها من صفحة المدفوعات.';
 	@override String get accesSuspenduPaiement => 'تم تعليق الوصول: لم تُستلم دفعة هذا الشهر.';
 	@override String get accesRetabliPaiement => 'أُعيد الوصول: تم استلام الدفعة.';
 	@override String get paiementRecu => 'وصلت الدفعة. الرصيد محدَّث.';
+	@override String paiementRecuPour({required Object eleve, required Object montant}) => 'وصلت دفعة ⁨${eleve}⁩: ⁨${montant}⁩.';
+	@override String paiementRecuPlusieurs({required Object nombre, required Object montant}) => 'وصلت دفعة عن عدد من الطلاب (⁨${nombre}⁩): ⁨${montant}⁩.';
+	@override String get paiementRecuDirection => 'وصلت دفعة من إحدى الأسر.';
 	@override String get paiementAVerifier => 'لا تدفع مرة ثانية: وصلنا مبلغ من دفعتك، والإدارة تتحقق منه.';
 	@override String paiementVerifie({required Object situation}) => 'انتهى التحقق من دفعتك. ⁨${situation}⁩';
 	@override String get accesSuspenduRemboursement => 'أُعيد إليك مبلغ الشهر، فتوقف الدخول إلى الحصص.';
@@ -9703,6 +9727,9 @@ class _Traductions$admin$planning$ar extends Traductions$admin$planning$fr {
 	@override String get statutPrevue => 'مقرَّرة';
 	@override String get statutPreparation => 'قيد التحضير';
 	@override String get statutTerminee => 'منتهية';
+	@override String get termineAucunPresent => 'لم يحضر أي طالب.';
+	@override String get terminePointEnvoye => 'أُرسل ملخّص نهاية الحصة.';
+	@override String get terminePointAttendu => 'لم يُرسَل ملخّص نهاية الحصة بعد.';
 	@override String get statutIncident => 'عطل تقني';
 	@override String get statutEnseignantAbsent => 'المعلم غائب';
 	@override String get statutEleveAbsent => 'الطالب غائب';
@@ -9901,8 +9928,12 @@ class _Traductions$admin$fusion$ar extends Traductions$admin$fusion$fr {
 	@override String get sansEnseignant => 'بلا معلم حتى الآن';
 	@override String get aucuneCible => 'لا فصل موازٍ فيه متسع كافٍ';
 	@override String get aucuneCibleDetail => 'يلزم فصل في الموعد نفسه ومن الفئة نفسها وفيه متسع لجميع طلاب هذا الفصل.';
+	@override String get aucuneClasse => 'لا فصل مناسبًا في الوقت الحالي';
+	@override String get aucuneClasseDetail => 'يلزم فصل مفتوح يناسب هذا الطالب وفيه مقعد شاغر.';
 	@override String get erreurCibles => 'تعذّرت قراءة الفصول الموازية. أعيدوا المحاولة بعد قليل.';
+	@override String get erreurClasses => 'تعذّرت قراءة الفصول. أعيدوا المحاولة بعد قليل.';
 	@override String get sansDonneesCibles => 'تعذّر تحميل قائمة الفصول الموازية';
+	@override String get sansDonneesClasses => 'تعذّر تحميل قائمة الفصول';
 	@override String get apercuTitre => 'ما الذي سيحدث';
 	@override String get apercuErreur => 'تعذّر حساب معاينة الدمج. أعيدوا المحاولة بعد قليل.';
 	@override String apercuMembres({required num n, required Object cible}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
@@ -9936,13 +9967,15 @@ class _Traductions$admin$fusion$ar extends Traductions$admin$fusion$fr {
 		other: 'تم الدمج: ⁨${n}⁩ طالب في ⁨${cible}⁩ الآن.',
 	);
 	@override String get famillesPrevenues => 'تم إبلاغ الأسر.';
+	@override String get famillePrevenue => 'أُبلغت الأسرة بذلك.';
 	@override String get fusionDejaFaite => 'دمج عضو آخر من الإدارة هذا الفصل للتو: لم يُنجَز شيء مرتين. أغلقوا هذه الورقة لرؤية القائمة المحدّثة.';
 	@override String fusionRefusee({required Object motif}) => 'لم يتم الدمج: ⁨${motif}⁩. تحققوا من الفصول ثم أعيدوا المحاولة.';
 	@override late final _Traductions$admin$fusion$motif$ar motif = _Traductions$admin$fusion$motif$ar._(_root);
 	@override String get fusionNonConfirmee => 'الدمج غير مؤكَّد: لم يصل الرد. اضغطوا من جديد: سيُستأنف الطلب نفسه دون دمج مكرر.';
 	@override String get manqueCible => 'ينقص الفصل الذي يستقبل الطلاب: اختاروه من القائمة.';
 	@override String transfertTitre({required Object deLibelle}) => 'نقل طالب من ⁨${deLibelle}⁩';
-	@override String get transfertContexte => 'اختاروا الطالب ثم الفصل الموازي الذي يستقبله. يُسجَّل النقل وتُبلَّغ الأسرة به.';
+	@override String get transfertContexte => 'اختاروا الطالب ثم فصله الجديد، في الموعد نفسه أو في موعد آخر. تنتقل حصصه القادمة إلى الفصل الجديد، وتُبلَّغ الأسرة بذلك.';
+	@override String get transfertContexteEleve => 'اختاروا الفصل الجديد، في الموعد نفسه أو في موعد آخر. تنتقل الحصص القادمة إلى الفصل الجديد، وتُبلَّغ الأسرة بذلك.';
 	@override String get eleveTitre => 'الطالب المراد نقله';
 	@override String get aucunEleve => 'لا طلاب في هذا الفصل';
 	@override String get aucunEleveDetail => 'لا أحد ليُنقَل.';
@@ -17285,6 +17318,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get classe_pleine => 'هذا الفصل ممتلئ: اختاروا فصلًا آخر، أو أخلوا مقعدًا.';
 	@override String get deja_en_classe => 'هذا الطالب في فصل بالفعل: أخرجوه منه أولًا، أو انقلوه.';
 	@override String get type_incompatible => 'هذا الفصل لا يناسب هذه الفئة: اختاروا فصلًا للأطفال أو للبالغين بحسب الطالب.';
+	@override String get format_different => 'لا يُنقل الطالب بهذه الطريقة من فصل إلى دروس فردية، فالسعر مختلف. اختاروا فصلًا آخر.';
 	@override String get genre_incompatible => 'جنس هذا الفصل لا يطابق جنس الطالب: اختاروا فصلًا من جنسه.';
 	@override String get fratrie_meme_classe => 'لا يُدرج طفلان من العائلة نفسها في الفصل نفسه: اختاروا فصلًا آخر.';
 	@override String get photo_manquante => 'صورة الطفل ناقصة: اطلبوها من وليّ الأمر، أو أوقفوا هذه القاعدة في الإعدادات، الخصائص.';
@@ -40853,7 +40887,7 @@ class _Traductions$ge$eleves$dossier$placement$ar extends Traductions$ge$eleves$
 	@override String get titre => 'الإدراج في فصل';
 	@override String get parti => 'غادر هذا الطالب: لم يعد مدرجًا في فصل.';
 	@override String get ouvrirClasse => 'فتح الفصل';
-	@override String get transferer => 'النقل إلى فصل موازٍ';
+	@override String get transferer => 'تغيير الفصل';
 	@override String get retirer => 'إخراج من الفصل';
 	@override String get photoTitre => 'صورة الطفل ناقصة';
 	@override String get photoPhrase => 'صورة الطفل ناقصة: اطلبوها من وليّ الأمر، أو أوقفوا هذه القاعدة في الإعدادات، الخصائص.';
@@ -40888,14 +40922,6 @@ class _Traductions$ge$eleves$dossier$placement$ar extends Traductions$ge$eleves$
 	@override String retirerPhrase({required Object prenom}) => 'يعود ⁨${prenom}⁩ إلى «بلا فصل» ويغادر الحصص القادمة لهذا الفصل.';
 	@override String get retirerAction => 'إخراج من الفصل';
 	@override String transfertTitre({required Object prenom}) => 'نقل ⁨${prenom}⁩';
-	@override String get transfertIntro => 'تُعرض فقط الفصول الموازية التي فيها مقاعد.';
-	@override String get transfertAucune => 'لا يوجد فصل موازٍ فيه مقاعد.';
-	@override String get transfertErreur => 'تعذّرت قراءة الفصول الموازية. لم يتغيّر شيء.';
-	@override String get transfertAction => 'النقل إلى هنا';
-	@override String get transfertPlein => 'لم يعد في هذا الفصل مقعد.';
-	@override String get transfertChevauche => 'إحدى حصص الطالب تتعارض مع هذا الفصل.';
-	@override String transfertAutre({required Object motif}) => 'رُفض النقل: ⁨${motif}⁩';
-	@override String transfertFait({required Object prenom, required Object classe}) => 'نُقل ⁨${prenom}⁩ إلى ⁨${classe}⁩.';
 	@override String placeFait({required Object prenom, required Object classe}) => 'أُدرج ⁨${prenom}⁩ في ⁨${classe}⁩.';
 	@override String retraitFait({required Object prenom}) => 'أُخرج ⁨${prenom}⁩ من فصله.';
 	@override String get nonConfirme => 'لم يُؤكَّد الإجراء. أعيدوا تحميل الملف لرؤية الحالة الفعلية قبل المحاولة من جديد.';

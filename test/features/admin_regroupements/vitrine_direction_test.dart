@@ -39,6 +39,7 @@ class _Moteur implements PortConseils {
     String? apprenant,
     String? curseur,
     int taille = 20,
+    bool transfert = false,
   }) async => PageCurseur<Conseil>(
     lignes: <Conseil>[
       Conseil.depuisJson(<String, Object?>{

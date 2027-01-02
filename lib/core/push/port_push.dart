@@ -172,7 +172,13 @@ class ReglagesPushServeur {
     required this.categories,
     this.candidat = false,
     this.moments = const <MomentPush>{},
+    this.perduLe,
   });
+
+  /// Le dernier appareil de la personne a cesse de recevoir sans qu'elle l'ait
+  /// demande (le service l'a retire) : quand. Nul si un appareil recoit, ou si
+  /// elle a coupe elle-meme.
+  final String? perduLe;
 
   /// Un candidat enseignant, qui ne recoit que les nouvelles de sa candidature
   /// (une seule categorie, rendue par le serveur).

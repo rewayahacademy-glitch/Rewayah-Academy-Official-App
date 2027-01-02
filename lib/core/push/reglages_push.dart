@@ -22,6 +22,14 @@ String cleMemoireMoment(MomentPush moment) {
       : '$cleMemoireInvitationPush.$code';
 }
 
+/// La derniere perte d'abonnement deja traitee sur cet appareil, ou
+/// [pertesIgnorees].
+const String cleMemoirePerte = '$cleMemoireInvitationPush.perte';
+
+/// La personne a coupe les notifications de cet appareil elle-meme : il ne se
+/// reabonne jamais seul.
+const String pertesIgnorees = 'coupe';
+
 /// Oublie les reponses de cet appareil a la demande. Appele quand la
 /// deconnexion retire l'abonnement de l'appareil : la personne suivante qui se
 /// connecte ici est invitee a son tour (sans cela, la reponse « deja demande »
@@ -99,12 +107,14 @@ Future<void> activerPush(
     renouveler: renouveler,
   );
   await port.inscrire(abonnement, appareil: navigateur.appareil);
+  effacerMemoireAppareil(cleMemoirePerte);
 }
 
 /// Le geste « Ne plus les recevoir sur cet appareil ». Le navigateur d'abord :
 /// meme si le serveur ne repond pas, l'appareil ne recoit plus rien, et le
 /// serveur retire l'abonnement au premier envoi refuse (410).
 Future<void> desactiverPush(NavigateurPush navigateur, PortPush port) async {
+  ecrireMemoireAppareil(cleMemoirePerte, pertesIgnorees);
   final String? adresse = await navigateur.desactiver();
   if (adresse != null) await port.desinscrire(adresse);
 }

@@ -86,6 +86,7 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
   void _relire() => ref
     ..invalidate(planningSemaineProvider)
     ..invalidate(remplacementsSemaineProvider)
+    ..invalidate(coursTerminesProvider)
     ..invalidate(seancesReporteesProvider)
     ..invalidate(absencesDirectionProvider)
     ..invalidate(coursDirectProvider);
@@ -201,6 +202,9 @@ class _PlanningPageEtat extends ConsumerState<PlanningPage> {
               remplacements:
                   bilan.value?.seances ??
                   const <String, RemplacementSeanceDirection>{},
+              termines:
+                  ref.watch(coursTerminesProvider(lundi)).value ??
+                  const <String, CoursTermine>{},
               peutDesigner: remplacementsBranches,
               onRemplacer: (SeancePlanning s) => ouvrirRemplacerEnseignant(
                 context,
@@ -251,6 +255,7 @@ class _Jours extends StatelessWidget {
   const _Jours({
     required this.jours,
     required this.remplacements,
+    required this.termines,
     required this.peutDesigner,
     required this.onRemplacer,
     this.peutRegarder = false,
@@ -263,6 +268,9 @@ class _Jours extends StatelessWidget {
 
   final Map<DateTime, List<SeancePlanning>> jours;
   final Map<String, RemplacementSeanceDirection> remplacements;
+
+  /// Presents et point de fin de seance de chaque cours termine.
+  final Map<String, CoursTermine> termines;
   final bool peutDesigner;
   final void Function(SeancePlanning seance) onRemplacer;
 
@@ -344,6 +352,7 @@ class _Jours extends StatelessWidget {
                         libelleHorairePlanning(s),
                         libelleEnseignantPlanning(s.enseignant),
                         ?libelleRemplacementSeance(remplacements[s.id]),
+                        ?libelleCoursTermine(termines[s.id]),
                       ].join('\n'),
                       statut: s.statut,
                       mot: libelleStatutPlanning(s.statut, remplacements[s.id]),

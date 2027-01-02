@@ -116,6 +116,7 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
   'ge.codes.classe_pleine' => t.ge.codes.classe_pleine,
   'ge.codes.deja_en_classe' => t.ge.codes.deja_en_classe,
   'ge.codes.type_incompatible' => t.ge.codes.type_incompatible,
+  'ge.codes.format_different' => t.ge.codes.format_different,
   'ge.codes.genre_incompatible' => t.ge.codes.genre_incompatible,
   'ge.codes.fratrie_meme_classe' => t.ge.codes.fratrie_meme_classe,
   'ge.codes.photo_manquante' => t.ge.codes.photo_manquante,

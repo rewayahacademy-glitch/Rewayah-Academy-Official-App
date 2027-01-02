@@ -323,6 +323,24 @@ export const TEXTES: Record<string, Ligne> = {
     ar: 'الحصة الأولى غدًا: اطّلعوا على الموعد في التطبيق.',
     en: 'The first lesson is tomorrow: find the time in the app.',
   },
+  // RAPPEL-COURS (02/01/2027) : une heure avant chaque cours. « sans_eleve » : l'enseignant n'a pas a venir.
+  rappel_cours: {
+    fr: (p) => p === 'sans_eleve'
+      ? 'Aucun élève n\'est attendu à votre prochain cours : vous n\'avez pas à venir.'
+      : 'Un cours commence bientôt : ouvrez l\'application quelques minutes avant.',
+    ar: (p) => p === 'sans_eleve'
+      ? 'لا يُنتظر حضور أي طالب في درسكم القادم: لا داعي لحضوركم.'
+      : 'درس يبدأ قريبًا: افتحوا التطبيق قبله ببضع دقائق.',
+    en: (p) => p === 'sans_eleve'
+      ? 'No student is expected at your next lesson: you do not need to come.'
+      : 'A lesson starts soon: open the app a few minutes early.',
+    es: (p) => p === 'sans_eleve'
+      ? 'No se espera a ningún alumno en su próxima clase: no hace falta que venga.'
+      : 'Una clase empieza pronto: abra la aplicación unos minutos antes.',
+    pt: (p) => p === 'sans_eleve'
+      ? 'Nenhum aluno é esperado na sua próxima aula: não precisa de vir.'
+      : 'Uma aula começa em breve: abra a aplicação alguns minutos antes.',
+  },
   tout_est_pret: {
     fr: 'Tout est prêt pour le premier cours : consultez le suivi dans l\'application.',
     ar: 'كل شيء جاهز للحصة الأولى: اطّلعوا على المتابعة في التطبيق.',
@@ -1007,6 +1025,29 @@ function texteDate(evenement: string, portee: string | null, l: Langue, quand: s
       : l === 'pt'
       ? `É-lhe proposta a substituição de ${quand}: responda na aplicação.`
       : `Un remplacement vous est proposé le ${quand} : répondez dans l'application.`
+  }
+  // RAPPEL-COURS (02/01/2027) : l'heure du cours chez la personne.
+  if (evenement === 'rappel_cours' && portee === 'sans_eleve') {
+    return l === 'ar'
+      ? `لا يُنتظر حضور أي طالب في درسكم يوم ${quand}: لا داعي لحضوركم.`
+      : l === 'en'
+      ? `No student is expected at your lesson on ${quand}: you do not need to come.`
+      : l === 'es'
+      ? `No se espera a ningún alumno en su clase del ${quand}: no hace falta que venga.`
+      : l === 'pt'
+      ? `Nenhum aluno é esperado na sua aula de ${quand}: não precisa de vir.`
+      : `Aucun élève n'est attendu à votre cours du ${quand} : vous n'avez pas à venir.`
+  }
+  if (evenement === 'rappel_cours') {
+    return l === 'ar'
+      ? `تذكير: يبدأ درس يوم ${quand}. افتحوا التطبيق قبله ببضع دقائق.`
+      : l === 'en'
+      ? `Reminder: a lesson starts on ${quand}. Open the app a few minutes early.`
+      : l === 'es'
+      ? `Recordatorio: una clase empieza el ${quand}. Abra la aplicación unos minutos antes.`
+      : l === 'pt'
+      ? `Lembrete: há uma aula ${quand}. Abra a aplicação alguns minutos antes.`
+      : `Rappel : un cours commence le ${quand}. Ouvrez l'application quelques minutes avant.`
   }
   if (evenement === 'remplacement_pris' && portee === 'remplacant') {
     return l === 'ar'

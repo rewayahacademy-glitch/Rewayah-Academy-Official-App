@@ -1566,6 +1566,7 @@ class _Traductions$notifications$en extends Traductions$notifications$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$notifications$rappelCours$en rappelCours = _Traductions$notifications$rappelCours$en._(_root);
 	@override late final _Traductions$notifications$cloche$en cloche = _Traductions$notifications$cloche$en._(_root);
 	@override late final _Traductions$notifications$evenements$en evenements = _Traductions$notifications$evenements$en._(_root);
 	@override late final _Traductions$notifications$filtres$en filtres = _Traductions$notifications$filtres$en._(_root);
@@ -9568,6 +9569,9 @@ class _Traductions$admin$planning$en extends Traductions$admin$planning$fr {
 	@override String get statutPrevue => 'Planned';
 	@override String get statutPreparation => 'Being prepared';
 	@override String get statutTerminee => 'Ended';
+	@override String get termineAucunPresent => 'No student attended.';
+	@override String get terminePointEnvoye => 'End-of-session check sent.';
+	@override String get terminePointAttendu => 'End-of-session check not sent yet.';
 	@override String get statutIncident => 'Technical incident';
 	@override String get statutEnseignantAbsent => 'Teacher absent';
 	@override String get statutEleveAbsent => 'Student absent';
@@ -9746,8 +9750,12 @@ class _Traductions$admin$fusion$en extends Traductions$admin$fusion$fr {
 	@override String get sansEnseignant => 'No teacher for now';
 	@override String get aucuneCible => 'No parallel class has enough room';
 	@override String get aucuneCibleDetail => 'A class at the same timetable and in the same category is needed, with room for all of this class\'s students.';
+	@override String get aucuneClasse => 'No class fits for now';
+	@override String get aucuneClasseDetail => 'It takes an open class, meant for this student, with a free place.';
 	@override String get erreurCibles => 'The parallel classes could not be read. Try again in a moment.';
+	@override String get erreurClasses => 'The classes could not be read. Try again in a moment.';
 	@override String get sansDonneesCibles => 'The list of parallel classes could not be loaded';
+	@override String get sansDonneesClasses => 'The list of classes could not be loaded';
 	@override String get apercuTitre => 'What will happen';
 	@override String get apercuErreur => 'The merge preview could not be calculated. Try again in a moment.';
 	@override String apercuMembres({required num n, required Object cible}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -9769,13 +9777,15 @@ class _Traductions$admin$fusion$en extends Traductions$admin$fusion$fr {
 		other: 'Merge done: ${n} students are now in ${cible}.',
 	);
 	@override String get famillesPrevenues => 'The families have been notified.';
+	@override String get famillePrevenue => 'The family has been told.';
 	@override String get fusionDejaFaite => 'Another member of the management has just merged this class: nothing was done twice. Close this sheet to see the up-to-date list.';
 	@override String fusionRefusee({required Object motif}) => 'The merge did not take place: ${motif}. Check the classes, then start again.';
 	@override late final _Traductions$admin$fusion$motif$en motif = _Traductions$admin$fusion$motif$en._(_root);
 	@override String get fusionNonConfirmee => 'The merge is not confirmed: the answer did not arrive. Press again: the same request will be resumed, with no duplicate merge.';
 	@override String get manqueCible => 'The class that welcomes the students is missing: choose one from the list.';
 	@override String transfertTitre({required Object deLibelle}) => 'Transfer a student ${deLibelle}';
-	@override String get transfertContexte => 'Choose the student, then the parallel class that welcomes them. The transfer is traced, and the family is notified.';
+	@override String get transfertContexte => 'Pick the student, then their new class, at the same time or a different one. Their upcoming lessons move to the new class, and the family is told.';
+	@override String get transfertContexteEleve => 'Pick the new class, at the same time or a different one. The upcoming lessons move to the new class, and the family is told.';
 	@override String get eleveTitre => 'Student to transfer';
 	@override String get aucunEleve => 'This class has no student';
 	@override String get aucunEleveDetail => 'There is no one to transfer.';
@@ -10485,6 +10495,22 @@ class _Traductions$historique$compteRendu$en extends Traductions$historique$comp
 	@override String get etatAcquis => 'Achieved';
 }
 
+// Path: notifications.rappelCours
+class _Traductions$notifications$rappelCours$en extends Traductions$notifications$rappelCours$fr {
+	_Traductions$notifications$rappelCours$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String classe({required Object classe, required Object quand}) => 'Reminder: your lesson with class ${classe}, ${quand}.';
+	@override String cours({required Object quand}) => 'Reminder: your lesson, ${quand}.';
+	@override String foyer({required Object eleves, required Object quand}) => 'Reminder: lesson for ${eleves}, ${quand}.';
+	@override String foyerSansNom({required Object quand}) => 'Reminder: a lesson in your family, ${quand}.';
+	@override String get sansDate => 'Reminder: a lesson starts soon.';
+	@override String sansEleveClasse({required Object quand, required Object classe}) => '${quand}: no student is expected in class ${classe}. You do not need to come.';
+	@override String get sansEleve => 'No student is expected at your next lesson. You do not need to come.';
+}
+
 // Path: notifications.cloche
 class _Traductions$notifications$cloche$en extends Traductions$notifications$cloche$fr {
 	_Traductions$notifications$cloche$en._(TraductionsEn root) : this._root = root, super.internal(root);
@@ -10565,11 +10591,18 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get controleMissionAttribuee => 'A review mission has been assigned to you.';
 	@override String get controleMissionNonControlee => 'A review mission was left without a check.';
 	@override String get classeChangee => 'A student in the family has joined another class, at the same time.';
+	@override String classeChangeeHoraireFoyer({required Object eleve, required Object classe}) => '${eleve} is moving to a new class at a new time: “${classe}”.';
+	@override String classeChangeeHoraireSoi({required Object classe}) => 'You are moving to a new class at a new time: “${classe}”.';
+	@override String get classeChangeeHoraire => 'The class and its time have changed. The new time is in the schedule.';
+	@override String classeChangeeProchain({required Object quand}) => 'Next lesson: ${quand}.';
 	@override String get paiementRelance => 'A payment is coming due. It is paid in Payments.';
 	@override String get paiementPremier => 'Last step: pay to reserve the place before the first lesson. It is paid in Payments.';
 	@override String get accesSuspenduPaiement => 'Access is suspended: this month\'s payment has not been received.';
 	@override String get accesRetabliPaiement => 'Access is restored: the payment has been received.';
 	@override String get paiementRecu => 'The payment has been received. The balance is up to date.';
+	@override String paiementRecuPour({required Object eleve, required Object montant}) => 'Payment received for ${eleve}: ${montant}.';
+	@override String paiementRecuPlusieurs({required Object nombre, required Object montant}) => 'Payment received for ${nombre} students: ${montant}.';
+	@override String get paiementRecuDirection => 'A family has paid.';
 	@override String get paiementAVerifier => 'Please don\'t pay again: we are checking the payment you made.';
 	@override String paiementVerifie({required Object situation}) => 'Payment checked. ${situation}';
 	@override String get accesSuspenduRemboursement => 'Your month was refunded: access is suspended.';
@@ -16681,6 +16714,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get classe_pleine => 'This class is full: choose another class, or free a place.';
 	@override String get deja_en_classe => 'This student is already in a class: remove them from it first, or transfer them.';
 	@override String get type_incompatible => 'This class is not made for this audience: choose a class of children or of adults, to match the student.';
+	@override String get format_different => 'This cannot move a student from a class to private lessons: the price is not the same. Choose another class.';
 	@override String get genre_incompatible => 'This class\'s gender does not match the student\'s: choose a class of their gender.';
 	@override String get fratrie_meme_classe => 'Two children of the same family do not go in the same class: choose another class.';
 	@override String get photo_manquante => 'The child\'s photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.';
@@ -39465,7 +39499,7 @@ class _Traductions$ge$eleves$dossier$placement$en extends Traductions$ge$eleves$
 	@override String get titre => 'Placement';
 	@override String get parti => 'This student has left: they are no longer placed in a class.';
 	@override String get ouvrirClasse => 'Open the class';
-	@override String get transferer => 'Transfer to a parallel class';
+	@override String get transferer => 'Change class';
 	@override String get retirer => 'Remove from the class';
 	@override String get photoTitre => 'The child\'s photo is missing';
 	@override String get photoPhrase => 'The child\'s photo is missing: ask the guardian for it, or turn the rule off in Configuration, Features.';
@@ -39497,14 +39531,6 @@ class _Traductions$ge$eleves$dossier$placement$en extends Traductions$ge$eleves$
 	@override String retirerPhrase({required Object prenom}) => '${prenom} goes back to « No class » and leaves this class\'s upcoming sessions.';
 	@override String get retirerAction => 'Remove from the class';
 	@override String transfertTitre({required Object prenom}) => 'Transfer ${prenom}';
-	@override String get transfertIntro => 'Only parallel classes with room are offered.';
-	@override String get transfertAucune => 'No parallel class has room.';
-	@override String get transfertErreur => 'Parallel classes could not be read. Nothing was changed.';
-	@override String get transfertAction => 'Transfer here';
-	@override String get transfertPlein => 'This class has no room left.';
-	@override String get transfertChevauche => 'A session of the student overlaps this class.';
-	@override String transfertAutre({required Object motif}) => 'The transfer is refused: ${motif}';
-	@override String transfertFait({required Object prenom, required Object classe}) => '${prenom} is transferred to ${classe}.';
 	@override String placeFait({required Object prenom, required Object classe}) => '${prenom} is placed in ${classe}.';
 	@override String retraitFait({required Object prenom}) => '${prenom} is removed from their class.';
 	@override String get nonConfirme => 'The action is not confirmed. Reload the file to see the real state before trying again.';

@@ -68,6 +68,35 @@ class SeancePlanning {
           maintenant.isBefore(fin));
 }
 
+/// Ou en est le point de fin de seance d'un cours termine.
+enum PointCoursTermine {
+  /// L'enseignant l'a envoye.
+  envoye,
+
+  /// Il est attendu, et pas encore envoye.
+  aEcrire,
+}
+
+/// Ce que le serveur dit d'un cours termine : qui etait la, et le point.
+@immutable
+class CoursTermine {
+  /// Cree le bilan.
+  const CoursTermine({
+    required this.presents,
+    required this.inscrits,
+    this.point,
+  });
+
+  /// Les eleves presents, en entier ou en partie.
+  final int presents;
+
+  /// Les eleves attendus.
+  final int inscrits;
+
+  /// Le point de fin de seance ; nul quand aucun n'est attendu.
+  final PointCoursTermine? point;
+}
+
 /// Le lundi de la semaine qui contient [jour], **au fuseau du profil**, sous la
 /// forme d'une date civile : un `DateTime` local a minuit, cle de la semaine et
 /// source du libelle. Sans fuseau de profil servi, le lundi de l'appareil,
@@ -90,6 +119,12 @@ DateTime lundiDe(DateTime jour) {
 abstract interface class PortPlanningDirection {
   /// Les seances de la semaine qui commence le [lundi], triees par debut.
   Future<List<SeancePlanning>> semaine(DateTime lundi);
+}
+
+/// La lecture des cours termines, que porte aussi l'adaptateur du planning.
+abstract interface class PortCoursTermines {
+  /// Le bilan des cours termines de la semaine du [lundi], par seance.
+  Future<Map<String, CoursTermine>> coursTermines(DateTime lundi);
 }
 
 /// L'identifiant de la dependance serveur, pour la trace et les tests
@@ -118,3 +153,18 @@ planningSemaineProvider = FutureProvider.family<List<SeancePlanning>, DateTime>(
   },
   retry: (int _, Object _) => null,
 );
+
+/// Les cours termines de la semaine, par seance ; aucun sans serveur. Un echec
+/// ne cache jamais le planning : la ligne reste « Terminée », sans bilan.
+final FutureProviderFamily<Map<String, CoursTermine>, DateTime>
+coursTerminesProvider = FutureProvider.autoDispose
+    .family<Map<String, CoursTermine>, DateTime>((Ref ref, DateTime lundi) {
+      final PortPlanningDirection? port = ref.watch(
+        portPlanningDirectionProvider,
+      );
+      return port is PortCoursTermines
+          ? (port as PortCoursTermines).coursTermines(lundi)
+          : Future<Map<String, CoursTermine>>.value(
+              const <String, CoursTermine>{},
+            );
+    }, retry: (int _, Object _) => null);

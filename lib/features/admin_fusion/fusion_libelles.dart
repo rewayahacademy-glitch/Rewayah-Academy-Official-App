@@ -57,7 +57,6 @@ String libelleRefusTransfert(
   RaisonRefusTransfert.classePleine => t.admin.fusion.refusClassePleine(
     cible: cible,
   ),
-  RaisonRefusTransfert.autre => t.admin.fusion.refusAutre(
-    motif: refus.motif ?? '',
-  ),
+  RaisonRefusTransfert.autre =>
+    refus.phrase ?? t.admin.fusion.refusAutre(motif: refus.motif ?? ''),
 };

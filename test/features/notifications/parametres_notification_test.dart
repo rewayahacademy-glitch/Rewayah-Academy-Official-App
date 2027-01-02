@@ -91,6 +91,35 @@ void main() {
     );
   });
 
+  test('un rappel de cours dit a chacun le sien, et qui n a pas a venir', () {
+    const Map<String, dynamic> cours = <String, dynamic>{
+      'classe': 'Classe du jasmin',
+      'debut_local': '2027-01-03T18:00:00',
+    };
+    String lu(String portee, [Map<String, dynamic> plus = const {}]) => _titre(
+      'rappel_cours',
+      <String, dynamic>{...cours, 'portee': portee, ...plus},
+    );
+    final String foyer = lu('foyer', <String, dynamic>{
+      'eleves': <String>['Amina', 'Bilal'],
+    });
+    expect(foyer, allOf(contains('Amina'), contains('Bilal')));
+    expect(lu('classe'), contains('Classe du jasmin'));
+    expect(
+      lu('classe', <String, dynamic>{'format': 'individuel'}),
+      isNot(contains('Classe du jasmin')),
+    );
+    expect(lu('soi'), isNot(lu('classe')));
+    expect(
+      lu('sans_eleve'),
+      allOf(contains('Classe du jasmin'), isNot(lu('classe'))),
+    );
+    expect(
+      _titre('rappel_cours', const <String, dynamic>{'portee': 'foyer'}),
+      t.notifications.rappelCours.sansDate,
+    );
+  });
+
   test('le titulaire a qui son cours est rendu le lit ainsi', () {
     for (final bool rendu in <bool>[true, false]) {
       expect(
