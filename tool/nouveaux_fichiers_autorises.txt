@@ -282,3 +282,16 @@ lib/features/absences_eleve/section_absences_eleve.dart | ABSENCE-ANNONCEE (dire
 lib/features/absences_eleve/correction_seance.dart | ABSENCE-ANNONCEE (directeur, 01/01/2027) : corriger une séance notée à tort « enseignant absent » ; à part de la saisie parce qu'une feuille a un seul bouton plein (K-56, règle plein-multiple)
 lib/core/video/trace_negociation.dart | RETOUR-EN-SALLE (directeur, 01/01/2027, point 3 de sa relecture de la #1233) : aucun fichier ne lit le journal de livekit_client ; diagnostic_transport.dart lit les statistiques des pistes, apres l'entree, et celui-ci commence avant elle.
 lib/core/salle_attente/ligne_absence_annoncee.dart | ABSENCE-FAMILLE (02/01/2027) : la ligne de l'absence annoncee sur le cours, une seule pour l'accueil de la famille, sa page de classe et l'eleve ; aucun fichier ne la dit (ligne_remplacant_seance.dart dit le remplacant)
+lib/core/placer/modele_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : ce que le serveur rend pour placer un élève ; aucun modèle ne portait l'enseignant possible, la proposition ni la journée
+lib/core/placer/port_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : un seul port pour les trois côtés (proposer, répondre, placer, annuler) ; remplace les appels de « Demandes de créneaux » et de « Nouvelle classe », supprimés
+lib/features/placer/classes_existantes.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : mettre l'élève dans une classe qui existe ; remplace « Placer ici » et « Ajouter un élève », supprimés
+lib/features/placer/composants_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : le visage, les deux heures et la journée, partagés par la direction, l'enseignant et la famille
+lib/features/placer/eleves_a_placer_page.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : la page unique de ceux qui attendent ; remplace « Demandes de créneaux », supprimée, adresses redirigées
+lib/features/placer/eleves_proposes.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : l'enseignant lit l'élève proposé et répond ; l'étape n'existait pas
+lib/features/placer/enseignant_trouve.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : la famille lit son enseignant et les deux heures ; posé dans l'écran de suivi existant
+lib/features/placer/feuille_fermer_demande.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : fermer une demande, geste gardé de « Demandes de créneaux » (feuilles_demande.dart supprimé)
+lib/features/placer/feuille_heures.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : les heures convenues avec la famille ; remplace « Proposer un autre créneau » et le choix des créneaux de « Nouvelle classe », supprimés
+lib/features/placer/feuille_refus_eleve.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : l'enseignant dit pourquoi non ; aucune feuille ne le faisait
+lib/features/placer/gestes_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : les gestes de la direction, les mêmes depuis la liste et depuis l'élève
+lib/features/placer/phrases_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : les phrases du placement, à un seul endroit
+lib/features/placer/placer_eleve_page.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : la page unique où un élève se place ; remplace « Placer ici », « Accepter et placer » et la page d'une demande, supprimés

@@ -11,8 +11,13 @@ import 'modele_placer.dart';
 
 /// Les lectures et les gestes du placement.
 abstract interface class PortPlacer {
-  /// Direction : ceux qui attendent, par pages.
-  Future<PageAPlacer> elevesAPlacer({int depuis = 0});
+  /// Direction : ceux qui attendent, par pages. Sans [enseignants], la liste
+  /// vient seule, tout de suite.
+  Future<PageAPlacer> elevesAPlacer({
+    int depuis = 0,
+    int taille = 12,
+    bool enseignants = true,
+  });
 
   /// Direction : ceux qui pourraient enseigner a [eleve], a ses heures ou a
   /// celles de [creneaux].
@@ -45,6 +50,14 @@ abstract interface class PortPlacer {
     String enseignant, {
     required String cle,
     required String motif,
+    List<HeureCours>? creneaux,
+    String? fuseau,
+  });
+
+  /// Direction : cree la classe de l'eleve, qui attend son enseignant.
+  Future<ReponseGeste> placerSansEnseignant(
+    String eleve, {
+    required String cle,
     List<HeureCours>? creneaux,
     String? fuseau,
   });
@@ -108,9 +121,15 @@ class PlacerSupabase implements PortPlacer {
       _client.rpc<Object?>(nom, params: params);
 
   @override
-  Future<PageAPlacer> elevesAPlacer({int depuis = 0}) async {
+  Future<PageAPlacer> elevesAPlacer({
+    int depuis = 0,
+    int taille = 12,
+    bool enseignants = true,
+  }) async {
     final Object? r = await _lire('eleves_a_placer', <String, Object?>{
       'p_depuis': depuis,
+      'p_taille': taille,
+      'p_enseignants': enseignants,
     });
     if (r is! Map) throw const FormatException('eleves_a_placer illisible');
     return PageAPlacer.depuisJson(r);
@@ -185,6 +204,20 @@ class PlacerSupabase implements PortPlacer {
     'p_creneaux': _json(creneaux),
     'p_fuseau': fuseau,
     'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> placerSansEnseignant(
+    String eleve, {
+    required String cle,
+    List<HeureCours>? creneaux,
+    String? fuseau,
+  }) => appelerGeste(_client, 'placer_sans_enseignant', <String, Object?>{
+    'p_eleve': eleve,
+    'p_creneaux': _json(creneaux),
+    'p_fuseau': fuseau,
+    'p_motif': null,
     'p_cle': cle,
   });
 

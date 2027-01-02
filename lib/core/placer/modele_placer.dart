@@ -242,7 +242,34 @@ class PropositionPlacer {
   final bool perimee;
 }
 
-/// Un eleve qui attend.
+/// Une classe qui attend son enseignant, et ses eleves.
+@immutable
+class ClasseEnAttente {
+  const ClasseEnAttente({
+    required this.id,
+    required this.libelle,
+    this.eleves = const <PersonnePlacer>[],
+  });
+
+  static ClasseEnAttente? depuisJson(Object? json) {
+    if (json is! Map) return null;
+    final Map<String, Object?> j = _objet(json);
+    return ClasseEnAttente(
+      id: j['id'] as String? ?? '',
+      libelle: j['libelle'] as String? ?? '',
+      eleves: <PersonnePlacer>[
+        for (final Map<String, Object?> e in _liste(j['eleves']))
+          PersonnePlacer.depuisJson(e),
+      ],
+    );
+  }
+
+  final String id;
+  final String libelle;
+  final List<PersonnePlacer> eleves;
+}
+
+/// Un eleve qui attend, ou une classe qui attend, ouverte par lui.
 @immutable
 class EleveAPlacer {
   const EleveAPlacer({
@@ -250,6 +277,8 @@ class EleveAPlacer {
     required this.voeu,
     this.proposition,
     this.candidat,
+    this.empechement,
+    this.classe,
   });
 
   factory EleveAPlacer.depuisJson(Object? json) {
@@ -261,6 +290,8 @@ class EleveAPlacer {
       candidat: j['enseignant'] is Map
           ? CandidatPlacer.depuisJson(j['enseignant'])
           : null,
+      empechement: j['empechement'] as String?,
+      classe: ClasseEnAttente.depuisJson(j['classe']),
     );
   }
 
@@ -270,18 +301,30 @@ class EleveAPlacer {
 
   /// L'enseignant qui convient le mieux, ou `null`.
   final CandidatPlacer? candidat;
+
+  /// Ce qui empeche tout placement (`photo_manquante`), ou `null`.
+  final String? empechement;
+
+  /// Sa classe, quand elle attend son enseignant ; `null` pour un eleve seul.
+  final ClasseEnAttente? classe;
 }
 
 /// Une page de ceux qui attendent.
 @immutable
 class PageAPlacer {
-  const PageAPlacer({required this.eleves, this.total = 0, this.suite});
+  const PageAPlacer({
+    required this.eleves,
+    this.total = 0,
+    this.suite,
+    this.cherche = true,
+  });
 
   factory PageAPlacer.depuisJson(Object? json) {
     final Map<String, Object?> j = _objet(json);
     return PageAPlacer(
       total: _entier(j['total']) ?? 0,
       suite: _entier(j['suite']),
+      cherche: j['cherche'] != false,
       eleves: <EleveAPlacer>[
         for (final Map<String, Object?> e in _liste(j['eleves']))
           EleveAPlacer.depuisJson(e),
@@ -292,6 +335,9 @@ class PageAPlacer {
   final List<EleveAPlacer> eleves;
   final int total;
   final int? suite;
+
+  /// Faux : la liste est venue seule, les enseignants se cherchent encore.
+  final bool cherche;
 }
 
 /// Une classe qui existe, ou l'eleve peut entrer.
@@ -323,12 +369,16 @@ class ChoixEnseignant {
     this.candidats = const <CandidatPlacer>[],
     this.classes = const <ClassePlacer>[],
     this.total = 0,
+    this.empechement,
+    this.classe,
   });
 
   factory ChoixEnseignant.depuisJson(Object? json) {
     final Map<String, Object?> j = _objet(json);
     return ChoixEnseignant(
       code: j['code'] as String?,
+      empechement: j['empechement'] as String?,
+      classe: ClasseEnAttente.depuisJson(j['classe']),
       eleve: PersonnePlacer.depuisJson(j['eleve']),
       voeu: VoeuPlacer.depuisJson(j['voeu']),
       proposition: PropositionPlacer.depuisJson(j['proposition']),
@@ -362,6 +412,12 @@ class ChoixEnseignant {
   /// Les classes qui existent et ou il peut entrer.
   final List<ClassePlacer> classes;
   final int total;
+
+  /// Ce qui empeche tout placement (`photo_manquante`), ou `null`.
+  final String? empechement;
+
+  /// Sa classe, quand elle attend son enseignant ; `null` pour un eleve seul.
+  final ClasseEnAttente? classe;
 }
 
 /// Un cours d'une journee, en minutes depuis minuit.
@@ -430,6 +486,7 @@ class EleveRecu {
     required this.chezLui,
     required this.chezVous,
     required this.jours,
+    this.eleves = const <PersonnePlacer>[],
   });
 
   factory EleveRecu.depuisJson(Object? json) {
@@ -437,6 +494,10 @@ class EleveRecu {
     return EleveRecu(
       id: j['id'] as String? ?? '',
       eleve: PersonnePlacer.depuisJson(j['eleve']),
+      eleves: <PersonnePlacer>[
+        for (final Map<String, Object?> e in _liste(j['eleves']))
+          PersonnePlacer.depuisJson(e),
+      ],
       fuseauEleve: j['fuseau_eleve'] as String? ?? 'Europe/Paris',
       fuseau: j['fuseau'] as String? ?? 'Asia/Riyadh',
       chezLui: HeureCours.liste(j['chez_lui']),
@@ -451,6 +512,9 @@ class EleveRecu {
 
   final String id;
   final PersonnePlacer eleve;
+
+  /// Tous les eleves d'une classe qui attend ; vide pour un eleve seul.
+  final List<PersonnePlacer> eleves;
   final String fuseauEleve;
   final String fuseau;
   final List<HeureCours> chezLui;

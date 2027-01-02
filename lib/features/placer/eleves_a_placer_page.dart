@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/fraicheur/avis_ephemere.dart' show NatureAvis;
+import '../../core/gestion_eleves/reponse_geste.dart' show phraseDuCode;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -44,6 +45,12 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
   AsyncValue<List<EleveAPlacer>> _eleves =
       const AsyncValue<List<EleveAPlacer>>.loading();
   int? _suite;
+
+  /// Les eleves relus avec leur enseignant ; une valeur nulle : la recherche
+  /// n'a pas abouti pour lui.
+  final Map<String, EleveAPlacer?> _trouves = <String, EleveAPlacer?>{};
+  static const int _lot = 4;
+  int _tour = 0;
   bool _suiteEnCours = false;
 
   @override
@@ -56,14 +63,44 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
   void relire() => unawaited(_lire());
 
   Future<void> _lire() async {
+    final int tour = ++_tour;
     final AsyncValue<PageAPlacer> lu = await AsyncValue.guard<PageAPlacer>(
-      () => ref.read(portPlacerProvider).elevesAPlacer(),
+      () => ref.read(portPlacerProvider).elevesAPlacer(enseignants: false),
     );
-    if (!mounted) return;
+    if (!mounted || tour != _tour) return;
     setState(() {
+      _trouves.clear();
       _eleves = lu.whenData((PageAPlacer p) => p.eleves);
       _suite = lu.value?.suite;
     });
+    await _chercher(tour, 0, lu.value?.eleves.length ?? 0);
+  }
+
+  /// La liste est a l'ecran ; l'enseignant de chacun arrive par petits lots.
+  Future<void> _chercher(int tour, int depuis, int nombre) async {
+    for (int i = depuis; i < depuis + nombre; i += _lot) {
+      List<EleveAPlacer> lus;
+      try {
+        lus =
+            (await ref
+                    .read(portPlacerProvider)
+                    .elevesAPlacer(depuis: i, taille: _lot))
+                .eleves;
+      } on Object {
+        // La carte garde « Voir les enseignants », qui relit.
+        lus = const <EleveAPlacer>[];
+      }
+      if (!mounted || tour != _tour) return;
+      setState(() {
+        for (final EleveAPlacer e in lus) {
+          _trouves[e.eleve.id] = e;
+        }
+        for (final EleveAPlacer e
+            in (_eleves.value ?? const <EleveAPlacer>[]).skip(i).take(_lot)) {
+          _trouves.putIfAbsent(e.eleve.id, () => null);
+        }
+      });
+    }
   }
 
   Future<void> _lireSuite() async {
@@ -73,7 +110,7 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
     try {
       final PageAPlacer p = await ref
           .read(portPlacerProvider)
-          .elevesAPlacer(depuis: depuis);
+          .elevesAPlacer(depuis: depuis, enseignants: false);
       if (!mounted) return;
       final List<EleveAPlacer> deja = _eleves.value ?? const <EleveAPlacer>[];
       final Set<String> vus = <String>{
@@ -87,6 +124,7 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             if (vus.add(e.eleve.id)) e,
         ]);
       });
+      unawaited(_chercher(_tour, depuis, p.eleves.length));
     } on Object catch (e) {
       if (mounted) {
         setState(
@@ -122,37 +160,42 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             phrase: t.placer.erreur,
             onAction: reessayer,
           ),
-          construire: (List<EleveAPlacer> eleves) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              EnColonnes(
-                largeurCarte: 340,
-                enfants: <Widget>[
-                  for (final EleveAPlacer e in eleves)
-                    _carte(
-                      e,
-                      premier: identical(
-                        e,
-                        eleves.where(_proposable).firstOrNull,
+          construire: (List<EleveAPlacer> eleves) {
+            final EleveAPlacer? premier = eleves
+                .map((EleveAPlacer e) => _trouves[e.eleve.id])
+                .nonNulls
+                .where(_proposable)
+                .firstOrNull;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                EnColonnes(
+                  largeurCarte: 340,
+                  enfants: <Widget>[
+                    for (final EleveAPlacer e in eleves)
+                      _carte(
+                        _trouves[e.eleve.id] ?? e,
+                        premier: premier?.eleve.id == e.eleve.id,
+                        enRecherche: !_trouves.containsKey(e.eleve.id),
                       ),
-                    ),
-                ],
-              ),
-              if (_suite != null) ...<Widget>[
-                Ecart.vXxl,
-                Center(
-                  child: ActionPrincipale(
-                    key: const ValueKey<String>('placer-suite'),
-                    libelle: t.placer.suite,
-                    niveau: NiveauAction.secondaire,
-                    pleineLargeur: false,
-                    enCours: _suiteEnCours,
-                    onPress: () => unawaited(_lireSuite()),
-                  ),
+                  ],
                 ),
+                if (_suite != null) ...<Widget>[
+                  Ecart.vXxl,
+                  Center(
+                    child: ActionPrincipale(
+                      key: const ValueKey<String>('placer-suite'),
+                      libelle: t.placer.suite,
+                      niveau: NiveauAction.secondaire,
+                      pleineLargeur: false,
+                      enCours: _suiteEnCours,
+                      onPress: () => unawaited(_lireSuite()),
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
+            );
+          },
         ),
       ],
     ),
@@ -162,10 +205,17 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
       context.push(RoutesGestionEleves.placerPour(e.eleve.id));
 
   static bool _proposable(EleveAPlacer e) =>
-      e.proposition == null && e.candidat != null && e.voeu.code == null;
+      e.proposition == null &&
+      e.candidat != null &&
+      e.voeu.code == null &&
+      e.empechement == null;
 
   /// [premier] : un seul bouton plein par ecran, le premier eleve a proposer.
-  Widget _carte(EleveAPlacer e, {required bool premier}) {
+  Widget _carte(
+    EleveAPlacer e, {
+    required bool premier,
+    required bool enRecherche,
+  }) {
     final VoeuPlacer v = e.voeu;
     final PropositionPlacer? p = e.proposition;
     final CandidatPlacer? c = e.candidat;
@@ -177,11 +227,14 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          TetePersonne(
-            personne: e.eleve,
-            titre: nomEtAge(e.eleve, complet: true),
-            ligne: heures.isEmpty ? t.placer.sansHeure : joursDe(heures),
-          ),
+          if (e.classe case final ClasseEnAttente g)
+            TeteClasse(classe: g, ligne: joursDe(heures))
+          else
+            TetePersonne(
+              personne: e.eleve,
+              titre: nomEtAge(e.eleve, complet: true),
+              ligne: heures.isEmpty ? t.placer.sansHeure : joursDe(heures),
+            ),
           if (heures.isNotEmpty) ...<Widget>[
             Ecart.vLg,
             DeuxHeures(
@@ -207,9 +260,18 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             ),
             Ecart.vLg,
             _ouvrirBouton(e, t.placer.voirSuiviProposition),
-          ] else if (heures.isEmpty)
+          ] else if (enRecherche && heures.isNotEmpty && v.code == null)
+            PhrasePlacer(t.placer.cherche)
+          else if (heures.isEmpty)
             _ouvrirBouton(e, t.placer.direHeures)
-          else if (v.code == 'famille_reflechit')
+          else if (e.empechement case final String x) ...<Widget>[
+            PhrasePlacer(
+              phraseDuCode(t, x, const <String, Object?>{}),
+              encre: palette.inkAlert,
+            ),
+            Ecart.vLg,
+            _ouvrirBouton(e, t.placer.titreEleve(prenom: e.eleve.prenom)),
+          ] else if (v.code == 'famille_reflechit')
             PhrasePlacer(t.placer.familleReflechit)
           else if (c != null) ...<Widget>[
             const FiletCarte(),
@@ -255,7 +317,10 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
                 ),
               ],
             ),
-          ] else ...<Widget>[
+          ] else if (_trouves[e.eleve.id] == null)
+            // La recherche n'a pas abouti : on ne dit pas « personne ».
+            _ouvrirBouton(e, t.placer.voirEnseignants)
+          else ...<Widget>[
             PhrasePlacer(
               memeHeure(v.academie)
                   ? t.placer.personneLibre(heure: heureDe(v.academie.first))

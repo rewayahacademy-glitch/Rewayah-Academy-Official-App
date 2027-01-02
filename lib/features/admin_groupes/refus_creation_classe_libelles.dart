@@ -20,48 +20,6 @@ import '../../core/tc_horloge/mon_horloge.dart'
     show chezMoi, heureMecqueSiDifferente, horlogeAcademie;
 import '../suivi_demandes/libelles_suivi_demandes.dart' show deFuseau;
 
-/// La phrase du refus [motif].
-///
-/// Pour le maximum de Classes, [actives] et [maximum] viennent du DETAIL du
-/// serveur ; sans eux, la phrase sans nombre. [conflit] nomme la classe et
-/// l'heure d'un chevauchement.
-String phraseRefusCreationClasse(
-  MotifRefusCreationClasse motif, {
-  int? actives,
-  int? maximum,
-  ConflitHoraire? conflit,
-}) {
-  final r = t.admin.groupes.refusCreation;
-  final c1 = t.admin.groupes.c1;
-  final String? classe = conflit?.classe;
-  return switch (motif) {
-    MotifRefusCreationClasse.plafondClasses =>
-      actives != null && maximum != null
-          ? r.plafondClasses(n: actives, maximum: maximum)
-          : r.plafondClassesSansNombre,
-    MotifRefusCreationClasse.creneaux => r.creneaux,
-    MotifRefusCreationClasse.reservee => r.reservee,
-    MotifRefusCreationClasse.compteEnseignant => r.compteEnseignant,
-    MotifRefusCreationClasse.enseignantNonEligible => r.enseignantNonEligible,
-    MotifRefusCreationClasse.genreIncompatible => r.genreIncompatible,
-    MotifRefusCreationClasse.plafond => r.plafond,
-    MotifRefusCreationClasse.chevauchementClasse =>
-      conflit != null && classe != null
-          ? c1.classeNommee(classe: classe, quand: quandConflit(conflit))
-          : r.chevauchementClasse,
-    MotifRefusCreationClasse.chevauchementSeance => switch (conflit) {
-      null => r.chevauchementSeance,
-      final ConflitHoraire c when classe != null => c1.seanceNommee(
-        classe: classe,
-        quand: quandConflit(c),
-      ),
-      final ConflitHoraire c => c1.seanceDatee(quand: quandConflit(c)),
-    },
-    MotifRefusCreationClasse.chevauchementCreneauxPropres => c1.creneauxPropres,
-    MotifRefusCreationClasse.inconnu => r.inconnu,
-  };
-}
-
 /// « lundi à 18 h, heure de Paris », ou « lundi 9 novembre à 18 h 30, heure
 /// de Paris » pour une seance datee. La ville vient du fuseau
 /// ([deFuseau], jamais l'identifiant IANA brut ; « heure d'Alger »). Les blancs de

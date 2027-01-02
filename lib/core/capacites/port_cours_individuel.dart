@@ -10,10 +10,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin/service_groupes.dart' show TypePublicGroupe;
 import '../finance/montant.dart';
-import '../planning/service_planning.dart' show Creneau;
 import 'capacite_indisponible.dart';
 import 'cours_individuel_supabase.dart';
-import 'port_enseignants_classe.dart' show GenreClasse;
 
 /// Les valeurs de depart d'un nouveau cours individuel.
 @immutable
@@ -99,15 +97,6 @@ abstract interface class PortCoursIndividuel {
   /// Fixe le prix d'un cours et rend le cours tel qu'il est ecrit.
   Future<CoursIndividuel> fixerPrix(String classeId, Montant prix);
 
-  /// Cree le cours et rend l'identifiant de sa classe.
-  Future<String> creer({
-    required String? teacherId,
-    required TypePublicGroupe type,
-    required GenreClasse genre,
-    required List<Creneau> creneaux,
-    required List<int?> durees,
-    required Montant prix,
-  });
 }
 
 class _CoursIndividuelIndisponible implements PortCoursIndividuel {
@@ -125,15 +114,6 @@ class _CoursIndividuelIndisponible implements PortCoursIndividuel {
   Future<CoursIndividuel> fixerPrix(String classeId, Montant prix) async =>
       _refuser();
 
-  @override
-  Future<String> creer({
-    required String? teacherId,
-    required TypePublicGroupe type,
-    required GenreClasse genre,
-    required List<Creneau> creneaux,
-    required List<int?> durees,
-    required Montant prix,
-  }) async => _refuser();
 }
 
 /// Les cours individuels de l'application.

@@ -132,7 +132,9 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
     return <Widget>[
       ActionPrincipale(
         key: ValueKey<String>('placer-accepter-${e.id}'),
-        libelle: t.placer.moi.accepter(prenom: e.eleve.prenom),
+        libelle: e.eleves.length > 1
+            ? t.placer.moi.accepterTous
+            : t.placer.moi.accepter(prenom: e.eleve.prenom),
         enCours: _enCours == e.id,
         onPress: libre ? accepter : null,
       ),
@@ -140,7 +142,9 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
         Ecart.vMd,
         ActionPrincipale(
           key: ValueKey<String>('placer-ma-journee-${e.id}'),
-          libelle: e.eleve.feminin
+          libelle: e.eleves.length > 1
+              ? t.placer.moi.journeeTous
+              : e.eleve.feminin
               ? t.placer.femme.voirMaJournee
               : t.placer.homme.voirMaJournee,
           niveau: NiveauAction.secondaire,
@@ -190,7 +194,11 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
       entete: Semantics(
         header: true,
         child: Text(
-          e.eleve.feminin ? t.placer.femme.nouveau : t.placer.homme.nouveau,
+          e.eleves.length > 1
+              ? t.placer.moi.nouveaux
+              : e.eleve.feminin
+              ? t.placer.femme.nouveau
+              : t.placer.homme.nouveau,
           style: palette.inkStrong.applyTo(
             Theme.of(context).textTheme.titleMedium ?? const TextStyle(),
           ),
@@ -200,11 +208,18 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          TetePersonne(
-            personne: e.eleve,
-            titre: nomEtAge(e.eleve),
-            ligne: niveauDe(e.eleve),
-          ),
+          if (e.eleves.length > 1)
+            TetePersonnes(
+              personnes: e.eleves,
+              titre: t.placer.moi.ensemble,
+              ligne: niveauDe(e.eleve),
+            )
+          else
+            TetePersonne(
+              personne: e.eleve,
+              titre: nomEtAge(e.eleve),
+              ligne: niveauDe(e.eleve),
+            ),
           Ecart.vLg,
           const FiletCarte(),
           Ecart.vLg,

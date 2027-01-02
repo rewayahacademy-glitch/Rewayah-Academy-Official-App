@@ -96,6 +96,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   Future<void> placer(
     PersonnePlacer eleve,
     PersonnePlacer enseignant, {
+    bool classeEnAttente = false,
     List<HeureCours>? creneaux,
     String? fuseau,
   }) => faire(
@@ -112,11 +113,31 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       prenom: eleve.prenom,
       deNom: deDevant(enseignant.prenom),
     ),
-    defaire: (ReponseGeste r) {
-      final Object? classe = r.donnees['classe'];
-      final Object? id = classe is Map ? classe['id'] : null;
-      return id is String ? () => unawaited(defaire(eleve, id)) : null;
-    },
+    // L'enseignant d'une classe qui attendait : defaire sortirait l'eleve.
+    defaire: classeEnAttente ? null : (ReponseGeste r) => _defaire(eleve, r),
+  );
+
+  VoidCallback? _defaire(PersonnePlacer eleve, ReponseGeste r) {
+    final Object? classe = r.donnees['classe'];
+    final Object? id = classe is Map ? classe['id'] : null;
+    return id is String ? () => unawaited(defaire(eleve, id)) : null;
+  }
+
+  /// Place [eleve] sans enseignant pour l'instant.
+  Future<void> placerSansEnseignant(
+    PersonnePlacer eleve, {
+    List<HeureCours>? creneaux,
+    String? fuseau,
+  }) => faire(
+    'sans-${eleve.id}',
+    (String cle) => _port.placerSansEnseignant(
+      eleve.id,
+      cle: cle,
+      creneaux: creneaux,
+      fuseau: fuseau,
+    ),
+    fait: (_) => t.placer.fait.sansEnseignant(dePrenom: deDevant(eleve.prenom)),
+    defaire: (ReponseGeste r) => _defaire(eleve, r),
   );
 
   /// Annule un placement.

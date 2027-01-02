@@ -21370,6 +21370,7 @@
       }
     },
     "codes": {
+      "classe_plus_en_attente": "Cette classe a déjà son enseignant.",
       "deja_propose": "Cet élève est déjà proposé à un enseignant : retirez d'abord cette proposition.",
       "famille_reflechit": "Une autre heure est proposée à sa famille : attendez sa réponse.",
       "creneau_manquant": "Les heures de l'élève manquent : choisissez ses jours et son heure.",
@@ -25374,9 +25375,21 @@
     "retirer": "Retirer la proposition",
     "voirSuiviProposition": "Voir la proposition",
     "perimee": "La famille a changé sa demande depuis.",
+    "cherche": "Nous cherchons son enseignant…",
+    "voirEnseignants": "Voir les enseignants",
+    "classeAttend": "La classe {classe} attend son enseignant",
+    "enseignantDeClasse": "Un enseignant pour {classe}",
+    "dejaOuiClasse": "{nom} a dit oui : lui donner cette classe",
+    "limite": "C'est le maximum du réglage « {reglage} ».",
+    "sansEnseignant": {
+      "titre": "Pas encore d'enseignant",
+      "phrase": "Une classe se crée, {prenom} dedans. Elle attend ici son enseignant.",
+      "action": "Placer {prenom} sans enseignant"
+    },
     "enseignants": "Ses enseignants possibles",
     "sesHeures": "Ses heures",
     "suite": "Voir la suite",
+    "sansClasse": "Pas encore de classe.",
     "vide": "Aucun élève n'attend.",
     "videSuite": "Dès qu'une famille est acceptée, son enfant apparaît ici.",
     "dejaPlace": "{prenom} a déjà une classe.",
@@ -25456,6 +25469,10 @@
       "avant": "C'est juste avant votre cours avec {noms}.",
       "attente": "Vous attendriez {duree} entre deux cours.",
       "vide": "Vous n'avez pas d'autre cours ces jours-là.",
+      "nouveaux": "De nouveaux élèves pour vous",
+      "ensemble": "Une classe qui attend son enseignant",
+      "accepterTous": "J'accepte cette classe",
+      "journeeTous": "Voir ma journée avec eux",
       "pourquoi": "Pourquoi ?",
       "mot": "Votre mot",
       "motFacultatif": "Votre mot (facultatif)",
@@ -25493,11 +25510,16 @@
       "propose": "C'est proposé. {nom} le lit sur son accueil.",
       "place": "{prenom} est dans la classe {deNom}.",
       "misEnClasse": "{prenom} est dans la classe {classe}.",
+      "sansEnseignant": "La classe {dePrenom} est créée. Elle attend son enseignant.",
       "annule": "Placement annulé. {prenom} attend de nouveau.",
       "retire": "Proposition retirée.",
       "demande": "La question est posée à sa famille.",
       "motifAnnuler": "Annulé juste après le placement",
       "motifPlacer": "Accord donné de vive voix"
+    },
+    "avis": {
+      "nomme": "La direction vous propose {prenom} : lisez ses heures et répondez.",
+      "sansNom": "La direction vous propose un élève : lisez ses heures et répondez."
     },
     "famille": {
       "demande": "Vous avez demandé",

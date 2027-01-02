@@ -500,6 +500,10 @@ NotificationContenu contenuNotificationPour(
       avecNom: (String enseignant, String classe) => t.guidePrime.notifications
           .classeARetirerNom(enseignant: enseignant, classe: classe),
     ),
+    'eleve_propose' => switch (_texteParam(params, 'prenom')) {
+      null => t.placer.avis.sansNom,
+      final String prenom => t.placer.avis.nomme(prenom: prenom),
+    },
     'absence_periode' => _absencePeriode(params),
     'eleve_absent_annonce' when portee == 'foyer' || portee == 'soi' =>
       _absenceFamille(params, soi: portee == 'soi'),

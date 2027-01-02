@@ -1,6 +1,5 @@
 // GESTION-ELEVES, V1-E-BARRE-INSCRIPTIONS (CONTRAT-V1 §3.3) : placer un eleve
-// dans une classe, par une ou par plusieurs lignes, accepter et placer en un
-// seul geste, enregistrer un depart, regler la mixite. Le serveur decide de
+// dans une classe, par une ou par plusieurs lignes, enregistrer un depart, regler la mixite. Le serveur decide de
 // tout ; l'ecran montre les codes (`ge.codes.*`, `ge.placement.*`).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,24 +7,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'placement_supabase.dart';
 import 'reponse_geste.dart';
-
-/// Un placement d'un apprenant d'une demande (accepter et placer).
-class PlacementApprenant {
-  /// Cree le placement.
-  const PlacementApprenant({required this.apprenant, required this.classe});
-
-  /// L'identifiant de `candidature_apprenants`.
-  final String apprenant;
-
-  /// La classe voulue.
-  final String classe;
-
-  /// Le JSON du serveur.
-  Map<String, Object?> versJson() => <String, Object?>{
-    'apprenant': apprenant,
-    'classe': classe,
-  };
-}
 
 /// Un placement d'un eleve deja accepte (placer plusieurs).
 class PlacementEleve {
@@ -167,15 +148,6 @@ abstract interface class PortPlacement {
   Future<ReponseGeste> placer(
     String eleve,
     String classe, {
-    required String motif,
-    required String cle,
-  });
-
-  /// Accepte la demande puis place chaque apprenant, ligne par ligne.
-  Future<ResultatPlacements> accepterEtPlacer(
-    String demande,
-    int version,
-    List<PlacementApprenant> placements, {
     required String motif,
     required String cle,
   });

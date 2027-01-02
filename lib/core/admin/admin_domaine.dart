@@ -564,6 +564,8 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
     ],
     AdminDomaine.elevesFamilles: <SousLien>[
       (libelle: t.ge.barre.eleves, chemin: RoutesGestionEleves.eleves),
+      // Ceux qui attendent un enseignant : le seul endroit ou un eleve se place.
+      (libelle: t.placer.titre, chemin: RoutesGestionEleves.aPlacer),
       (libelle: t.ge.barre.familles, chemin: RoutesGestionEleves.familles),
       // Les demandes de reprise de foyer se decident dans leur file : aucune
       // autre page ne les porte (la lecture ne rend pas l'identifiant du
@@ -577,9 +579,6 @@ Map<AdminDomaine, List<SousLien>> sousLiensAdmin({
         libelle: t.ge.classes.barre.classes,
         chemin: Routes.adminOperationsGroupes,
       ),
-      // CY-E1 : « Demandes de creneaux » remplace « A ouvrir » (vue Par
-      // creneau) et l'ancienne « Demandes et regles ».
-      (libelle: t.cy.barre, chemin: Routes.adminOperationsDemandesCreneaux),
       (
         libelle: t.ge.classes.barre.seances,
         chemin: Routes.adminOperationsPlanning,
@@ -690,8 +689,8 @@ Map<String, String> compteurDuSousLien() => <String, String>{
   RoutesGestionEleves.inscriptionsVue('a_completer'): 'inscriptions.aCompleter',
   RoutesGestionEleves.inscriptionsVue('interrompues'):
       'inscriptions.interrompues',
+  RoutesGestionEleves.aPlacer: 'eleves.sansClasse',
   Routes.adminOperationsGroupes: 'classes.aSurveiller',
-  Routes.adminOperationsDemandesCreneaux: 'creneaux.aTraiter',
   Routes.adminOperationsPlanning: 'classes.seances',
   Routes.adminOperationsOffres: 'classes.creneauxBrouillon',
 };

@@ -98,6 +98,12 @@ String titreCandidat(CandidatPlacer c) {
   };
 }
 
+/// La limite atteinte, et le reglage qui la fixe ; `null` sinon.
+String? limiteCandidat(CandidatPlacer c) =>
+    c.etat == EtatCandidat.classesPleines
+    ? t.placer.limite(reglage: t.admin.regles.classesParEnseignant)
+    : null;
+
 /// Son cours voisin : ce qui le precede, ce qui le suit, ou une attente.
 String? voisinCandidat(CandidatPlacer c) {
   if (!c.etat.possible) return null;
@@ -183,12 +189,20 @@ String chezEleve(PersonnePlacer p, String fuseau) => p.feminin
 
 /// « 19 h, heure de Paris », dans une phrase.
 String heureEtVille(List<HeureCours> c, String fuseau) {
+  return '${memeHeure(c) ? heureDe(c.first) : joursEtHeures(c)}'
+      '${t.vitrine.virgule}${villeDansPhrase(fuseau)}';
+}
+
+/// « Mercredi et vendredi, 19 h, heure de Paris ».
+String heuresEtVille(VoeuPlacer v) =>
+    '${joursEtHeures(v.creneaux)}${t.vitrine.virgule}${villeDansPhrase(v.fuseau)}';
+
+/// « heure de Paris », au milieu d'une phrase.
+String villeDansPhrase(String fuseau) {
   final String ville = villeEnTete(fuseau);
-  final String suite = LocaleSettings.currentLocale == AppLocale.fr
+  return LocaleSettings.currentLocale == AppLocale.fr
       ? '${ville[0].toLowerCase()}${ville.substring(1)}'
       : ville;
-  return '${memeHeure(c) ? heureDe(c.first) : joursEtHeures(c)}'
-      '${t.vitrine.virgule}$suite';
 }
 
 /// « Mercredi 6 janvier, 21 h 45 » : une heure murale ecrite par le serveur,

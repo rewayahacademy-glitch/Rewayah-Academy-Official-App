@@ -21,8 +21,6 @@ import '../../core/fluidite/premier_contenu.dart';
 import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
-import '../../core/gestion_eleves/port_demandes_creneaux.dart'
-    show nombreDemandesCreneauxATraiterProvider;
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
@@ -188,24 +186,10 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
     // Une donnee, un seul nombre sur la page, celui de la liste qu'ouvre sa
     // case.
     //
-    // « Demandes à trancher » : le nombre « a traiter » de la page Demandes de
-    // creneaux, celui de la barre laterale (la meme lecture, partagee avec la
-    // coquille : aucune lecture de plus). H10-BIS : plus de second nombre ;
-    // sans la capacite, ou quand il ne se lit pas, la case ne s'affiche pas
-    // (comme « Élèves à placer » ; l'ancien compteur des indicateurs comptait
-    // les demandes d'avant les classes). Sa forme tant qu'il est en lecture,
-    // jamais un nombre qui changerait a l'arrivee du bon.
     final bool capacitesEnLecture =
         !lectureCapacites.hasValue && !lectureCapacites.hasError;
     final bool voitClasses =
         capacites?.a(CapaciteDirection.classesVoir) ?? false;
-    final AsyncValue<int?>? lectureATraiter = secondaire && voitClasses
-        ? ref.watch(nombreDemandesCreneauxATraiterProvider)
-        : null;
-    final bool demandesEnLecture =
-        capacitesEnLecture ||
-        (voitClasses && !(lectureATraiter?.hasValue ?? false));
-    final int? demandesVues = demandesEnLecture ? null : lectureATraiter?.value;
 
     // « Élèves à placer » : la vue « À placer » de la page Eleves, la meme
     // lecture que la section des eleves et la barre (deja demandee, apres le
@@ -220,6 +204,11 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
         : situations.aPlacer;
     final bool elevesEnLecture =
         !lectureCompteurs.hasValue && !lectureCompteurs.hasError;
+    // « Demandes à trancher » : ceux d'entre eux dont la famille a dit ses
+    // heures ; la meme lecture, la meme page.
+    final bool demandesEnLecture =
+        capacitesEnLecture || (voitClasses && elevesEnLecture);
+    final int? demandesVues = voitClasses ? situations?.demandes : null;
 
     // Les lumieres, depuis les seuls etats du serveur (signalements,
     // indicateurs) ; l'arbitre de `NavShell` fait tourner la plus urgente, les

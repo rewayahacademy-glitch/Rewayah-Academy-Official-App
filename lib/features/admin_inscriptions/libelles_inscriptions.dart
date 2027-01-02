@@ -3,12 +3,10 @@
 
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
-import '../../core/gestion_eleves/port_conseils.dart';
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/isolat_bidi.dart' show isolerSens;
 import '../../core/i18n/strings.g.dart';
-import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/offres/format_cours.dart' show ChoixCours;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/widgets/status_pill.dart';
@@ -101,22 +99,6 @@ String phraseCode(String code, [Map<String, Object?> params = const {}]) {
     if (le != null) valeurs['le'] = dateEnMots(le.toLocal());
   }
   return phraseDuCode(t, code, valeurs);
-}
-
-/// La phrase d'une raison d'un conseil (`ge.moteurs.raisons.<code>`), ou la
-/// phrase generique de son sens : jamais le code lui-meme.
-String phraseRaison(RaisonConseil r) {
-  final Object? connue = texteParCode(
-    t,
-    'ge.moteurs.raisons.${r.code.toLowerCase()}',
-  );
-  if (connue is String && connue.isNotEmpty) return connue;
-  final inconnue = t.ge.moteurs.raisonInconnue;
-  return switch (r.sens) {
-    'bloque' => inconnue.bloque,
-    'moins' => inconnue.moins,
-    _ => inconnue.plus,
-  };
 }
 
 /// Le jour d'un creneau (1 a 7, lundi a dimanche ; 0 vaut dimanche).

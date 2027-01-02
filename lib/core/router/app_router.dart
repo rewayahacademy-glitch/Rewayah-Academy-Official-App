@@ -49,9 +49,6 @@ import '../../features/admin_configuration_regles/regles_page.dart'
     deferred as d_regles_page;
 import '../../features/admin_courriels/courriels_page.dart'
     deferred as d_courriels_page;
-import '../../features/admin_demandes_creneaux/demandes_creneaux_page.dart'
-    deferred as d_demandes_creneaux_page;
-import '../../features/admin_demandes_creneaux/routes_demandes_creneaux.dart';
 import '../../features/admin_dossiers/dossiers_page.dart'
     deferred as d_dossiers_page;
 import '../../features/admin_eleves/eleves_page.dart' deferred as d_eleves_page;
@@ -363,8 +360,6 @@ import '../gestion_eleves/capacites_effectives.dart';
 import '../gestion_eleves/garde_capacite.dart';
 import '../gestion_eleves/port_arrivees.dart' show VueArrivees;
 import '../gestion_eleves/port_compteurs.dart';
-import '../gestion_eleves/port_demandes_creneaux.dart'
-    show nombreDemandesCreneauxATraiterProvider;
 import '../gestion_eleves/porte_bureau.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
@@ -419,7 +414,6 @@ List<MorceauDiffere> get morceauxDifferesApplication => <MorceauDiffere>[
   ...morceauxDifferesCandidatsFlux,
   ...morceauxDifferesApprendre,
   ...morceauxDifferesAccueilAdulte,
-  ...morceauxDifferesDemandesCreneaux,
 ];
 
 /// Ce que chaque role peut ouvrir, hors direction : le reste ne se telecharge
@@ -565,7 +559,6 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_conservation_donnees_page', d_conservation_donnees_page.loadLibrary),
   ('d_contractuels_page', d_contractuels_page.loadLibrary),
   ('d_courriels_page', d_courriels_page.loadLibrary),
-  ('d_demandes_creneaux_page', d_demandes_creneaux_page.loadLibrary),
   ('d_detail_encaissement_page', d_detail_encaissement_page.loadLibrary),
   ('d_detail_paiement_page', d_detail_paiement_page.loadLibrary),
   ('d_diagnostics_page', d_diagnostics_page.loadLibrary),
@@ -2489,7 +2482,7 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
       GoRouteSure(
         path: Routes.adminOperationsRegroupementsAncienne,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       GoRouteSure(
         path: Routes.adminOperationsOffresNouvelleAncienne,
@@ -2544,27 +2537,25 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CY-E1 : « Demandes de creneaux » remplace « Demandes et regles » ;
-      // l'ancienne adresse y mene (une page par chose).
+      // « Demandes de creneaux » est fondue dans « Eleves a placer » : ses
+      // adresses, que des notifications et des courriels portent, y menent ;
+      // celle d'une demande ouvre son eleve (le serveur le retrouve).
       GoRouteSure(
         path: Routes.adminOperationsDemandesCreneaux,
-        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
-          domaine: AdminDomaine.classes,
-          child: PageDifferee(
-            cle: 'd_demandes_creneaux_page',
-            charger: d_demandes_creneaux_page.loadLibrary,
-            construire: () => d_demandes_creneaux_page.DemandesCreneauxPage(),
-          ),
-        ),
+        redirect: (BuildContext _, GoRouterState _) =>
+            RoutesGestionEleves.aPlacer,
+      ),
+      GoRouteSure(
+        path: '${Routes.adminOperationsDemandesCreneaux}/:demandeId',
+        redirect: (BuildContext _, GoRouterState etat) =>
+            RoutesGestionEleves.placerPour(
+              etat.pathParameters['demandeId'] ?? '',
+            ),
       ),
       GoRouteSure(
         path: Routes.adminOperationsDemandes,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
-      ),
-      // CY-E2 : une demande en entier (G8, une ligne).
-      ...routesDemandesCreneaux(
-        (Widget p) => _CoquilleAdmin(domaine: AdminDomaine.classes, child: p),
+            RoutesGestionEleves.aPlacer,
       ),
       // L'Administration des communications, sous Operations (QUESTIONS Q4),
       // jamais un neuvieme domaine. Trois onglets pairs
@@ -2698,12 +2689,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
           ),
         ),
       ),
-      // CY-E1 : « A ouvrir » est fondue dans « Demandes de creneaux » (vue
-      // Par creneau) ; son adresse y mene.
+      // CY-E1 : « A ouvrir », puis « Demandes de creneaux », sont fondues
+      // dans « Eleves a placer » ; leur adresse y mene.
       GoRouteSure(
         path: Routes.adminOperationsRegroupements,
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       // Les offres vitrine (creer, publier, retirer), atteintes depuis
       // l'Accueil comme les Classes a ouvrir.
@@ -3741,12 +3732,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         // liens menent a la creation des classes.
         path: '/admin/attribution',
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       GoRouteSure(
         path: '/admin/demandes',
         redirect: (BuildContext _, GoRouterState _) =>
-            Routes.adminOperationsDemandesCreneaux,
+            RoutesGestionEleves.aPlacer,
       ),
       GoRouteSure(
         path: '/admin/journal',
@@ -5175,15 +5166,7 @@ class _CoquilleAdmin extends ConsumerWidget {
     final CompteursGestion? compteurs = ref
         .watch(compteursGestionProvider)
         .value;
-    // CY-E1 : « Demandes de creneaux » a son compteur, lu au serveur
-    // (`compteurs.a_traiter`), seulement pour qui voit les classes.
-    final int? creneauxATraiter =
-        (capacites?.a(CapaciteDirection.classesVoir) ?? false)
-        ? ref.watch(nombreDemandesCreneauxATraiterProvider).value
-        : null;
-    int? compteSousLien(String cle) => cle == 'creneaux.aTraiter'
-        ? creneauxATraiter
-        : compteurs?.pourSousLien(cle);
+    int? compteSousLien(String cle) => compteurs?.pourSousLien(cle);
     final bool associe = ref.watch(
       sessionProvider.select((SessionState s) => s.role == AppRole.associe),
     );

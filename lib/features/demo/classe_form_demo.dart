@@ -7,7 +7,6 @@
 // celles de `DonneesEnseignantDemo` (une seule source de demonstration).
 
 import '../../core/admin/service_groupes.dart';
-import '../../core/capacites/port_creation_classe.dart';
 import '../../core/capacites/port_enseignants_classe.dart';
 import '../../core/planning/service_planning.dart' show Creneau;
 import 'admin_x_demo.dart' show groupesDemo;
@@ -144,59 +143,5 @@ class EnseignantsClasseDemo implements PortEnseignantsClasse {
           );
         }(),
     ];
-  }
-}
-
-/// La creation en demonstration : retient tout, genre et fuseau compris,
-/// sans rien envoyer.
-class CreationClasseDemo implements PortCreationClasse {
-  /// Cree l'adaptateur.
-  const CreationClasseDemo(this._creees);
-
-  final ClassesCreeesDemo _creees;
-
-  @override
-  bool get retientGenre => true;
-
-  @override
-  bool get retientFuseau => true;
-
-  @override
-  bool get accepteSansEnseignant => true;
-
-  @override
-  Future<String> creer({
-    required String? teacherId,
-    required TypePublicGroupe type,
-    required GenreClasse genre,
-    required String libelle,
-    required Creneau creneau,
-    required int seuilMax,
-    List<Creneau> autresCreneaux = const <Creneau>[],
-    List<int?> durees = const <int?>[],
-  }) async {
-    // Sans enseignant, la classe attend le sien.
-    final _EnseignantDemo? e = teacherId == null
-        ? null
-        : _enseignants.firstWhere((_EnseignantDemo e) => e.id == teacherId);
-    final String id = 'demo-classe-creee-${_creees._groupes.length + 1}';
-    _creees._groupes.insert(
-      0,
-      GroupeAdmin(
-        id: id,
-        libelle: libelle,
-        type: type,
-        seuilMax: seuilMax,
-        teacherId: e?.id ?? '',
-        teacherIdentifiant: e?.identifiant ?? '',
-        teacherPrenom: e?.prenom,
-        teacherNom: e?.nom,
-        creneau: creneau,
-        nombreMembres: 0,
-        actif: true,
-      ),
-    );
-    _creees._genres[id] = genre;
-    return id;
   }
 }

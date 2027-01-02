@@ -71,6 +71,71 @@ class TetePersonne extends StatelessWidget {
   }
 }
 
+/// Une classe qui attend son enseignant : ses visages, puis ses prenoms.
+class TeteClasse extends StatelessWidget {
+  const TeteClasse({required this.classe, super.key, this.ligne});
+
+  final ClasseEnAttente classe;
+  final String? ligne;
+
+  @override
+  Widget build(BuildContext context) => TetePersonnes(
+    personnes: classe.eleves,
+    titre: t.placer.classeAttend(classe: classe.libelle),
+    ligne: ligne,
+  );
+}
+
+/// Plusieurs visages, un titre, leurs prenoms.
+class TetePersonnes extends StatelessWidget {
+  const TetePersonnes({
+    required this.personnes,
+    required this.titre,
+    super.key,
+    this.ligne,
+  });
+
+  final List<PersonnePlacer> personnes;
+  final String titre;
+  final String? ligne;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    final String? l = ligne;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        ExcludeSemantics(
+          child: Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: <Widget>[
+              for (final PersonnePlacer p in personnes)
+                PhotoEleve(
+                  prenom: p.prenom,
+                  cleAvatar: null,
+                  personneId: p.id,
+                  diametre: AppAvatar.moyen,
+                  teinte: palette.teintePersonne(p.id),
+                ),
+            ],
+          ),
+        ),
+        Ecart.vSm,
+        PhrasePlacer(titre, forte: true),
+        TexteSansCoupure(
+          personnes.map((PersonnePlacer p) => p.prenom).join(t.vitrine.virgule),
+          style: texteDoux(context),
+        ),
+        if (l != null && l.isNotEmpty)
+          TexteSansCoupure(l, style: texteDoux(context)),
+      ],
+    );
+  }
+}
+
 /// Le texte secondaire d'une carte.
 TextStyle texteDoux(BuildContext context) {
   final AppPalette palette = AppPalette.of(context);

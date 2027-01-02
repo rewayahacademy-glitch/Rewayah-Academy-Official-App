@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
+import '../../core/gestion_eleves/reponse_geste.dart' show phraseDuCode;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/placer/modele_placer.dart';
@@ -24,8 +25,11 @@ import '../../core/widgets/etat_systeme.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/skeleton.dart';
+import '../admin_personnes/dossier/corrections_eleve_dossier.dart'
+    show RelancerFamille;
 import 'classes_existantes.dart';
 import 'composants_placer.dart';
+import 'feuille_fermer_demande.dart';
 import 'feuille_heures.dart';
 import 'gestes_placer.dart';
 import 'phrases_placer.dart';
@@ -44,6 +48,9 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
     with GestesPlacer<PlacerElevePage> {
   AsyncValue<ChoixEnseignant> _choix =
       const AsyncValue<ChoixEnseignant>.loading();
+
+  /// La colonne de l'eleve, sur ordinateur.
+  static const double _largeurEleve = 340;
 
   /// Les heures convenues ici, ou `null` : celles de la famille.
   List<HeureCours>? _heures;
@@ -108,12 +115,27 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
     fait: (_) => t.placer.fait.demande,
   );
 
+  /// Ferme la demande de la famille, qui en lit la raison.
+  Future<void> _fermer(String demande) async {
+    final String? motif = await ouvrirFermerDemande(context);
+    if (motif == null || !mounted) return;
+    await faire(
+      'fermer-$demande',
+      (String cle) => ref
+          .read(portDemandesCreneauxProvider)
+          .fermer(demande, motif: motif, cle: cle),
+      fait: (_) => t.cy.fermer.fait,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ChoixEnseignant? lu = _choix.value;
     return PageShell(
       titre: lu == null || lu.eleve.prenom.isEmpty
           ? t.placer.titre
+          : lu.classe != null
+          ? t.placer.enseignantDeClasse(classe: lu.classe!.libelle)
           : t.placer.titreEleve(prenom: lu.eleve.prenom),
       onRetour: () => retourBureau(context, repli: RoutesGestionEleves.aPlacer),
       child: Column(
@@ -153,7 +175,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                 AppCard(child: PhrasePlacer(t.placer.familleReflechit))
               else if (c.voeu.creneaux.isNotEmpty)
                 _enseignants(c),
-              if (c.proposition == null) ...<Widget>[
+              if (c.proposition == null && c.classe == null) ...<Widget>[
                 Ecart.vSection,
                 ClassesExistantes(
                   classes: c.classes,
@@ -177,6 +199,10 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                     ),
                   ),
                 ),
+                if (c.code == null && c.empechement == null) ...<Widget>[
+                  Ecart.vSection,
+                  _sansEnseignant(c),
+                ],
               ],
             ],
           );
@@ -188,7 +214,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
             ? Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  SizedBox(width: 340, child: eleve),
+                  SizedBox(width: _largeurEleve, child: eleve),
                   const SizedBox(width: AppSpacing.xxl),
                   Expanded(child: suite),
                 ],
@@ -210,11 +236,14 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          TetePersonne(
-            personne: c.eleve,
-            titre: nomEtAge(c.eleve, complet: true),
-            ligne: niveauDe(c.eleve),
-          ),
+          if (c.classe case final ClasseEnAttente g)
+            TeteClasse(classe: g)
+          else
+            TetePersonne(
+              personne: c.eleve,
+              titre: nomEtAge(c.eleve, complet: true),
+              ligne: niveauDe(c.eleve),
+            ),
           Ecart.vLg,
           PhrasePlacer(
             sansHeure ? t.placer.sansHeure : joursDe(v.creneaux),
@@ -233,8 +262,22 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
               t.placer.duree(duree: dureeMinutes(v.creneaux.first.duree)),
             ),
           ],
+          if (c.empechement case final String e) ...<Widget>[
+            Ecart.vLg,
+            PhrasePlacer(
+              phraseDuCode(t, e, const <String, Object?>{}),
+              encre: AppPalette.of(context).inkAlert,
+            ),
+            if (e == 'photo_manquante') ...<Widget>[
+              Ecart.vSm,
+              RelancerFamille(
+                eleveId: c.eleve.id,
+                libelle: t.ge.eleves.relanceFamille.demanderTuteur,
+              ),
+            ],
+          ],
           if (c.code == null || c.code == 'creneau_manquant')
-            if (c.proposition == null) ...<Widget>[
+            if (c.proposition == null && c.classe == null) ...<Widget>[
               Ecart.vLg,
               ActionPrincipale(
                 key: const ValueKey<String>('placer-heures'),
@@ -244,11 +287,59 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                 niveau: NiveauAction.secondaire,
                 onPress: () => unawaited(_changerHeures(c)),
               ),
+              if (v.demande case final String demande) ...<Widget>[
+                Ecart.vXs,
+                ActionPrincipale(
+                  key: const ValueKey<String>('placer-fermer-demande'),
+                  libelle: t.cy.fermer.titre,
+                  niveau: NiveauAction.tertiaire,
+                  enCours: enCours == 'fermer-$demande',
+                  onPress: enCours == null
+                      ? () => unawaited(_fermer(demande))
+                      : null,
+                ),
+              ],
             ],
         ],
       ),
     );
   }
+
+  String _dejaOui(ChoixEnseignant c, PersonnePlacer e) => c.classe == null
+      ? t.placer.dejaOui(nom: e.prenom, prenom: c.eleve.prenom)
+      : t.placer.dejaOuiClasse(nom: e.prenom);
+
+  /// Le dernier choix : la classe existe, l'eleve dedans, elle attend.
+  Widget _sansEnseignant(ChoixEnseignant c) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: <Widget>[
+      SectionHeader(titre: t.placer.sansEnseignant.titre),
+      Ecart.vSm,
+      PhrasePlacer(t.placer.sansEnseignant.phrase(prenom: c.eleve.prenom)),
+      Ecart.vSm,
+      PhrasePlacer('${heuresEtVille(c.voeu)}.'),
+      Ecart.vLg,
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: ActionPrincipale(
+          key: const ValueKey<String>('placer-sans-enseignant'),
+          libelle: t.placer.sansEnseignant.action(prenom: c.eleve.prenom),
+          niveau: NiveauAction.secondaire,
+          pleineLargeur: false,
+          enCours: enCours == 'sans-${c.eleve.id}',
+          onPress: enCours == null
+              ? () => unawaited(
+                  placerSansEnseignant(
+                    c.eleve,
+                    creneaux: _heures,
+                    fuseau: _heures == null ? null : c.voeu.fuseau,
+                  ),
+                )
+              : null,
+        ),
+      ),
+    ],
+  );
 
   Widget _carteProposition(ChoixEnseignant c, PropositionPlacer p) {
     final PersonnePlacer e = p.enseignant;
@@ -275,7 +366,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
           if (!p.perimee) ...<Widget>[
             ActionPrincipale(
               key: const ValueKey<String>('placer-deja-oui'),
-              libelle: t.placer.dejaOui(nom: e.prenom, prenom: c.eleve.prenom),
+              libelle: _dejaOui(c, e),
               niveau: NiveauAction.secondaire,
               enCours: enCours == 'placer-${c.eleve.id}-${e.id}',
               onPress: enCours == null
@@ -283,8 +374,9 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                       placer(
                         c.eleve,
                         e,
-                        creneaux: p.voeu.creneaux,
-                        fuseau: p.voeu.fuseau,
+                        classeEnAttente: c.classe != null,
+                        creneaux: c.classe != null ? null : p.voeu.creneaux,
+                        fuseau: c.classe != null ? null : p.voeu.fuseau,
                       ),
                     )
                   : null,
@@ -375,11 +467,15 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                   : null,
             ),
           ],
+          if (limiteCandidat(x) case final String limite) ...<Widget>[
+            Ecart.vMd,
+            PhrasePlacer(limite, encre: palette.inkWarning),
+          ],
           if (refus != null) ...<Widget>[
             Ecart.vMd,
             PhrasePlacer(refus, encre: palette.inkAlert),
           ],
-          if (x.etat.possible) ...<Widget>[
+          if (x.etat.possible && c.empechement == null) ...<Widget>[
             Ecart.vLg,
             ActionPrincipale(
               key: ValueKey<String>('placer-proposer-${e.id}'),
@@ -429,10 +525,10 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
               voirJournee(e, c.eleve, voeu: c.voeu, creneaux: _heures),
             ),
           ),
-          if (x.etat.possible)
+          if (x.etat.possible && c.empechement == null)
             ActionPrincipale(
               key: ValueKey<String>('placer-tout-de-suite-${e.id}'),
-              libelle: t.placer.dejaOui(nom: e.prenom, prenom: c.eleve.prenom),
+              libelle: _dejaOui(c, e),
               niveau: NiveauAction.tertiaire,
               enCours: enCours == 'placer-${c.eleve.id}-${e.id}',
               onPress: enCours == null
@@ -440,6 +536,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                       placer(
                         c.eleve,
                         e,
+                        classeEnAttente: c.classe != null,
                         creneaux: _heures,
                         fuseau: _heures == null ? null : c.voeu.fuseau,
                       ),

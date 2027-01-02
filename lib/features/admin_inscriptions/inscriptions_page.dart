@@ -53,9 +53,8 @@ import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import 'etat_inscriptions.dart';
 import 'libelles_inscriptions.dart';
 import 'panneau_ecrire_groupe.dart';
-import 'panneaux_groupes.dart';
 
-enum _Mode { liste, placer, ecrire }
+enum _Mode { liste, ecrire }
 
 /// « Inscriptions » : les demandes des familles et des eleves adultes.
 class InscriptionsPage extends ConsumerStatefulWidget {
@@ -122,10 +121,6 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
 
   /// La selection : la demande par son identifiant.
   final Map<String, LigneArrivee> _choisies = <String, LigneArrivee>{};
-
-  /// Un placement groupe a deja ecrit (au moins un eleve place) : revenir a
-  /// la liste, meme sans « Fermer », la relit et retire la selection.
-  bool _groupeEcrit = false;
 
   @override
   void didUpdateWidget(InscriptionsPage ancien) {
@@ -226,7 +221,6 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   void _apresGeste(RetourAvis retour) {
     setState(() {
       _mode = _Mode.liste;
-      _groupeEcrit = false;
       _choisies.clear();
       _numeroRetour++;
       _retour = retour.message;
@@ -235,18 +229,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     relireInscriptions(ref);
   }
 
-  /// Le retour de la page d'une operation groupee. Si un placement a deja
-  /// ete ecrit, la liste et la selection d'avant sont perimees : on relit et
-  /// on retire la selection ; sinon la selection reste, rien n'a change.
-  void _revenirALaListe() {
-    final bool ecrit = _groupeEcrit;
-    setState(() {
-      _mode = _Mode.liste;
-      _groupeEcrit = false;
-      if (ecrit) _choisies.clear();
-    });
-    if (ecrit) relireInscriptions(ref);
-  }
+  /// Le retour de la page d'une operation groupee : la selection reste.
+  void _revenirALaListe() => setState(() => _mode = _Mode.liste);
 
   int get _retenus =>
       (_filtre.type != null ? 1 : 0) + (_filtre.mesDossiers ? 1 : 0);
@@ -480,29 +464,13 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     );
   }
 
-  /// Les eleves sans classe des demandes retenues : ce que « Placer » place.
-  int get _aPlacerRetenus => _choisies.values.fold<int>(
-    0,
-    (int n, LigneArrivee l) => n + l.aPlacer.length,
-  );
-
   Widget _barreSelection(CapacitesDirection cap) {
-    final int aPlacer = _aPlacerRetenus;
     return BarreSelection.compacte(
       titre: t.ge.inscriptions.selection.titre(n: _choisies.length),
       libelleRelacher: t.ge.inscriptions.selection.relacher,
       onRelacher: () => setState(_choisies.clear),
       operations: <Widget>[
         // Une operation que la selection ne permet pas n'est pas rendue.
-        if (aPlacer > 0 && cap.a(CapaciteDirection.classesPlacer))
-          ActionPrincipale(
-            key: const ValueKey<String>('inscriptions-selection-placer'),
-            libelle: t.ge.inscriptions.selection.placer(n: aPlacer),
-            niveau: NiveauAction.secondaire,
-            compacte: true,
-            pleineLargeur: false,
-            onPress: () => setState(() => _mode = _Mode.placer),
-          ),
         if (cap.a(CapaciteDirection.inscriptionsContacter))
           ActionPrincipale(
             key: const ValueKey<String>('inscriptions-selection-ecrire'),
@@ -534,9 +502,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
         ],
       );
     }
-    final bool selectionnable =
-        cap.a(CapaciteDirection.inscriptionsContacter) ||
-        cap.a(CapaciteDirection.classesPlacer);
+    final bool selectionnable = cap.a(CapaciteDirection.inscriptionsContacter);
     final int debut = _page * taillePageInscriptions + 1;
     final int fin = debut + page.lignes.length - 1;
     return DataCollection<LigneArrivee>(
@@ -549,8 +515,7 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       cle: (LigneArrivee l) => InscriptionsPage.cleLigne(l.reference),
       colonnes: _colonnes(),
       onSelectionner: _ouvrir,
-      // Une case seulement s'il existe une operation groupee reelle : placer
-      // plusieurs, ou ecrire.
+      // Une case seulement s'il existe une operation groupee reelle : ecrire.
       selection: selectionnable
           ? SelectionCollection<LigneArrivee>(
               estCochee: (LigneArrivee l) => _choisies.containsKey(l.id),
@@ -724,21 +689,13 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   Widget _pageGroupe(CapacitesDirection cap) {
     final List<LigneArrivee> lignes = _choisies.values.toList();
     return PageShell(
-      titre: _mode == _Mode.placer
-          ? t.ge.placement.titreGroupe(n: _aPlacerRetenus)
-          : t.ge.inscriptions.ecrire.groupe(n: lignes.length),
+      titre: t.ge.inscriptions.ecrire.groupe(n: lignes.length),
       onRetour: _revenirALaListe,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
-          child: _mode == _Mode.placer
-              ? PanneauPlacerGroupe(
-                  demandes: lignes,
-                  onFait: _apresGeste,
-                  onEcrit: () => _groupeEcrit = true,
-                )
-              : PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
+          child: PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
         ),
       ),
     );

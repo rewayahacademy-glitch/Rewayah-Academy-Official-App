@@ -50,7 +50,6 @@ import 'depart_dossier.dart';
 import 'fournisseurs_dossier.dart';
 import 'libelles_dossier.dart';
 import 'menu_corrections_dossier.dart' show peutCorriger;
-import 'section_placement_dossier.dart' show ouvrirPlacementEleve;
 
 /// La tete du dossier : phase, signaux, famille, ce qui manque.
 class TeteDossier extends ConsumerWidget {
@@ -452,8 +451,11 @@ class _Manque extends ConsumerWidget {
                   libelle: t.ge.eleves.volet.gestePlacer,
                   fleche: false,
                   alignerEnDebut: true,
-                  onPress: () =>
-                      ouvrirPlacementEleve(context, eleveId: fiche.id),
+                  onPress: () => unawaited(
+                    context.push<void>(
+                      RoutesGestionEleves.placerPour(fiche.id),
+                    ),
+                  ),
                 )
               : sansGeste(aLeDroit: caps.a(CapaciteDirection.classesPlacer)),
         ),

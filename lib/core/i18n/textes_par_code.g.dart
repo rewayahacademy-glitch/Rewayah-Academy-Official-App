@@ -65,6 +65,7 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
   'ge.antifuite.traiter.envoyer' => t.ge.antifuite.traiter.envoyer,
   'ge.antifuite.traiter.ok' => t.ge.antifuite.traiter.ok,
   'ge.antifuite.traiter.choixManquant' => t.ge.antifuite.traiter.choixManquant,
+  'ge.codes.classe_plus_en_attente' => t.ge.codes.classe_plus_en_attente,
   'ge.codes.deja_propose' => t.ge.codes.deja_propose,
   'ge.codes.famille_reflechit' => t.ge.codes.famille_reflechit,
   'ge.codes.creneau_manquant' => t.ge.codes.creneau_manquant,

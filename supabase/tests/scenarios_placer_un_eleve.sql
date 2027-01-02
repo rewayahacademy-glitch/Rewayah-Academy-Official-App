@@ -7,6 +7,8 @@
 --   5 la demande a changé entre la proposition et l'accord ;
 --   6 un cours individuel : une place, le prix lu par la famille, même avec trois classes ;
 --   7 les droits : une famille, un autre enseignant, un visiteur ;
+--   9 sans enseignant pour l'instant : la classe attend, entre dans la file et reçoit le sien par le même geste ;
+--  10 l'avis à l'enseignant (20261226402720) : éteint, puis allumé par un seul réglage ;
 --   8 les lectures : qui attend, qui convient, la journée, l'autre heure, ce que lisent l'enseignant et la famille.
 \set ON_ERROR_STOP on
 \ir _vitrine_fixtures.sql
@@ -198,7 +200,7 @@ DO $cas$ DECLARE a uuid; t uuid; x record; f text; BEGIN
   PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT public.annuler_placement_eleve(%L, %L, ''essai'', gen_random_uuid())', x.e, t)) = '42501', '7 ni n''annule');
   FOR f IN SELECT p.oid::regprocedure::text FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
             WHERE (n.nspname = 'public' AND p.proname IN ('proposer_eleve','placer_chez_enseignant','repondre_proposition_eleve','annuler_proposition_eleve',
-              'annuler_placement_eleve','eleves_a_placer','enseignants_pour_eleve','journee_enseignant_avec_eleve','mes_eleves_proposes','enseignant_de_mon_eleve'))
+              'annuler_placement_eleve','placer_sans_enseignant','eleves_a_placer','enseignants_pour_eleve','journee_enseignant_avec_eleve','mes_eleves_proposes','enseignant_de_mon_eleve'))
                OR (n.nspname = 'private' AND p.proname LIKE 'pla\_%') LOOP
     PERFORM pg_temp.verifier(NOT has_function_privilege('anon', f, 'EXECUTE'), '7 sans compte : ' || f);
     PERFORM pg_temp.verifier(f NOT LIKE 'private.%' OR NOT has_function_privilege('authenticated', f, 'EXECUTE'), '7 interne : ' || f);
@@ -228,14 +230,23 @@ DO $cas$ DECLARE a uuid; t uuid; t2 uuid; h uuid; x record; y record; z record; 
   PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'eleves') l WHERE l -> 'eleve' ->> 'id' = z.e::text), '8 un eleve place n''attend plus');
   r := public.eleves_a_placer(0, 1);
   PERFORM pg_temp.verifier(jsonb_array_length(r -> 'eleves') = 1 AND (r ->> 'suite')::integer = 1 AND (r ->> 'total')::integer >= 2, '8 par pages : ' || (r - 'eleves')::text);
+  -- L'adresse d'une demande ouvre son eleve ; une photo manquante se dit avant le bouton, comme le geste la refuse.
+  PERFORM pg_temp.verifier(public.enseignants_pour_eleve(x.d) -> 'eleve' ->> 'id' = x.e::text AND public.enseignants_pour_eleve(x.e) -> 'empechement' = 'null'::jsonb, '8 par la demande');
+  UPDATE student_profiles SET avatar_storage_key = NULL WHERE profile_id = w.e; UPDATE profiles SET photo_storage_key = NULL WHERE id = w.e;
+  PERFORM pg_temp.verifier(public.enseignants_pour_eleve(w.e) ->> 'empechement' = 'photo_manquante'
+    AND public.proposer_eleve(w.e, t2, pg_temp.cr(19), 'Europe/Paris', NULL, gen_random_uuid()) ->> 'code' = 'photo_manquante', '8 la photo manque');
   -- Tous ceux qui pourraient convenir, chacun avec sa verite.
   r := public.enseignants_pour_eleve(x.e);
   PERFORM pg_temp.verifier((SELECT string_agg((l ->> 'prenom') || '=' || (l ->> 'etat'), ' ' ORDER BY o) FROM jsonb_array_elements(r -> 'enseignants') WITH ORDINALITY e(l, o) WHERE l ->> 'id' IN (t::text, t2::text, h::text))
     = 'Salma=libre Noura=libre Hiba=non_declare', '8 le rang : ' || r::text);
+  -- Un enseignant plein reste dans la liste, et dit pourquoi, avant le bouton.
+  PERFORM pg_temp.charger(h, (r ->> 'plafond')::integer);
+  PERFORM pg_temp.verifier((SELECT l ->> 'etat' = 'classes_pleines' AND (l ->> 'classes')::integer = (r ->> 'plafond')::integer
+    FROM jsonb_array_elements(public.enseignants_pour_eleve(x.e, NULL, NULL, 40) -> 'enseignants') l WHERE l ->> 'id' = h::text), '8 la limite se dit avant : ' || coalesce((SELECT l::text FROM jsonb_array_elements(public.enseignants_pour_eleve(x.e, NULL, NULL, 40) -> 'enseignants') l WHERE l ->> 'id' = h::text), 'absent') || (r ->> 'plafond'));
   -- La classe de l'autre eleve a encore des places ; un eleve sans heure dite peut la rejoindre aussi.
   PERFORM pg_temp.verifier(jsonb_array_length(r -> 'classes') >= 1 AND (r -> 'classes' -> 0 ->> 'places')::integer = 4 AND r -> 'classes' -> 0 -> 'academie' -> 0 ->> 'minute' = '15'
     AND r -> 'classes' -> 0 -> 'enseignant' ->> 'prenom' = 'Salma', '8 une classe qui existe : ' || (r -> 'classes')::text);
-  PERFORM pg_temp.verifier(jsonb_array_length(public.enseignants_pour_eleve(w.e) -> 'classes') >= 1, '8 sans heure dite aussi');
+  PERFORM pg_temp.photo(w.e); PERFORM pg_temp.verifier(jsonb_array_length(public.enseignants_pour_eleve(w.e) -> 'classes') >= 1, '8 sans heure dite aussi');
   -- 20 h 15 laisse une heure et demie ; 18 h 45 (ou 19 h) l'evite.
   r := public.enseignants_pour_eleve(x.e, pg_temp.cr(20, 15), 'Europe/Paris');
   SELECT l INTO q FROM jsonb_array_elements(r -> 'enseignants') l WHERE l ->> 'id' = t::text;
@@ -281,6 +292,71 @@ DO $cas$ DECLARE a uuid; t uuid; t2 uuid; h uuid; x record; y record; z record; 
   PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT public.enseignant_de_mon_eleve(%L)', x.e)) = '42501', '8 une autre famille : 42501');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('8', SQLERRM); END $cas$;
+
+-- ===== 9
+DO $cas$ DECLARE a uuid; t uuid; x record; y record; r jsonb; q jsonb; v uuid; k uuid := gen_random_uuid(); BEGIN
+  a := pg_temp.admin(); SELECT * INTO x FROM pg_temp.famille(19); SELECT * INTO y FROM pg_temp.famille(NULL); t := pg_temp.ens_dispo('female');
+  r := public.placer_sans_enseignant(x.e, NULL, NULL, NULL, k);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean, '9 sans enseignant : ' || r::text);
+  v := (r -> 'donnees' -> 'classe' ->> 'id')::uuid;
+  PERFORM pg_temp.verifier((SELECT teacher_id IS NULL AND etat = 'en_attente_enseignant' AND seuil_max = 5 FROM groupes WHERE id = v)
+    AND (SELECT count(*) = 1 FROM groupe_membres WHERE groupe_id = v AND student_id = x.e AND left_at IS NULL) AND NOT EXISTS (SELECT 1 FROM sessions WHERE groupe_id = v)
+    AND (SELECT etat = 'classe_validee' AND groupe_id = v FROM demandes_horaires_famille WHERE id = x.d), '9 la classe attend, l''eleve dedans, aucune seance');
+  PERFORM pg_temp.verifier((public.placer_sans_enseignant(x.e, NULL, NULL, NULL, k) ->> 'rejoue')::boolean
+    AND public.placer_sans_enseignant(x.e, NULL, NULL, NULL, gen_random_uuid()) ->> 'code' = 'deja_en_classe', '9 pas deux classes');
+  PERFORM pg_temp.verifier(public.placer_sans_enseignant(y.e, NULL, NULL, NULL, gen_random_uuid()) ->> 'code' = 'creneau_manquant', '9 les heures sont demandees');
+  -- Un second eleve la rejoint ; elle reste une seule ligne de la file, avec ses deux eleves.
+  PERFORM pg_temp.verifier((public.placer_eleve(y.e, v, 'rejoint la classe', gen_random_uuid()) ->> 'ok')::boolean, '9 un second eleve');
+  r := public.eleves_a_placer(0, 30, false);
+  SELECT jsonb_agg(l) INTO q FROM jsonb_array_elements(r -> 'eleves') l WHERE l -> 'classe' ->> 'id' = v::text;
+  PERFORM pg_temp.verifier(jsonb_array_length(q) = 1 AND jsonb_array_length(q -> 0 -> 'classe' -> 'eleves') = 2 AND q -> 0 -> 'voeu' -> 'creneaux' -> 0 ->> 'heure' = '19'
+    AND q -> 0 -> 'enseignant' = 'null'::jsonb AND NOT (r ->> 'cherche')::boolean, '9 dans la file, sans chercher encore : ' || coalesce(q::text, 'absente'));
+  -- Par l'un ou l'autre eleve : la meme classe, ses enseignants, une seule proposition.
+  r := public.enseignants_pour_eleve(y.e);
+  PERFORM pg_temp.verifier(r ->> 'code' IS NULL AND r -> 'classe' ->> 'id' = v::text AND (r ->> 'plafond')::integer > 0
+    AND EXISTS (SELECT 1 FROM jsonb_array_elements(r -> 'enseignants') l WHERE l ->> 'id' = t::text AND l -> 'autre_heure' = 'null'::jsonb), '9 ses enseignants : ' || left(r::text, 400));
+  PERFORM pg_temp.verifier((public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid()) ->> 'ok')::boolean
+    AND public.proposer_eleve(y.e, t, NULL, NULL, NULL, gen_random_uuid()) ->> 'code' = 'deja_propose', '9 une proposition pour la classe');
+  PERFORM pg_temp.agir(t, 'teacher');
+  q := public.mes_eleves_proposes();
+  PERFORM pg_temp.verifier(jsonb_array_length(q) = 1 AND jsonb_array_length(q -> 0 -> 'eleves') = 2, '9 l''enseignante lit ses deux eleves : ' || q::text);
+  r := public.repondre_proposition_eleve((q -> 0 ->> 'id')::uuid, true);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r -> 'donnees' ->> 'classe' = v::text AND (SELECT teacher_id = t AND etat = 'active' FROM groupes WHERE id = v)
+    AND (SELECT count(*) = 2 * 3 * public.app_config_int('matching_horizon_weeks', 4) FROM session_participants p JOIN sessions s ON s.id = p.session_id WHERE s.groupe_id = v AND p.role = 'student')
+    AND (SELECT etat = 'enseignant_affecte' FROM demandes_horaires_famille WHERE id = x.d), '9 la meme classe recoit son enseignante, ses seances, ses deux eleves : ' || r::text);
+  SET CONSTRAINTS ALL IMMEDIATE;
+  PERFORM pg_temp.verifier((SELECT count(*) = 1 FROM notifications WHERE destinataire = x.g AND evenement = 'tout_est_pret'), '9 un seul « tout est pret »');
+  PERFORM pg_temp.agir(a, 'admin');
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(public.eleves_a_placer(0, 30, false) -> 'eleves') l WHERE l -> 'classe' ->> 'id' = v::text)
+    AND public.enseignants_pour_eleve(x.e) ->> 'code' = 'deja_en_classe', '9 elle n''attend plus');
+  -- Annuler un placement sans enseignant.
+  SELECT * INTO y FROM pg_temp.famille(20);
+  v := (public.placer_sans_enseignant(y.e, NULL, NULL, NULL, gen_random_uuid()) -> 'donnees' -> 'classe' ->> 'id')::uuid;
+  r := public.annuler_placement_eleve(y.e, v, 'erreur de saisie', gen_random_uuid());
+  PERFORM pg_temp.verifier((r -> 'donnees' ->> 'classe_fermee')::boolean, '9 annule : ' || r::text);
+  -- Et tout de suite, par la direction, pour une classe qui attend.
+  SELECT * INTO y FROM pg_temp.famille(17); t := pg_temp.ens_dispo('female');
+  v := (public.placer_sans_enseignant(y.e, NULL, NULL, NULL, gen_random_uuid()) -> 'donnees' -> 'classe' ->> 'id')::uuid;
+  r := public.placer_chez_enseignant(y.e, t, NULL, NULL, NULL, gen_random_uuid());
+  PERFORM pg_temp.verifier(r -> 'donnees' -> 'classe' ->> 'id' = v::text, '9 la direction donne l''enseignante a la classe : ' || r::text);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('9', SQLERRM); END $cas$;
+
+-- ===== 10
+DO $cas$ DECLARE a uuid; t uuid; x record; n integer; BEGIN
+  a := pg_temp.admin(); SELECT * INTO x FROM pg_temp.famille(); t := pg_temp.ens_dispo('female');
+  PERFORM pg_temp.verifier((SELECT value = 'false'::jsonb FROM app_config WHERE key = 'placement.avis_proposition'), '10 eteint a l''installation');
+  PERFORM public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid());
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM notifications WHERE destinataire = t), '10 eteint : rien ne part');
+  PERFORM public.annuler_proposition_eleve(pg_temp.attente(x.e), NULL, gen_random_uuid());
+  PERFORM pg_temp.regler('placement.avis_proposition', 'true');
+  PERFORM public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid());
+  SELECT count(*) INTO n FROM notifications WHERE destinataire = t AND evenement = 'eleve_propose' AND destination = '/enseignant/journee' AND ecartee_le IS NULL;
+  PERFORM pg_temp.verifier(n = 1, '10 allume : un avis, ' || n);
+  PERFORM public.annuler_proposition_eleve(pg_temp.attente(x.e), NULL, gen_random_uuid());
+  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM notifications WHERE destinataire = t AND ecartee_le IS NULL), '10 retiree : l''avis est ecarte');
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('10', SQLERRM); END $cas$;
 
 DO $$ DECLARE v text; BEGIN
   SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;

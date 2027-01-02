@@ -6,8 +6,6 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/gestion_eleves/modeles_eleves_familles.dart';
-import '../../../core/gestion_eleves/page_curseur.dart';
-import '../../../core/gestion_eleves/port_conseils.dart';
 import '../../../core/gestion_eleves/port_eleves.dart';
 import '../../../core/gestion_eleves/signalements_eleve.dart';
 
@@ -24,14 +22,6 @@ final familleDossierProvider = FutureProvider.autoDispose
     .family<Famille?, String>(
       (Ref ref, String foyerId) =>
           ref.watch(portFamillesProvider).lire(foyerId),
-    );
-
-/// La premiere page des classes conseillees pour un eleve, dans l'ordre du
-/// serveur.
-final conseilsEleveProvider = FutureProvider.autoDispose
-    .family<PageCurseur<Conseil>, String>(
-      (Ref ref, String eleveId) =>
-          ref.watch(portConseilsProvider).classesConseillees(eleve: eleveId),
     );
 
 /// Les signalements ouverts d'un eleve, par son matricule.

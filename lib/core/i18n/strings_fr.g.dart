@@ -7949,6 +7949,26 @@ class Traductions$placer$fr {
 	/// fr: 'La famille a changé sa demande depuis.'
 	String get perimee => 'La famille a changé sa demande depuis.';
 
+	/// fr: 'Nous cherchons son enseignant…'
+	String get cherche => 'Nous cherchons son enseignant…';
+
+	/// fr: 'Voir les enseignants'
+	String get voirEnseignants => 'Voir les enseignants';
+
+	/// fr: 'La classe {classe} attend son enseignant'
+	String classeAttend({required Object classe}) => 'La classe ${classe} attend son enseignant';
+
+	/// fr: 'Un enseignant pour {classe}'
+	String enseignantDeClasse({required Object classe}) => 'Un enseignant pour ${classe}';
+
+	/// fr: '{nom} a dit oui : lui donner cette classe'
+	String dejaOuiClasse({required Object nom}) => '${nom} a dit oui : lui donner cette classe';
+
+	/// fr: 'C'est le maximum du réglage « {reglage} ».'
+	String limite({required Object reglage}) => 'C\'est le maximum du réglage « ${reglage} ».';
+
+	late final Traductions$placer$sansEnseignant$fr sansEnseignant = Traductions$placer$sansEnseignant$fr.internal(_root);
+
 	/// fr: 'Ses enseignants possibles'
 	String get enseignants => 'Ses enseignants possibles';
 
@@ -7957,6 +7977,9 @@ class Traductions$placer$fr {
 
 	/// fr: 'Voir la suite'
 	String get suite => 'Voir la suite';
+
+	/// fr: 'Pas encore de classe.'
+	String get sansClasse => 'Pas encore de classe.';
 
 	/// fr: 'Aucun élève n'attend.'
 	String get vide => 'Aucun élève n\'attend.';
@@ -7988,6 +8011,7 @@ class Traductions$placer$fr {
 	late final Traductions$placer$raison$fr raison = Traductions$placer$raison$fr.internal(_root);
 	late final Traductions$placer$existante$fr existante = Traductions$placer$existante$fr.internal(_root);
 	late final Traductions$placer$fait$fr fait = Traductions$placer$fait$fr.internal(_root);
+	late final Traductions$placer$avis$fr avis = Traductions$placer$avis$fr.internal(_root);
 	late final Traductions$placer$famille$fr famille = Traductions$placer$famille$fr.internal(_root);
 }
 
@@ -34239,6 +34263,9 @@ class Traductions$ge$codes$fr {
 
 	// Translations
 
+	/// fr: 'Cette classe a déjà son enseignant.'
+	String get classe_plus_en_attente => 'Cette classe a déjà son enseignant.';
+
 	/// fr: 'Cet élève est déjà proposé à un enseignant : retirez d'abord cette proposition.'
 	String get deja_propose => 'Cet élève est déjà proposé à un enseignant : retirez d\'abord cette proposition.';
 
@@ -40232,6 +40259,24 @@ class Traductions$absenceEleve$notifications$fr {
 	String familleCorrigeeQuand({required Object quand}) => '${quand} : pas de cours, l\'absence était annoncée. Aucune nouvelle date n\'est à attendre.';
 }
 
+// Path: placer.sansEnseignant
+class Traductions$placer$sansEnseignant$fr {
+	Traductions$placer$sansEnseignant$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pas encore d'enseignant'
+	String get titre => 'Pas encore d\'enseignant';
+
+	/// fr: 'Une classe se crée, {prenom} dedans. Elle attend ici son enseignant.'
+	String phrase({required Object prenom}) => 'Une classe se crée, ${prenom} dedans. Elle attend ici son enseignant.';
+
+	/// fr: 'Placer {prenom} sans enseignant'
+	String action({required Object prenom}) => 'Placer ${prenom} sans enseignant';
+}
+
 // Path: placer.etat
 class Traductions$placer$etat$fr {
 	Traductions$placer$etat$fr.internal(this._root);
@@ -40468,6 +40513,18 @@ class Traductions$placer$moi$fr {
 	/// fr: 'Vous n'avez pas d'autre cours ces jours-là.'
 	String get vide => 'Vous n\'avez pas d\'autre cours ces jours-là.';
 
+	/// fr: 'De nouveaux élèves pour vous'
+	String get nouveaux => 'De nouveaux élèves pour vous';
+
+	/// fr: 'Une classe qui attend son enseignant'
+	String get ensemble => 'Une classe qui attend son enseignant';
+
+	/// fr: 'J'accepte cette classe'
+	String get accepterTous => 'J\'accepte cette classe';
+
+	/// fr: 'Voir ma journée avec eux'
+	String get journeeTous => 'Voir ma journée avec eux';
+
 	/// fr: 'Pourquoi ?'
 	String get pourquoi => 'Pourquoi ?';
 
@@ -40566,6 +40623,9 @@ class Traductions$placer$fait$fr {
 	/// fr: '{prenom} est dans la classe {classe}.'
 	String misEnClasse({required Object prenom, required Object classe}) => '${prenom} est dans la classe ${classe}.';
 
+	/// fr: 'La classe {dePrenom} est créée. Elle attend son enseignant.'
+	String sansEnseignant({required Object dePrenom}) => 'La classe ${dePrenom} est créée. Elle attend son enseignant.';
+
 	/// fr: 'Placement annulé. {prenom} attend de nouveau.'
 	String annule({required Object prenom}) => 'Placement annulé. ${prenom} attend de nouveau.';
 
@@ -40580,6 +40640,21 @@ class Traductions$placer$fait$fr {
 
 	/// fr: 'Accord donné de vive voix'
 	String get motifPlacer => 'Accord donné de vive voix';
+}
+
+// Path: placer.avis
+class Traductions$placer$avis$fr {
+	Traductions$placer$avis$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La direction vous propose {prenom} : lisez ses heures et répondez.'
+	String nomme({required Object prenom}) => 'La direction vous propose ${prenom} : lisez ses heures et répondez.';
+
+	/// fr: 'La direction vous propose un élève : lisez ses heures et répondez.'
+	String get sansNom => 'La direction vous propose un élève : lisez ses heures et répondez.';
 }
 
 // Path: placer.famille
