@@ -622,7 +622,12 @@ abstract final class Routes {
       chemin.startsWith('$tuteurParcours/') ||
       chemin == tuteurCompteConsentements ||
       // Le point de fin de seance : son bouton prend la place de la barre.
-      (chemin.startsWith('$enseignantSeance/') && chemin.endsWith('/point'));
+      estPointSeance(chemin);
+
+  /// Le point de fin de seance, a qui a tenu le cours : l'enseignant, ou la
+  /// direction (01/01/2027).
+  static bool estPointSeance(String chemin) =>
+      chemin.startsWith('$enseignantSeance/') && chemin.endsWith('/point');
 
   // --- Enseignant ---------------------------------------------------------
 

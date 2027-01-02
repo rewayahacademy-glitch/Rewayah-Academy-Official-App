@@ -2,40 +2,6 @@ import 'package:flutter/foundation.dart';
 
 import 'guardian_session_visit.dart';
 
-/// Comment l'administration entre dans une seance (specification 11.5).
-///
-/// **Deux modes, choisis AVANT l'entree, et le choix ne se rejoue pas.** Les
-/// confondre produirait soit une intrusion, soit une impuissance : constater
-/// sans perturber et intervenir sont deux besoins distincts, et un mode qui
-/// basculerait en cours de visite ferait apparaitre au milieu du cours
-/// quelqu'un que personne n'avait vu entrer.
-enum ModeEntreeAdmin {
-  /// Invisible aux participants. Ni micro, ni camera, ni annonce.
-  ///
-  /// Invisible aux participants, **jamais invisible a l'audit** : la visite est
-  /// journalisee comme toutes les autres, avec identite, seance, entree, sortie
-  /// et duree.
-  observerDiscretement(RoleObservateur.adminIncognito),
-
-  /// Visible de tous, sous un nom institutionnel clair.
-  ///
-  /// TC-Z-SUIVI : `t.tc.observation.entree.nomInstitutionnel` (« Administration
-  /// Rewayah ») n'est encore branche dans aucun ecran -- aucune surface ne
-  /// nomme l'intervenant sous ce mode visible.
-  rejoindreLaClasse(RoleObservateur.adminVisible);
-
-  const ModeEntreeAdmin(this.role);
-
-  /// Le role d'observateur que ce mode fait tenir.
-  final RoleObservateur role;
-
-  /// Vrai quand les participants voient l'administration.
-  bool get visible => this == ModeEntreeAdmin.rejoindreLaClasse;
-
-  /// Vrai quand une annonce est faite a l'entree.
-  bool get annonceFaite => visible;
-}
-
 /// Une capacite de media ou de presence, telle qu'un jeton l'accorde.
 enum CapaciteObservation {
   /// Publier sa voix.

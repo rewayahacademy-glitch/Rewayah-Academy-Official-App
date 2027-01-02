@@ -7,7 +7,7 @@
 // l'application) a un titre de repli lisible : la page ne plante jamais.
 
 import '../../core/calendrier/libelles_calendrier.dart'
-    show jourEnMots, moisDepuisCle;
+    show jourEnMots, moisDepuisCle, periodeAbsence;
 import '../../core/calendrier/port_calendrier.dart' show jourDepuisSql;
 import '../../core/capacites/notifications_supabase.dart';
 import '../../core/finance/format_montant.dart';
@@ -330,6 +330,17 @@ NotificationContenu contenuNotificationPour(
       'remplacant_maintenant' when params['rendu'] == true =>
         evenements.remplacementRendu,
       'remplacant_maintenant' => evenements.remplacementConfieMaintenant,
+      // A celui qui tenait le cours : qui le tient, et que la classe reste la
+      // sienne s'il en est l'enseignant.
+      'remplace' => <String>[
+        params['tenu_par'] == 'direction'
+            ? t.coursDirect.avis.confieDirection
+            : switch ('${params['nom'] ?? ''}'.trim()) {
+                '' => t.coursDirect.avis.confieAutre,
+                final String nom => t.coursDirect.avis.confieA(nom: nom),
+              },
+        if (params['titulaire'] == true) t.coursDirect.salle.resteLaVotre,
+      ].join(' '),
       'remplacant' =>
         quand == null
             ? evenements.remplacementConfie
@@ -478,7 +489,9 @@ NotificationContenu contenuNotificationPour(
       _ => evenements.titulaireEnRetard,
     },
     'remplacant_arrive' =>
-      portee == 'foyer'
+      params['tenu_par'] == 'direction'
+          ? t.coursDirect.avis.arriveDirection
+          : portee == 'foyer'
           ? t.h18.notifications.remplacantArriveFoyer
           : evenements.remplacantArrive,
     // Le guide de l'enseignant prime (parties 6 et 10).
@@ -501,6 +514,8 @@ NotificationContenu contenuNotificationPour(
           .classeARetirerNom(enseignant: enseignant, classe: classe),
     ),
     'absence_periode' => _absencePeriode(params),
+    'eleve_absent_annonce' when portee == 'foyer' || portee == 'soi' =>
+      _absenceFamille(params, soi: portee == 'soi'),
     'eleve_absent_annonce' => _eleveAbsent(params),
     'enseignant_sorti_salle' => _guidePrimeDirection(
       params,
@@ -1225,6 +1240,39 @@ String _eleveAbsent(Map<String, dynamic> params) {
       complet && eleve.isNotEmpty
           ? n.absentQuand(quand: quand, eleve: eleve, classe: classe)
           : n.absent,
+  };
+}
+
+/// A la famille ou a l'eleve adulte : son absence est notee, changee ou annulee,
+/// avec ses jours ; ou son cours, dit « reporte » a tort, n'avait pas lieu.
+String _absenceFamille(Map<String, dynamic> params, {required bool soi}) {
+  final n = t.absenceEleve.notifications;
+  final Object? geste = params['geste'];
+  if (geste == 'corrigee') {
+    final String? quand = quandDepuis(params);
+    return quand == null
+        ? n.familleCorrigee
+        : n.familleCorrigeeQuand(quand: quand);
+  }
+  final DateTime? du = jourDepuisSql(params['du']);
+  final DateTime? au = jourDepuisSql(params['au']);
+  final String? eleve = _texteParam(params, 'eleve');
+  if (du == null || au == null || (eleve == null && !soi)) {
+    return n.familleSansDates;
+  }
+  final String quand = periodeAbsence(du, au);
+  final String nom = eleve ?? '';
+  return switch (geste) {
+    'changee' =>
+      soi
+          ? n.soiChangee(quand: quand)
+          : n.foyerChangee(quand: quand, eleve: nom),
+    'annulee' =>
+      soi
+          ? n.soiAnnulee(quand: quand)
+          : n.foyerAnnulee(quand: quand, eleve: nom),
+    _ =>
+      soi ? n.soiNotee(quand: quand) : n.foyerNotee(quand: quand, eleve: nom),
   };
 }
 

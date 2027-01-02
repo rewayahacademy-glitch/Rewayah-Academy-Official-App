@@ -33,7 +33,11 @@
 //    grace, les micros des eleves sont fermes ; seance finie et enseignant
 //    parti, la salle est fermee pour tous.
 //
-// Les deux travaux sont independants : l'echec de l'un n'empeche pas l'autre,
+// 4. VISITE-REGLE-FEMMES (02/01/2027) : les visiteurs invisibles que la regle
+//    n'autorise plus (un cours passe a une enseignante) sortent ici si le geste
+//    de la direction ou l'entree de l'enseignante ne les a pas fait sortir.
+//
+// Ces travaux sont independants : l'echec de l'un n'empeche pas l'autre,
 // et la reponse garde le statut des visites (c'est lui que la tache lit).
 
 import { clientService, json, refus } from '../_shared/clients.ts'
@@ -45,7 +49,7 @@ import {
   urlDe,
   videoConfiguree,
 } from '../_shared/livekit.ts'
-import { annonceurDeFermeture, sallesASurveiller } from '../_shared/seance_salle.ts'
+import { annonceurDeFermeture, sallesASurveiller, sortirVisitesHorsRegle } from '../_shared/seance_salle.ts'
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return refus('methode', 405)
@@ -54,8 +58,12 @@ Deno.serve(async (req) => {
   }
 
   const db = clientService()
-  const [visites, salles] = await Promise.all([couperVisites(db), surveiller(db)])
-  return json({ ...visites.corps, salles }, visites.statut)
+  const [visites, salles, hors_regle] = await Promise.all([
+    couperVisites(db),
+    surveiller(db),
+    videoConfiguree() ? sortirVisitesHorsRegle(db) : null,
+  ])
+  return json({ ...visites.corps, salles, hors_regle }, visites.statut)
 })
 
 /// Les visites d'observation echues (lot O1) : inchange, seulement range

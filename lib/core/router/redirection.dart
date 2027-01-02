@@ -510,6 +510,12 @@ String? deciderRedirection({
       if (_dansLeSousArbre(cheminDemande, prefixe)) {
         return null;
       }
+      // La direction qui a donne un cours en ecrit le point, sur la meme page
+      // que l'enseignant ; le serveur n'ouvre ce point qu'a qui tient le cours.
+      if (role == AppRole.admin &&
+          _dansLeSousArbre(cheminDemande, Routes.enseignantSeance)) {
+        return null;
+      }
       // Un associe ouvre les pages de la gestion des eleves ; la garde de
       // capacite de la page et le serveur decident.
       if (role == AppRole.associe &&

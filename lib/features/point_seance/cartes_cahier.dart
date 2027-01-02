@@ -12,6 +12,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/coran/corpus_tanzil.dart' show premierVersetDeLaPage;
+import '../../core/domain/enums.dart' show AppRole;
 import '../../core/fraicheur/avis_ephemere.dart'
     show AvisEphemereControleur, avisEphemereProvider;
 import '../../core/i18n/elision.dart';
@@ -28,6 +29,7 @@ import '../../core/point_seance/phrase_point_envoye.dart';
 import '../../core/point_seance/port_point_seance.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes.dart';
+import '../../core/session/session_controleur.dart';
 import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_horloge/mon_horloge.dart' show chezMoi, heureChezMoi;
 import '../../core/theme/app_delais.dart';
@@ -129,6 +131,9 @@ class CartesCahier extends ConsumerStatefulWidget {
 }
 
 class _EtatCartes extends ConsumerState<CartesCahier> {
+  /// La direction qui a donne le cours n'a pas de paie qui attend.
+  bool get _paieDite => ref.watch(sessionProvider).role != AppRole.admin;
+
   final Map<String, ReponsePoint> _reponses = <String, ReponsePoint>{};
   final Map<String, List<PassageCahier>> _passages =
       <String, List<PassageCahier>>{};
@@ -1073,7 +1078,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
                 onPress: () => _aller(1),
               ),
             ),
-            Text(t.cahierEleve.paieAttend, style: doux),
+            if (_paieDite) Text(t.cahierEleve.paieAttend, style: doux),
           ],
           ..._partiels(doux),
         ],
@@ -1300,7 +1305,7 @@ class _EtatCartes extends ConsumerState<CartesCahier> {
               _point.envoye ? t.pointSeance.corriger : t.cahierEleve.envoyer,
               _envoyer,
             ),
-          if (!_point.envoye) ...<Widget>[
+          if (!_point.envoye && _paieDite) ...<Widget>[
             Ecart.vMd,
             // Guide de l'enseignant, partie 5 (P7) : dit avant l'envoi.
             Text(

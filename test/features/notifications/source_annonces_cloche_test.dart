@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/features/com_annonces/port_annonces_direction.dart';
 import 'package:rewayah_academy/features/notifications/cloche/annonces_cloche.dart';
@@ -45,30 +44,27 @@ class _Port implements PortAnnoncesDirection {
 }
 
 void main() {
-  test(
-    'la page, la suite et la fermeture viennent du port',
-    () async {
-      final _Port port = _Port();
-      final SourceAnnoncesDepuisPort source = SourceAnnoncesDepuisPort(port);
-      expect(source.fermetureServie, isTrue);
-      final DateTime avant = DateTime.utc(2026, 11, 22);
-      final PageAnnoncesCloche page = await source.page(
-        avant: avant,
-        fermees: true,
-      );
-      expect(port.pages.single, (limite: 20, avant: avant, fermees: true));
-      expect(page.suite, DateTime.utc(2026, 11, 20));
-      final AnnonceCloche a = page.annonces.single;
-      expect(a.titre, 'Titre');
-      expect(a.fermee, isTrue);
-      await source.fermer('a1');
-      await source.rouvrir('a1');
-      await source.marquerVue('a1');
-      expect(port.fermees, <String>['a1']);
-      expect(port.rouvertes, <String>['a1']);
-      expect(port.vues, <String>['a1']);
-    },
-  );
+  test('la page, la suite et la fermeture viennent du port', () async {
+    final _Port port = _Port();
+    final SourceAnnoncesDepuisPort source = SourceAnnoncesDepuisPort(port);
+    expect(source.fermetureServie, isTrue);
+    final DateTime avant = DateTime.utc(2026, 11, 22);
+    final PageAnnoncesCloche page = await source.page(
+      avant: avant,
+      fermees: true,
+    );
+    expect(port.pages.single, (limite: 20, avant: avant, fermees: true));
+    expect(page.suite, DateTime.utc(2026, 11, 20));
+    final AnnonceCloche a = page.annonces.single;
+    expect(a.titre, 'Titre');
+    expect(a.fermee, isTrue);
+    await source.fermer('a1');
+    await source.rouvrir('a1');
+    await source.marquerVue('a1');
+    expect(port.fermees, <String>['a1']);
+    expect(port.rouvertes, <String>['a1']);
+    expect(port.vues, <String>['a1']);
+  });
 
   test('sans source d annonces, aucune croix', () {
     expect(
