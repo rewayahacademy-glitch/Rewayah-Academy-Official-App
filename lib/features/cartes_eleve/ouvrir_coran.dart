@@ -15,15 +15,20 @@ import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import '../../core/tc_coran/etat_lecture_coran.dart';
 import 'carte_chemin.dart';
 
-/// L'enfant connecte dont l'accueil montre le chemin ; `null` tant que le
-/// serveur ne rend rien a montrer, ou quand la session ne se lit pas.
-String? enfantAvecChemin(WidgetRef ref) {
-  final String? soi;
+/// L'eleve connecte ; `null` quand la session ne se lit pas : l'accueil garde
+/// alors ce qui ne depend pas de lui.
+String? eleveConnecte(WidgetRef ref) {
   try {
-    soi = ref.watch(sessionProvider.select((SessionState s) => s.profileId));
+    return ref.watch(sessionProvider.select((SessionState s) => s.profileId));
   } on Object {
     return null;
   }
+}
+
+/// L'enfant connecte dont l'accueil montre le chemin ; `null` tant que le
+/// serveur ne rend rien a montrer, ou quand la session ne se lit pas.
+String? enfantAvecChemin(WidgetRef ref) {
+  final String? soi = eleveConnecte(ref);
   return soi != null &&
           cheminAMontrer(ref.watch(maProgressionProvider(soi)).value)
       ? soi

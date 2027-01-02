@@ -33,6 +33,15 @@ enum AgeLivre {
   /// Les adultes.
   adultes;
 
+  /// La taille d'une tranche d'age du programme (`cohortes_age`) ; `null` si elle
+  /// manque ou n'est pas connue.
+  static AgeLivre? deCohorte(String? cohorte) => switch (cohorte) {
+    'enfant_6_9' || 'enfant_10_13' => enfants,
+    'ado_14_17' => adolescents,
+    'adulte_18_plus' => adultes,
+    _ => null,
+  };
+
   /// Relit une valeur gardee ; `null` si absente ou inconnue.
   static AgeLivre? depuis(String? valeur) =>
       values.where((AgeLivre a) => a.name == valeur).firstOrNull;

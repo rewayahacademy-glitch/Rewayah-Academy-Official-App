@@ -7169,6 +7169,12 @@ class Traductions$cartesEleve$fr {
 	/// fr: '{prenom} a suivi'
 	String aSuivi({required Object prenom}) => '${prenom} a suivi';
 
+	/// fr: 'Tu as suivi ton cours'
+	String get tuAsSuivi => 'Tu as suivi ton cours';
+
+	/// fr: 'Relis ce que tu as vu'
+	String get relisVu => 'Relis ce que tu as vu';
+
 	/// fr: 'Relire ce qui a été vu'
 	String get revoirVu => 'Relire ce qui a été vu';
 
@@ -7177,6 +7183,18 @@ class Traductions$cartesEleve$fr {
 
 	/// fr: 'Voir la dernière séance'
 	String get voirLecteur => 'Voir la dernière séance';
+
+	/// fr: 'Tes prochains cours'
+	String get tesProchainsCours => 'Tes prochains cours';
+
+	/// fr: ', '
+	String get separateur => ', ';
+
+	/// fr: 'Ton livre'
+	String get tonLivre => 'Ton livre';
+
+	/// fr: 'Avec Bilal et Khadija'
+	String get jeuAvec => 'Avec Bilal et Khadija';
 
 	/// fr: 'Votre premier cours'
 	String get premierCours => 'Votre premier cours';
@@ -22762,9 +22780,6 @@ class Traductions$eleve$accueil$fr {
 	/// fr: 'Le Coran'
 	String get coran => 'Le Coran';
 
-	/// fr: 'À lire quand tu veux'
-	String get coranDetail => 'À lire quand tu veux';
-
 	/// fr: 'Écouter : Le Coran'
 	String get coranEcouter => 'Écouter : Le Coran';
 
@@ -22777,24 +22792,6 @@ class Traductions$eleve$accueil$fr {
 	/// fr: 'Avec {prenom}'
 	String avec({required Object prenom}) => 'Avec ${prenom}';
 
-	/// fr: 'Dans {minutes} min'
-	String dansMinutes({required Object minutes}) => 'Dans ${minutes} min';
-
-	/// fr: 'Dans {heures} h {minutes}'
-	String dansHeures({required Object heures, required Object minutes}) => 'Dans ${heures} h ${minutes}';
-
-	/// fr: 'Demain à {heure}'
-	String demainA({required Object heure}) => 'Demain à ${heure}';
-
-	/// fr: '(one) {Dans {jours} jour} (other) {Dans {jours} jours}'
-	String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Dans ${jours} jour',
-		other: 'Dans ${jours} jours',
-	);
-
-	/// fr: 'C'est presque l'heure'
-	String get imminent => 'C\'est presque l\'heure';
-
 	/// fr: 'Pas de cours aujourd'hui'
 	String get aucunCours => 'Pas de cours aujourd\'hui';
 
@@ -22806,12 +22803,6 @@ class Traductions$eleve$accueil$fr {
 
 	/// fr: 'Tes cours ne sont pas disponibles'
 	String get erreurCoursHorsLigneTitre => 'Tes cours ne sont pas disponibles';
-
-	/// fr: 'Ton prochain cours est plus tard aujourd'hui.'
-	String get prochainAujourdhui => 'Ton prochain cours est plus tard aujourd\'hui.';
-
-	/// fr: 'Ton prochain cours est demain.'
-	String get prochainDemain => 'Ton prochain cours est demain.';
 
 	/// fr: 'Ce cours n'aura pas lieu'
 	String get annulee => 'Ce cours n\'aura pas lieu';
@@ -22827,12 +22818,6 @@ class Traductions$eleve$accueil$fr {
 
 	/// fr: 'À {heure}'
 	String pausePriereDetail({required Object heure}) => 'À ${heure}';
-
-	/// fr: '(one) {Ton prochain cours est dans {jours} jour.} (other) {Ton prochain cours est dans {jours} jours.}'
-	String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(jours,
-		one: 'Ton prochain cours est dans ${jours} jour.',
-		other: 'Ton prochain cours est dans ${jours} jours.',
-	);
 
 	/// fr: 'Ton entrée se prépare. Réessaie dans un instant.'
 	String get entreeSePrepare => 'Ton entrée se prépare. Réessaie dans un instant.';
@@ -41425,9 +41410,6 @@ class Traductions$salle$etagere$coranCouverture$fr {
 
 	/// fr: 'القرآن الكريم'
 	String get titre => 'القرآن الكريم';
-
-	/// fr: 'مصحف المدينة'
-	String get edition => 'مصحف المدينة';
 }
 
 // Path: salle.etagere.demo

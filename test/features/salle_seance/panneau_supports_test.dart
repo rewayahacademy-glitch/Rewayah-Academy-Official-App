@@ -7,7 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/couvertures_livres.dart';
+import 'package:rewayah_academy/core/tc_bibliotheque/library_resource.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
+import 'package:rewayah_academy/core/widgets/image_livre.dart';
 import 'package:rewayah_academy/features/salle_seance/actions_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/dock_seance.dart';
 import 'package:rewayah_academy/features/salle_seance/panneau_eleves.dart';
@@ -95,6 +98,40 @@ bool _chevauche(Rect a, Rect b) =>
     a.intersect(b).width > 0.5 && a.intersect(b).height > 0.5;
 
 void main() {
+  // Un livre de l'academie porte sa couverture, comme le Coran (02/01/2027).
+  testWidgets('chaque livre garde sa couverture dans le panneau', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      hoteCapture(
+        const PanneauSupports(
+          actions: _complet,
+          supports: <SupportDisponible>[
+            SupportDisponible(
+              id: 'coran',
+              titre: 'Coran',
+              detail: '',
+              rubrique: RubriqueSupport.recent,
+              type: TypeRessource.quran,
+            ),
+            SupportDisponible(
+              id: 'c1a55e00-0000-4000-8000-000000000002',
+              titre: 'Apprendre à lire',
+              detail: '',
+              rubrique: RubriqueSupport.recent,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester
+          .widgetList<ImageLivre>(find.byType(ImageLivre))
+          .map((ImageLivre i) => i.livre),
+      <CouvertureLivre>[CouvertureLivre.moushaf, CouvertureLivre.apprendre],
+    );
+  });
+
   group('Panneau Supports (CLV-08)', () {
     for (final MapEntry<String, Size> taille in _tailles.entries) {
       for (final RoleSeance role in <RoleSeance>[
