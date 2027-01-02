@@ -26,8 +26,7 @@ BEGIN
                 OR private.direction_en_salle(s.id, v_maintenant)
                 OR private.enseignant_present(s.id, private.salle_enseignant_effectif(s.id), v_maintenant))
            AND v_maintenant >= private.salle_ouverture_enseignant(s.session_type::text, s.started_at,
-                 private.salle_ouverture(s.session_type::text, s.started_at, s.join_opens_at, v_fenetre))
-         LIMIT 50) x), '[]'::jsonb);
+                 private.salle_ouverture(s.session_type::text, s.started_at, s.join_opens_at, v_fenetre))) x), '[]'::jsonb);
 END $f$;
 REVOKE ALL ON FUNCTION public.cours_en_direct(uuid, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.cours_en_direct(uuid, uuid) TO authenticated;
@@ -64,8 +63,7 @@ BEGIN
                                 WHERE r.session_id = p_session_id AND r.enseignant_remplacant_id = p.id)
                     THEN 'deja_passe' END AS lien
         FROM public.profiles p
-       WHERE p.role = 'teacher' AND private.remplacant_eligible_sans_genre(p_session_id, p.id)
-       LIMIT 200) q;
+       WHERE p.role = 'teacher' AND private.remplacant_eligible_sans_genre(p_session_id, p.id)) q;
   RETURN pg_catalog.jsonb_build_object(
     'classe_id', v_s.groupe_id, 'debut', v_s.started_at, 'commence', v_maintenant >= v_s.started_at,
     'titulaire', pg_catalog.jsonb_build_object('id', v_s.teacher_id, 'nom', private.cours_nom(v_s.teacher_id)),
@@ -87,7 +85,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
 $f$;
 REVOKE ALL ON FUNCTION public.enseignant_du_cours(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.enseignant_du_cours(uuid) TO service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '2dd17f27241988812518fcd6c46fdf59' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '889b5a6a4e5d0eb6ed4dbd16387a8a14' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('private.cours_en_direct_json(uuid,timestamp with time zone)')) IS DISTINCT FROM '4d7f75e9b86cde171b044fb1b0b0ce1c' THEN
   RAISE EXCEPTION 'morceau 4 : le morceau 3 n''est pas installe, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('public.enseignant_du_cours(uuid)')) = '61eabc2fccb095cab0903c0f8ab81116' THEN
