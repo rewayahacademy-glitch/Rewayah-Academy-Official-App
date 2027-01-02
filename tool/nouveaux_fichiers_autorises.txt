@@ -307,3 +307,4 @@ lib/features/placer/gestes_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027)
 lib/features/placer/phrases_placer.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : les phrases du placement, à un seul endroit
 lib/features/placer/placer_eleve_page.dart | PLACER-UN-ELEVE (directeur, 02/01/2027) : la page unique où un élève se place ; remplace « Placer ici », « Accepter et placer » et la page d'une demande, supprimés
 lib/features/admin_configuration_fonctionnalites/reglages_placement.dart | PLACER-UN-ELEVE (directeur, 02/01/2027 : rien en dur, tout en réglage) : les lignes « Classes et placement » de la page des fonctionnalités, déjà existante
+lib/features/placer/noter_langue.dart | la deuxieme langue d'un eleve ne se notait nulle part (directeur, 02/01/2027) ; la correction de la premiere reutilise corriger_langue_cours
