@@ -504,14 +504,9 @@ libelle-sans-source|assets/i18n/fr.i18n.json|dossiers.sansPieceDetail : Cette pe
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.annulee : Ce cours n'aura pas lieu
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.aucunCours : Pas de cours aujourd'hui
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.aucunCoursDetail : Ton enseignant prépare le prochain.
-libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.coranDetail : À lire quand tu veux
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.coursEnDirect : Ton cours a commencé
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.horsLigneDetail : Tu pourras entrer dès que le réseau revient.
-libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.imminent : C'est presque l'heure
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.pausePriere : Pause pour la prière
-libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.prochainAujourdhui : Ton prochain cours est plus tard aujourd'hui.
-libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.prochainDansJours : Ton prochain cours est dans {jours} jours.
-libelle-sans-source|assets/i18n/fr.i18n.json|eleve.accueil.prochainDemain : Ton prochain cours est demain.
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.absent : Cette page est vide
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.absentDetail : Le texte n'a pas été installé sur cette page. Signale-le : ce n'est pas toi.
 libelle-sans-source|assets/i18n/fr.i18n.json|eleve.coran.edition : Mushaf de Médine, riwaya Hafs

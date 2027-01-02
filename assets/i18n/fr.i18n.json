@@ -497,8 +497,7 @@
     "etagere": {
       "etape": "Étape {numero}",
       "coranCouverture": {
-        "titre": "القرآن الكريم",
-        "edition": "مصحف المدينة"
+        "titre": "القرآن الكريم"
       },
       "intro": "Touchez un document\u00a0: il s'ouvre et la classe le voit.",
       "reprise": "La classe s'était arrêtée page {page}.",
@@ -11819,34 +11818,19 @@
     "accueil": {
       "rejoindre": "Rejoindre",
       "coran": "Le Coran",
-      "coranDetail": "À lire quand tu veux",
       "coranEcouter": "Écouter\u00a0: Le Coran",
       "prochainCours": "Prochain cours",
       "coursEnDirect": "C'est l'heure de ton cours",
       "avec": "Avec {prenom}",
-      "dansMinutes": "Dans {minutes} min",
-      "dansHeures": "Dans {heures} h {minutes}",
-      "demainA": "Demain à {heure}",
-      "dansJours(param=jours)": {
-        "one": "Dans {jours} jour",
-        "other": "Dans {jours} jours"
-      },
-      "imminent": "C'est presque l'heure",
       "aucunCours": "Pas de cours aujourd'hui",
       "aucunCoursDetail": "Ton enseignant prépare le prochain.",
       "erreurCours": "Tes cours n'ont pas pu être lus. Réessaie dans un instant.",
       "erreurCoursHorsLigneTitre": "Tes cours ne sont pas disponibles",
-      "prochainAujourdhui": "Ton prochain cours est plus tard aujourd'hui.",
-      "prochainDemain": "Ton prochain cours est demain.",
       "annulee": "Ce cours n'aura pas lieu",
       "horsLigne": "Entrée en attente",
       "horsLigneDetail": "Tu pourras entrer dès que le réseau revient.",
       "pausePriere": "Pause de prière",
       "pausePriereDetail": "À {heure}",
-      "prochainDansJours(param=jours)": {
-        "one": "Ton prochain cours est dans {jours} jour.",
-        "other": "Ton prochain cours est dans {jours} jours."
-      },
       "entreeSePrepare": "Ton entrée se prépare. Réessaie dans un instant."
     },
     "coran": {
@@ -24311,9 +24295,15 @@
     "reviser": "Réviser",
     "derniereFois": "La dernière fois, {jour}",
     "aSuivi": "{prenom} a suivi",
+    "tuAsSuivi": "Tu as suivi ton cours",
+    "relisVu": "Relis ce que tu as vu",
     "revoirVu": "Relire ce qui a été vu",
     "voir": "Voir",
     "voirLecteur": "Voir la dernière séance",
+    "tesProchainsCours": "Tes prochains cours",
+    "separateur": ", ",
+    "tonLivre": "Ton livre",
+    "jeuAvec": "Avec Bilal et Khadija",
     "premierCours": "Votre premier cours",
     "premiereEtape": "Vous commencez par l'étape «\u00a0{etape}\u00a0».",
     "votreChemin": "Votre chemin",
