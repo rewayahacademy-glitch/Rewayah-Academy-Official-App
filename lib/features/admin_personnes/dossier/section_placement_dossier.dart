@@ -36,6 +36,7 @@ import '../../../core/widgets/lien_fleche.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../admin_fusion/feuilles_fusion.dart' show ouvrirTransfertEleve;
 import 'corrections_eleve_dossier.dart' show RelancerFamille;
 import 'feuille_confirmation.dart';
 import 'fournisseurs_dossier.dart';
@@ -272,13 +273,10 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
   }
 
   Future<void> _transferer(ClasseFiche classe) async {
-    final k = t.ge.eleves.dossier.placement;
-    await FeuilleTransfert.ouvrir(
+    await ouvrirTransfertEleve(
       context,
-      eleveId: _fiche.id,
-      prenom: _prenom,
-      source: classe,
-      titre: k.transfertTitre(prenom: _prenom),
+      eleve: MembreTransferable(eleveId: _fiche.id, prenom: _prenom),
+      sourceId: classe.id,
       surFait: _relire,
     );
   }
@@ -672,183 +670,4 @@ class _EtatPlacement extends ConsumerState<SectionPlacementDossier> {
     'bloque' => '×',
     _ => '·',
   };
-}
-
-/// La feuille de transfert vers une classe parallele (R10 : le geste
-/// existant `transferer_eleve`, sans motif).
-class FeuilleTransfert extends ConsumerStatefulWidget {
-  /// Cree la feuille.
-  const FeuilleTransfert({
-    required this.eleveId,
-    required this.prenom,
-    required this.source,
-    required this.surFait,
-    super.key,
-  });
-
-  /// L'eleve.
-  final String eleveId;
-
-  /// Son prenom.
-  final String prenom;
-
-  /// La classe actuelle.
-  final ClasseFiche source;
-
-  /// Appele quand le transfert a abouti.
-  final VoidCallback surFait;
-
-  /// Le bouton d'une classe cible.
-  static Key cleCible(String id) => ValueKey<String>('dossier-cible-$id');
-
-  /// Ouvre la feuille.
-  static Future<void> ouvrir(
-    BuildContext context, {
-    required String eleveId,
-    required String prenom,
-    required ClasseFiche source,
-    required String titre,
-    required VoidCallback surFait,
-  }) => AppBottomSheet.ouvrir<void>(
-    context,
-    titre: titre,
-    libelleFermer: t.ge.eleves.dossier.placement.fermer,
-    constructeur: (BuildContext _) => FeuilleTransfert(
-      eleveId: eleveId,
-      prenom: prenom,
-      source: source,
-      surFait: surFait,
-    ),
-  );
-
-  @override
-  ConsumerState<FeuilleTransfert> createState() => _EtatTransfert();
-}
-
-class _EtatTransfert extends ConsumerState<FeuilleTransfert> {
-  final String _cle = const Uuid().v4();
-  bool _envoi = false;
-  String? _resultat;
-  bool _erreur = false;
-
-  Future<void> _transferer(ClasseCible cible) async {
-    final k = t.ge.eleves.dossier.placement;
-    final PortFusionClasses? port = ref.read(portFusionClassesProvider);
-    if (port == null) return;
-    setState(() {
-      _envoi = true;
-      _resultat = null;
-    });
-    try {
-      final ResultatTransfert r = await port.transferer(
-        eleveId: widget.eleveId,
-        sourceId: widget.source.id,
-        cibleId: cible.classeId,
-        cleEnvoi: _cle,
-      );
-      if (!mounted) return;
-      switch (r) {
-        case TransfertFait():
-        case TransfertDejaFait():
-          widget.surFait();
-          setState(() {
-            _resultat = k.transfertFait(
-              prenom: widget.prenom,
-              classe: cible.nom,
-            );
-            _erreur = false;
-          });
-        case TransfertRefuse(
-          :final RaisonRefusTransfert raison,
-          :final String? motif,
-        ):
-          setState(() {
-            _resultat = switch (raison) {
-              RaisonRefusTransfert.classePleine => k.transfertPlein,
-              RaisonRefusTransfert.chevauchement => k.transfertChevauche,
-              RaisonRefusTransfert.autre => k.transfertAutre(
-                motif: motif ?? '',
-              ),
-            };
-            _erreur = true;
-          });
-      }
-    } on Object {
-      if (mounted) {
-        setState(() {
-          _resultat = k.nonConfirme;
-          _erreur = true;
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _envoi = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final k = t.ge.eleves.dossier.placement;
-    final TextTheme textes = Theme.of(context).textTheme;
-    final AppPalette palette = AppPalette.of(context);
-    final AsyncValue<List<ClasseCible>> cibles = ref.watch(
-      classesCiblesProvider((classeId: widget.source.id, eleves: 1)),
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(k.transfertIntro, style: textes.bodyMedium),
-        Ecart.vLg,
-        if (_resultat case final String r) ...<Widget>[
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              r,
-              style: (_erreur ? palette.inkAlert : palette.inkStrong).applyTo(
-                textes.bodyMedium ?? const TextStyle(),
-              ),
-            ),
-          ),
-          Ecart.vLg,
-        ],
-        if (cibles.hasError)
-          Text(k.transfertErreur, style: textes.bodyMedium)
-        else if (cibles.value == null)
-          const Skeleton.texte(lignes: 3)
-        else if (cibles.value!.isEmpty)
-          Text(k.transfertAucune, style: textes.bodyMedium)
-        else
-          CarteLignes(
-            lignes: <Widget>[
-              for (final ClasseCible c in cibles.value!)
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  child: Wrap(
-                    spacing: AppSpacing.lg,
-                    runSpacing: AppSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      Text(isolerSens(c.nom), style: textes.titleSmall),
-                      Text(
-                        '${c.membres}/${c.capacite}',
-                        style: palette.inkMuted.applyTo(
-                          textes.bodyMedium ?? const TextStyle(),
-                        ),
-                      ),
-                      ActionPrincipale(
-                        key: FeuilleTransfert.cleCible(c.classeId),
-                        libelle: k.transfertAction,
-                        niveau: NiveauAction.secondaire,
-                        pleineLargeur: false,
-                        enCours: _envoi,
-                        onPress: () => _transferer(c),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
 }

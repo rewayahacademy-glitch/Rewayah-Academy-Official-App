@@ -101,6 +101,7 @@ class CibleClasse extends CibleConseil {
     this.enseignant,
     this.creneaux = const <({int jour, int heure})>[],
     this.fuseau,
+    this.horaires = const <HoraireConseil>[],
   });
 
   /// Le libelle.
@@ -120,7 +121,14 @@ class CibleClasse extends CibleConseil {
 
   /// Le fuseau des creneaux.
   final String? fuseau;
+
+  /// Les creneaux avec leur minute et leur propre fuseau : ce qu'il faut pour
+  /// les dire a l'heure de la personne qui lit.
+  final List<HoraireConseil> horaires;
 }
+
+/// Un creneau d'une classe conseillee, minute et fuseau compris.
+typedef HoraireConseil = ({int jour, int heure, int minute, String fuseau});
 
 /// Un enseignant conseille.
 class CibleEnseignant extends CibleConseil {
@@ -259,6 +267,17 @@ class Conseil {
                   heure: (_objet(c)['heure'] as num?)?.toInt() ?? 0,
                 ),
         ],
+        horaires: <HoraireConseil>[
+          if (classe['creneaux'] is List)
+            for (final Object? c in classe['creneaux'] as List<dynamic>)
+              if (c is Map && _objet(c)['fuseau'] is String)
+                (
+                  jour: (_objet(c)['jour'] as num?)?.toInt() ?? 0,
+                  heure: (_objet(c)['heure'] as num?)?.toInt() ?? 0,
+                  minute: (_objet(c)['minute'] as num?)?.toInt() ?? 0,
+                  fuseau: _objet(c)['fuseau']! as String,
+                ),
+        ],
       ),
     );
   }
@@ -385,11 +404,14 @@ class EnseignantsDuCreneau {
 /// Les conseils du moteur.
 abstract interface class PortConseils {
   /// Les classes conseillees pour [eleve] ou pour [apprenant] (exactement un).
+  /// [transfert] : l'eleve est deja dans une classe et va en changer ; la
+  /// sienne n'est pas rendue.
   Future<PageCurseur<Conseil>> classesConseillees({
     String? eleve,
     String? apprenant,
     String? curseur,
     int taille = 20,
+    bool transfert = false,
   });
 
   /// Les enseignants possibles d'un creneau qui n'est pas encore une classe.

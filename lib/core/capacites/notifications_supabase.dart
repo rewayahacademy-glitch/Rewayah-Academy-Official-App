@@ -741,6 +741,8 @@ NotificationTuteur notificationDepuis(
 const Set<String> motsNotification = <String>{
   'etat',
   'debut_local',
+  // Le prochain cours dans la nouvelle classe (changement de classe).
+  'prochaine_local',
   'motif',
   // A qui le fait arrive (soi, foyer, classe, direction).
   'portee',
@@ -828,6 +830,8 @@ const Set<String> drapeauxNotification = <String>{
   'sans_cours',
   // La direction rend son cours au titulaire.
   'rendu',
+  // Le changement de classe change aussi l'horaire.
+  'horaire_change',
   // La demande de paiement est la premiere (« derniere etape »).
   'premier',
   // La notification regroupe plusieurs demandes.
@@ -910,6 +914,11 @@ Map<String, dynamic> _parametresAffichables(
                 if (c[k] is int || c[k] is String) k: c[k],
             },
       ];
+    } else if (cle == 'eleves' &&
+        evenement == 'classe_changee' &&
+        brut is List) {
+      // Le prenom de l'enfant qui change de classe, dit a sa famille.
+      valeurs[cle] = List<String>.unmodifiable(brut.whereType<String>());
     } else if (cle == 'eleves' && brut is Map) {
       // Combien d'eleves attendent ; jamais la liste des eleves.
       valeurs[cle] = <String, dynamic>{

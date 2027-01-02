@@ -312,9 +312,18 @@ const MODELES: Record<string, Fabrique> = {
   demande_close: (d) => avis(d, 'أُغلق طلبك', 'أُغلق طلبك',
     'أُغلق طلبك لحجز موعد. ردّ الإدارة في التطبيق.',
     'قراءة الرد', '/tuteur/demandes'),
-  classe_changee: (d) => avis(d, 'تغيير الفصل، في الموعد نفسه', 'تغيير الفصل',
+  classe_changee: (d) => {
+    // 02/01/2027 : l'horaire change aussi ; la nouvelle classe et le prochain cours se disent.
+    if (d.horaire_change === true) {
+      const soi = d.portee === 'soi'
+      return avis(d, 'فصل جديد وموعد جديد', 'فصل جديد وموعد جديد',
+        avec(soi ? 'تنتقل إلى فصل آخر، ويتغيّر موعد حصصك.' : 'ينتقل أحد طلاب أسرتك إلى فصل آخر، ويتغيّر موعد حصصه.', precisions(d, PRECISIONS_AR, { premiere: true })) + ' الموعد الجديد كاملًا في التطبيق.',
+        'عرض الفصل الجديد', soi ? '/eleve' : '/tuteur')
+    }
+    return avis(d, 'تغيير الفصل، في الموعد نفسه', 'تغيير الفصل',
     'انتقل أحد طلاب أسرتك إلى فصل آخر في الموعد نفسه.',
-    'عرض التفاصيل', '/tuteur/demandes'),
+    'عرض التفاصيل', '/tuteur/demandes')
+  },
   // بطاقة 27/10/2026، السطر 15: الأحداث التسعة للفصول والحصص.
   // COURRIELS-UX (UX-026, FN-108) : la classe, l'enfant, la premiere seance et son fuseau.
   classe_creee: (d) => {

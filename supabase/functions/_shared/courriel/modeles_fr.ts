@@ -356,9 +356,18 @@ export const MODELES: Record<string, Fabrique> = {
   demande_close: (d) => avis(d, 'Votre demande est clôturée', 'Votre demande est clôturée',
     'Votre demande de créneau a été clôturée. La réponse de la direction est dans l’application.',
     'Lire la réponse', '/tuteur/demandes'),
-  classe_changee: (d) => avis(d, 'Changement de classe, même horaire', 'Changement de classe',
+  classe_changee: (d) => {
+    // 02/01/2027 : l'horaire change aussi ; la nouvelle classe et le prochain cours se disent.
+    if (d.horaire_change === true) {
+      const soi = d.portee === 'soi'
+      return avis(d, 'Changement de classe et d’horaire', 'Changement de classe et d’horaire',
+        avec(soi ? 'Vous changez de classe, et votre horaire change aussi.' : 'Un élève de votre foyer change de classe, et son horaire change aussi.', precisions(d, PRECISIONS_FR, { premiere: true })) + ' Tout le nouvel horaire est dans l’application.',
+        'Voir la nouvelle classe', soi ? '/eleve' : '/tuteur')
+    }
+    return avis(d, 'Changement de classe, même horaire', 'Changement de classe',
     'Un élève de votre foyer a rejoint une autre classe, au même horaire.',
-    'Voir le détail', '/tuteur/demandes'),
+    'Voir le détail', '/tuteur/demandes')
+  },
   // Fiche « Fraicheur et notifications » (27/10/2026), ligne 15 : les neuf
   // evenements des classes et des seances (migration 20261027120000). Le
   // lien reel vient de `destination` (accueil de l'eleve, classe ou planning

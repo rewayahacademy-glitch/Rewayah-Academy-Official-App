@@ -402,4 +402,34 @@ void main() {
     expect(n.type, TypeNotification.changementPlanning);
     expect(n.destination, '/tuteur/demandes');
   });
+
+  test('notification classe_changee a un autre horaire : la classe, '
+      'pour qui, et le prochain cours', () {
+    String titre(Map<String, dynamic> params) =>
+        notificationDepuis(<String, dynamic>{
+          'id': 'n2',
+          'evenement': 'classe_changee',
+          'params': <String, dynamic>{
+            'horaire_change': true,
+            'classe': 'Ad-Duha',
+            'prochaine_local': '2026-10-22T19:30:00',
+            'fuseau': 'Europe/Paris',
+            ...params,
+          },
+          'destination': '/tuteur',
+          'cree_le': '2026-10-16T10:00:00Z',
+          'lu_le': null,
+        }, titrePour: contenuNotificationPour).titre;
+
+    final String foyer = titre(<String, dynamic>{
+      'portee': 'foyer',
+      'eleves': <String>['Adam'],
+    });
+    expect(foyer, contains('Adam'));
+    expect(foyer, contains('Ad-Duha'));
+    expect(foyer, contains('19'));
+    final String soi = titre(<String, dynamic>{'portee': 'soi'});
+    expect(soi, contains('Ad-Duha'));
+    expect(soi, isNot(contains('Adam')));
+  });
 }

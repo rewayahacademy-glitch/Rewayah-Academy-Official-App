@@ -7,8 +7,8 @@
 /// enseignant libere, historique conserve, chaque famille prevenue. Jamais de
 /// fusion automatique et silencieuse : la direction voit l'apercu des effets,
 /// puis confirme.
-/// - **Transfert (R10)** : le passage d'un eleve vers une classe parallele est
-/// une action de la direction. Elle est tracee, controlee par R5 (un eleve
+/// - **Transfert (R10)** : le passage d'un eleve vers une autre classe, au meme
+/// horaire ou a un autre (02/01/2027), est une action de la direction. Elle est tracee, controlee par R5 (un eleve
 /// n'est jamais dans deux classes dont les seances se chevauchent) et la
 /// famille en est prevenue.
 ///
@@ -123,10 +123,14 @@ final class FusionDejaFaite extends ResultatFusion {
 /// Le serveur a refuse la fusion, avec son motif en clair.
 final class FusionRefusee extends ResultatFusion {
   /// Cree le resultat.
-  const FusionRefusee(this.motif);
+  const FusionRefusee(this.motif, {this.phrase});
 
   /// Le motif, deja mis en mots par le serveur.
   final String motif;
+
+  /// La phrase entiere du refus, quand sa raison est une regle de placement
+  /// (genre, freres et soeurs, photo) : elle dit deja quoi faire.
+  final String? phrase;
 }
 
 /// Un eleve que la direction peut transferer.
@@ -181,13 +185,16 @@ final class TransfertDejaFait extends ResultatTransfert {
 /// Le serveur a refuse le transfert.
 final class TransfertRefuse extends ResultatTransfert {
   /// Cree le resultat.
-  const TransfertRefuse(this.raison, {this.motif});
+  const TransfertRefuse(this.raison, {this.motif, this.phrase});
 
   /// La raison du refus.
   final RaisonRefusTransfert raison;
 
   /// Le motif du serveur, pour [RaisonRefusTransfert.autre].
   final String? motif;
+
+  /// La phrase entiere du refus, comme [FusionRefusee.phrase].
+  final String? phrase;
 }
 
 /// Ce qui est arrive a une classe.
@@ -241,7 +248,8 @@ class EvenementClasse {
 abstract interface class PortFusionClasses {
   /// Les classes paralleles de [classeId] (meme horaire, meme categorie) qui
   /// ont de la place pour [eleves] eleves, ou pour tous ceux de [classeId]
-  /// quand [eleves] est nul (fusion). Un transfert passe 1.
+  /// quand [eleves] est nul (fusion). Un transfert lit les classes conseillees
+  /// (`PortConseils.classesConseillees`), a tout horaire.
   Future<List<ClasseCible>> classesCibles(String classeId, {int? eleves});
 
   /// Ce que la fusion de [sourceId] dans [cibleId] fera.
@@ -288,7 +296,7 @@ final Provider<PortFusionClasses?> portFusionClassesProvider =
 /// place pour [eleves] eleves (nul : tous ceux de [classeId]).
 typedef CleCibles = ({String classeId, int? eleves});
 
-/// Les classes cibles d'une fusion ou d'un transfert. Aucune retentative
+/// Les classes cibles d'une fusion. Aucune retentative
 /// automatique : un echec se relit par « Reessayer ».
 final FutureProviderFamily<List<ClasseCible>, CleCibles> classesCiblesProvider =
     FutureProvider.family<List<ClasseCible>, CleCibles>((

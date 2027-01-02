@@ -201,9 +201,18 @@ const MODELES: Record<string, Fabrique> = {
   demande_close: (d) => avis(d, 'Su solicitud ha sido cerrada', 'Su solicitud ha sido cerrada',
     'Su solicitud de horario ha sido cerrada. La respuesta de la dirección está en la aplicación.',
     'Leer la respuesta', '/tuteur/demandes'),
-  classe_changee: (d) => avis(d, 'Cambio de clase, mismo horario', 'Cambio de clase',
+  classe_changee: (d) => {
+    // 02/01/2027 : l'horaire change aussi ; la nouvelle classe et le prochain cours se disent.
+    if (d.horaire_change === true) {
+      const soi = d.portee === 'soi'
+      return avis(d, 'Nueva clase y nuevo horario', 'Nueva clase y nuevo horario',
+        avec(soi ? 'Usted pasa a otra clase, con un horario distinto.' : 'Un alumno de su hogar pasa a otra clase, con un horario distinto.', precisions(d, PRECISIONS_ES, { premiere: true })) + ' Todo el nuevo horario está en la aplicación.',
+        'Ver la nueva clase', soi ? '/eleve' : '/tuteur')
+    }
+    return avis(d, 'Cambio de clase, mismo horario', 'Cambio de clase',
     'Un alumno de su hogar se ha unido a otra clase, en el mismo horario.',
-    'Ver el detalle', '/tuteur/demandes'),
+    'Ver el detalle', '/tuteur/demandes')
+  },
   // Ficha del 27/10/2026, línea 15: los nueve eventos de clases y sesiones.
   // COURRIELS-UX (UX-026, FN-108) : la classe, l'enfant, la premiere seance et son fuseau.
   classe_creee: (d) => {

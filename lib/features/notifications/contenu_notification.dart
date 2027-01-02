@@ -341,7 +341,8 @@ NotificationContenu contenuNotificationPour(
     },
     'controle_mission_attribuee' => evenements.controleMissionAttribuee,
     'controle_mission_non_controlee' => evenements.controleMissionNonControlee,
-    'classe_changee' => evenements.classeChangee,
+    'classe_changee' =>
+      _classeChangeeHoraire(params, portee) ?? evenements.classeChangee,
     'paiement_relance' =>
       params['premier'] == true
           ? textePremierPaiement(params)
@@ -1228,6 +1229,32 @@ String _eleveAbsent(Map<String, dynamic> params) {
           ? n.absentQuand(quand: quand, eleve: eleve, classe: classe)
           : n.absent,
   };
+}
+
+/// L'eleve change de classe et d'horaire : la nouvelle classe et le prochain
+/// cours, a l'heure de la famille. Nul quand l'horaire ne change pas.
+String? _classeChangeeHoraire(Map<String, dynamic> params, String portee) {
+  if (params['horaire_change'] != true) return null;
+  final e = t.notifications.evenements;
+  final String? classe = _texteParam(params, 'classe');
+  final Object? eleves = params['eleves'];
+  final String? eleve = eleves is List && eleves.isNotEmpty
+      ? '${eleves.first}'
+      : null;
+  final String phrase = switch ((portee, classe, eleve)) {
+    ('soi', final String c, _) => e.classeChangeeHoraireSoi(classe: c),
+    (_, final String c, final String p) => e.classeChangeeHoraireFoyer(
+      eleve: p,
+      classe: c,
+    ),
+    _ => e.classeChangeeHoraire,
+  };
+  final String? quand = quandDepuis(<String, dynamic>{
+    'debut_local': params['prochaine_local'],
+  });
+  return quand == null
+      ? phrase
+      : '$phrase ${e.classeChangeeProchain(quand: quand)}';
 }
 
 /// A la famille ou a l'eleve adulte : son absence est notee, changee ou annulee,

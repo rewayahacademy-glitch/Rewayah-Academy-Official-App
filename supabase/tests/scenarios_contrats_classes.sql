@@ -464,8 +464,8 @@ BEGIN
     'transfert vers une classe pleine refuse');
   r := public.transferer_eleve('cc000000-0000-4000-8000-0000000000e3','cc000000-0000-4000-8000-0000000000c2',
                                'cc000000-0000-4000-8000-0000000000c5','t-nyc');
-  PERFORM pg_temp.vrai(r = '{"statut": "refuse", "raison": "autre", "motif": "cible_incompatible"}'::jsonb,
-    'transfert hors famille refuse');
+  PERFORM pg_temp.vrai(r = '{"statut": "refuse", "raison": "autre", "motif": "fratrie_meme_classe"}'::jsonb,
+    'un autre horaire ne suffit plus a refuser ; la regle des freres et soeurs, si');
   r := public.transferer_eleve('cc000000-0000-4000-8000-0000000000e3','cc000000-0000-4000-8000-0000000000c2',
                                'cc000000-0000-4000-8000-0000000000c3','t-ok');
   PERFORM pg_temp.vrai(r = '{"statut": "fait", "prenom": "Driss", "cible_libelle": "Garçons débutants", "cible_numero": 3}'::jsonb,
