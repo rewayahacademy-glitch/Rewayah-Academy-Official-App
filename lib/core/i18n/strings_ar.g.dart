@@ -167,6 +167,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
 	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
 	@override late final _Traductions$absenceEleve$ar absenceEleve = _Traductions$absenceEleve$ar._(_root);
+	@override late final _Traductions$semaine$ar semaine = _Traductions$semaine$ar._(_root);
 }
 
 // Path: notifications
@@ -447,7 +448,6 @@ class _Traductions$classe$ar extends Traductions$classe$fr {
 	// Translations
 	@override late final _Traductions$classe$enseignantEnClasse$ar enseignantEnClasse = _Traductions$classe$enseignantEnClasse$ar._(_root);
 	@override late final _Traductions$classe$entree$ar entree = _Traductions$classe$entree$ar._(_root);
-	@override String get planning => 'الجدول';
 	@override String get travail => 'قبل الدرس القادم';
 	@override String get ressources => 'المكتبة';
 	@override String get progression => 'التقدم';
@@ -462,7 +462,6 @@ class _Traductions$classe$ar extends Traductions$classe$fr {
 	@override String get disparue => 'هذا الفصل لم يعد موجودًا.';
 	@override late final _Traductions$classe$seance$ar seance = _Traductions$classe$seance$ar._(_root);
 	@override late final _Traductions$classe$observation$ar observation = _Traductions$classe$observation$ar._(_root);
-	@override late final _Traductions$classe$pagePlanning$ar pagePlanning = _Traductions$classe$pagePlanning$ar._(_root);
 	@override late final _Traductions$classe$pageTravail$ar pageTravail = _Traductions$classe$pageTravail$ar._(_root);
 	@override late final _Traductions$classe$pageRessources$ar pageRessources = _Traductions$classe$pageRessources$ar._(_root);
 	@override late final _Traductions$classe$pageProgression$ar pageProgression = _Traductions$classe$pageProgression$ar._(_root);
@@ -4194,6 +4193,54 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override String get viendra => 'إن حضر الطالب رغم ذلك فسنخبركم.';
 }
 
+// Path: semaine
+class _Traductions$semaine$ar extends Traductions$semaine$fr {
+	_Traductions$semaine$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'دروس الأسبوع';
+	@override String get mienne => 'أسبوعي';
+	@override String chezVous({required Object aVille}) => 'بتوقيتكم ⁨${aVille}⁩';
+	@override String get cetteSemaine => 'هذا الأسبوع';
+	@override String get suivante => 'الأسبوع القادم';
+	@override String get rienCetteSemaine => 'لم يبقَ أي درس هذا الأسبوع.';
+	@override String get rienSuivante => 'لا دروس حتى الآن.';
+	@override String aujourdhui({required Object jour}) => 'اليوم، ⁨${jour}⁩';
+	@override String ailleurs({required Object heure, required Object aVille}) => '⁨${heure}⁩ ⁨${aVille}⁩';
+	@override String ailleursJour({required Object jour, required Object heure, required Object aVille}) => '⁨${jour}⁩ ⁨${heure}⁩ ⁨${aVille}⁩';
+	@override String chez({required Object heure, required Object prenom}) => '⁨${heure}⁩ عند ⁨${prenom}⁩';
+	@override String chezJour({required Object jour, required Object heure, required Object prenom}) => '⁨${jour}⁩ ⁨${heure}⁩ عند ⁨${prenom}⁩';
+	@override String avec({required Object nomme}) => 'مع ⁨${nomme}⁩';
+	@override String avecRemplacant({required Object nomme}) => 'مع ⁨${nomme}⁩، نيابةً عن المعلّم المعتاد';
+	@override String get premierCours => 'أول درس';
+	@override String premierCoursDe({required Object prenoms}) => 'أول درس: ⁨${prenoms}⁩';
+	@override String get remplaceLeVotre => 'نيابةً عن معلّمك';
+	@override String get absence => 'غياب أُبلغ عنه مسبقًا';
+	@override String get remplacement => 'تدرّس هذا الفصل نيابةً عن معلّمه';
+	@override String absents({required Object prenoms}) => 'غياب أُبلغ عنه مسبقًا: ⁨${prenoms}⁩';
+	@override String get votreAbsence => 'سُجّل غيابك';
+	@override String get remplacantConfirme => 'سُجّل غيابك، وسيدرّس معلّم بديل';
+	@override String get annulee => 'أُلغيت الحصة';
+	@override String get reportee => 'أُجّلت الحصة، والموعد الجديد قريبًا.';
+	@override String reporteeAu({required Object quand}) => 'أُجّلت الحصة إلى ⁨${quand}⁩';
+	@override String get terminee => 'انتهت الحصة';
+	@override String get interrompue => 'توقّفت الحصة قبل نهايتها';
+	@override String get eleveAbsent => 'لم يحضر الطالب';
+	@override String libre({required Object plages}) => 'متاح ⁨${plages}⁩';
+	@override String plage({required Object de, required Object a}) => 'من ⁨${de}⁩ إلى ⁨${a}⁩';
+	@override String plagesEt({required Object premieres, required Object derniere}) => '⁨${premieres}⁩ و⁨${derniere}⁩';
+	@override String get minuit => 'منتصف الليل';
+	@override String get changerHeures => 'تعديل أوقاتي المتاحة';
+	@override String get videTitre => 'لا دروس هذا الأسبوع ولا القادم';
+	@override String get videEnseignant => 'ستظهر دروسك هنا يومًا بيوم. تأكّد من أن أوقاتك المتاحة محدّثة.';
+	@override String get videFamille => 'ستظهر دروس أبنائكم هنا يومًا بيوم فور تحديد مواعيدها.';
+	@override String get videAdulte => 'ستظهر دروسك هنا يومًا بيوم فور تحديد مواعيدها.';
+	@override String get erreur => 'تعذّر عرض دروس الأسبوع';
+	@override String dansLaVille({required Object ville}) => 'في ⁨${ville}⁩';
+}
+
 // Path: notifications.cloche
 class _Traductions$notifications$cloche$ar extends Traductions$notifications$cloche$fr {
 	_Traductions$notifications$cloche$ar._(TraductionsAr root) : this._root = root, super.internal(root);
@@ -5367,21 +5414,6 @@ class _Traductions$classe$observation$ar extends Traductions$classe$observation$
 		many: 'الزيارات المتبقية لهذه الحصة: ⁨${nombre}⁩',
 		other: 'الزيارات المتبقية لهذه الحصة: ⁨${nombre}⁩',
 	);
-}
-
-// Path: classe.pagePlanning
-class _Traductions$classe$pagePlanning$ar extends Traductions$classe$pagePlanning$fr {
-	_Traductions$classe$pagePlanning$ar._(TraductionsAr root) : this._root = root, super.internal(root);
-
-	final TraductionsAr _root; // ignore: unused_field
-
-	// Translations
-	@override String get prochaines => 'الحصص القادمة';
-	@override String ligne({required Object heure, required Object duree}) => '⁨${heure}⁩ · ⁨${duree}⁩';
-	@override String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '⁨${heure}⁩ (⁨${fuseau}⁩) · ⁨${duree}⁩';
-	@override String get aucune => 'لا حصص قادمة حتى الآن';
-	@override String aucuneDetail({required Object dePrenom}) => 'ستظهر هنا الحصص القادمة لـ⁨${dePrenom}⁩ بمجرد جدولتها.';
-	@override String get indisponible => 'جدول الفصل غير مربوط بهذه المساحة بعد.';
 }
 
 // Path: classe.pageTravail

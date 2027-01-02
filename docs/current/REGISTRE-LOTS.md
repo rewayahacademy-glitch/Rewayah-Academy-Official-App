@@ -4,6 +4,11 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **LA SEMAINE** (directeur, 02/01/2027 : « D'accord pour les maquettes ») : À LIVRER, branche `claude/la-semaine`, migration
+  `20261226402500` (lecture seule, 0 effacement), à installer. Une seule page de la semaine pour l'enseignant, la famille et
+  l'adulte qui étudie : cette semaine, puis la suivante, l'heure de chacun. Elle remplace le planning par classe de la famille,
+  supprimé. Images : `captures/E2E/LA-SEMAINE/`. **Reste** : la colonne de la direction (après #1239), la feuille à imprimer
+  (dessinée par le pilote, à partir de `Semaine`, `lib/features/semaine/modele_semaine.dart`), la preuve en production.
 - **RETOUR-EN-SALLE** (directeur, 01/01/2027 : « plus jamais un problème ne survenir encore pendant une session ») : À LIVRER,
   branche `claude/project-thread-bv44ad`, aucune migration, écran seulement. Après un jeton refusé (401), l'application en
   demande un neuf, une fois, dès la première entrée (le serveur est corrigé par #1231), le garde même si la connexion échoue

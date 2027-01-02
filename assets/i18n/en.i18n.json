@@ -12097,7 +12097,6 @@
         "retour": "Back to the list"
       }
     },
-    "planning": "Schedule",
     "travail": "Before the next class",
     "ressources": "Library",
     "progression": "Progress",
@@ -12152,14 +12151,6 @@
         "one": "{nombre} visit left for this session",
         "other": "{nombre} visits left for this session"
       }
-    },
-    "pagePlanning": {
-      "prochaines": "Upcoming sessions",
-      "ligne": "{heure} · {duree}",
-      "ligneFuseau": "{heure} ({fuseau}) · {duree}",
-      "aucune": "No upcoming session for now",
-      "aucuneDetail": "{dePrenom}'s next sessions will appear here as soon as they are scheduled.",
-      "indisponible": "The class schedule is not yet linked to this space."
     },
     "pageTravail": {
       "aucun": "Nothing to prepare for now",
@@ -25624,5 +25615,46 @@
       "corrigeeQuand": "{quand}, class {classe}: the student had told us. The absence is off your record and there is no new date to set."
     },
     "viendra": "If the student comes anyway, we will let you know."
+  },
+  "semaine": {
+    "titre": "The week ahead",
+    "mienne": "My week",
+    "chezVous": "Your local time, {aVille}",
+    "cetteSemaine": "This week",
+    "suivante": "Next week",
+    "rienCetteSemaine": "No more lessons this week.",
+    "rienSuivante": "Nothing planned yet.",
+    "aujourdhui": "Today, {jour}",
+    "ailleurs": "{heure} {aVille}",
+    "ailleursJour": "{jour} {heure} {aVille}",
+    "chez": "{heure} for {prenom}",
+    "chezJour": "{jour} {heure} for {prenom}",
+    "avec": "With {nomme}",
+    "avecRemplacant": "With {nomme}, covering this lesson",
+    "premierCours": "First lesson",
+    "premierCoursDe": "First lesson for {prenoms}",
+    "remplaceLeVotre": "Covering for your teacher",
+    "absence": "Away, as you told us",
+    "remplacement": "You are covering this class",
+    "absents": "Away, told us ahead: {prenoms}",
+    "votreAbsence": "You are marked as away",
+    "remplacantConfirme": "You are away, a colleague is covering",
+    "annulee": "Lesson cancelled",
+    "reportee": "Lesson postponed. New date to come.",
+    "reporteeAu": "Lesson moved to {quand}",
+    "terminee": "Lesson finished",
+    "interrompue": "Lesson cut short",
+    "eleveAbsent": "The student did not come",
+    "libre": "Free {plages}",
+    "plage": "{de} to {a}",
+    "plagesEt": "{premieres} and {derniere}",
+    "minuit": "midnight",
+    "changerHeures": "Change my free hours",
+    "videTitre": "No lessons this week or next",
+    "videEnseignant": "Your lessons will be listed here, day by day. Make sure your free hours are up to date.",
+    "videFamille": "Your children's lessons will be listed here, day by day, as soon as they are set.",
+    "videAdulte": "Your lessons will be listed here, day by day, as soon as they are set.",
+    "erreur": "We could not load the week",
+    "dansLaVille": "in {ville}"
   }
 }

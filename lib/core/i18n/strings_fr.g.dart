@@ -169,6 +169,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
 	late final Traductions$absenceEleve$fr absenceEleve = Traductions$absenceEleve$fr.internal(_root);
+	late final Traductions$semaine$fr semaine = Traductions$semaine$fr.internal(_root);
 }
 
 // Path: commun
@@ -3263,9 +3264,6 @@ class Traductions$classe$fr {
 	late final Traductions$classe$enseignantEnClasse$fr enseignantEnClasse = Traductions$classe$enseignantEnClasse$fr.internal(_root);
 	late final Traductions$classe$entree$fr entree = Traductions$classe$entree$fr.internal(_root);
 
-	/// fr: 'Planning'
-	String get planning => 'Planning';
-
 	/// fr: 'Avant le prochain cours'
 	String get travail => 'Avant le prochain cours';
 
@@ -3304,7 +3302,6 @@ class Traductions$classe$fr {
 
 	late final Traductions$classe$seance$fr seance = Traductions$classe$seance$fr.internal(_root);
 	late final Traductions$classe$observation$fr observation = Traductions$classe$observation$fr.internal(_root);
-	late final Traductions$classe$pagePlanning$fr pagePlanning = Traductions$classe$pagePlanning$fr.internal(_root);
 	late final Traductions$classe$pageTravail$fr pageTravail = Traductions$classe$pageTravail$fr.internal(_root);
 	late final Traductions$classe$pageRessources$fr pageRessources = Traductions$classe$pageRessources$fr.internal(_root);
 	late final Traductions$classe$pageProgression$fr pageProgression = Traductions$classe$pageProgression$fr.internal(_root);
@@ -7953,6 +7950,132 @@ class Traductions$absenceEleve$fr {
 	String get viendra => 'Si l\'élève vient quand même, nous vous préviendrons.';
 }
 
+// Path: semaine
+class Traductions$semaine$fr {
+	Traductions$semaine$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'La semaine'
+	String get titre => 'La semaine';
+
+	/// fr: 'Ma semaine'
+	String get mienne => 'Ma semaine';
+
+	/// fr: 'Heure de chez vous, {aVille}'
+	String chezVous({required Object aVille}) => 'Heure de chez vous, ${aVille}';
+
+	/// fr: 'Cette semaine'
+	String get cetteSemaine => 'Cette semaine';
+
+	/// fr: 'La semaine prochaine'
+	String get suivante => 'La semaine prochaine';
+
+	/// fr: 'Plus aucun cours cette semaine.'
+	String get rienCetteSemaine => 'Plus aucun cours cette semaine.';
+
+	/// fr: 'Aucun cours pour l'instant.'
+	String get rienSuivante => 'Aucun cours pour l\'instant.';
+
+	/// fr: 'Aujourd'hui, {jour}'
+	String aujourdhui({required Object jour}) => 'Aujourd\'hui, ${jour}';
+
+	/// fr: '{heure} {aVille}'
+	String ailleurs({required Object heure, required Object aVille}) => '${heure} ${aVille}';
+
+	/// fr: '{jour}, {heure} {aVille}'
+	String ailleursJour({required Object jour, required Object heure, required Object aVille}) => '${jour}, ${heure} ${aVille}';
+
+	/// fr: '{heure} chez {prenom}'
+	String chez({required Object heure, required Object prenom}) => '${heure} chez ${prenom}';
+
+	/// fr: '{jour}, {heure} chez {prenom}'
+	String chezJour({required Object jour, required Object heure, required Object prenom}) => '${jour}, ${heure} chez ${prenom}';
+
+	/// fr: 'Avec {nomme}'
+	String avec({required Object nomme}) => 'Avec ${nomme}';
+
+	/// fr: 'Avec {nomme}, en remplacement'
+	String avecRemplacant({required Object nomme}) => 'Avec ${nomme}, en remplacement';
+
+	/// fr: 'Premier cours'
+	String get premierCours => 'Premier cours';
+
+	/// fr: 'Premier cours de {prenoms}'
+	String premierCoursDe({required Object prenoms}) => 'Premier cours de ${prenoms}';
+
+	/// fr: 'Remplace votre enseignant'
+	String get remplaceLeVotre => 'Remplace votre enseignant';
+
+	/// fr: 'Absence annoncée'
+	String get absence => 'Absence annoncée';
+
+	/// fr: 'Vous remplacez l'enseignant de cette classe'
+	String get remplacement => 'Vous remplacez l\'enseignant de cette classe';
+
+	/// fr: 'Absence prévenue : {prenoms}'
+	String absents({required Object prenoms}) => 'Absence prévenue : ${prenoms}';
+
+	/// fr: 'Votre absence est notée'
+	String get votreAbsence => 'Votre absence est notée';
+
+	/// fr: 'Absence notée, un remplaçant fera cours'
+	String get remplacantConfirme => 'Absence notée, un remplaçant fera cours';
+
+	/// fr: 'Séance annulée'
+	String get annulee => 'Séance annulée';
+
+	/// fr: 'Séance reportée. Nouvelle date à venir.'
+	String get reportee => 'Séance reportée. Nouvelle date à venir.';
+
+	/// fr: 'Séance reportée au {quand}'
+	String reporteeAu({required Object quand}) => 'Séance reportée au ${quand}';
+
+	/// fr: 'Séance terminée'
+	String get terminee => 'Séance terminée';
+
+	/// fr: 'Séance interrompue'
+	String get interrompue => 'Séance interrompue';
+
+	/// fr: 'L'élève n'est pas venu'
+	String get eleveAbsent => 'L\'élève n\'est pas venu';
+
+	/// fr: 'Libre {plages}'
+	String libre({required Object plages}) => 'Libre ${plages}';
+
+	/// fr: 'de {de} à {a}'
+	String plage({required Object de, required Object a}) => 'de ${de} à ${a}';
+
+	/// fr: '{premieres} et {derniere}'
+	String plagesEt({required Object premieres, required Object derniere}) => '${premieres} et ${derniere}';
+
+	/// fr: 'minuit'
+	String get minuit => 'minuit';
+
+	/// fr: 'Changer mes heures libres'
+	String get changerHeures => 'Changer mes heures libres';
+
+	/// fr: 'Aucun cours cette semaine ni la suivante'
+	String get videTitre => 'Aucun cours cette semaine ni la suivante';
+
+	/// fr: 'Vos cours s'écriront ici, jour par jour. Vérifiez que vos heures libres sont à jour.'
+	String get videEnseignant => 'Vos cours s\'écriront ici, jour par jour. Vérifiez que vos heures libres sont à jour.';
+
+	/// fr: 'Les cours de vos enfants s'écriront ici, jour par jour, dès qu'ils seront fixés.'
+	String get videFamille => 'Les cours de vos enfants s\'écriront ici, jour par jour, dès qu\'ils seront fixés.';
+
+	/// fr: 'Vos cours s'écriront ici, jour par jour, dès qu'ils seront fixés.'
+	String get videAdulte => 'Vos cours s\'écriront ici, jour par jour, dès qu\'ils seront fixés.';
+
+	/// fr: 'La semaine n'a pas pu être lue'
+	String get erreur => 'La semaine n\'a pas pu être lue';
+
+	/// fr: 'à {ville}'
+	String dansLaVille({required Object ville}) => 'à ${ville}';
+}
+
 // Path: commun.langue
 class Traductions$commun$langue$fr {
 	Traductions$commun$langue$fr.internal(this._root);
@@ -8337,14 +8460,14 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Amsterdam'
 	String get europeAmsterdam => 'Amsterdam';
 
-	/// fr: 'Lisbon'
-	String get europeLisbon => 'Lisbon';
+	/// fr: 'Lisbonne'
+	String get europeLisbon => 'Lisbonne';
 
 	/// fr: 'Istanbul'
 	String get europeIstanbul => 'Istanbul';
 
-	/// fr: 'Montreal'
-	String get americaMontreal => 'Montreal';
+	/// fr: 'Montréal'
+	String get americaMontreal => 'Montréal';
 
 	/// fr: 'Vancouver'
 	String get americaVancouver => 'Vancouver';
@@ -8352,29 +8475,29 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Chicago'
 	String get americaChicago => 'Chicago';
 
-	/// fr: 'Algiers'
-	String get africaAlgiers => 'Algiers';
+	/// fr: 'Alger'
+	String get africaAlgiers => 'Alger';
 
 	/// fr: 'Tunis'
 	String get africaTunis => 'Tunis';
 
-	/// fr: 'Cairo'
-	String get africaCairo => 'Cairo';
+	/// fr: 'Le Caire'
+	String get africaCairo => 'Le Caire';
 
-	/// fr: 'Dubai'
-	String get asiaDubai => 'Dubai';
+	/// fr: 'Dubaï'
+	String get asiaDubai => 'Dubaï';
 
 	/// fr: 'Qatar'
 	String get asiaQatar => 'Qatar';
 
-	/// fr: 'Kuwait'
-	String get asiaKuwait => 'Kuwait';
+	/// fr: 'Koweït'
+	String get asiaKuwait => 'Koweït';
 
 	/// fr: 'Amman'
 	String get asiaAmman => 'Amman';
 
-	/// fr: 'Beirut'
-	String get asiaBeirut => 'Beirut';
+	/// fr: 'Beyrouth'
+	String get asiaBeirut => 'Beyrouth';
 
 	/// fr: 'Conakry'
 	String get africaConakry => 'Conakry';
@@ -8382,11 +8505,11 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Toronto'
 	String get americaToronto => 'Toronto';
 
-	/// fr: 'London'
-	String get europeLondon => 'London';
+	/// fr: 'Londres'
+	String get europeLondon => 'Londres';
 
-	/// fr: 'Riyadh'
-	String get asiaRiyadh => 'Riyadh';
+	/// fr: 'Riyad'
+	String get asiaRiyadh => 'Riyad';
 
 	/// fr: 'Los Angeles'
 	String get americaLosAngeles => 'Los Angeles';
@@ -8418,8 +8541,8 @@ class Traductions$commun$fuseaux$fr {
 	/// fr: 'Nouakchott'
 	String get africaNouakchott => 'Nouakchott';
 
-	/// fr: 'Brussels'
-	String get europeBrussels => 'Brussels';
+	/// fr: 'Bruxelles'
+	String get europeBrussels => 'Bruxelles';
 }
 
 // Path: commun.dates
@@ -23326,33 +23449,6 @@ class Traductions$classe$observation$fr {
 		one: '${nombre} visite restante pour cette séance',
 		other: '${nombre} visites restantes pour cette séance',
 	);
-}
-
-// Path: classe.pagePlanning
-class Traductions$classe$pagePlanning$fr {
-	Traductions$classe$pagePlanning$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Prochaines séances'
-	String get prochaines => 'Prochaines séances';
-
-	/// fr: '{heure} · {duree}'
-	String ligne({required Object heure, required Object duree}) => '${heure} · ${duree}';
-
-	/// fr: '{heure} ({fuseau}) · {duree}'
-	String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '${heure} (${fuseau}) · ${duree}';
-
-	/// fr: 'Aucune séance à venir pour l'instant'
-	String get aucune => 'Aucune séance à venir pour l\'instant';
-
-	/// fr: 'Les prochaines séances {dePrenom} apparaîtront ici dès qu'elles seront programmées.'
-	String aucuneDetail({required Object dePrenom}) => 'Les prochaines séances ${dePrenom} apparaîtront ici dès qu\'elles seront programmées.';
-
-	/// fr: 'Le planning de la classe n'est pas encore relié à cet espace.'
-	String get indisponible => 'Le planning de la classe n\'est pas encore relié à cet espace.';
 }
 
 // Path: classe.pageTravail

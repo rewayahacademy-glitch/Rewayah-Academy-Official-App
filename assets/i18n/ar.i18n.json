@@ -993,7 +993,6 @@
       "indisponibleCourt": "تعذّر تحميل معلومات الحصة",
       "indisponibleInvitation": "ربما لم يصل الطلب إلى رواية. أعد المحاولة بعد لحظة."
     },
-    "planning": "الجدول",
     "travail": "قبل الدرس القادم",
     "ressources": "المكتبة",
     "progression": "التقدم",
@@ -1056,14 +1055,6 @@
         "many": "الزيارات المتبقية لهذه الحصة: ⁨{nombre}⁩",
         "other": "الزيارات المتبقية لهذه الحصة: ⁨{nombre}⁩"
       }
-    },
-    "pagePlanning": {
-      "prochaines": "الحصص القادمة",
-      "ligne": "⁨{heure}⁩ · ⁨{duree}⁩",
-      "ligneFuseau": "⁨{heure}⁩ (⁨{fuseau}⁩) · ⁨{duree}⁩",
-      "aucune": "لا حصص قادمة حتى الآن",
-      "aucuneDetail": "ستظهر هنا الحصص القادمة لـ⁨{dePrenom}⁩ بمجرد جدولتها.",
-      "indisponible": "جدول الفصل غير مربوط بهذه المساحة بعد."
     },
     "pageTravail": {
       "aucun": "لا شيء للتحضير الآن",
@@ -27016,5 +27007,46 @@
       "corrigeeQuand": "⁨{quand}⁩، الفصل ⁨{classe}⁩: كان الطالب قد أبلغ. حُذف الغياب من سجلكم، ولا موعد جديد يُحدَّد لهذه الحصة."
     },
     "viendra": "إن حضر الطالب رغم ذلك فسنخبركم."
+  },
+  "semaine": {
+    "titre": "دروس الأسبوع",
+    "mienne": "أسبوعي",
+    "chezVous": "بتوقيتكم ⁨{aVille}⁩",
+    "cetteSemaine": "هذا الأسبوع",
+    "suivante": "الأسبوع القادم",
+    "rienCetteSemaine": "لم يبقَ أي درس هذا الأسبوع.",
+    "rienSuivante": "لا دروس حتى الآن.",
+    "aujourdhui": "اليوم، ⁨{jour}⁩",
+    "ailleurs": "⁨{heure}⁩ ⁨{aVille}⁩",
+    "ailleursJour": "⁨{jour}⁩ ⁨{heure}⁩ ⁨{aVille}⁩",
+    "chez": "⁨{heure}⁩ عند ⁨{prenom}⁩",
+    "chezJour": "⁨{jour}⁩ ⁨{heure}⁩ عند ⁨{prenom}⁩",
+    "avec": "مع ⁨{nomme}⁩",
+    "avecRemplacant": "مع ⁨{nomme}⁩، نيابةً عن المعلّم المعتاد",
+    "premierCours": "أول درس",
+    "premierCoursDe": "أول درس: ⁨{prenoms}⁩",
+    "remplaceLeVotre": "نيابةً عن معلّمك",
+    "absence": "غياب أُبلغ عنه مسبقًا",
+    "remplacement": "تدرّس هذا الفصل نيابةً عن معلّمه",
+    "absents": "غياب أُبلغ عنه مسبقًا: ⁨{prenoms}⁩",
+    "votreAbsence": "سُجّل غيابك",
+    "remplacantConfirme": "سُجّل غيابك، وسيدرّس معلّم بديل",
+    "annulee": "أُلغيت الحصة",
+    "reportee": "أُجّلت الحصة، والموعد الجديد قريبًا.",
+    "reporteeAu": "أُجّلت الحصة إلى ⁨{quand}⁩",
+    "terminee": "انتهت الحصة",
+    "interrompue": "توقّفت الحصة قبل نهايتها",
+    "eleveAbsent": "لم يحضر الطالب",
+    "libre": "متاح ⁨{plages}⁩",
+    "plage": "من ⁨{de}⁩ إلى ⁨{a}⁩",
+    "plagesEt": "⁨{premieres}⁩ و⁨{derniere}⁩",
+    "minuit": "منتصف الليل",
+    "changerHeures": "تعديل أوقاتي المتاحة",
+    "videTitre": "لا دروس هذا الأسبوع ولا القادم",
+    "videEnseignant": "ستظهر دروسك هنا يومًا بيوم. تأكّد من أن أوقاتك المتاحة محدّثة.",
+    "videFamille": "ستظهر دروس أبنائكم هنا يومًا بيوم فور تحديد مواعيدها.",
+    "videAdulte": "ستظهر دروسك هنا يومًا بيوم فور تحديد مواعيدها.",
+    "erreur": "تعذّر عرض دروس الأسبوع",
+    "dansLaVille": "في ⁨{ville}⁩"
   }
 }

@@ -60,6 +60,7 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
     super.key,
     this.eleveId,
     this.enTete = false,
+    this.sauf = const <String>{},
   }) : _lesMiennes = false;
 
   /// Celles de la personne connectee seulement : l'eleve ne lit pas celles de
@@ -68,9 +69,14 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
   const BlocSeancesReporteesFamille.lesMiennes({super.key})
     : eleveId = null,
       enTete = false,
+      sauf = const <String>{},
       _lesMiennes = true;
 
   final bool _lesMiennes;
+
+  /// Les reports que la page dit deja, sur la ligne de leur seance
+  /// (identifiants).
+  final Set<String> sauf;
 
   /// En tete d'une page : l'ecart se pose dessous.
   final bool enTete;
@@ -114,7 +120,8 @@ class BlocSeancesReporteesFamille extends ConsumerWidget {
         : eleveId;
     final List<ReportFamille> reports = <ReportFamille>[
       for (final ReportFamille r in lecture.value ?? const <ReportFamille>[])
-        if (eleve == null || r.eleves.contains(eleve)) r,
+        if (!sauf.contains(r.id) && (eleve == null || r.eleves.contains(eleve)))
+          r,
     ];
     if (reports.isEmpty) return const SizedBox.shrink();
     final TextTheme textes = Theme.of(context).textTheme;

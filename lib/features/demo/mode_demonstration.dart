@@ -854,20 +854,6 @@ class SeancesFamilleDemo implements PortSeancesFamille {
   }
 
   @override
-  Future<List<SeanceFamille>> planning({
-    required String groupeId,
-    required String eleveId,
-    required DateTimeRange periode,
-  }) async => _de(eleveId)
-      .where(
-        (SeanceFamille s) =>
-            s.groupeId == groupeId &&
-            !s.debutUtc.isBefore(periode.start.toUtc()) &&
-            s.debutUtc.isBefore(periode.end.toUtc()),
-      )
-      .toList();
-
-  @override
   Future<DateTime> maintenantServeurUtc() async => _maintenant;
 
   @override

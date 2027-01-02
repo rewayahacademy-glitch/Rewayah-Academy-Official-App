@@ -167,6 +167,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
 	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
 	@override late final _Traductions$absenceEleve$en absenceEleve = _Traductions$absenceEleve$en._(_root);
+	@override late final _Traductions$semaine$en semaine = _Traductions$semaine$en._(_root);
 }
 
 // Path: commun
@@ -1676,7 +1677,6 @@ class _Traductions$classe$en extends Traductions$classe$fr {
 	// Translations
 	@override late final _Traductions$classe$enseignantEnClasse$en enseignantEnClasse = _Traductions$classe$enseignantEnClasse$en._(_root);
 	@override late final _Traductions$classe$entree$en entree = _Traductions$classe$entree$en._(_root);
-	@override String get planning => 'Schedule';
 	@override String get travail => 'Before the next class';
 	@override String get ressources => 'Library';
 	@override String get progression => 'Progress';
@@ -1691,7 +1691,6 @@ class _Traductions$classe$en extends Traductions$classe$fr {
 	@override String get disparue => 'This class no longer exists.';
 	@override late final _Traductions$classe$seance$en seance = _Traductions$classe$seance$en._(_root);
 	@override late final _Traductions$classe$observation$en observation = _Traductions$classe$observation$en._(_root);
-	@override late final _Traductions$classe$pagePlanning$en pagePlanning = _Traductions$classe$pagePlanning$en._(_root);
 	@override late final _Traductions$classe$pageTravail$en pageTravail = _Traductions$classe$pageTravail$en._(_root);
 	@override late final _Traductions$classe$pageRessources$en pageRessources = _Traductions$classe$pageRessources$en._(_root);
 	@override late final _Traductions$classe$pageProgression$en pageProgression = _Traductions$classe$pageProgression$en._(_root);
@@ -4049,6 +4048,54 @@ class _Traductions$absenceEleve$en extends Traductions$absenceEleve$fr {
 	@override late final _Traductions$absenceEleve$planning$en planning = _Traductions$absenceEleve$planning$en._(_root);
 	@override late final _Traductions$absenceEleve$notifications$en notifications = _Traductions$absenceEleve$notifications$en._(_root);
 	@override String get viendra => 'If the student comes anyway, we will let you know.';
+}
+
+// Path: semaine
+class _Traductions$semaine$en extends Traductions$semaine$fr {
+	_Traductions$semaine$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The week ahead';
+	@override String get mienne => 'My week';
+	@override String chezVous({required Object aVille}) => 'Your local time, ${aVille}';
+	@override String get cetteSemaine => 'This week';
+	@override String get suivante => 'Next week';
+	@override String get rienCetteSemaine => 'No more lessons this week.';
+	@override String get rienSuivante => 'Nothing planned yet.';
+	@override String aujourdhui({required Object jour}) => 'Today, ${jour}';
+	@override String ailleurs({required Object heure, required Object aVille}) => '${heure} ${aVille}';
+	@override String ailleursJour({required Object jour, required Object heure, required Object aVille}) => '${jour} ${heure} ${aVille}';
+	@override String chez({required Object heure, required Object prenom}) => '${heure} for ${prenom}';
+	@override String chezJour({required Object jour, required Object heure, required Object prenom}) => '${jour} ${heure} for ${prenom}';
+	@override String avec({required Object nomme}) => 'With ${nomme}';
+	@override String avecRemplacant({required Object nomme}) => 'With ${nomme}, covering this lesson';
+	@override String get premierCours => 'First lesson';
+	@override String premierCoursDe({required Object prenoms}) => 'First lesson for ${prenoms}';
+	@override String get remplaceLeVotre => 'Covering for your teacher';
+	@override String get absence => 'Away, as you told us';
+	@override String get remplacement => 'You are covering this class';
+	@override String absents({required Object prenoms}) => 'Away, told us ahead: ${prenoms}';
+	@override String get votreAbsence => 'You are marked as away';
+	@override String get remplacantConfirme => 'You are away, a colleague is covering';
+	@override String get annulee => 'Lesson cancelled';
+	@override String get reportee => 'Lesson postponed. New date to come.';
+	@override String reporteeAu({required Object quand}) => 'Lesson moved to ${quand}';
+	@override String get terminee => 'Lesson finished';
+	@override String get interrompue => 'Lesson cut short';
+	@override String get eleveAbsent => 'The student did not come';
+	@override String libre({required Object plages}) => 'Free ${plages}';
+	@override String plage({required Object de, required Object a}) => '${de} to ${a}';
+	@override String plagesEt({required Object premieres, required Object derniere}) => '${premieres} and ${derniere}';
+	@override String get minuit => 'midnight';
+	@override String get changerHeures => 'Change my free hours';
+	@override String get videTitre => 'No lessons this week or next';
+	@override String get videEnseignant => 'Your lessons will be listed here, day by day. Make sure your free hours are up to date.';
+	@override String get videFamille => 'Your children\'s lessons will be listed here, day by day, as soon as they are set.';
+	@override String get videAdulte => 'Your lessons will be listed here, day by day, as soon as they are set.';
+	@override String get erreur => 'We could not load the week';
+	@override String dansLaVille({required Object ville}) => 'in ${ville}';
 }
 
 // Path: commun.langue
@@ -11106,21 +11153,6 @@ class _Traductions$classe$observation$en extends Traductions$classe$observation$
 		one: '${nombre} visit left for this session',
 		other: '${nombre} visits left for this session',
 	);
-}
-
-// Path: classe.pagePlanning
-class _Traductions$classe$pagePlanning$en extends Traductions$classe$pagePlanning$fr {
-	_Traductions$classe$pagePlanning$en._(TraductionsEn root) : this._root = root, super.internal(root);
-
-	final TraductionsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get prochaines => 'Upcoming sessions';
-	@override String ligne({required Object heure, required Object duree}) => '${heure} · ${duree}';
-	@override String ligneFuseau({required Object heure, required Object fuseau, required Object duree}) => '${heure} (${fuseau}) · ${duree}';
-	@override String get aucune => 'No upcoming session for now';
-	@override String aucuneDetail({required Object dePrenom}) => '${dePrenom}\'s next sessions will appear here as soon as they are scheduled.';
-	@override String get indisponible => 'The class schedule is not yet linked to this space.';
 }
 
 // Path: classe.pageTravail

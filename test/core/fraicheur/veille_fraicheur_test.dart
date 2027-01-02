@@ -175,13 +175,6 @@ class _SeancesComptees implements PortSeancesFamille {
       null;
 
   @override
-  Future<List<SeanceFamille>> planning({
-    required String groupeId,
-    required String eleveId,
-    required DateTimeRange periode,
-  }) async => const <SeanceFamille>[];
-
-  @override
   Future<DateTime> maintenantServeurUtc() async => DateTime.utc(2026, 10, 27);
 
   @override
