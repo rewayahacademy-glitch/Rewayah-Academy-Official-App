@@ -289,3 +289,5 @@ lib/features/fiches_personnes/modele_fiche.dart | PAPIERS (02/01/2027), modele f
 lib/features/fiches_personnes/dessin_fiche.dart | PAPIERS (02/01/2027), modele final choisi par le directeur : corps des fiches sous l'habillage commun
 lib/features/fiches_personnes/lecture_fiches.dart | PAPIERS (02/01/2027), modele final choisi par le directeur : composition des fiches a partir des lectures existantes (FichePartage, dossier, horloge des interlocuteurs)
 lib/features/fiches_personnes/imprimer_fiches.dart | PAPIERS (02/01/2027), modele final choisi par le directeur : un PDF pour plusieurs personnes cochees : aucune fonction ne le faisait ; reutilise sortie_papier
+lib/features/exporter/catalogue.dart | PAPIERS (02/01/2027) : LE catalogue des papiers demande par EXPORTABLES-2027-01-02
+lib/features/exporter/exporter.dart | PAPIERS (02/01/2027) : la feuille Exporter unique ; reutilise sortie_papier, la feuille des listes et le partage existant

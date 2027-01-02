@@ -31,6 +31,7 @@ import '../candidature/libelles_parcours.dart' show nomDeLangue;
 import '../carte_membre/textes_carte.dart' show dateCarte;
 import '../fiche_partage/textes_fiche.dart';
 import '../nos_enseignants/libelles_nos_enseignants.dart';
+import '../nos_enseignants/port_nos_enseignants.dart';
 import '../parcours_offres/libelles_parcours.dart';
 import 'modele_fiche.dart';
 
@@ -56,6 +57,9 @@ enum RaisonRefus {
 
   /// Pas encore de compte enseignant.
   sansCompte,
+
+  /// Pas de cours : ni emploi du temps ni affectation.
+  sansCours,
 }
 
 /// Une fiche refusee, avec le nom quand il est connu.
@@ -480,3 +484,135 @@ String _heures(int minutes) =>
 
 /// La date de delivrance, ecrite.
 String dateDuPapier(DateTime d) => dateCarte(t, d);
+
+/// Le meme eleve ou enseignant, reduit a ses cours de la semaine.
+FichePersonne emploiDuTemps(FichePersonne f) {
+  if (f.cours.isEmpty) throw RefusImpression(RaisonRefus.sansCours, f.nom);
+  return FichePersonne(
+    service: f.service,
+    nom: f.nom,
+    etiquette: t.papiers.fiche.emploi,
+    titreCours: f.titreCours,
+    cours: f.cours,
+  );
+}
+
+/// « Votre nouvel eleve », pour l'enseignant : le prenom seul, aucun contact,
+/// aucun argent, son heure a lui en grand.
+Future<FichePersonne> lireNouvelEleve(
+  WidgetRef ref,
+  String eleveId, {
+  required DateTime maintenant,
+}) async {
+  final FichePersonne f = await lireFicheEleve(
+    ref,
+    eleveId,
+    maintenant: maintenant,
+  );
+  final String prenom = f.blocs.first.titre;
+  if (f.cours.isEmpty) throw RefusImpression(RaisonRefus.sansCours, prenom);
+  final k = t.papiers.fiche;
+  // Ce qui regarde l'enseignant : ni matricule, ni presence, ni paiement.
+  final Set<String> tus = <String>{
+    k.matricule,
+    k.presence,
+    k.paiement,
+    k.enseignantDe,
+    k.depuis,
+  };
+  BlocFaits garde(BlocFaits b) => BlocFaits(b.titre, <(String, String)>[
+    for (final (String cle, String v) in b.lignes)
+      if (!tus.contains(cle)) (cle, v),
+  ]);
+  return FichePersonne(
+    service: ServicePapier.planification,
+    nom: prenom,
+    etiquette: k.nouvelEleve,
+    photo: f.photo,
+    ouverture: f.photo == null ? null : f.ouverture,
+    blocs: <BlocFaits>[for (final BlocFaits b in f.blocs) garde(b)],
+    titreCours: k.vosCours(prenom: prenom),
+    cours: <CarteCours>[
+      for (final CarteCours c in f.cours)
+        c.autreHeure == null
+            ? c
+            : CarteCours(
+                jour: c.jour,
+                heure: c.autreHeure!,
+                lieu: c.autreLieu ?? '',
+                autreHeure: c.heure,
+                autreLieu: c.lieu,
+              ),
+    ],
+    suivi: f.suivi,
+  );
+}
+
+/// « Votre enseignant », pour la famille : ce que « Nos enseignants » montre
+/// deja (avec l'accord de la personne), et les cours de l'eleve. Sans accord,
+/// ni photo ni parcours.
+Future<FichePersonne> lireVotreEnseignant(
+  WidgetRef ref,
+  String eleveId, {
+  required DateTime maintenant,
+}) async {
+  final FichePersonne f = await lireFicheEleve(
+    ref,
+    eleveId,
+    maintenant: maintenant,
+  );
+  final String prenom = f.blocs.first.titre;
+  final ClasseFiche? classe =
+      (await ref.read(portFicheEleveDirectionProvider)?.lire(eleveId))
+          ?.classes
+          .firstOrNull;
+  final String? id = classe?.enseignantId;
+  if (id == null || f.cours.isEmpty) {
+    throw RefusImpression(RaisonRefus.sansCours, prenom);
+  }
+  final FicheEnseignantVitrine? v = await _sansEchec<FicheEnseignantVitrine>(
+    () => ref.read(portNosEnseignantsProvider).fiche(id),
+  );
+  final String ens = v?.personne.prenom ?? classe!.enseignantPrenom ?? '';
+  if (ens.isEmpty) throw RefusImpression(RaisonRefus.masque, prenom);
+  final k = t.papiers.fiche;
+  final String? mot = v?.bio;
+  final String? riwayat = v == null
+      ? null
+      : riwayatEnTable(v.parcours.riwayat)
+            .map((LigneRiwaya r) => r.riwaya)
+            .join(', ');
+  final BlocFaits eleve = f.blocs.first;
+  final BlocFaits cours = f.blocs.length > 1
+      ? f.blocs[1]
+      : BlocFaits(k.sesCours, const <(String, String)>[]);
+  final Set<String> duCours = <String>{k.coursSemaine, k.duree};
+  return FichePersonne(
+    service: ServicePapier.planification,
+    nom: ens,
+    etiquette: v?.personne.genre == 'female'
+        ? k.enseignanteDe(dePrenom: deDevant(prenom))
+        : k.enseignantDeEleve(dePrenom: deDevant(prenom)),
+    photo: v == null || !v.personne.aPhoto ? null : await _photo(ref, id),
+    ouverture: mot == null ? null : '« $mot »',
+    sousOuverture: mot == null ? null : k.aLaFamille(nom: ens, prenom: prenom),
+    blocs: <BlocFaits>[
+      BlocFaits.sansVides(ens, <(String, String?)>[
+        (k.langues, v?.personne.langues.map(nomDeLangue).nonNulls.join(', ')),
+        (
+          k.memorisation,
+          v == null ? null : memorisationEnLigne(v.parcours.memorisation),
+        ),
+        (k.lecture, riwayat),
+      ]),
+      BlocFaits(prenom, <(String, String)>[
+        for (final (String cle, String valeur) in eleve.lignes)
+          if (cle == k.age || cle == k.niveau) (cle, valeur),
+        for (final (String cle, String valeur) in cours.lignes)
+          if (duCours.contains(cle)) (cle, valeur),
+      ]),
+    ],
+    titreCours: f.titreCours,
+    cours: f.cours,
+  );
+}

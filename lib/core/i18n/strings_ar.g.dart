@@ -168,6 +168,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
 	@override late final _Traductions$absenceEleve$ar absenceEleve = _Traductions$absenceEleve$ar._(_root);
 	@override late final _Traductions$papiers$ar papiers = _Traductions$papiers$ar._(_root);
+	@override late final _Traductions$exporter$ar exporter = _Traductions$exporter$ar._(_root);
 }
 
 // Path: notifications
@@ -4217,6 +4218,28 @@ class _Traductions$papiers$ar extends Traductions$papiers$fr {
 	@override String get qrSite => 'امسح الرمز لزيارة موقعنا';
 	@override late final _Traductions$papiers$fiche$ar fiche = _Traductions$papiers$fiche$ar._(_root);
 	@override late final _Traductions$papiers$impression$ar impression = _Traductions$papiers$impression$ar._(_root);
+}
+
+// Path: exporter
+class _Traductions$exporter$ar extends Traductions$exporter$fr {
+	_Traductions$exporter$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'تصدير';
+	@override String get voir => 'عرض';
+	@override String get telecharger => 'تنزيل (PDF)';
+	@override String get imprimer => 'طباعة';
+	@override String get partager => 'مشاركة';
+	@override String get envoyer => 'إرسال داخل التطبيق';
+	@override String get envoiPasBranche => 'الإرسال داخل التطبيق غير متاح بعد: لم يُرسل شيء.';
+	@override String get impressionOuverte => 'نافذة الطباعة مفتوحة.';
+	@override String get partage => 'تمت المشاركة.';
+	@override String get liste => 'القائمة (جدول)';
+	@override String pasEncore({required Object liste}) => 'غير متاح بعد: ⁨${liste}⁩.';
+	@override late final _Traductions$exporter$papier$ar papier = _Traductions$exporter$papier$ar._(_root);
+	@override late final _Traductions$exporter$aVenir$ar aVenir = _Traductions$exporter$aVenir$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -20696,6 +20719,12 @@ class _Traductions$papiers$fiche$ar extends Traductions$papiers$fiche$fr {
 	@override String get travaille => 'الدرس الأخير';
 	@override String get aReviser => 'للمراجعة';
 	@override String get aPreparer => 'للتحضير';
+	@override String get emploi => 'الجدول الأسبوعي';
+	@override String get nouvelEleve => 'طالبك الجديد';
+	@override String vosCours({required Object prenom}) => 'دروسك مع ⁨${prenom}⁩';
+	@override String enseignantDeEleve({required Object dePrenom}) => 'معلّم ⁨${dePrenom}⁩';
+	@override String enseignanteDe({required Object dePrenom}) => 'معلّمة ⁨${dePrenom}⁩';
+	@override String aLaFamille({required Object nom, required Object prenom}) => '⁨${nom}⁩، إلى أسرة ⁨${prenom}⁩';
 	@override String get age => 'العمر';
 	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: '⁨${n}⁩ سنة',
@@ -20771,6 +20800,35 @@ class _Traductions$papiers$impression$ar extends Traductions$papiers$impression$
 	@override String get fermer => 'إغلاق';
 	@override late final _Traductions$papiers$impression$raison$ar raison = _Traductions$papiers$impression$raison$ar._(_root);
 	@override String get echec => 'تعذّرت كتابة الملف. أعد المحاولة.';
+}
+
+// Path: exporter.papier
+class _Traductions$exporter$papier$ar extends Traductions$exporter$papier$fr {
+	_Traductions$exporter$papier$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get ficheComplete => 'البطاقة الكاملة';
+	@override String get emploi => 'الجدول الأسبوعي';
+	@override String get votreEnseignant => 'معلّمكم (للأسرة)';
+	@override String get nouvelEleve => 'طالبك الجديد (للمعلّم)';
+}
+
+// Path: exporter.aVenir
+class _Traductions$exporter$aVenir$ar extends Traductions$exporter$aVenir$fr {
+	_Traductions$exporter$aVenir$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get suivi => 'تقرير المتابعة (المرحلة والحضور والمراجعة)';
+	@override String get documentsEnseignant => 'الشهادات والكشوف والعقد من هذه النافذة (تبقى في «المستندات»)';
+	@override String get dossierCandidature => 'ملف الترشّح';
+	@override String get famille => 'بطاقة الأسرة وجدول الأبناء';
+	@override String get classe => 'بطاقة الحلقة وكشف الحضور والمتابعة';
+	@override String get membre => 'بطاقة عضو الفريق';
+	@override String get paiements => 'كشف المدفوعات';
 }
 
 // Path: notifications.evenements.individuel
@@ -36569,6 +36627,7 @@ class _Traductions$papiers$impression$raison$ar extends Traductions$papiers$impr
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get sansCours => 'لا دروس بعد';
 	@override String get introuvable => 'الملف غير موجود';
 	@override String get masque => 'الاسم لا يظهر بصلاحياتك';
 	@override String get parti => 'غادر الأكاديمية';

@@ -63,6 +63,7 @@ import '../admin_admissions/ligne_whatsapp_direction.dart';
 import '../admin_admissions/reponses_admission.dart';
 import '../candidature/onglet_dossier.dart' show Depliant;
 import '../carte_membre/ligne_carte_membre.dart';
+import '../exporter/exporter.dart';
 import '../foyer/fiche_eleve_page.dart' show ColonnesFiche, SurfaceFiche;
 import '../foyer/photo_eleve.dart';
 import '../inscription/questionnaire/interludes_onboarding.dart'
@@ -150,6 +151,13 @@ class FicheEleveDirectionPage extends ConsumerWidget {
       titre: titre,
       sousTitre: fiche == null ? null : isolerSens(fiche.matricule),
       onRetour: () => _retour(context),
+      // « Exporter » sous le titre, toujours au meme endroit.
+      entete: fiche == null
+          ? null
+          : Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: BoutonExporter(sujet: SujetExport.eleve, id: eleveId),
+            ),
       child: corps,
     );
   }

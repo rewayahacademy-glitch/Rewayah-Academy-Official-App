@@ -25653,6 +25653,12 @@
       "travaille": "Last lesson",
       "aReviser": "To revise",
       "aPreparer": "To prepare",
+      "emploi": "Timetable",
+      "nouvelEleve": "Your new student",
+      "vosCours": "Your lessons with {prenom}",
+      "enseignantDeEleve": "Teacher of {dePrenom}",
+      "enseignanteDe": "Teacher of {dePrenom}",
+      "aLaFamille": "{nom}, to {prenom}’s family",
       "age": "Age",
       "ans(plural, param=n)": {"one": "{n}", "other": "{n}"},
       "langue": "Language",
@@ -25698,6 +25704,7 @@
       "rang": "Person {rang} in your selection",
       "fermer": "Close",
       "raison": {
+        "sansCours": "no lessons yet",
         "introuvable": "record not found",
         "masque": "name hidden by your access rights",
         "parti": "has left the academy",
@@ -25707,6 +25714,34 @@
         "sansCompte": "no teacher account yet"
       },
       "echec": "The PDF could not be written. Please try again."
+    }
+  },
+  "exporter": {
+    "titre": "Export",
+    "voir": "View",
+    "telecharger": "Download (PDF)",
+    "imprimer": "Print",
+    "partager": "Share",
+    "envoyer": "Send in the app",
+    "envoiPasBranche": "Sending in the app is not available yet: nothing was sent.",
+    "impressionOuverte": "The print window is open.",
+    "partage": "Shared.",
+    "liste": "The list (table)",
+    "pasEncore": "Not available yet: {liste}.",
+    "papier": {
+      "ficheComplete": "Full record sheet",
+      "emploi": "Timetable",
+      "votreEnseignant": "Your teacher (for the family)",
+      "nouvelEleve": "Your new student (for the teacher)"
+    },
+    "aVenir": {
+      "suivi": "progress report (stage, attendance, revision)",
+      "documentsEnseignant": "certificates, statements and contract from this sheet (they stay under Documents)",
+      "dossierCandidature": "application file",
+      "famille": "family sheet, the children’s timetable",
+      "classe": "group sheet, register, progress",
+      "membre": "team member sheet",
+      "paiements": "payment statement"
     }
   }
 }

@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/documents/ecrivain_pdf.dart';
 import 'package:rewayah_academy/core/documents/habillage_papier.dart';
 import 'package:rewayah_academy/core/documents/rendu_hors_ecran.dart';
+import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fiches_personnes/port_fiche_enseignant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_personnes.dart';
@@ -23,6 +24,8 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/tc_horloge/creneau_chez_moi.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_interlocuteurs.dart';
+import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/exporter/exporter.dart';
 import 'package:rewayah_academy/features/fiches_personnes/imprimer_fiches.dart';
 import 'package:rewayah_academy/features/fiches_personnes/lecture_fiches.dart';
 import 'package:rewayah_academy/features/fiches_personnes/modele_fiche.dart';
@@ -287,30 +290,64 @@ void main() {
     );
   });
 
-  testWidgets('la feuille nomme qui n\'a pas ete imprime', (
+  testWidgets('la feuille Exporter nomme qui n\'a pas pu etre fait', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: _surcharges(),
         child: TranslationProvider(
-          child: const MaterialApp(
-            home: Scaffold(
-              body: ImpressionFiches(
-                type: TypeFiche.enseignant,
-                ids: <String>['sans'],
+          child: MaterialApp(
+            theme: AppTheme.pour(InterfaceMode.values.first, Brightness.light),
+            home: const Scaffold(
+              body: SingleChildScrollView(
+                child: FeuilleExporter(
+                  sujet: SujetExport.enseignant,
+                  ids: <String>['sans'],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+    await tester.tap(find.byKey(const ValueKey<String>('exporter-voir')));
     await tester.pumpAndSettle();
     expect(find.text(t.papiers.impression.aucune), findsOneWidget);
     expect(
       find.textContaining(t.papiers.impression.raison.sansCompte),
       findsOneWidget,
     );
+    await tester.tap(find.byKey(const ValueKey<String>('exporter-envoyer')));
+    await tester.pumpAndSettle();
+    expect(find.text(t.exporter.envoiPasBranche), findsOneWidget);
+  });
+
+  testWidgets('votre enseignant et votre nouvel eleve : aucun contact', (
+    WidgetTester tester,
+  ) async {
+    final WidgetRef ref = await _ref(tester, _surcharges());
+    final FichePersonne n = await lireNouvelEleve(
+      ref,
+      'e1',
+      maintenant: _maintenant,
+    );
+    expect(n.nom, 'Maryam');
+    // L'heure de l'enseignant en grand.
+    expect(n.cours.first.heure, '15\u00A0h\u00A030');
+    final String tout = <String>[
+      for (final BlocFaits b in n.blocs)
+        for (final (String k, String v) in b.lignes) '$k $v',
+    ].join(' ');
+    expect(tout, isNot(contains('RA-26')));
+    expect(tout, isNot(contains('Fictivenom')));
+    final FichePersonne v = await lireVotreEnseignant(
+      ref,
+      'e1',
+      maintenant: _maintenant,
+    );
+    expect(v.nom, 'Enseignantprenom');
+    expect(v.cours.first.heure, '16\u00A0h\u00A030');
   });
 
   group('captures', skip: sautSansCapture, () {

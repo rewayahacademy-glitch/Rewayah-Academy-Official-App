@@ -25641,6 +25641,12 @@
       "travaille": "Dernier cours",
       "aReviser": "À réviser",
       "aPreparer": "À préparer",
+      "emploi": "Emploi du temps",
+      "nouvelEleve": "Votre nouvel élève",
+      "vosCours": "Vos cours avec {prenom}",
+      "enseignantDeEleve": "L’enseignant {dePrenom}",
+      "enseignanteDe": "L’enseignante {dePrenom}",
+      "aLaFamille": "{nom}, à la famille de {prenom}",
       "age": "Âge",
       "ans(plural, param=n)": {"one": "{n} an", "other": "{n} ans"},
       "langue": "Langue",
@@ -25686,6 +25692,7 @@
       "rang": "Personne n° {rang} de votre sélection",
       "fermer": "Fermer",
       "raison": {
+        "sansCours": "pas encore de cours",
         "introuvable": "dossier introuvable",
         "masque": "nom non lisible avec vos droits",
         "parti": "a quitté l'académie",
@@ -25695,6 +25702,34 @@
         "sansCompte": "pas encore de compte enseignant"
       },
       "echec": "Le PDF n'a pas pu être écrit. Réessayez."
+    }
+  },
+  "exporter": {
+    "titre": "Exporter",
+    "voir": "Voir",
+    "telecharger": "Télécharger (PDF)",
+    "imprimer": "Imprimer",
+    "partager": "Partager",
+    "envoyer": "Envoyer dans l’application",
+    "envoiPasBranche": "L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.",
+    "impressionOuverte": "La fenêtre d’impression est ouverte.",
+    "partage": "Partagé.",
+    "liste": "La liste (tableau)",
+    "pasEncore": "Pas encore disponible : {liste}.",
+    "papier": {
+      "ficheComplete": "Fiche complète",
+      "emploi": "Emploi du temps",
+      "votreEnseignant": "Votre enseignant (pour la famille)",
+      "nouvelEleve": "Votre nouvel élève (pour l’enseignant)"
+    },
+    "aVenir": {
+      "suivi": "suivi (étape, présences, à réviser)",
+      "documentsEnseignant": "attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)",
+      "dossierCandidature": "dossier de candidature",
+      "famille": "fiche de la famille, emploi du temps des enfants",
+      "classe": "fiche de la classe, liste d’appel, suivi",
+      "membre": "fiche du membre",
+      "paiements": "relevé des paiements"
     }
   }
 }

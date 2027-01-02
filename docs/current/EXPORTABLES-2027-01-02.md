@@ -21,15 +21,15 @@ le comportement, parce que tu refuses toujours de voir la chose comme un seul co
 
 ## 2. Catalogue
 SUJET | PAPIER | SERVICE | QUI L'EXPORTE | OÙ | ÉTAT au 02/01
-Élève | Fiche complète | Planification | direction | dossier élève, liste | existe, incomplète
-Élève | Emploi du temps | Planification | direction, famille, élève adulte, enseignant (ses cours) | dossier, La semaine | à créer
+Élève | Fiche complète | Planification | direction | dossier élève, liste | nouveau modèle, bouton « Exporter » sur le dossier (direction) ; à prouver en production
+Élève | Emploi du temps | Planification | direction, famille, élève adulte, enseignant (ses cours) | dossier, La semaine | nouveau, direction, depuis le dossier ; famille, élève, enseignant et « La semaine » : pas faits
 Élève | Suivi : étape, présences, à réviser | Planification | direction, famille, élève adulte, enseignant de la classe | dossier, progression | à créer
-Élève | Votre nouvel élève (pour l'enseignant) | Planification | direction, son enseignant | dossier, classe | à créer
+Élève | Votre nouvel élève (pour l'enseignant) | Planification | direction, son enseignant | dossier, classe | nouveau, direction ; côté enseignant : pas fait
 Élève | Certificat d'inscription | Admissions | direction, famille, élève adulte | dossier, documents | existe
 Élève | Carte d'élève | Admissions | direction, famille, l'élève | dossier, compte | existe
-Enseignant | Fiche complète | Enseignants | direction | dossier enseignant, liste | à créer
-Enseignant | Votre enseignant (pour la famille) | Planification | direction, famille, élève adulte | dossier, classe | à créer
-Enseignant | Emploi du temps | Enseignants | direction, lui-même | dossier, Ma semaine | à créer
+Enseignant | Fiche complète | Enseignants | direction | dossier enseignant, liste | nouveau, direction ; attend la migration de lecture
+Enseignant | Votre enseignant (pour la famille) | Planification | direction, famille, élève adulte | dossier, classe | nouveau, depuis le dossier de l'élève (direction) ; côté famille : pas fait
+Enseignant | Emploi du temps | Enseignants | direction, lui-même | dossier, Ma semaine | nouveau, direction ; attend la migration de lecture ; côté enseignant : pas fait
 Enseignant | Attestation de collaboration | Enseignants | direction, lui-même | dossier, documents | existe
 Enseignant | Attestation d'activité | Enseignants | direction, lui-même | dossier, documents | existe
 Enseignant | Relevé de revenus du mois | Financier | direction, lui-même | dossier, Mes revenus | existe, incomplet
@@ -59,3 +59,10 @@ Famille et élève adulte : les leurs. Enfant : sa carte et son emploi du temps,
 ## 4. Ordre
 1) catalogue + feuille « Exporter » + fiche élève, fiche enseignant, emplois du temps, « votre enseignant » / « votre nouvel élève » ;
 2) classe (fiche, appel, suivi), famille, listes ; 3) finances, équipe, candidat, anciens papiers rhabillés, anciens boutons retirés.
+
+
+## Suivi de construction (branche claude/papiers-modele-final)
+
+- Fait : catalogue (`lib/features/exporter/catalogue.dart`), feuille « Exporter » (Voir, Télécharger, Imprimer, Partager, Envoyer non branché), bouton sur le dossier d’un élève et d’un enseignant confirmé.
+- « Envoyer dans l’application » : il faut côté serveur une fonction de la direction qui reçoit le PDF, le range dans un seau privé, crée la notification et écrit sur l’objet « Envoyé à ... le ... ». Rien n’est branché.
+- Pas fait : famille, classe, équipe, candidat, paiements, relevés, boutons des espaces famille, élève et enseignant, retrait de la page « Fiche à partager » (elle porte l’envoi WhatsApp), anciens papiers rhabillés, langue du destinataire (le papier suit la langue de l’écran).

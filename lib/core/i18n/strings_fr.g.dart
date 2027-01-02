@@ -170,6 +170,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
 	late final Traductions$absenceEleve$fr absenceEleve = Traductions$absenceEleve$fr.internal(_root);
 	late final Traductions$papiers$fr papiers = Traductions$papiers$fr.internal(_root);
+	late final Traductions$exporter$fr exporter = Traductions$exporter$fr.internal(_root);
 }
 
 // Path: commun
@@ -8001,6 +8002,51 @@ class Traductions$papiers$fr {
 
 	late final Traductions$papiers$fiche$fr fiche = Traductions$papiers$fiche$fr.internal(_root);
 	late final Traductions$papiers$impression$fr impression = Traductions$papiers$impression$fr.internal(_root);
+}
+
+// Path: exporter
+class Traductions$exporter$fr {
+	Traductions$exporter$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Exporter'
+	String get titre => 'Exporter';
+
+	/// fr: 'Voir'
+	String get voir => 'Voir';
+
+	/// fr: 'Télécharger (PDF)'
+	String get telecharger => 'Télécharger (PDF)';
+
+	/// fr: 'Imprimer'
+	String get imprimer => 'Imprimer';
+
+	/// fr: 'Partager'
+	String get partager => 'Partager';
+
+	/// fr: 'Envoyer dans l’application'
+	String get envoyer => 'Envoyer dans l’application';
+
+	/// fr: 'L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.'
+	String get envoiPasBranche => 'L’envoi dans l’application n’est pas encore en place : rien n’a été envoyé.';
+
+	/// fr: 'La fenêtre d’impression est ouverte.'
+	String get impressionOuverte => 'La fenêtre d’impression est ouverte.';
+
+	/// fr: 'Partagé.'
+	String get partage => 'Partagé.';
+
+	/// fr: 'La liste (tableau)'
+	String get liste => 'La liste (tableau)';
+
+	/// fr: 'Pas encore disponible : {liste}.'
+	String pasEncore({required Object liste}) => 'Pas encore disponible : ${liste}.';
+
+	late final Traductions$exporter$papier$fr papier = Traductions$exporter$papier$fr.internal(_root);
+	late final Traductions$exporter$aVenir$fr aVenir = Traductions$exporter$aVenir$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -40818,6 +40864,24 @@ class Traductions$papiers$fiche$fr {
 	/// fr: 'À préparer'
 	String get aPreparer => 'À préparer';
 
+	/// fr: 'Emploi du temps'
+	String get emploi => 'Emploi du temps';
+
+	/// fr: 'Votre nouvel élève'
+	String get nouvelEleve => 'Votre nouvel élève';
+
+	/// fr: 'Vos cours avec {prenom}'
+	String vosCours({required Object prenom}) => 'Vos cours avec ${prenom}';
+
+	/// fr: 'L’enseignant {dePrenom}'
+	String enseignantDeEleve({required Object dePrenom}) => 'L’enseignant ${dePrenom}';
+
+	/// fr: 'L’enseignante {dePrenom}'
+	String enseignanteDe({required Object dePrenom}) => 'L’enseignante ${dePrenom}';
+
+	/// fr: '{nom}, à la famille de {prenom}'
+	String aLaFamille({required Object nom, required Object prenom}) => '${nom}, à la famille de ${prenom}';
+
 	/// fr: 'Âge'
 	String get age => 'Âge';
 
@@ -40951,6 +41015,57 @@ class Traductions$papiers$impression$fr {
 
 	/// fr: 'Le PDF n'a pas pu être écrit. Réessayez.'
 	String get echec => 'Le PDF n\'a pas pu être écrit. Réessayez.';
+}
+
+// Path: exporter.papier
+class Traductions$exporter$papier$fr {
+	Traductions$exporter$papier$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Fiche complète'
+	String get ficheComplete => 'Fiche complète';
+
+	/// fr: 'Emploi du temps'
+	String get emploi => 'Emploi du temps';
+
+	/// fr: 'Votre enseignant (pour la famille)'
+	String get votreEnseignant => 'Votre enseignant (pour la famille)';
+
+	/// fr: 'Votre nouvel élève (pour l’enseignant)'
+	String get nouvelEleve => 'Votre nouvel élève (pour l’enseignant)';
+}
+
+// Path: exporter.aVenir
+class Traductions$exporter$aVenir$fr {
+	Traductions$exporter$aVenir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'suivi (étape, présences, à réviser)'
+	String get suivi => 'suivi (étape, présences, à réviser)';
+
+	/// fr: 'attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)'
+	String get documentsEnseignant => 'attestations, relevés et contrat depuis cette feuille (ils restent dans « Documents »)';
+
+	/// fr: 'dossier de candidature'
+	String get dossierCandidature => 'dossier de candidature';
+
+	/// fr: 'fiche de la famille, emploi du temps des enfants'
+	String get famille => 'fiche de la famille, emploi du temps des enfants';
+
+	/// fr: 'fiche de la classe, liste d’appel, suivi'
+	String get classe => 'fiche de la classe, liste d’appel, suivi';
+
+	/// fr: 'fiche du membre'
+	String get membre => 'fiche du membre';
+
+	/// fr: 'relevé des paiements'
+	String get paiements => 'relevé des paiements';
 }
 
 // Path: commun.etats.recharge1
@@ -71021,6 +71136,9 @@ class Traductions$papiers$impression$raison$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'pas encore de cours'
+	String get sansCours => 'pas encore de cours';
 
 	/// fr: 'dossier introuvable'
 	String get introuvable => 'dossier introuvable';

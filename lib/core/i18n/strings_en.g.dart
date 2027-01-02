@@ -168,6 +168,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
 	@override late final _Traductions$absenceEleve$en absenceEleve = _Traductions$absenceEleve$en._(_root);
 	@override late final _Traductions$papiers$en papiers = _Traductions$papiers$en._(_root);
+	@override late final _Traductions$exporter$en exporter = _Traductions$exporter$en._(_root);
 }
 
 // Path: commun
@@ -4074,6 +4075,28 @@ class _Traductions$papiers$en extends Traductions$papiers$fr {
 	@override String get qrSite => 'SCAN TO VISIT OUR WEBSITE';
 	@override late final _Traductions$papiers$fiche$en fiche = _Traductions$papiers$fiche$en._(_root);
 	@override late final _Traductions$papiers$impression$en impression = _Traductions$papiers$impression$en._(_root);
+}
+
+// Path: exporter
+class _Traductions$exporter$en extends Traductions$exporter$fr {
+	_Traductions$exporter$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Export';
+	@override String get voir => 'View';
+	@override String get telecharger => 'Download (PDF)';
+	@override String get imprimer => 'Print';
+	@override String get partager => 'Share';
+	@override String get envoyer => 'Send in the app';
+	@override String get envoiPasBranche => 'Sending in the app is not available yet: nothing was sent.';
+	@override String get impressionOuverte => 'The print window is open.';
+	@override String get partage => 'Shared.';
+	@override String get liste => 'The list (table)';
+	@override String pasEncore({required Object liste}) => 'Not available yet: ${liste}.';
+	@override late final _Traductions$exporter$papier$en papier = _Traductions$exporter$papier$en._(_root);
+	@override late final _Traductions$exporter$aVenir$en aVenir = _Traductions$exporter$aVenir$en._(_root);
 }
 
 // Path: commun.langue
@@ -19872,6 +19895,12 @@ class _Traductions$papiers$fiche$en extends Traductions$papiers$fiche$fr {
 	@override String get travaille => 'Last lesson';
 	@override String get aReviser => 'To revise';
 	@override String get aPreparer => 'To prepare';
+	@override String get emploi => 'Timetable';
+	@override String get nouvelEleve => 'Your new student';
+	@override String vosCours({required Object prenom}) => 'Your lessons with ${prenom}';
+	@override String enseignantDeEleve({required Object dePrenom}) => 'Teacher of ${dePrenom}';
+	@override String enseignanteDe({required Object dePrenom}) => 'Teacher of ${dePrenom}';
+	@override String aLaFamille({required Object nom, required Object prenom}) => '${nom}, to ${prenom}’s family';
 	@override String get age => 'Age';
 	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n}',
@@ -19931,6 +19960,35 @@ class _Traductions$papiers$impression$en extends Traductions$papiers$impression$
 	@override String get fermer => 'Close';
 	@override late final _Traductions$papiers$impression$raison$en raison = _Traductions$papiers$impression$raison$en._(_root);
 	@override String get echec => 'The PDF could not be written. Please try again.';
+}
+
+// Path: exporter.papier
+class _Traductions$exporter$papier$en extends Traductions$exporter$papier$fr {
+	_Traductions$exporter$papier$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ficheComplete => 'Full record sheet';
+	@override String get emploi => 'Timetable';
+	@override String get votreEnseignant => 'Your teacher (for the family)';
+	@override String get nouvelEleve => 'Your new student (for the teacher)';
+}
+
+// Path: exporter.aVenir
+class _Traductions$exporter$aVenir$en extends Traductions$exporter$aVenir$fr {
+	_Traductions$exporter$aVenir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get suivi => 'progress report (stage, attendance, revision)';
+	@override String get documentsEnseignant => 'certificates, statements and contract from this sheet (they stay under Documents)';
+	@override String get dossierCandidature => 'application file';
+	@override String get famille => 'family sheet, the children’s timetable';
+	@override String get classe => 'group sheet, register, progress';
+	@override String get membre => 'team member sheet';
+	@override String get paiements => 'payment statement';
 }
 
 // Path: commun.etats.recharge1
@@ -35166,6 +35224,7 @@ class _Traductions$papiers$impression$raison$en extends Traductions$papiers$impr
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get sansCours => 'no lessons yet';
 	@override String get introuvable => 'record not found';
 	@override String get masque => 'name hidden by your access rights';
 	@override String get parti => 'has left the academy';

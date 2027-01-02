@@ -34,6 +34,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/candidature/gestes_candidature.dart';
+import '../../core/candidature/modeles_candidature.dart' show EtapeCandidature;
 import '../../core/candidature/modeles_candidature_detail.dart';
 import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
@@ -57,6 +58,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../admin_candidatures/libelles_candidatures.dart';
 import '../com_messages/entree_messages_contexte.dart';
+import '../exporter/exporter.dart';
 import 'blocs_candidature.dart';
 import 'dossier_trois_etages.dart';
 import 'feuille_geste.dart';
@@ -477,6 +479,10 @@ class _EtatCandidatureDirectionPage
         final Widget? whatsapp = detail != null && capacites.peutVoirContact
             ? BoutonWhatsappDossier(candidatureId: detail.ligne.id)
             : null;
+        final bool aDesPapiers =
+            detail != null &&
+            detail.ligne.type == 'enseignant' &&
+            detail.ligne.etape == EtapeCandidature.confirmee;
         final bool teteEtroite =
             !deuxColonnes &&
             (contraintes.maxWidth < 360 ||
@@ -505,15 +511,26 @@ class _EtatCandidatureDirectionPage
           actionsEntete: <Widget>[?(teteEtroite ? null : whatsapp)],
           // Rien de fixe : la page defile en entier, une seule barre de
           // defilement.
-          entete: teteEtroite && whatsapp != null
+          // « Exporter » sous le titre : un enseignant confirme a ses
+          // papiers.
+          entete: (teteEtroite && whatsapp != null) || aDesPapiers
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: whatsapp,
-                    ),
+                    if (teteEtroite && whatsapp != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: whatsapp,
+                      ),
+                    if (aDesPapiers)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: BoutonExporter(
+                          sujet: SujetExport.enseignant,
+                          id: detail.ligne.id,
+                        ),
+                      ),
                     ?exception,
                   ],
                 )

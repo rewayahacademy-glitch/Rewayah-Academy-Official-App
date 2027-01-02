@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../../features/fiche_partage/decor_papier.dart' show TexteMele;
 import '../marque/ornement_traces.g.dart';
 import '../marque/peinture_ornement.dart';
 import '../marque/peinture_qr.dart';
@@ -19,7 +20,6 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_typography.dart';
 import '../widgets/brand_logo.dart';
-import '../../features/fiche_partage/decor_papier.dart' show TexteMele;
 import 'format_page.dart';
 
 /// Le format des papiers : l'A4, une unite pour un pixel du modele.

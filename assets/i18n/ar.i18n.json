@@ -27037,6 +27037,12 @@
       "travaille": "الدرس الأخير",
       "aReviser": "للمراجعة",
       "aPreparer": "للتحضير",
+      "emploi": "الجدول الأسبوعي",
+      "nouvelEleve": "طالبك الجديد",
+      "vosCours": "دروسك مع ⁨{prenom}⁩",
+      "enseignantDeEleve": "معلّم ⁨{dePrenom}⁩",
+      "enseignanteDe": "معلّمة ⁨{dePrenom}⁩",
+      "aLaFamille": "⁨{nom}⁩، إلى أسرة ⁨{prenom}⁩",
       "age": "العمر",
       "ans(plural, param=n)": {"zero": "⁨{n}⁩ سنة", "one": "سنة واحدة", "two": "سنتان", "few": "⁨{n}⁩ سنوات", "many": "⁨{n}⁩ سنة", "other": "⁨{n}⁩ سنة"},
       "langue": "اللغة",
@@ -27090,6 +27096,7 @@
       "rang": "الشخص رقم ⁨{rang}⁩ في اختيارك",
       "fermer": "إغلاق",
       "raison": {
+        "sansCours": "لا دروس بعد",
         "introuvable": "الملف غير موجود",
         "masque": "الاسم لا يظهر بصلاحياتك",
         "parti": "غادر الأكاديمية",
@@ -27099,6 +27106,34 @@
         "sansCompte": "ليس له حساب معلّم بعد"
       },
       "echec": "تعذّرت كتابة الملف. أعد المحاولة."
+    }
+  },
+  "exporter": {
+    "titre": "تصدير",
+    "voir": "عرض",
+    "telecharger": "تنزيل (PDF)",
+    "imprimer": "طباعة",
+    "partager": "مشاركة",
+    "envoyer": "إرسال داخل التطبيق",
+    "envoiPasBranche": "الإرسال داخل التطبيق غير متاح بعد: لم يُرسل شيء.",
+    "impressionOuverte": "نافذة الطباعة مفتوحة.",
+    "partage": "تمت المشاركة.",
+    "liste": "القائمة (جدول)",
+    "pasEncore": "غير متاح بعد: ⁨{liste}⁩.",
+    "papier": {
+      "ficheComplete": "البطاقة الكاملة",
+      "emploi": "الجدول الأسبوعي",
+      "votreEnseignant": "معلّمكم (للأسرة)",
+      "nouvelEleve": "طالبك الجديد (للمعلّم)"
+    },
+    "aVenir": {
+      "suivi": "تقرير المتابعة (المرحلة والحضور والمراجعة)",
+      "documentsEnseignant": "الشهادات والكشوف والعقد من هذه النافذة (تبقى في «المستندات»)",
+      "dossierCandidature": "ملف الترشّح",
+      "famille": "بطاقة الأسرة وجدول الأبناء",
+      "classe": "بطاقة الحلقة وكشف الحضور والمتابعة",
+      "membre": "بطاقة عضو الفريق",
+      "paiements": "كشف المدفوعات"
     }
   }
 }
