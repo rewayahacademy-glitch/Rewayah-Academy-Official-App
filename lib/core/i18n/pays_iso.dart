@@ -273,7 +273,7 @@ CG|Congo|الكونغو|Congo|Congo|Congo
 CD|République démocratique du Congo|جمهورية الكونغو الديمقراطية|DR Congo|República Democrática del Congo|República Democrática do Congo
 CK|Îles Cook|جزر كوك|Cook Islands|Islas Cook|Ilhas Cook
 CR|Costa Rica|كوستاريكا|Costa Rica|Costa Rica|Costa Rica
-CI|Côte d|Costa de Marfil|Costa do Marfim'Ivoire|ساحل العاج|Côte d|Côte d’Ivoire|Côte d’Ivoire (Costa do Marfim)'Ivoire
+CI|Côte d'Ivoire|ساحل العاج|Côte d'Ivoire|Costa de Marfil|Costa do Marfim
 HR|Croatie|كرواتيا|Croatia|Croacia|Croácia
 CU|Cuba|كوبا|Cuba|Cuba|Cuba
 CW|Curaçao|كوراساو|Curaçao|Curazao|Curaçau

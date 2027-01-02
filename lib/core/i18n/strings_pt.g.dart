@@ -37316,13 +37316,13 @@ class _Traductions$com$socle$composants$composer$pt extends Traductions$com$socl
 
 	// Translations
 	@override String get message => 'Mensagem';
-	@override String get aide => 'Escrever uma mensagem';
+	@override String get aide => 'Escrever mensagem';
 	@override String get envoyer => 'Enviar';
 	@override String get champVide => 'Escreva uma mensagem para a enviar.';
 	@override String get vocal => 'Mensagem de voz';
 	@override String get vocalAVenir => 'Mensagem de voz disponível em breve';
 	@override String get enCours => 'A enviar';
-	@override String get envoye => 'Enviado';
+	@override String get envoye => 'Enviada';
 	@override String get lu => 'Lida';
 	@override String get nonConfirme => 'Esta mensagem ainda não foi confirmada.';
 	@override String get reessayer => 'Tentar de novo';

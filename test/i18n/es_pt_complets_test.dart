@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/i18n/pays_iso.dart';
 
 /// L'espagnol et le portugais portent tous les textes de l'application
 /// (directeur, 02/01/2027 : « je veux aussi que l'app soit traduite dans ces 2
@@ -103,5 +104,25 @@ void main() {
       for (final MapEntry<String, String> e in pt.entries)
         if (interdit.hasMatch(e.value)) '${e.key} : ${e.value}',
     ], isEmpty);
+  });
+
+  test('les pays : six colonnes par ligne, aucun nom coupe', () {
+    final Iterable<String> lignes = File('lib/core/i18n/pays_iso.dart')
+        .readAsLinesSync()
+        .where((String l) => RegExp(r"^(const.*''')?[A-Z]{2}\|").hasMatch(l));
+    expect(lignes.length, greaterThan(200));
+    for (final String l in lignes) {
+      expect(l.split('|').length, 6, reason: l);
+    }
+    final PaysIso ci = paysDuCode('CI')!;
+    expect(
+      <String>[ci.fr, ci.en, ci.es, ci.pt],
+      <String>[
+        "Côte d'Ivoire",
+        "Côte d'Ivoire",
+        'Costa de Marfil',
+        'Costa do Marfim',
+      ],
+    );
   });
 }
