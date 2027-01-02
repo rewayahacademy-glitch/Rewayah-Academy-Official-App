@@ -4,12 +4,13 @@
  */
 import { h, render } from "preact";
 import { borne, C, chaque, el, Etape, jetons, maintenant, mix, nu, promesse, Pt, Ressort } from "./base";
+import { enArabe, trad } from "./mots";
 import { Presentateur } from "./Presentateur";
 import { Bouche, EXPRESSIONS, NomExpression, NomGeste, Qui, Visage } from "./visages";
 import { avouerMuette, Lecture, ecouterLecteur, lecteurReste, lire, Mesure, Piste } from "./voix";
 
 /** `vif` : la réplique part sur les talons de la précédente (une repartie). */
-export type Replique = { id: string; qui: Qui; texte: string; dit?: string; s?: string; e?: string; g?: string; ge?: string; ar?: string; vif?: number };
+export type Replique = { id: string; qui: Qui; texte: string; /** La phrase française, quand la leçon se dit dans une autre langue : les gestes et les évènements de la leçon sont calés sur ses mots. */ fr?: string; dit?: string; s?: string; e?: string; g?: string; ge?: string; ar?: string; vif?: number };
 export type Cadre = "bas" | "gros-b" | "gros-k" | "sortis" | "bas-loin" | "k-seule";
 /** Ce que la page laisse de place : la scène (carrée), la bulle, les personnages. */
 export type Plan = { l: number; h: number; large: boolean; scene: { x: number; y: number; c: number }; bulle: { y: number; h: number; l: number }; /** Une carte ouverte : sa largeur et sa hauteur. */ carte?: { l: number; h: number }; /** Plus de place pour les personnages. */ sans?: boolean };
@@ -169,9 +170,11 @@ export class Troupe {
   recueillir(oui: boolean) { this.recueilli = oui; (["k", "b"] as Qui[]).forEach((q) => { const a = this.a[q]; a.visage(oui ? "serein" : "tendre"); a.hocher(0); a.vers = oui ? "scene" : "toi"; }); }
 
   /** Ce que l'élève doit faire maintenant, écrit à la place de la bulle dès que personne ne parle. `etiquette` : « À toi », sauf si on lui demande d'écouter. */
-  consigne(t: string | null, etiquette = document.body.dataset.ton === "adulte" ? "À vous" : "À toi") { if (t !== this.quoi) { this.quoiA = maintenant(); this.quoiDite = false; } this.quoi = t ?? ""; if (t && !this.recueilli && !this.idConsigne(t)) avouerMuette(t); this.afaire.dataset.etiquette = etiquette; this.afaire.textContent = ""; if (t) this.afaire.append(...jetons(t).flatMap((m) => [el("span", "", m), " "])); this.voir(); }
+  consigne(t: string | null, etiquette = document.body.dataset.ton === "adulte" ? "À vous" : "À toi") { if (t !== this.quoi) { this.quoiA = maintenant(); this.quoiDite = false; } this.quoi = t ?? ""; if (t && !this.recueilli && !this.idConsigne(t)) avouerMuette(t); this.afaire.dataset.etiquette = etiquette; this.afaire.textContent = ""; if (enArabe()) this.afaire.dir = "rtl"; if (t) this.afaire.append(...jetons(this.phrase(t)).flatMap((m) => [el("span", "", m), " "])); this.voir(); }
   private quoiA = 0; private quoiDite = false; private calmeA = 0;
-  private idConsigne(t: string) { return Object.values(this.repliques).find((r) => /^.c[tv]\d/.test(r.id) && r.texte === t)?.id; }
+  private idConsigne(t: string) { return Object.values(this.repliques).find((r) => /^.c[tv]\d/.test(r.id) && (r.fr ?? r.texte) === t)?.id; }
+  /** Une consigne dans la langue de la personne : celle que Khadija dit, sinon celle des boutons. */
+  private phrase(t: string) { const id = this.idConsigne(t); return id ? this.repliques[id].texte : trad(t); }
   /**
    * Un enfant de six ans ne lit pas encore : quand personne ne parle et qu'il ne fait rien, Khadija dit la consigne qui est écrite, une fois. Elle
    * attend son tour comme toute voix : rien par-dessus une phrase, une lettre, une parole de la prière. Il la touche : elle la redit.
@@ -200,10 +203,10 @@ export class Troupe {
     retard = Math.max(0, retard, this.finQueues - maintenant() + 0.08 - tete, lecteurReste()); if (o.tard !== undefined && retard > o.tard) return Promise.resolve();
     const l = lire(mesure ? this.piste.fichier : "", id, me.a, debut, fin - debut, genre === "aparte" ? 0.8 : 1, retard, [me.m[i0]?.[0] ?? debut, finMots]), { p, ok } = promesse();
     const P: Parole = { id, qui: q, genre, l, m: me, cles: [], mots: [], souffles: new Set(), points: new Set(), bouts: [], de: debut, finMots, rendue: false, entre: null, ok, h: [] }; const avant = this.voix[q], vieux = avant?.l; if (avant && vieux && !vieux.attend && vieux.temps() >= avant.de) this.finQueues = Math.max(this.finQueues, maintenant() + avant.finMots - vieux.temps()); if (vieux) { this.queues.add(vieux); void vieux.fin.then(() => this.queues.delete(vieux)); } this.voix[q] = P;
-    for (let i = i0; i < i1; i++) if (js[i] !== "|") { if (/[.,;:!?…»]$/.test(js[i])) P.souffles.add(P.mots.length); if (/[.!?…](\u00a0»)?$/.test(js[i])) P.points.add(P.mots.length); P.mots.push(me.m[i] ?? [0, 0]); }
+    for (let i = i0; i < i1; i++) if (js[i] !== "|") { if (/[.,;:!?…»،؛؟]$/.test(js[i])) P.souffles.add(P.mots.length); if (/[.!?…؟](\u00a0?[»”])?$/.test(js[i])) P.points.add(P.mots.length); P.mots.push(me.m[i] ?? [0, 0]); }
     const quandEllePart = (f: () => void) => { if (retard < 0.05) f(); else P.entre = f; };
     // Le jeu : visages, mains, regards, calés sur les mots.
-    const quand = (mot: string, n = 0) => { const c = nu(mot); let k = 0; for (let i = i0; i < i1; i++) if (nu(js[i]).startsWith(c) && k++ === n) return Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); return debut; };
+    const quand = (mot: string, n = 0) => { const c = nu(mot); let k = 0; if (r.fr) { const i = enFrancais(r.fr, js, c, n, o.seg, i0, i1); return i < 0 ? debut : Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); } for (let i = i0; i < i1; i++) if (nu(js[i]).startsWith(c) && k++ === n) return Math.max(debut, (me.m[i]?.[0] ?? 0) - 0.1); return debut; };
     const cles: Cle[] = [], lis = (x: string, f: (v: string) => void) => x.split(" ").forEach((y) => { const i = y.lastIndexOf(":"); if (i < 0) cles.push([debut - 0.02, () => f(y)]); else cles.push([quand(y.slice(0, i)), () => f(y.slice(i + 1))]); });
     lis(r.s ?? "tendre", (v) => A.visage(v)); if (r.g) lis(r.g, (v) => A.mains(v === "rien" ? null : (v as NomGeste)));
     if (genre === "aparte") {
@@ -219,9 +222,11 @@ export class Troupe {
     // La bulle : tous les mots, celui qui est dit sur une puce. Elle arrive avec la voix, pas avant.
     quandEllePart(() => {
       this.montree = P; this.courant = -1; this.placer(); A.parole = { m: me, l }; if (!r.g) A.mains(null); if (!r.ge) B.mains(null); A.ecouter(false); B.ecouter(true); A.vers = o.vers ?? "toi"; B.vers = o.ecouteVers ?? "autre"; A.pencher(0.2); B.pencher(0.5);
-      this.corpsBulle.textContent = ""; for (let i = i0; i < i1; i++) { if (js[i] === "|") continue; const s = el("span", "mot", js[i]); this.corpsBulle.append(s, " "); P.bouts.push(s); }
+      this.corpsBulle.textContent = ""; if (enArabe()) this.corpsBulle.dir = "rtl"; for (let i = i0; i < i1; i++) { if (js[i] === "|") continue; const s = el("span", "mot", js[i]); this.corpsBulle.append(s, " "); P.bouts.push(s); }
       this.arabe.textContent = r.ar ?? ""; this.arabe.hidden = !r.ar; this.arabe.classList.toggle("courant", /\s/.test(r.ar ?? "") && !/[\u0671\u06e1]/.test(r.ar ?? "")); // une parole qui n'est pas du Coran : l'écriture courante
-      this.bulle.hidden = false; this.bulle.dataset.qui = q; this.bulle.classList.remove("entre"); void this.bulle.offsetWidth; this.bulle.classList.add("entre"); this.voir();
+      this.bulle.hidden = false; this.bulle.style.fontSize = ""; this.bulle.dataset.qui = q;
+      // Une phrase plus longue que sa place (une autre langue, l'arabe dessous) : un peu plus petite, jamais coupée.
+      if (this.bulle.style.height !== "auto") { const f = parseFloat(getComputedStyle(this.bulle).fontSize); for (const k of [0.94, 0.88, 0.82, 0.76]) { if (this.corpsBulle.offsetHeight + (this.arabe.hidden ? 0 : this.arabe.offsetHeight + 2) <= this.bulle.clientHeight - 6) break; this.bulle.style.fontSize = `${(f * k).toFixed(1)}px`; } } this.bulle.classList.remove("entre"); void this.bulle.offsetWidth; this.bulle.classList.add("entre"); this.voir();
     });
     // La suite peut commencer un souffle avant la fin du dernier mot (voir `pas`) ; la voix, elle, finit tranquillement.
     void l.fin.then(() => { this.finir(P); });
@@ -271,8 +276,17 @@ export class Troupe {
     this.a.k.pas(t, dt); this.a.b.pas(t, dt);
   }
 }
+/**
+ * Le mot sur lequel un geste est calé est un mot français. Dans une autre langue, le geste arrive au même moment de la phrase : même part des lettres déjà dites.
+ * Rend la place du mot dans `js`, ou -1 quand le mot français n'y est pas.
+ */
+const enFrancais = (fr: string, js: string[], c: string, n: number, seg: number | undefined, i0: number, i1: number): number => {
+  const F = fr.split("|").map((x) => jetons(x.trim())), T = seg != null ? F[Math.min(seg, F.length - 1)] : F.flat(), long = (x: string) => x.replace(/[\u064b-\u0652\u0670.,;:!?…«»،؛؟\u00a0]/g, "").length + 1; let k = 0; const i = T.findIndex((m) => nu(m).startsWith(c) && k++ === n); if (i < 0) return -1;
+  const part = T.slice(0, i).reduce((a, x) => a + long(x), 0) / T.reduce((a, x) => a + long(x), 0), J = js.slice(i0, i1).map((x) => (x === "|" ? 0 : long(x))), tout = J.reduce((a, b) => a + b, 0); let fait = 0;
+  for (let j = 0; j < J.length; j++) { if (J[j] && fait + J[j] / 2 >= part * tout) return i0 + j; fait += J[j]; } return i1 - 1;
+};
 /** Sans mesure (voix pas encore prêtes) : un rythme estimé, pour que la leçon marche en silence. */
 const estime = (r: Replique, seLit = false): Mesure => {
-  const js = jetons(r.texte), k = seLit ? { enfant: 1.7, adolescent: 1.25, adulte: 1.1 }[document.body.dataset.ton ?? ""] ?? 1.25 : 1; let t = 0.05; const m: [number, number][] = js.map((x) => { const d = x === "|" ? 0 : (0.16 + x.length * 0.045) * k, a = t; t += d; return [a, t]; }); if (seLit) t += 0.5;
+  const js = jetons(r.texte), k = seLit ? { enfant: 1.7, adolescent: 1.25, adulte: 1.1 }[document.body.dataset.ton ?? ""] ?? 1.25 : 1; let t = 0.05; const m: [number, number][] = js.map((x) => { const d = x === "|" ? 0 : (0.16 + x.replace(/[\u064b-\u0652\u0670]/g, "").length * 0.045) * k, a = t; t += d; return [a, t]; }); if (seLit) t += 0.5;
   const n = Math.ceil(t * 30) + 4; return { a: 0, d: t + 0.15, m, l: seLit ? "X".repeat(n) : Array.from({ length: n }, (_, i) => "XEASO"[i % 5]).join(""), f: (seLit ? "0" : "6").repeat(n) };
 };

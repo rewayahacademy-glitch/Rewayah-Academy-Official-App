@@ -40,9 +40,9 @@ def pages():
     return R
 
 
-def jeux():
+def jeux(langue="fr"):
     """Les phrases des trois jeux de lettres, avec celui qui les dit (lib/features/livres_classe/histoire_points.dart et jeu_lettres.dart)."""
-    P = lis(f"{RACINE}/assets/i18n/fr.i18n.json")["livresClasse"]; p, l = P["jeuPoints"], P["jeuLettres"]; E, A, D, T, V = p["enfant"], p["adolescent"], p["adulte"], l["tu"], l["vous"]; S = []
+    P = lis(f"{ICI}/../../supports-classe/i18n/livresClasse.{langue}.json" if langue in ("es", "pt") else f"{RACINE}/assets/i18n/{langue}.i18n.json")["livresClasse"]; p, l = P["jeuPoints"], P["jeuLettres"]; E, A, D, T, V = p["enfant"], p["adolescent"], p["adulte"], l["tu"], l["vous"]; S = []
     def a(q, *t): S.extend((q, x) for x in t)
     a("b", E["voir"], p["atchoum"], E["remettre"], E["exactement"], E["autre"], E["finAucune"], E["finUne"], E["finDeux"], E["fin"] + " " + E["finTout"], E["finTout"]); a("k", *(E[x] for x in ("envoles", "pareilles", "perdues", "encore", "consigne", "bravo", "oeil", "place", "sansPoint")))
     for x in p["poser"].values(): a("k", x); a("b", x)
@@ -58,7 +58,7 @@ def jeux():
     L = [{"id": f"j{i:03d}", "qui": q, "texte": t} for i, (q, t) in enumerate(dict.fromkeys(S))]
     for x in L:
         assert not muette(x["texte"]), x
-        if x["texte"].startswith("Mets "): x["dit"] = "Met" + x["texte"][4:]  # écrite « Mets », la voix disait « mette »
+        if langue == "fr" and x["texte"].startswith("Mets "): x["dit"] = "Met" + x["texte"][4:]  # écrite « Mets », la voix disait « mette »
     return L
 
 

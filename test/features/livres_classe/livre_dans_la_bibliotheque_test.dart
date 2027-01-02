@@ -49,6 +49,7 @@ import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_lettres.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
+import 'package:rewayah_academy/features/livres_classe/jeu_une_lettre.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
 import 'package:rewayah_academy/features/livres_classe/memoire_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/page_livre_classe.dart';
@@ -615,7 +616,8 @@ void main() {
         find.byType(JeuPointsPage),
       );
       expect((jeu.lecon, jeu.age), ('L1', AgeLivre.enfants));
-      expect(find.byType(JeuLettres), findsOneWidget);
+      // La lecon des trois lettres joue chaque lettre en entier.
+      expect(find.byType(JeuUneLettre), findsOneWidget);
       await tester.tap(find.byKey(JeuPointsPage.retourKey));
       await tester.pumpAndSettle();
       expect(find.byType(JeuPointsPage), findsNothing);
@@ -638,7 +640,7 @@ void main() {
     final ScenePoints scene = tester.widget<ScenePoints>(
       find.byType(ScenePoints),
     );
-    expect(scene.moteur.partie.lettres, <String>['ف', 'ق', 'غ']);
+    expect(scene.moteur.partie.lettres, <String>['ب', 'ت', 'ث']);
     expect(scene.moteur.berce, isFalse);
     await tester.tap(find.byKey(JeuPointsPage.retourKey));
     await tester.pumpAndSettle();
@@ -681,14 +683,14 @@ void main() {
         }
 
         toutLEcran();
-        final State partie = tester.state(find.byType(JeuLettres));
+        final State partie = tester.state(find.byType(JeuUneLettre));
         // Le telephone se couche, puis se redresse : la partie continue, et la
         // barre ne revient pas.
         for (final Size ecran in <Size>[taille.flipped, taille]) {
           tester.view.physicalSize = ecran;
           await attendreLeJeu(tester);
           toutLEcran();
-          expect(tester.state(find.byType(JeuLettres)), same(partie));
+          expect(tester.state(find.byType(JeuUneLettre)), same(partie));
         }
         await tester.tap(find.byKey(JeuPointsPage.retourKey));
         await tester.pumpAndSettle();

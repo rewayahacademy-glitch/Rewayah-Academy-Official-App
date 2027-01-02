@@ -8,14 +8,19 @@ import 'catalogue_en.g.dart' deferred as catalogue_en;
 import 'catalogue_es.g.dart' deferred as catalogue_es;
 import 'catalogue_pt.g.dart' deferred as catalogue_pt;
 import 'livre_classe.dart';
+import 'voix_du_jeu_en.g.dart' deferred as voix_en;
+import 'voix_du_jeu_es.g.dart' deferred as voix_es;
+import 'voix_du_jeu_pt.g.dart' deferred as voix_pt;
 
 /// Ce que l'application sait des livres dans une autre langue que le
 /// francais : le moment de chaque page d'un livre dessine, ce qui distingue
-/// deux pages du meme moment, et le fichier de chaque livre.
+/// deux pages du meme moment, le fichier de chaque livre, et
+/// les phrases de Bilal et de Khadija qui ont leur voix.
 typedef MotsDesLivres = ({
   Map<PartieLivre, List<String>> moments,
   Map<PartieLivre, List<String>> details,
   Map<String, (String, int)> fichiers,
+  Map<String, String> voix,
 });
 
 /// Une langue ne se telecharge que pour une personne qui la lit (utilisateur,
@@ -33,39 +38,48 @@ final Map<String, Future<MotsDesLivres> Function()> _aLaDemande =
           moments: reperes_ar.moments,
           details: reperes_ar.details,
           fichiers: catalogue_ar.fichiers,
+          // Aucune voix fabriquee ne dit de l'arabe : une consigne mal dite
+          // apprendrait une faute.
+          voix: const <String, String>{},
         );
       },
       'en': () async {
         await Future.wait(<Future<void>>[
           reperes_en.loadLibrary(),
           catalogue_en.loadLibrary(),
+          voix_en.loadLibrary(),
         ]);
         return (
           moments: reperes_en.moments,
           details: reperes_en.details,
           fichiers: catalogue_en.fichiers,
+          voix: voix_en.phrases,
         );
       },
       'es': () async {
         await Future.wait(<Future<void>>[
           reperes_es.loadLibrary(),
           catalogue_es.loadLibrary(),
+          voix_es.loadLibrary(),
         ]);
         return (
           moments: reperes_es.moments,
           details: reperes_es.details,
           fichiers: catalogue_es.fichiers,
+          voix: voix_es.phrases,
         );
       },
       'pt': () async {
         await Future.wait(<Future<void>>[
           reperes_pt.loadLibrary(),
           catalogue_pt.loadLibrary(),
+          voix_pt.loadLibrary(),
         ]);
         return (
           moments: reperes_pt.moments,
           details: reperes_pt.details,
           fichiers: catalogue_pt.fichiers,
+          voix: voix_pt.phrases,
         );
       },
     };

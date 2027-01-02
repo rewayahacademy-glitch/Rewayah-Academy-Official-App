@@ -5,18 +5,20 @@
  *
  * Adresse : /supports/coran.html?ton=enfant&s=112&v=1&sombre=1        (tout est facultatif)
  *   ton     enfant (tutoiement), adolescent ou adulte (vouvoiement) ; s, v : la sourate et le verset où ouvrir ; sinon, là où l'on s'était arrêté.
+ *   langue  en, ar, es ou pt ; sinon le français (moteur/mots.ts)
  * Ce qu'elle dit à l'application : entree.js.
  */
 import { el } from "../moteur/base";
 import { icone } from "../moteur/icones";
 import { retenu, retenir } from "../moteur/memoire";
+import { choisirLangue, manquants, traduireTable } from "../moteur/mots";
 import { passages, prendre } from "../moteur/passage";
 import { Entieres, relierEntieres } from "../moteur/recitation";
 import type { Donnees } from "../moteur/support";
 import { ecritures } from "../moteur/polices";
 import { journal, reveiller } from "../moteur/voix";
 import { Mushaf } from "../supports/coran/mushaf";
-import type { Sourate } from "../supports/coran/pages";
+import { LATIN, type Sourate } from "../supports/coran/pages";
 
 declare const CORAN: { sourates: Sourate[]; voix: Entieres };
 const q = new URLSearchParams(location.search), ton = ["enfant", "adolescent", "adulte"].find((t) => t === q.get("ton")) ?? "adulte", sombre = q.get("sombre") === "1", nombre = (k: string) => { const n = Number(q.get(k)); return Number.isInteger(n) && n >= 0 && q.get(k) ? n : null; };
@@ -39,6 +41,7 @@ const ouvrir = () => { const s = nombre("s"), ou = s && CORAN.sourates.some((x) 
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".tiroir-m")) dire("retour"); });
   document.getElementById("attente")?.remove(); window.focus();
   /** Pour les essais (application/essai.js). */
-  (window as any).__coran = { m, journal, passages, prendre };
+  (window as any).__coran = { m, journal, passages, prendre, manquants };
 };
-void ecritures(["UthmanicHafs"], document.getElementById("attente")!, ton !== "enfant").then(place).then(ouvrir);
+const arabe = q.get("langue") === "ar", langue = choisirLangue("coran").then(() => traduireTable(LATIN));
+void ecritures(arabe ? ["UthmanicHafs", "Taha"] : ["UthmanicHafs"], document.getElementById("attente")!, ton !== "enfant").then(() => langue).then(place).then(ouvrir);

@@ -117,6 +117,9 @@ class _PageVivanteLivreEtat extends ConsumerState<PageVivanteLivre> {
           AgeLivre.adolescents => 'adolescent',
           AgeLivre.adultes => 'adulte',
         },
+        // La page prend ses phrases dans cette langue, et seulement elles.
+        if (LocaleSettings.currentLocale != AppLocale.fr)
+          'langue': LocaleSettings.currentLocale.languageCode,
         if (_sombre && widget.livre.sEcoute) 'sombre': '1',
         ...widget.endroit,
       },

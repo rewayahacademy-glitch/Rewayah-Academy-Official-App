@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/i18n/strings.g.dart' show AppLocale, LocaleSettings;
+import '../../core/livres_classe/mots_des_livres.dart';
 import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/livres_classe/voix_du_jeu.g.dart';
 import '../../core/son_du_jeu/lecteur_du_jeu.dart';
@@ -13,9 +14,9 @@ import 'histoire_points.dart' show QuiPoints;
 /// deux personnages, tout est muet » ; 02/01/2027 : « surtout le risque de
 /// chevauchement »).
 ///
-/// Bilal et Khadija disent leurs phrases francaises ; une vraie voix humaine dit
-/// le nom des lettres. Ce qui n'a pas de voix se lit : une phrase dans une autre
-/// langue. Trois regles, pour tous les jeux :
+/// Bilal et Khadija disent leurs phrases en francais, en anglais, en espagnol et
+/// en portugais ; une vraie voix humaine dit le nom des lettres. En arabe, leurs
+/// phrases se lisent : aucune voix fabriquee ne dit de l'arabe. Trois regles, pour tous les jeux :
 ///
 /// 1. Jamais deux voix ensemble, et une phrase commencee va au bout : la
 ///    suivante attend son tour. Si plusieurs attendent, la derniere reste.
@@ -81,7 +82,7 @@ class VoixDuJeu extends ChangeNotifier {
           if (lettresDites[l] case final String son) adresseDuSon(son),
         for (final String t in textes)
           for (final QuiPoints q in QuiPoints.values)
-            if (phrasesDuJeu['${q.name[0]}|$t'] case final String son)
+            if (_sonDe('${q.name[0]}|$t') case final String son)
               adresseDuSon(son),
       ]),
     );
@@ -92,9 +93,9 @@ class VoixDuJeu extends ChangeNotifier {
   /// Pendant que l'enseignant parle, elle ne se dit pas : elle se lit.
   Future<void> dire(QuiPoints qui, String texte) {
     final String phrase = '${qui.name[0]}|$texte';
-    final String? son = phrasesDuJeu[phrase];
+    final String? son = _sonDe(phrase);
     assert(() {
-      if (son == null && LocaleSettings.currentLocale == AppLocale.fr) {
+      if (son == null && LocaleSettings.currentLocale != AppLocale.ar) {
         sansVoix.add(phrase);
       }
       return true;
@@ -102,8 +103,13 @@ class VoixDuJeu extends ChangeNotifier {
     return _jouer(son);
   }
 
-  /// Pour les essais : les phrases dites jusqu'ici qui n'ont pas de voix. En
-  /// francais, il n'y en a aucune (directeur, 02/01/2027 : « on n'entend pas ce
+  /// Le fichier d'une phrase, dans la langue de la personne.
+  static String? _sonDe(String phrase) =>
+      phrasesDuJeu[phrase] ??
+      motsDesLivres(LocaleSettings.currentLocale.languageCode)?.voix[phrase];
+
+  /// Pour les essais : les phrases dites jusqu'ici qui n'ont pas de voix. Hors
+  /// de l'arabe, il n'y en a aucune (directeur, 02/01/2027 : « on n'entend pas ce
   /// qu'ils disent »).
   @visibleForTesting
   static final Set<String> sansVoix = <String>{};

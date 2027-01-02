@@ -7,6 +7,7 @@
 //   APPLI=<dossier des paroles, ou des lettres> (et CORAN=<dossier des sourates entières>, si la leçon en récite une) : la page que l'application sert (adresse : http://127.0.0.1:8943/supports/ablutions.html, application/serveur.js) ; il touche « Commencer ».
 //   CADRE=<paramètres du livre> (avec APPLI) : dans l'application construite comme en ligne (outils/essai-comme-en-ligne) ; <adresse> : son port ; il touche « Jouer ».
 //   DEBORDS=1 : il regarde aussi, à chaque tour, si un texte sort de sa place ou si deux choses se couvrent (essais/debords.js).
+//   LANGUE=en|es|pt|ar (avec APPLI) : la même leçon dans cette langue ; une phrase restée en français est une erreur.
 //   VUES=<dossier/nom> : une image toutes les deux ou trois secondes, pour regarder la leçon entière.   DIM=1280x800 : un autre écran.
 const { chromium } = require("playwright");
 (async () => {
@@ -15,7 +16,7 @@ const { chromium } = require("playwright");
   p.on("pageerror", (e) => { erreurs++; console.log("ERREUR", e.message.slice(0, 300)); }); p.on("console", (m) => { if (["error", "warning"].includes(m.type())) { erreurs++; console.log(m.type(), m.text().slice(0, 300)); } });
   if (process.env.CORAN) await require("../application/serveur").poser(p.context(), process.env.CORAN);
   const APPLI = process.env.APPLI; if (APPLI) await require("../application/serveur").poserParoles(p.context(), APPLI);
-  if (e) { await e.jouer(); if (!(await e.venue(() => !!window.__lecon))) throw new Error("la leçon ne s'ouvre pas dans l'application"); F = e.cadre(); const h = await (await F.frameElement()).boundingBox(); O = [h.x, h.y]; } else await p.goto(APPLI ? `${url}?ton=${ton}` : url);
+  if (e) { await e.jouer(); if (!(await e.venue(() => !!window.__lecon))) throw new Error("la leçon ne s'ouvre pas dans l'application"); F = e.cadre(); const h = await (await F.frameElement()).boundingBox(); O = [h.x, h.y]; } else await p.goto(APPLI ? `${url}?ton=${ton}${process.env.LANGUE ? `&langue=${process.env.LANGUE}` : ""}` : url);
   await F.waitForSelector(APPLI ? ".depart-b .fort" : "#portes .porte");
   const D = demande ? (([m, r]) => { const [a, z] = r.split("-").map(Number); return { mode: m, etapes: Array.from({ length: z - a + 1 }, (_, i) => a + i) }; })(demande.split(":")) : null;
   if (APPLI) await F.locator(".depart-b .fort").click(); else await p.evaluate(([s, t, d]) => { window.__fini = null; void window.__lecon.ouvrir(s, t, d, d ? (r) => { window.__fini = r; } : null); }, [support, ton, D]); await F.waitForFunction(() => window.__lecon.lecon && window.__lecon.lecon.i >= 0, null, { timeout: 60000 });
@@ -23,16 +24,18 @@ const { chromium } = require("playwright");
   const attend = (s) => p.waitForTimeout(s * 1000), pts = (L) => F.evaluate(([L, O]) => { const m = window.__lecon.lecon?.monde; if (!m) return null; const r = m.svg.getBoundingClientRect(); return L.map(([x, y]) => [O[0] + r.left + m.ox + x * m.echelle, O[1] + r.top + m.oy + y * m.echelle]); }, [L, O]);
   const glisse = async (L, pas = 5) => { const Q = await pts(L); if (!Q) return; await p.mouse.move(...Q[0]); await p.mouse.down(); for (const q of Q.slice(1)) await p.mouse.move(q[0], q[1], { steps: pas }); await p.mouse.up(); };
   const etat = () => F.evaluate(() => {
-    const L = window.__lecon.lecon; if (!L) return null; const vis = (e) => e && e.offsetParent !== null && !e.closest(".part"), B = [...document.querySelectorAll("#mains .rang button")].filter(vis).map((x) => x.textContent), geste = typeof L.attendu === "function" ? L.attendu() : L.modele ? L.modele() : null, g = geste && geste[1].length ? geste : null, tri = document.querySelector("#mains .quais"), l = [...L.monde.tous].filter((c) => c.points && c.nom && c.o.c === 1).pop();
+    const L = window.__lecon.lecon; if (!L) return null; const vis = (e) => e && e.offsetParent !== null && !e.closest(".part"), B = [...document.querySelectorAll("#mains .rang button")].filter(vis).map((x) => window.__lecon.enFrancais?.(x) ?? x.textContent), geste = typeof L.attendu === "function" ? L.attendu() : L.modele ? L.modele() : null, g = geste && geste[1].length ? geste : null, tri = document.querySelector("#mains .quais"), l = [...L.monde.tous].filter((c) => c.points && c.nom && c.o.c === 1).pop();
     const I = document.querySelector("#mains .invoc:not(.part)"), f = I?.querySelector(".actions-i .fort"), N = document.querySelector("#mains .nav-c"), T = N && [...document.querySelectorAll("#mains .temps-c .un-temps")].findIndex((x) => x.getAttribute("aria-pressed") === "true");
     return { i: L.i, boutons: B, carte: I ? { fort: f?.classList.contains("en-cours") ? null : f?.textContent ?? null, sortie: !I.querySelector(".sortie-i.absent"), nom: I.querySelector(".tr")?.textContent } : null, livre: !!document.querySelector(".mushaf.seule"), temps: N ? T : -1, sourate: !!document.querySelector("#mains .sourate"), g: g ? [g[0], g[1].map((q) => [q.x, q.y])] : null, tri: tri && l ? ["ba", "ta", "tha"].indexOf(l.nom) : -1, passes: L.passes ?? 0, eau: window.__eau, libre: L.attendu === "libre", fini: window.__fini };
   });
+  /** Le dernier bouton de ce nom (en français, quelle que soit la langue de la page). */
+  const bouton = async (t, attente = 900) => { const k = await F.evaluate((t) => [...document.querySelectorAll("#mains .rang button")].map((x) => window.__lecon.enFrancais?.(x) ?? x.textContent).reduce((a, x, i) => (x.includes(t) ? i : a), -1), t); if (k >= 0) await F.locator("#mains .rang button").nth(k).click({ timeout: attente }).catch(() => {}); };
   const debords = process.env.DEBORDS ? new Map() : null, mesurer = require("./debords"), sec = (x) => x.replace(/ \(.*\)$| de \d+$/, "");
   const cartes = new Set(); let avant = -1, t0 = Date.now(), vide = 0, vus = 0, tv = 0, nv = 0; const debut = Date.now(), CHOIX = [/J'ai fini$/, /trompé/, /C'est juste/, /^1 fois/, /Encore une fois/, /Revanche/, /Continuer/, /J'ai fait ma leçon/, /Envoyer/, /Terminer/];
   // À la fin, la leçon rend la page au livre : le journal se garde en route.
-  let journal = [];
+  let journal = [], manque = [];
   for (;;) {
-    if (PARLE) journal = await F.evaluate(() => window.__lecon.journal).catch(() => null) ?? journal;
+    if (process.env.LANGUE) manque = await F.evaluate(() => [...window.__lecon.manquants]).catch(() => null) ?? manque; if (PARLE) journal = await F.evaluate(() => window.__lecon.journal).catch(() => null) ?? journal;
     const s = await etat(); if (!s || s.fini) break; if (s.i !== avant) { if (avant >= 0) console.log(`  étape ${avant + 1} : ${((Date.now() - t0) / 1000).toFixed(1)} s`); avant = s.i; t0 = Date.now(); vus = 0; }
     if (Date.now() - t0 > (PARLE ? 240000 : 150000) || Date.now() - debut > 540000) { console.log("BLOQUÉ à l'étape", s.i + 1, nom, JSON.stringify(s).slice(0, 300)); await p.screenshot({ path: `bloque-${nom}.png` }); await b.close(); process.exit(1); }
     if (process.env.VUES && Date.now() - tv > 2400) { tv = Date.now(); await p.screenshot({ path: `${process.env.VUES}-${String(nv++).padStart(3, "0")}.png` }); }
@@ -46,10 +49,10 @@ const { chromium } = require("playwright");
     else if (s.temps === 0) { await attend(PARLE ? 4 : 0.4); await F.locator("#mains .temps-c .un-temps").nth(1).click({ timeout: 700 }).catch(() => {}); }
     else if (s.temps === 2 && !s.boutons.length) { await F.locator("#mains .nav-c .milieu").click({ timeout: 700 }).catch(() => {}); await attend(0.3); }
     else if (s.tri >= 0) await F.locator("#mains .quais .choix").nth(s.tri).click({ timeout: 700 }).catch(() => {});
-    else if (s.boutons.includes("Terminé") && s.passes === 3) await F.locator("#mains .rang button", { hasText: "Terminé" }).last().click({ timeout: 700 }).catch(() => {});
+    else if (s.boutons.includes("Terminé") && s.passes === 3) await bouton("Terminé", 700);
     else if (s.boutons.some((x) => CHOIX.some((c) => c.test(x)))) {
       let x = CHOIX.map((c) => s.boutons.find((y) => c.test(y))).find(Boolean); if (support === "lettres" && s.i === 3 && s.boutons.length === 2) x = s.boutons.find((y) => (vus++ ? /C'est juste/ : /trompé/).test(y)); if (support === "lettres" && s.i === 7 && s.boutons.length === 3) x = s.boutons[2];
-      if (x === "Terminer") { if (APPLI) { const g = await F.evaluate(() => localStorage.getItem("supports-vivants-memoire")); if (/paroles/.test(g ?? "")) { erreurs++; console.log("ERREUR : la page garde sur l'appareil", g); } } await F.locator("#mains .rang button", { hasText: x }).last().click({ timeout: 900 }).catch(() => {}); await attend(0.4); break; } await F.locator("#mains .rang button", { hasText: x }).last().click({ timeout: 900 }).catch(() => {}); await attend(0.2);
+      if (x === "Terminer") { if (APPLI) { const g = await F.evaluate(() => localStorage.getItem("supports-vivants-memoire")); if (/paroles/.test(g ?? "")) { erreurs++; console.log("ERREUR : la page garde sur l'appareil", g); } } await bouton(x); await attend(0.4); break; } await bouton(x); await attend(0.2);
     } else if (support === "lettres" && s.i === 7 && s.boutons.length === 3) await F.locator(".compteurs .choix").nth(2).click({ timeout: 700 }).catch(() => {});
     else if (support === "lettres" && s.i === 3 && ton !== "enfant" && !s.g) { await glisse([[500, 260], [501, 260]], 1); await glisse([[500, 700], [501, 700]], 1); }
     else if (s.libre) { if (!s.boutons.length) await glisse([[0.262, -0.3], [0.316, -0.18], [0.2, -0.088], [0, -0.045], [-0.19, -0.046], [-0.312, -0.145], [-0.292, -0.283]].map(([a, c]) => [500 + a * 900, 560 + c * 900]), 5); }
@@ -62,6 +65,7 @@ const { chromium } = require("playwright");
   }
   // Deux voix ne se couvrent jamais : ni un personnage et le lecteur, ni deux personnages. On compare ce qui s'entend (du premier au dernier mot), pas les fichiers.
   if (e) { await p.waitForTimeout(1200); const seule = !e.cadre() && !!(await e.la(/^Jouer avec/)); if (!seule) erreurs++; console.log(seule ? "Terminer ramène au livre" : "ERREUR : Terminer ne ramène pas au livre"); }
+  if (process.env.LANGUE && manque.length) { erreurs += manque.length; console.log(`EN FRANÇAIS ${nom} ${process.env.LANGUE} : ${manque.map((x) => `« ${x} »`).join(" ")}`); }
   if (debords?.size) { erreurs += debords.size; for (const x of debords.values()) console.log("DÉBORDE", x); }
   const S = await F.evaluate((tout) => { const J = tout.filter((x) => x.a - x.de > 0.05), V = J.filter((x) => x.quoi === "voix"), Q = J.filter((x) => x.quoi === "lecteur"), C = [], E = []; for (const q of Q) for (const v of V) { const d = Math.min(q.a, v.a) - Math.max(q.de, v.de); if (d > 0.08) C.push([v.id, Math.round(d * 100) / 100]); } V.forEach((v, i) => V.slice(i + 1).forEach((w) => { const d = Math.min(w.a, v.a) - Math.max(w.de, v.de); if (d > 0.06) E.push([v.id, w.id, Math.round(d * 100) / 100]); })); return { lus: Q.length, dits: V.length, C, E }; }, journal).catch(() => null);
   if (S && PARLE) { console.log(`SONS ${nom} ${demande ?? ""} : ${S.lus} sons du lecteur, ${S.dits} répliques, ${S.C.length} chevauchement(s) avec le lecteur ${JSON.stringify(S.C.slice(0, 6))}, ${S.E.length} entre eux ${JSON.stringify(S.E.slice(0, 6))}`); if (S.C.length || S.E.length) erreurs++; }

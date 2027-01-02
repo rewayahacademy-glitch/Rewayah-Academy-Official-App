@@ -4,7 +4,7 @@
  * Écrit : <application>/web/supports/<page>.html
  */
 import { build, transform } from "esbuild";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
@@ -17,9 +17,16 @@ const { coran, fatiha, mot, verset } = donnees({ pages: false }), voix = JSON.pa
 /** Les styles de la page gardée par le directeur, pris tels quels : de ce titre jusqu'à cet autre. */
 const modele = lis("page/modele.html"), styles = (de, a) => { const i = modele.indexOf(de), j = modele.indexOf(a, i + 1); if (i < 0 || j < 0) throw new Error("style introuvable : " + de); return modele.slice(i, j).trimEnd(); };
 const compiler = async (entree, define, alias = {}) => (await build({ entryPoints: [join(ici, entree)], bundle: true, write: false, minify: !process.env.LISIBLE, target: ["es2019", "safari14"], format: "iife", jsx: "automatic", jsxImportSource: "preact", alias: { react: "preact/compat", "react/jsx-runtime": "preact/jsx-runtime", ...alias }, define, legalComments: "none", nodePaths: (process.env.NODE_PATH ?? "").split(":").filter(Boolean) })).outputFiles[0].text;
+/**
+ * Les phrases des autres langues (langues/<langue>.json) : `dites`, ce que disent Bilal et Khadija ; `ecran`, tout ce qui s'écrit ailleurs. Une page et une langue : un fichier, que seule la personne
+ * qui lit cette langue demande. Une phrase dite qui n'a pas la sienne arrête tout ; une phrase de l'écran, les robots la refusent (moteur/mots.ts, `manquants`).
+ */
+const LANGUES = ["en", "es", "pt", "ar"], PHRASES = Object.fromEntries(LANGUES.map((l) => [l, JSON.parse(lis(`langues/${l}.json`))])), ATTENTE = Object.fromEntries(LANGUES.map((l) => [l, Object.fromEntries(["La leçon arrive…", "Un instant…"].map((k) => [k, PHRASES[l].ecran[k]]))]));
+const langues = (page, dites = [], voix = {}) => { mkdirSync(join(application, "web/supports/langues"), { recursive: true }); for (const l of LANGUES) { const P = PHRASES[l], D = {}; for (const t of dites) { const x = Array.isArray(t) && !P.dites[t.join(" ")] ? t.map((y) => P.dites[y]) : [P.dites[[t].flat().join(" ")]]; if (x.some((y) => !y)) throw new Error(`${page}, ${l} : pas de phrase pour « ${[t].flat().join(" ")} »`); if ([t].flat().join(" ").split("|").length !== x.join(" ").split("|").length) throw new Error(`${page}, ${l} : « ${t} » ne se coupe pas au même endroit`); D[[t].flat().join(" ")] = x.join(" "); }
+  const s = JSON.stringify({ dites: D, ecran: P.ecran, ...(voix[l] ? { voix: voix[l] } : {}) }); writeFileSync(join(application, `web/supports/langues/${page}-${l}.json`), s); console.log(`  ${l} :`, Object.keys(D).length, "phrases,", Math.round(gzipSync(s).length / 1024), "Ko sur le réseau"); } };
 const ecrire = async (page, gabarit, nom, valeur, js, style, plus = {}) => {
   const code = `window.${nom}=${JSON.stringify(valeur).replace(/</g, "\\u003c")};\n${js.replace(/<\/script/g, "<\\/script")}`; let html = lis(`application/${gabarit}`);
-  for (const [a, b] of [["/*STYLE*/", `\n${style}\n`], ["/*ENTREE*/", (await transform(lis("application/entree.js"), { minify: true, target: "es2019" })).code.trim()], ["/*CODE*/", code], ...Object.entries(plus)]) { if (!html.includes(a)) throw new Error(a); html = html.replace(a, () => b); }
+  for (const [a, b] of [["/*STYLE*/", `\n${style}\n`], ["/*ENTREE*/", (await transform(lis("application/entree.js").replace("window.__ATTENTE", JSON.stringify(ATTENTE)), { minify: true, target: "es2019" })).code.trim()], ["/*CODE*/", code], ...Object.entries(plus)]) { if (!html.includes(a)) throw new Error(a); html = html.replace(a, () => b); }
   mkdirSync(join(application, "web/supports"), { recursive: true }); writeFileSync(join(application, `web/supports/${page}.html`), html); console.log(`web/supports/${page}.html :`, Math.round(Buffer.byteLength(html) / 1024), "Ko, dont", Math.round(js.length / 1024), "de code ;", Math.round(gzipSync(html).length / 1024), "Ko sur le réseau");
 };
 
@@ -32,7 +39,8 @@ const sourates = (lesquelles) => {
 };
 const PAGE_CORAN = ["/* Le Coran aux grands mots, seulement le texte", "\n\n"];
 if (veut("coran")) {
-  await ecrire("coran", "coran.html", "__CORAN", sourates(), await compiler("coran.ts", { CORAN: "window.__CORAN" }), [lis("application/coran.css"), styles(...PAGE_CORAN), lis("application/attente.css")].join("\n"));
+  await ecrire("coran", "coran.html", "__CORAN", sourates(), await compiler("coran.ts", { CORAN: "window.__CORAN" }), [lis("application/coran.css"), styles(...PAGE_CORAN), lis("application/attente.css"), lis("application/langues.css")].join("\n"));
+  langues("coran");
 }
 
 /**
@@ -110,5 +118,9 @@ for (const [id, L] of Object.entries(LECONS)) if (veut(id)) {
   const VOIX = process.env.SANS_VOIX ? {} : JSON.parse(lis("application/voix.json"))[id] ?? {}; for (const [ton, { piste }] of Object.entries(VOIX)) for (const [n, m] of Object.entries(piste.repliques)) { const x = dites[ton]?.[n]; if (!x || (/^[^|]*$/.test(x.texte) && jetons(x.texte).length !== m.m.length)) throw new Error(`${id}, ${ton} : la voix de « ${n} » ne dit plus ce qui s'écrit (relancer voix/dites.py)`); }
   const C = L.coran && sourates(L.coran), donnees = { fatiha: L.lettres ? fatiha : C?.sourates[0].v ?? [], mot: L.lettres ? mot : "", verset: { fr: "", ref: L.lettres ? verset.ref : "" }, mots: {}, coran: C?.sourates ?? [] }, sons = V ? V.lettres : { source: P.source, paroles };
   const voisins = V ? Object.fromEntries([V.lettres, V.verset].map(({ source }) => [source, JSON.parse(lis("lecons/lecteur.json")).sources[source]])) : sources, [phrase, note] = DITES[V ? "lettres" : "paroles"], adresse = V ? V.lettres.ou : P.ou;
-  await ecrire(id, "lecon.html", "__LECON", { id, titre: L.titre, avant: [L.avant, L.portee].filter(Boolean).join(" "), moments: L.moments, textes: Object.fromEntries(L.paroles.map((n) => [n, textes[n]])), repliques: dites, ...(Object.keys(VOIX).length ? { voix: VOIX } : {}), paroles: { source: sons.source, paroles: sons.paroles }, sources: voisins, bruits: petits, donnees, ...(C ? { recitation: C.voix } : {}), ...(V ? { verset: { source: V.verset.source, paroles: V.verset.paroles } } : {}) }, await compiler("lecon.ts", { LECON_DONNEES: "window.__LECON" }, { lecon: join(ici, `lecons/${id}.ts`) }), lis("application/lecon.css") + [styles("/* La leçon ouverte */", "/* Le Coran aux grands mots */"), styles("/* Dans la scène */", "/* Les pages pour la classe */"), ...(C ? [styles(...PAGE_CORAN)] : []), lis("application/lecon-ecrans.css"), ...(L.lettres ? [lis("application/lettres.css")] : []), lis("application/attente.css")].join("\n"), { "/*DITES*/": phrase, "<!--PAROLES-->": `${note}\n<meta name="paroles" content="${adresse}">`, "<!--RECITATION-->": V ? unVerset(V.verset.ou) : C ? recitation : "" });
+  await ecrire(id, "lecon.html", "__LECON", { id, titre: L.titre, avant: [L.avant, L.portee].filter(Boolean).join(" "), moments: L.moments, textes: Object.fromEntries(L.paroles.map((n) => [n, textes[n]])), repliques: dites, ...(Object.keys(VOIX).length ? { voix: VOIX } : {}), paroles: { source: sons.source, paroles: sons.paroles }, sources: voisins, bruits: petits, donnees, ...(C ? { recitation: C.voix } : {}), ...(V ? { verset: { source: V.verset.source, paroles: V.verset.paroles } } : {}) }, await compiler("lecon.ts", { LECON_DONNEES: "window.__LECON" }, { lecon: join(ici, `lecons/${id}.ts`) }), lis("application/lecon.css") + [styles("/* La leçon ouverte */", "/* Le Coran aux grands mots */"), styles("/* Dans la scène */", "/* Les pages pour la classe */"), ...(C ? [styles(...PAGE_CORAN)] : []), lis("application/lecon-ecrans.css"), ...(L.lettres ? [lis("application/lettres.css")] : []), lis("application/attente.css"), lis("application/langues.css")].join("\n"), { "/*DITES*/": phrase, "<!--PAROLES-->": `${note}\n<meta name="paroles" content="${adresse}">`, "<!--RECITATION-->": V ? unVerset(V.verset.ou) : C ? recitation : "" });
+  langues(id, [L.titre, [L.avant, L.portee].filter(Boolean), ...new Set(Object.values(dites).flatMap((d) => Object.values(d).map((x) => x.texte)))], Object.fromEntries(LANGUES.filter((l) => !process.env.SANS_VOIX && existsSync(join(racine, `application/voix-${l}.json`))).map((l) => {
+    // Leurs voix dans cette langue (voix/langues.py) : chaque phrase dite est, mot pour mot, celle qui s'écrit.
+    const X = JSON.parse(lis(`application/voix-${l}.json`))[id]; for (const [ton, { piste }] of Object.entries(X)) for (const [n, m] of Object.entries(piste.repliques)) { const t = PHRASES[l].dites[dites[ton]?.[n]?.texte]; if (!t || jetons(t).length !== m.m.length) throw new Error(`${id}, ${ton}, ${l} : la voix de « ${n} » ne dit plus ce qui s'écrit (relancer voix/langues.py)`); } return [l, X];
+  })));
 }

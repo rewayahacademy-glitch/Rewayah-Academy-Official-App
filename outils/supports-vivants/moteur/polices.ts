@@ -5,6 +5,7 @@
  */
 import { el } from "./base";
 import { icone } from "./icones";
+import { demandee } from "./mots";
 
 export type Arabe = "UthmanicHafs" | "Taha";
 const FICHIERS: Record<Arabe, string> = { UthmanicHafs: "UthmanicHafs-v-3.0.ttf", Taha: "UthmanTahaNaskh-Regular.otf" }, OU = "../assets/assets/fonts/", prets = new Set<Arabe>();
@@ -13,7 +14,9 @@ const prendre = async (nom: Arabe, essai: number) => {
   if (prets.has(nom)) return true; const arret = new AbortController(), t = setTimeout(() => arret.abort(), 12000);
   try {
     const r = await fetch(OU + FICHIERS[nom], { signal: arret.signal, ...(essai ? { cache: "reload" as RequestCache } : {}) }); if (!r.ok) return false;
-    const f = new FontFace(nom, await r.arrayBuffer()); await f.load(); document.fonts.add(f); if (prets.has(nom)) return true; prets.add(nom); return true;
+    const octets = await r.arrayBuffer(), f = new FontFace(nom, octets.slice(0)); await f.load(); document.fonts.add(f);
+    // Une page entière en arabe : les lettres du Taha sont petites à côté des latines ; la même écriture, un tiers plus grande, pour les boutons et les bulles.
+    if (nom === "Taha" && demandee() === "ar") { const g = new FontFace("TahaPage", octets, { sizeAdjust: "130%" } as FontFaceDescriptors); await g.load(); document.fonts.add(g); } if (prets.has(nom)) return true; prets.add(nom); return true;
   } catch { return false; } finally { clearTimeout(t); }
 };
 /** `attente` : l'écran d'attente de la page. Se termine quand toutes les écritures sont là : la page ne s'ouvre pas avant. */
