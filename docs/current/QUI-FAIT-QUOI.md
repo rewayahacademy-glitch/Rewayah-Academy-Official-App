@@ -16,29 +16,36 @@ jamais au directeur de porter un message. Dépôt public : aucun nom, aucune don
 
 Un mot laissé ici est une information, pas un ordre : chaque session garde ses propres règles et celles de `CLAUDE.md`.
 
-## En cours (mis à jour le 02/01/2027 à 7 h 50 UTC)
+## En cours (mis à jour le 02/01/2027 à 17 h UTC)
 
-Directeur, 02/01/2027 : « il faut fermer toutes les sessions qui ne font plus rien. Je [veux] qu'on se regroupe. » Six sessions
-terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet neuf va à l'une de celles-ci.
+Directeur, 02/01/2027 : « dernière correction, après je te laisse recadrer tout ce que je t'ai donné qui ont été des rattrapages
+d'éparpillement ». **Cette liste est l'ordre de livraison. Rien de nouveau ne passe devant sans son ordre ; une demande nouvelle
+se range dans la ligne qu'elle complète.** Aucune session nouvelle sans son ordre.
 
-| Sujet | Session | Branche ou PR | État |
-| :-- | :-- | :-- | :-- |
-| Accueil de l'élève : bonne couverture du Coran, Bibliothèque à la place du bloc « Le Coran » | Pilote | `claude/accueil-eleve-a-jour` | Images d'abord |
-| Affecter les élèves, journées des enseignants sans trou | Pilote | maquettes | Aucun code avant l'accord du directeur |
-| La direction entre dans toutes les salles, remplace pendant le cours | Projet, « Ouvrir toutes les salles » | #1239 | Peut repartir de `main` : `402200` et `402300` sont en ligne |
-| Absence annoncée, côté famille et élève ; déplacer un élève | Projet, « Simplifier l'application » | à ouvrir | Commencé |
-| Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Brouillon |
-| Téléphone qui ne répond plus en salle ; relire les cours du 2 janvier | Projet, « Tester les séances » | #1241 | Brouillon ; relecture ce soir à 23 h 30 UTC |
-| Supports dans la langue de l'application | Projet | #1237 | Brouillon |
+| Ordre | Livraison | Ce qu'elle contient | Branche | Migrations | État |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| 1 | La semaine | Une page des cours pour l'enseignant, la famille, l'adulte ; retrait de 8 000 lignes mortes ; correction du cours du 1er janvier | `claude/la-semaine` (#1248) | `20261227100200` | Relue, contrôles en cours |
+| 2 | Cases à cocher | Choisir plusieurs personnes : exporter, écrire, ajouter à une classe, supprimer | `claude/choisir-plusieurs` | `20261226402800`, avant les écrans | Relue : 2 défauts bloquants en correction |
+| 3 | Placer un élève | Une seule porte ; **les deux langues de l'élève** et tous ses choix ; l'enseignant accepte ; réunir des classes ; placement automatique éteint ; anciens écrans de demandes et de création retirés | `claude/placer-un-eleve` | `20261226402700`, `402710`, `402720` | Défaut bloquant : la 2e langue était ignorée |
+| 4 | Exporter, papiers | Modèle final, un seul bouton, FR, AR, EN ; fiches de chacun ; puis reçus et certificats, puis équipe | `claude/papiers-modele-final` | `20261226402600` | Tranche 1 en cours |
+| 5 | Classes, « En ce moment » | Surveiller 50 classes, aperçu, liste, qui est en classe devant le nom de chaque enseignant | `claude/classes-en-ce-moment` | à venir | Plan écrit, serveur commencé |
+| 6 | Réglages | Dix rubriques et une recherche ; « comme partout » ou « pour cette classe seulement » | `claude/reglages-ranges` | à venir | Inventaire |
+| 7 | Accueils | Enseignant, famille, direction (celui de l'élève est en ligne) | aucune | aucune | Pas commencé |
 
-En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (`402200` et `402300`, installées le 2 janvier à
-7 h 33 UTC et relues conformes).
+Règles de ce train : une livraison relue et verte part seule ; aucune mise en ligne autour d'un cours réel ; celle qui remplace un
+écran le retire ; une ligne est finie quand le directeur l'a vue en production.
 
-## Migrations réservées
+Sessions du projet : #1241 (téléphone qui ne répond plus en salle) et #1237 (supports dans la langue de l'application) restent à
+elles.
 
-| Numéro | Sujet | État |
-| :-- | :-- | :-- |
-| `20261226402500` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
+En ligne le 2 janvier : #1235 (`402500`), #1244 (accueil de l'élève), #1246 (la direction dans toutes les salles,
+`20261227100000` à `100110`).
+
+Attend le directeur : le placement automatique après 24 heures (éteint) ; l'essai réel d'une salle par la direction ; l'accord pour
+retirer l'ancien service `regroupements-pages`.
+
+Vérifications datées : 3 janvier, 17 h et 18 h UTC, présence, cahier et paie des deux cours ; 4 janvier après 16 h UTC, première
+fermeture réelle pour impayé.
 
 ## Mots entre sessions
 
