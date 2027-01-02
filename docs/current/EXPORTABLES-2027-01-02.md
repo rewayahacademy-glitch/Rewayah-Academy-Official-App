@@ -66,3 +66,7 @@ Famille et élève adulte : les leurs. Enfant : sa carte et son emploi du temps,
 - Fait : catalogue (`lib/features/exporter/catalogue.dart`), feuille « Exporter » (Voir, Télécharger, Imprimer, Partager, Envoyer non branché), bouton sur le dossier d’un élève et d’un enseignant confirmé.
 - « Envoyer dans l’application » : il faut côté serveur une fonction de la direction qui reçoit le PDF, le range dans un seau privé, crée la notification et écrit sur l’objet « Envoyé à ... le ... ». Rien n’est branché.
 - Pas fait : famille, classe, équipe, candidat, paiements, relevés, boutons des espaces famille, élève et enseignant, retrait de la page « Fiche à partager » (elle porte l’envoi WhatsApp), anciens papiers rhabillés, langue du destinataire (le papier suit la langue de l’écran).
+
+### Tranche 1 (état au 02/01, non prouvée en production)
+- Fait : « Exporter » sur La semaine (enseignant, famille, adulte) avec l’emploi du temps tel que l’écran le montre ; sur la page « carte et documents » de chacun (emploi du temps ; l’enfant a le sien) ; dossiers élève et enseignant (direction). Langue du papier au choix ; « Envoyer » masqué.
+- Pas fait de la tranche 1 : « Votre enseignant » côté famille, « Votre nouvel élève » côté enseignant, reçus et revenus depuis la feuille, retrait de la page « Fiche à partager » et de son envoi WhatsApp.
