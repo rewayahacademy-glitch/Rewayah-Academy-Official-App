@@ -4,6 +4,8 @@
 // `salle-gestes` (`suivre_decision`), qui fait sortir de la salle celui qui
 // tenait le cours.
 
+import 'dart:async';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../observabilite/journal_dev.dart';
@@ -16,8 +18,77 @@ PersonneDuCours _personne(Object? v) => v is Map
     ? (id: '${v['id']}', nom: v['nom'] as String? ?? '')
     : (id: '', nom: '');
 
-/// Une ligne de `cours_en_direct`. Pure, pour les tests.
-CoursDirect coursDirectJson(Map<String, dynamic> m) {
+GenrePersonne _genre(Object? v) => switch (v) {
+  'male' => GenrePersonne.homme,
+  'female' => GenrePersonne.femme,
+  _ => GenrePersonne.inconnu,
+};
+
+MotifEleveDehors? _motif(Object? v) => switch (v) {
+  'exclu' => MotifEleveDehors.exclu,
+  'paiement' => MotifEleveDehors.paiement,
+  'compte' => MotifEleveDehors.compte,
+  _ => null,
+};
+
+/// Un code que cette version ne connait pas ne se devine pas : rien.
+ProblemeDuCours? _probleme(Object? v) {
+  if (v is! Map) return null;
+  final CodeProbleme? code = switch (v['code']) {
+    'eleves_seuls' => CodeProbleme.elevesSeuls,
+    'enseignant_absent' => CodeProbleme.enseignantAbsent,
+    'eleve_bloque' => CodeProbleme.eleveBloque,
+    'va_et_vient' => CodeProbleme.vaEtVient,
+    'eleves_absents' => CodeProbleme.elevesAbsents,
+    'depassement' => CodeProbleme.depassement,
+    _ => null,
+  };
+  if (code == null) return null;
+  return ProblemeDuCours(
+    code: code,
+    depuis: _instant(v['depuis']),
+    minutes: (v['minutes'] as num?)?.toInt() ?? 0,
+    geste: switch (v['geste']) {
+      'remplacer' => GesteProbleme.remplacer,
+      'regler_paiement' => GesteProbleme.reglerPaiement,
+      'regler_compte' => GesteProbleme.reglerCompte,
+      'readmettre' => GesteProbleme.readmettre,
+      'ecrire' => GesteProbleme.ecrire,
+      'ecrire_famille' => GesteProbleme.ecrireFamille,
+      _ => null,
+    },
+    prise: switch (v['pris_en_main']) {
+      'enseignant_designe' => PriseEnMain.enseignantDesigne,
+      'remplacant_cherche' => PriseEnMain.remplacantCherche,
+      _ => null,
+    },
+    personnes: <PersonneDuProbleme>[
+      for (final Object? p in v['personnes'] as List<dynamic>? ?? const [])
+        if (p is Map)
+          PersonneDuProbleme(
+            id: '${p['id']}',
+            appel: p['prenom'] as String? ?? p['nom'] as String? ?? '',
+            genre: _genre(p['genre']),
+            enseignant: p['qui'] == 'enseignant',
+            motif: _motif(p['motif']),
+            fois: (p['fois'] as num?)?.toInt() ?? 0,
+          ),
+    ],
+  );
+}
+
+CauseCommune? _cause(Object? v) {
+  if (v is! Map) return null;
+  final DateTime? depuis = _instant(v['depuis']);
+  final int? salles = (v['salles'] as num?)?.toInt();
+  return depuis == null || salles == null
+      ? null
+      : (salles: salles, depuis: depuis);
+}
+
+/// Une ligne de `cours_en_direct`. Pure, pour les tests. [recuLe] : l'heure de
+/// l'appareil a la reception.
+CoursDirect coursDirectJson(Map<String, dynamic> m, {DateTime? recuLe}) {
   final Map<dynamic, dynamic> tenu = m['tenu_par'] as Map<dynamic, dynamic>;
   return CoursDirect(
     seanceId: m['session_id'] as String,
@@ -50,12 +121,22 @@ CoursDirect coursDirectJson(Map<String, dynamic> m) {
               'sorti' => EtatEleveDuCours.sorti,
               _ => EtatEleveDuCours.absent,
             },
-            motif: switch (e['motif']) {
-              'exclu' => MotifEleveDehors.exclu,
-              'paiement' => MotifEleveDehors.paiement,
-              'compte' => MotifEleveDehors.compte,
-              _ => null,
-            },
+            motif: _motif(e['motif']),
+            prenom: e['prenom'] as String?,
+            genre: _genre(e['genre']),
+            depuis: _instant(e['depuis']),
+            prevenu: e['prevenu'] == true,
+            foyer: e['foyer'] is Map
+                ? (
+                    id: '${(e['foyer'] as Map<dynamic, dynamic>)['id']}',
+                    nom:
+                        (e['foyer'] as Map<dynamic, dynamic>)['nom']
+                            as String? ??
+                        '',
+                  )
+                : null,
+            age: (e['age'] as num?)?.toInt(),
+            fuseau: e['fuseau'] as String?,
           ),
     ],
     directionPresente:
@@ -68,6 +149,31 @@ CoursDirect coursDirectJson(Map<String, dynamic> m) {
     peutDonner: m['peut_donner'] == true,
     peutReporter: m['peut_reporter'] == true,
     regarderPermis: m['regarder_permis'] == true,
+    probleme: _probleme(m['probleme']),
+    prochainChangement: _instant(m['prochain_changement']),
+    causeCommune: _cause(m['cause_commune']),
+    tenuPrenom: tenu['prenom'] as String?,
+    tenuGenre: _genre(tenu['genre']),
+    tenuSortiLe: _instant(tenu['sorti_le']),
+    fuseau: m['fuseau'] as String?,
+    recuLe: recuLe,
+    faits: m['faits'] is List
+        ? <FaitDuCours>[
+            for (final Object? f in m['faits'] as List<dynamic>)
+              if (f is Map)
+                if (_instant(f['quand']) case final DateTime quand)
+                  (
+                    quand: quand,
+                    nature: switch (f['nature']) {
+                      'entree' => NatureFait.entree,
+                      'sortie' => NatureFait.sortie,
+                      'nomme' => NatureFait.nomme,
+                      _ => NatureFait.recherche,
+                    },
+                    nom: f['nom'] as String? ?? '',
+                  ),
+          ]
+        : null,
   );
 }
 
@@ -155,7 +261,8 @@ class CoursDirectSupabase implements PortCoursDirect {
     return <CoursDirect>[
       if (r is List)
         for (final Object? l in r)
-          if (l is Map<String, dynamic>) coursDirectJson(l),
+          if (l is Map<String, dynamic>)
+            coursDirectJson(l, recuLe: DateTime.now()),
     ];
   }
 
@@ -207,4 +314,60 @@ class CoursDirectSupabase implements PortCoursDirect {
     'reporter_cours_en_direct',
     <String, dynamic>{'p_session_id': seanceId},
   );
+}
+
+/// Les signaux de `public.cours_signaux` (migration 20261227100400), lus par la
+/// direction seule : la RLS est appliquee par Realtime. Le paquet ne porte
+/// aucune personne.
+class SignauxCoursSupabase implements PortSignauxCours {
+  /// Cree l'adaptateur.
+  SignauxCoursSupabase(this._client);
+
+  final SupabaseClient _client;
+  int _rang = 0;
+
+  @override
+  Stream<SignalCours> ecouter() {
+    late final StreamController<SignalCours> flux;
+    RealtimeChannel? canal;
+    void recu(PostgresChangePayload paquet) {
+      final Object? id = paquet.newRecord['session_id'];
+      if (id is String && !flux.isClosed) flux.add(CoursAChange(id));
+    }
+
+    flux = StreamController<SignalCours>(
+      onListen: () {
+        canal = _client.channel('cours-signaux:${++_rang}');
+        for (final PostgresChangeEvent e in const <PostgresChangeEvent>[
+          PostgresChangeEvent.insert,
+          PostgresChangeEvent.update,
+        ]) {
+          canal!.onPostgresChanges(
+            event: e,
+            schema: 'public',
+            table: 'cours_signaux',
+            callback: recu,
+          );
+        }
+        canal!.subscribe((RealtimeSubscribeStatus statut, Object? erreur) {
+          if (flux.isClosed) return;
+          if (erreur != null) {
+            journalDev('Signaux des cours : ${statut.name}, $erreur');
+          }
+          flux.add(
+            statut == RealtimeSubscribeStatus.subscribed
+                ? const SignauxVivants()
+                : const SignauxCoupes(),
+          );
+        });
+      },
+      onCancel: () async {
+        final RealtimeChannel? c = canal;
+        canal = null;
+        if (c != null) await _client.removeChannel(c);
+        await flux.close();
+      },
+    );
+    return flux.stream;
+  }
 }

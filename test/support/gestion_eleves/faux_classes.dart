@@ -37,6 +37,8 @@ LigneClasse ligneClasse(
   String fuseau = 'Europe/Paris',
   Map<String, int?> mesures = const <String, int?>{},
   String? motifFin,
+  DateTime? prochain,
+  List<EleveLigneClasse> eleves = const <EleveLigneClasse>[],
 }) => LigneClasse(
   id: id,
   libelle: libelle,
@@ -64,6 +66,14 @@ LigneClasse ligneClasse(
         ),
   mesures: mesures,
   motifFin: motifFin,
+  eleves: eleves,
+  prochainCours: prochain == null
+      ? null
+      : (
+          id: 's-$id',
+          debut: prochain,
+          fin: prochain.add(const Duration(hours: 1)),
+        ),
 );
 
 /// Une classe a partir d'un groupe de l'ancienne liste (les tests de gestes

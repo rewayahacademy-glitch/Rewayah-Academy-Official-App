@@ -4086,6 +4086,7 @@ class _Traductions$coursDirect$ar extends Traductions$coursDirect$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$coursDirect$moment$ar moment = _Traductions$coursDirect$moment$ar._(_root);
 	@override String get titre => 'الدروس المباشرة';
 	@override String tenu({required Object nom, required Object heure}) => 'يقدّم ⁨${nom}⁩ الدرس منذ ⁨${heure}⁩.';
 	@override String tenuMoi({required Object heure}) => 'أنت تقدّم هذا الدرس منذ ⁨${heure}⁩.';
@@ -17440,6 +17441,7 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 	@override String get vues => 'طرق عرض الفصول';
 	@override late final _Traductions$ge$classes$vue$ar vue = _Traductions$ge$classes$vue$ar._(_root);
 	@override String get affichage => 'العرض';
+	@override String get rechercher => 'بحث';
 	@override late final _Traductions$ge$classes$presentation$ar presentation = _Traductions$ge$classes$presentation$ar._(_root);
 	@override late final _Traductions$ge$classes$projection$ar projection = _Traductions$ge$classes$projection$ar._(_root);
 	@override late final _Traductions$ge$classes$filtre$ar filtre = _Traductions$ge$classes$filtre$ar._(_root);
@@ -19909,6 +19911,72 @@ class _Traductions$programmeBases$bases4$ar extends Traductions$programmeBases$b
 	@override String get matierePrincipale => 'القرآن: السور القصيرة، من المسد إلى الزلزلة';
 	@override String get matiereSecondaireEnfant => 'إتمام السور التي بدأها (الناس، الفلق، الإخلاص)، ثم أذكار الصلاة والوضوء، ثم الأذكار؛ مع مراجعة القراءة والآداب';
 	@override String get matiereSecondaire => 'أذكار الصلاة والوضوء إلى أن تُتقَن، ثم مراجعة القراءة والأذكار والآداب';
+}
+
+// Path: coursDirect.moment
+class _Traductions$coursDirect$moment$ar extends Traductions$coursDirect$moment$fr {
+	_Traductions$coursDirect$moment$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا درس الآن.',
+		one: 'درس واحد الآن.',
+		two: 'درسان الآن.',
+		few: '⁨${n}⁩ دروس الآن.',
+		many: '⁨${n}⁩ درسًا الآن.',
+		other: '⁨${n}⁩ درس الآن.',
+	);
+	@override String get aucun => 'لا درس الآن.';
+	@override String prochain({required Object quand}) => 'موعد الدرس القادم ⁨${quand}⁩.';
+	@override String prochainQuand({required Object jour, required Object heure, required Object aVille}) => '⁨${jour}⁩ الساعة ⁨${heure}⁩، ⁨${aVille}⁩';
+	@override String prochainAujourdhui({required Object heure, required Object aVille}) => 'اليوم الساعة ⁨${heure}⁩، ⁨${aVille}⁩';
+	@override String besoin({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا درس يحتاج إليكم.',
+		one: 'واحد منها يحتاج إليكم.',
+		two: 'اثنان منها يحتاجان إليكم.',
+		few: '⁨${n}⁩ منها تحتاج إليكم.',
+		many: '⁨${n}⁩ منها تحتاج إليكم.',
+		other: '⁨${n}⁩ منها تحتاج إليكم.',
+	);
+	@override String get bien => 'كل شيء على ما يرام.';
+	@override String passentBien({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا درس يسير على ما يرام',
+		one: 'درس واحد يسير على ما يرام',
+		two: 'درسان يسيران على ما يرام',
+		few: '⁨${n}⁩ دروس تسير على ما يرام',
+		many: '⁨${n}⁩ درسًا يسير على ما يرام',
+		other: '⁨${n}⁩ درس يسير على ما يرام',
+	);
+	@override String bientot({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا درس يبدأ قريبًا',
+		one: 'درس واحد يبدأ قريبًا',
+		two: 'درسان يبدآن قريبًا',
+		few: '⁨${n}⁩ دروس تبدأ قريبًا',
+		many: '⁨${n}⁩ درسًا يبدأ قريبًا',
+		other: '⁨${n}⁩ درس يبدأ قريبًا',
+	);
+	@override String get bientotTitre => 'قريبًا';
+	@override String min({required Object n}) => '⁨${n}⁩ د';
+	@override String commun({required Object n}) => 'انقطعت ⁨${n}⁩ قاعات في الوقت نفسه.';
+	@override String get communDetail => 'السبب غالبًا في خدمة الاتصال المرئي. تُستأنف الدروس فور عودة كل واحد.';
+	@override String get sansSignal => 'انقطع التحديث المباشر. تُقرأ الصفحة من جديد كل عشر ثوانٍ.';
+	@override String ouvrir({required Object deClasse}) => 'فتح درس ⁨${deClasse}⁩';
+	@override String deux({required Object a, required Object b}) => '⁨${a}⁩ و⁨${b}⁩';
+	@override String trois({required Object a, required Object b, required Object c}) => '⁨${a}⁩ و⁨${b}⁩ و⁨${c}⁩';
+	@override String autres({required num n, required Object a, required Object b}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: '⁨${a}⁩ و⁨${b}⁩',
+		one: '⁨${a}⁩ و⁨${b}⁩ وشخص آخر',
+		two: '⁨${a}⁩ و⁨${b}⁩ وشخصان آخران',
+		few: '⁨${a}⁩ و⁨${b}⁩ و⁨${n}⁩ آخرون',
+		many: '⁨${a}⁩ و⁨${b}⁩ و⁨${n}⁩ آخرون',
+		other: '⁨${a}⁩ و⁨${b}⁩ و⁨${n}⁩ آخرون',
+	);
+	@override late final _Traductions$coursDirect$moment$pastille$ar pastille = _Traductions$coursDirect$moment$pastille$ar._(_root);
+	@override late final _Traductions$coursDirect$moment$phrase$ar phrase = _Traductions$coursDirect$moment$phrase$ar._(_root);
+	@override late final _Traductions$coursDirect$moment$action$ar action = _Traductions$coursDirect$moment$action$ar._(_root);
+	@override late final _Traductions$coursDirect$moment$apercu$ar apercu = _Traductions$coursDirect$moment$apercu$ar._(_root);
 }
 
 // Path: coursDirect.pastille
@@ -34678,8 +34746,10 @@ class _Traductions$ge$classes$presentation$ar extends Traductions$ge$classes$pre
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get liste => 'قائمة';
-	@override String get grille => 'شبكة';
+	@override String get enCeMoment => 'الآن';
+	@override String get toutes => 'كل الفصول';
+	@override String get toutesCourt => 'الكل';
+	@override String get horairesCourt => 'المواعيد';
 	@override String get parHoraire => 'حسب الموعد';
 }
 
@@ -36106,6 +36176,119 @@ class _Traductions$livresClasse$jeuPoints$lus$ar extends Traductions$livresClass
 	@override String ventre1({required Object nom}) => '⁨${nom}⁩، نقطة في بطنها';
 	@override String aucun({required Object nom}) => '⁨${nom}⁩، بلا نقاط';
 	@override String juste({required Object lettre}) => '⁨${lettre}⁩: صحيح.';
+}
+
+// Path: coursDirect.moment.pastille
+class _Traductions$coursDirect$moment$pastille$ar extends Traductions$coursDirect$moment$pastille$fr {
+	_Traductions$coursDirect$moment$pastille$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String seuls({required Object n}) => 'الطلاب وحدهم منذ ⁨${n}⁩ د';
+	@override String sansEnseignant({required Object n}) => 'بلا معلّم منذ ⁨${n}⁩ د';
+	@override String bloque({required Object nom}) => 'تعذّر دخول ⁨${nom}⁩';
+	@override String bloques({required Object n}) => 'تعذّر دخول ⁨${n}⁩ طلاب';
+	@override String get vaEtVient => 'خروج ودخول متكرر';
+	@override String sansEleve({required Object n}) => 'لا طالب منذ ⁨${n}⁩ د';
+	@override String get depasse => 'تجاوز وقته';
+	@override String get tenu => 'جارٍ الآن';
+}
+
+// Path: coursDirect.moment.phrase
+class _Traductions$coursDirect$moment$phrase$ar extends Traductions$coursDirect$moment$phrase$fr {
+	_Traductions$coursDirect$moment$phrase$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String sorti({required Object nom, required Object heure}) => 'خروج ⁨${nom}⁩ من القاعة الساعة ⁨${heure}⁩.';
+	@override String pasVenu({required Object nom}) => '⁨${nom}⁩ ليس في القاعة بعد.';
+	@override String seul({required Object nom}) => '⁨${nom}⁩ ينتظر وحده.';
+	@override String seule({required Object nom}) => '⁨${nom}⁩ تنتظر وحدها.';
+	@override String attend({required Object nom}) => 'في الانتظار: ⁨${nom}⁩.';
+	@override String attendent({required Object noms}) => 'في الانتظار: ⁨${noms}⁩.';
+	@override String get vide => 'القاعة فارغة.';
+	@override String fois({required Object nom, required Object n, required Object m}) => 'خروج ⁨${nom}⁩ من القاعة ⁨${n}⁩ مرات خلال ⁨${m}⁩ دقيقة.';
+	@override String attendus({required Object noms}) => 'ننتظر ⁨${noms}⁩.';
+	@override String depasse({required Object n}) => 'مضى على وقت الانتهاء ⁨${n}⁩ د وما زال في القاعة أحد.';
+	@override String prevenu({required Object nom}) => 'استُدعي ⁨${nom}⁩ لهذا الدرس ولم يحصل الدخول بعد.';
+	@override String tient({required Object nom}) => 'الدرس مع ⁨${nom}⁩.';
+}
+
+// Path: coursDirect.moment.action
+class _Traductions$coursDirect$moment$action$ar extends Traductions$coursDirect$moment$action$fr {
+	_Traductions$coursDirect$moment$action$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get remplacer => 'تعيين بديل';
+	@override String remplacerNom({required Object nom}) => 'تعيين بديل عن ⁨${nom}⁩';
+	@override String get regler => 'معالجة الأمر';
+	@override String get ecrire => 'مراسلة';
+	@override String get ecrireFamille => 'مراسلة العائلة';
+	@override String get ecrireFamilles => 'مراسلة العائلات';
+}
+
+// Path: coursDirect.moment.apercu
+class _Traductions$coursDirect$moment$apercu$ar extends Traductions$coursDirect$moment$apercu$fr {
+	_Traductions$coursDirect$moment$apercu$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String horaire({required Object debut, required Object fin, required Object aVille}) => 'من ⁨${debut}⁩ إلى ⁨${fin}⁩، ⁨${aVille}⁩.';
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'انتهى الوقت.',
+		one: 'بقيت دقيقة واحدة.',
+		two: 'بقيت دقيقتان.',
+		few: 'بقيت ⁨${n}⁩ دقائق.',
+		many: 'بقيت ⁨${n}⁩ دقيقة.',
+		other: 'بقيت ⁨${n}⁩ دقيقة.',
+	);
+	@override String get fini => 'مضى وقت الانتهاء.';
+	@override String get salle => 'في القاعة';
+	@override String get passe => 'ما جرى';
+	@override String get classe => 'الفصل';
+	@override String get jours => 'الأيام';
+	@override String get niveau => 'المستوى';
+	@override String get places => 'المقاعد';
+	@override String placesValeur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لا طالب من أصل ⁨${cap}⁩',
+		one: 'طالب واحد من أصل ⁨${cap}⁩',
+		two: 'طالبان من أصل ⁨${cap}⁩',
+		few: '⁨${n}⁩ طلاب من أصل ⁨${cap}⁩',
+		many: '⁨${n}⁩ طالبًا من أصل ⁨${cap}⁩',
+		other: '⁨${n}⁩ طالب من أصل ⁨${cap}⁩',
+	);
+	@override String get toutVoir => 'عرض كل التفاصيل';
+	@override String get enseignant => 'المعلّم';
+	@override String get enseignante => 'المعلّمة';
+	@override String get enseigne => 'يقدَّم الدرس معه';
+	@override String get direction => 'الإدارة';
+	@override String la({required Object heure}) => 'حاضر منذ ⁨${heure}⁩';
+	@override String sorti({required Object heure}) => 'خرج الساعة ⁨${heure}⁩';
+	@override String sortie({required Object heure}) => 'خرجت الساعة ⁨${heure}⁩';
+	@override String parti({required Object heure}) => 'الخروج الساعة ⁨${heure}⁩';
+	@override String get pasLa => 'لم يحضر بعد';
+	@override String get absent => 'غياب بإشعار';
+	@override String get absente => 'غياب بإشعار';
+	@override String get absence => 'غياب بإشعار';
+	@override String get bloque => 'تعذّر الدخول';
+	@override String get fini2 => 'انتهى هذا الدرس.';
+	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'أقل من سنة',
+		one: 'سنة واحدة',
+		two: 'سنتان',
+		few: '⁨${n}⁩ سنوات',
+		many: '⁨${n}⁩ سنة',
+		other: '⁨${n}⁩ سنة',
+	);
+	@override String entre({required Object nom}) => '⁨${nom}⁩ في القاعة';
+	@override String quitte({required Object nom}) => 'خروج ⁨${nom}⁩ من القاعة';
+	@override String nomme({required Object nom}) => 'استدعاء ⁨${nom}⁩ لهذا الدرس';
+	@override String get debut => 'بداية الدرس';
 }
 
 // Path: placer.moi.raison

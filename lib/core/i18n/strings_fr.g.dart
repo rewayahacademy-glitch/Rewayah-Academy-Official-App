@@ -7752,6 +7752,7 @@ class Traductions$coursDirect$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$coursDirect$moment$fr moment = Traductions$coursDirect$moment$fr.internal(_root);
 
 	/// fr: 'Cours en direct'
 	String get titre => 'Cours en direct';
@@ -34919,6 +34920,9 @@ class Traductions$ge$classes$fr {
 	/// fr: 'Affichage'
 	String get affichage => 'Affichage';
 
+	/// fr: 'Rechercher'
+	String get rechercher => 'Rechercher';
+
 	late final Traductions$ge$classes$presentation$fr presentation = Traductions$ge$classes$presentation$fr.internal(_root);
 	late final Traductions$ge$classes$projection$fr projection = Traductions$ge$classes$projection$fr.internal(_root);
 	late final Traductions$ge$classes$filtre$fr filtre = Traductions$ge$classes$filtre$fr.internal(_root);
@@ -39378,6 +39382,89 @@ class Traductions$programmeBases$bases4$fr {
 
 	/// fr: 'Les paroles de la prière et les ablutions tant qu'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l'adab'
 	String get matiereSecondaire => 'Les paroles de la prière et les ablutions tant qu\'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l\'adab';
+}
+
+// Path: coursDirect.moment
+class Traductions$coursDirect$moment$fr {
+	Traductions$coursDirect$moment$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {{n} cours en ce moment.} (other) {{n} cours en ce moment.}'
+	String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} cours en ce moment.',
+		other: '${n} cours en ce moment.',
+	);
+
+	/// fr: 'Aucun cours en ce moment.'
+	String get aucun => 'Aucun cours en ce moment.';
+
+	/// fr: 'Le prochain commence {quand}.'
+	String prochain({required Object quand}) => 'Le prochain commence ${quand}.';
+
+	/// fr: '{jour} à {heure}, {aVille}'
+	String prochainQuand({required Object jour, required Object heure, required Object aVille}) => '${jour} à ${heure}, ${aVille}';
+
+	/// fr: 'aujourd'hui à {heure}, {aVille}'
+	String prochainAujourdhui({required Object heure, required Object aVille}) => 'aujourd\'hui à ${heure}, ${aVille}';
+
+	/// fr: '(one) {{n} a besoin de vous.} (other) {{n} ont besoin de vous.}'
+	String besoin({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} a besoin de vous.',
+		other: '${n} ont besoin de vous.',
+	);
+
+	/// fr: 'Tout se passe bien.'
+	String get bien => 'Tout se passe bien.';
+
+	/// fr: '(one) {{n} se passe bien} (other) {{n} se passent bien}'
+	String passentBien({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} se passe bien',
+		other: '${n} se passent bien',
+	);
+
+	/// fr: '(one) {{n} cours commence bientôt} (other) {{n} cours commencent bientôt}'
+	String bientot({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} cours commence bientôt',
+		other: '${n} cours commencent bientôt',
+	);
+
+	/// fr: 'Bientôt'
+	String get bientotTitre => 'Bientôt';
+
+	/// fr: '{n} min'
+	String min({required Object n}) => '${n} min';
+
+	/// fr: '{n} salles ont coupé en même temps.'
+	String commun({required Object n}) => '${n} salles ont coupé en même temps.';
+
+	/// fr: 'Le problème vient sans doute du service de visio. Les cours reprennent dès que chacun revient.'
+	String get communDetail => 'Le problème vient sans doute du service de visio. Les cours reprennent dès que chacun revient.';
+
+	/// fr: 'Le direct est coupé. La page se relit toutes les dix secondes.'
+	String get sansSignal => 'Le direct est coupé. La page se relit toutes les dix secondes.';
+
+	/// fr: 'Ouvrir le cours {deClasse}'
+	String ouvrir({required Object deClasse}) => 'Ouvrir le cours ${deClasse}';
+
+	/// fr: '{a} et {b}'
+	String deux({required Object a, required Object b}) => '${a} et ${b}';
+
+	/// fr: '{a}, {b} et {c}'
+	String trois({required Object a, required Object b, required Object c}) => '${a}, ${b} et ${c}';
+
+	/// fr: '(one) {{a}, {b} et {n} autre} (other) {{a}, {b} et {n} autres}'
+	String autres({required num n, required Object a, required Object b}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${a}, ${b} et ${n} autre',
+		other: '${a}, ${b} et ${n} autres',
+	);
+
+	late final Traductions$coursDirect$moment$pastille$fr pastille = Traductions$coursDirect$moment$pastille$fr.internal(_root);
+	late final Traductions$coursDirect$moment$phrase$fr phrase = Traductions$coursDirect$moment$phrase$fr.internal(_root);
+	late final Traductions$coursDirect$moment$action$fr action = Traductions$coursDirect$moment$action$fr.internal(_root);
+	late final Traductions$coursDirect$moment$apercu$fr apercu = Traductions$coursDirect$moment$apercu$fr.internal(_root);
 }
 
 // Path: coursDirect.pastille
@@ -67328,11 +67415,17 @@ class Traductions$ge$classes$presentation$fr {
 
 	// Translations
 
-	/// fr: 'Liste'
-	String get liste => 'Liste';
+	/// fr: 'En ce moment'
+	String get enCeMoment => 'En ce moment';
 
-	/// fr: 'Grille'
-	String get grille => 'Grille';
+	/// fr: 'Toutes les classes'
+	String get toutes => 'Toutes les classes';
+
+	/// fr: 'Toutes'
+	String get toutesCourt => 'Toutes';
+
+	/// fr: 'Horaires'
+	String get horairesCourt => 'Horaires';
 
 	/// fr: 'Par horaire'
 	String get parHoraire => 'Par horaire';
@@ -70141,6 +70234,219 @@ class Traductions$livresClasse$jeuPoints$lus$fr {
 
 	/// fr: '{lettre} : c'est juste.'
 	String juste({required Object lettre}) => '${lettre} : c\'est juste.';
+}
+
+// Path: coursDirect.moment.pastille
+class Traductions$coursDirect$moment$pastille$fr {
+	Traductions$coursDirect$moment$pastille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Élèves seuls depuis {n} min'
+	String seuls({required Object n}) => 'Élèves seuls depuis ${n} min';
+
+	/// fr: 'Sans enseignant depuis {n} min'
+	String sansEnseignant({required Object n}) => 'Sans enseignant depuis ${n} min';
+
+	/// fr: '{nom} ne peut pas entrer'
+	String bloque({required Object nom}) => '${nom} ne peut pas entrer';
+
+	/// fr: '{n} élèves ne peuvent pas entrer'
+	String bloques({required Object n}) => '${n} élèves ne peuvent pas entrer';
+
+	/// fr: 'Entre et sort'
+	String get vaEtVient => 'Entre et sort';
+
+	/// fr: 'Aucun élève depuis {n} min'
+	String sansEleve({required Object n}) => 'Aucun élève depuis ${n} min';
+
+	/// fr: 'Heure dépassée'
+	String get depasse => 'Heure dépassée';
+
+	/// fr: 'En cours'
+	String get tenu => 'En cours';
+}
+
+// Path: coursDirect.moment.phrase
+class Traductions$coursDirect$moment$phrase$fr {
+	Traductions$coursDirect$moment$phrase$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{nom} a quitté la salle à {heure}.'
+	String sorti({required Object nom, required Object heure}) => '${nom} a quitté la salle à ${heure}.';
+
+	/// fr: '{nom} n'est pas encore dans la salle.'
+	String pasVenu({required Object nom}) => '${nom} n\'est pas encore dans la salle.';
+
+	/// fr: '{nom} attend seul.'
+	String seul({required Object nom}) => '${nom} attend seul.';
+
+	/// fr: '{nom} attend seule.'
+	String seule({required Object nom}) => '${nom} attend seule.';
+
+	/// fr: '{nom} attend.'
+	String attend({required Object nom}) => '${nom} attend.';
+
+	/// fr: '{noms} attendent.'
+	String attendent({required Object noms}) => '${noms} attendent.';
+
+	/// fr: 'La salle est vide.'
+	String get vide => 'La salle est vide.';
+
+	/// fr: '{nom} a quitté la salle {n} fois en {m} minutes.'
+	String fois({required Object nom, required Object n, required Object m}) => '${nom} a quitté la salle ${n} fois en ${m} minutes.';
+
+	/// fr: 'Nous attendons {noms}.'
+	String attendus({required Object noms}) => 'Nous attendons ${noms}.';
+
+	/// fr: 'L'heure de fin est passée depuis {n} min et la salle est encore occupée.'
+	String depasse({required Object n}) => 'L\'heure de fin est passée depuis ${n} min et la salle est encore occupée.';
+
+	/// fr: 'Nous avons appelé {nom}, qui n'est pas encore dans la salle.'
+	String prevenu({required Object nom}) => 'Nous avons appelé ${nom}, qui n\'est pas encore dans la salle.';
+
+	/// fr: '{nom} fait cours.'
+	String tient({required Object nom}) => '${nom} fait cours.';
+}
+
+// Path: coursDirect.moment.action
+class Traductions$coursDirect$moment$action$fr {
+	Traductions$coursDirect$moment$action$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Remplacer'
+	String get remplacer => 'Remplacer';
+
+	/// fr: 'Remplacer {nom}'
+	String remplacerNom({required Object nom}) => 'Remplacer ${nom}';
+
+	/// fr: 'Régler'
+	String get regler => 'Régler';
+
+	/// fr: 'Écrire'
+	String get ecrire => 'Écrire';
+
+	/// fr: 'Écrire à la famille'
+	String get ecrireFamille => 'Écrire à la famille';
+
+	/// fr: 'Écrire aux familles'
+	String get ecrireFamilles => 'Écrire aux familles';
+}
+
+// Path: coursDirect.moment.apercu
+class Traductions$coursDirect$moment$apercu$fr {
+	Traductions$coursDirect$moment$apercu$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{debut} à {fin}, {aVille}.'
+	String horaire({required Object debut, required Object fin, required Object aVille}) => '${debut} à ${fin}, ${aVille}.';
+
+	/// fr: '(one) {Il reste {n} minute.} (other) {Il reste {n} minutes.}'
+	String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Il reste ${n} minute.',
+		other: 'Il reste ${n} minutes.',
+	);
+
+	/// fr: 'L'heure de fin est passée.'
+	String get fini => 'L\'heure de fin est passée.';
+
+	/// fr: 'Dans la salle'
+	String get salle => 'Dans la salle';
+
+	/// fr: 'Ce qui s'est passé'
+	String get passe => 'Ce qui s\'est passé';
+
+	/// fr: 'La classe'
+	String get classe => 'La classe';
+
+	/// fr: 'Jours'
+	String get jours => 'Jours';
+
+	/// fr: 'Niveau'
+	String get niveau => 'Niveau';
+
+	/// fr: 'Places'
+	String get places => 'Places';
+
+	/// fr: '(one) {{n} élève sur {cap}} (other) {{n} élèves sur {cap}}'
+	String placesValeur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève sur ${cap}',
+		other: '${n} élèves sur ${cap}',
+	);
+
+	/// fr: 'Tout voir'
+	String get toutVoir => 'Tout voir';
+
+	/// fr: 'Enseignant'
+	String get enseignant => 'Enseignant';
+
+	/// fr: 'Enseignante'
+	String get enseignante => 'Enseignante';
+
+	/// fr: 'Tient ce cours'
+	String get enseigne => 'Tient ce cours';
+
+	/// fr: 'Direction'
+	String get direction => 'Direction';
+
+	/// fr: 'Là depuis {heure}'
+	String la({required Object heure}) => 'Là depuis ${heure}';
+
+	/// fr: 'Sorti à {heure}'
+	String sorti({required Object heure}) => 'Sorti à ${heure}';
+
+	/// fr: 'Sortie à {heure}'
+	String sortie({required Object heure}) => 'Sortie à ${heure}';
+
+	/// fr: 'A quitté à {heure}'
+	String parti({required Object heure}) => 'A quitté à ${heure}';
+
+	/// fr: 'Pas encore là'
+	String get pasLa => 'Pas encore là';
+
+	/// fr: 'Absent, prévenu'
+	String get absent => 'Absent, prévenu';
+
+	/// fr: 'Absente, prévenue'
+	String get absente => 'Absente, prévenue';
+
+	/// fr: 'Absence prévenue'
+	String get absence => 'Absence prévenue';
+
+	/// fr: 'Ne peut pas entrer'
+	String get bloque => 'Ne peut pas entrer';
+
+	/// fr: 'Ce cours est terminé.'
+	String get fini2 => 'Ce cours est terminé.';
+
+	/// fr: '(one) {{n} an} (other) {{n} ans}'
+	String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} an',
+		other: '${n} ans',
+	);
+
+	/// fr: '{nom} est dans la salle'
+	String entre({required Object nom}) => '${nom} est dans la salle';
+
+	/// fr: '{nom} a quitté la salle'
+	String quitte({required Object nom}) => '${nom} a quitté la salle';
+
+	/// fr: '{nom} est appelé pour ce cours'
+	String nomme({required Object nom}) => '${nom} est appelé pour ce cours';
+
+	/// fr: 'Début du cours'
+	String get debut => 'Début du cours';
 }
 
 // Path: placer.moi.raison

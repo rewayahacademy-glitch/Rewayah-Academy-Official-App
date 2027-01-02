@@ -542,6 +542,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   portCoursDirectProvider.overrideWithValue(
     CoursDirectSupabase(Supabase.instance.client),
   ),
+  portSignauxCoursProvider.overrideWithValue(
+    SignauxCoursSupabase(Supabase.instance.client),
+  ),
   // SNT : les seances reportees et la nouvelle date que la direction fixe (RPC
   // lister_seances_reportees, fixer_nouvelle_date_seance). La fiche d'un eleve
   // lue par la direction (RPC fiche_eleve_direction, migration 20261201010000).

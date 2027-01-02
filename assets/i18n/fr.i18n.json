@@ -21427,9 +21427,12 @@
         "toutes": "Toutes"
       },
       "affichage": "Affichage",
+      "rechercher": "Rechercher",
       "presentation": {
-        "liste": "Liste",
-        "grille": "Grille",
+        "enCeMoment": "En ce moment",
+        "toutes": "Toutes les classes",
+        "toutesCourt": "Toutes",
+        "horairesCourt": "Horaires",
         "parHoraire": "Par horaire"
       },
       "projection": {
@@ -24784,6 +24787,114 @@
     "livreNouveauDetail": "Rechargez l'application pour voir cette leçon."
   },
   "coursDirect": {
+    "moment": {
+      "titre(plural, param=n)": {
+        "one": "{n} cours en ce moment.",
+        "other": "{n} cours en ce moment."
+      },
+      "aucun": "Aucun cours en ce moment.",
+      "prochain": "Le prochain commence {quand}.",
+      "prochainQuand": "{jour} à {heure}, {aVille}",
+      "prochainAujourdhui": "aujourd'hui à {heure}, {aVille}",
+      "besoin(plural, param=n)": {
+        "one": "{n} a besoin de vous.",
+        "other": "{n} ont besoin de vous."
+      },
+      "bien": "Tout se passe bien.",
+      "passentBien(plural, param=n)": {
+        "one": "{n} se passe bien",
+        "other": "{n} se passent bien"
+      },
+      "bientot(plural, param=n)": {
+        "one": "{n} cours commence bientôt",
+        "other": "{n} cours commencent bientôt"
+      },
+      "bientotTitre": "Bientôt",
+      "min": "{n} min",
+      "commun": "{n} salles ont coupé en même temps.",
+      "communDetail": "Le problème vient sans doute du service de visio. Les cours reprennent dès que chacun revient.",
+      "sansSignal": "Le direct est coupé. La page se relit toutes les dix secondes.",
+      "ouvrir": "Ouvrir le cours {deClasse}",
+      "deux": "{a} et {b}",
+      "trois": "{a}, {b} et {c}",
+      "autres(plural, param=n)": {
+        "one": "{a}, {b} et {n} autre",
+        "other": "{a}, {b} et {n} autres"
+      },
+      "pastille": {
+        "seuls": "Élèves seuls depuis {n} min",
+        "sansEnseignant": "Sans enseignant depuis {n} min",
+        "bloque": "{nom} ne peut pas entrer",
+        "bloques": "{n} élèves ne peuvent pas entrer",
+        "vaEtVient": "Entre et sort",
+        "sansEleve": "Aucun élève depuis {n} min",
+        "depasse": "Heure dépassée",
+        "tenu": "En cours"
+      },
+      "phrase": {
+        "sorti": "{nom} a quitté la salle à {heure}.",
+        "pasVenu": "{nom} n'est pas encore dans la salle.",
+        "seul": "{nom} attend seul.",
+        "seule": "{nom} attend seule.",
+        "attend": "{nom} attend.",
+        "attendent": "{noms} attendent.",
+        "vide": "La salle est vide.",
+        "fois": "{nom} a quitté la salle {n} fois en {m} minutes.",
+        "attendus": "Nous attendons {noms}.",
+        "depasse": "L'heure de fin est passée depuis {n} min et la salle est encore occupée.",
+        "prevenu": "Nous avons appelé {nom}, qui n'est pas encore dans la salle.",
+        "tient": "{nom} fait cours."
+      },
+      "action": {
+        "remplacer": "Remplacer",
+        "remplacerNom": "Remplacer {nom}",
+        "regler": "Régler",
+        "ecrire": "Écrire",
+        "ecrireFamille": "Écrire à la famille",
+        "ecrireFamilles": "Écrire aux familles"
+      },
+      "apercu": {
+        "horaire": "{debut} à {fin}, {aVille}.",
+        "reste(plural, param=n)": {
+          "one": "Il reste {n} minute.",
+          "other": "Il reste {n} minutes."
+        },
+        "fini": "L'heure de fin est passée.",
+        "salle": "Dans la salle",
+        "passe": "Ce qui s'est passé",
+        "classe": "La classe",
+        "jours": "Jours",
+        "niveau": "Niveau",
+        "places": "Places",
+        "placesValeur(plural, param=n)": {
+          "one": "{n} élève sur {cap}",
+          "other": "{n} élèves sur {cap}"
+        },
+        "toutVoir": "Tout voir",
+        "enseignant": "Enseignant",
+        "enseignante": "Enseignante",
+        "enseigne": "Tient ce cours",
+        "direction": "Direction",
+        "la": "Là depuis {heure}",
+        "sorti": "Sorti à {heure}",
+        "sortie": "Sortie à {heure}",
+        "parti": "A quitté à {heure}",
+        "pasLa": "Pas encore là",
+        "absent": "Absent, prévenu",
+        "absente": "Absente, prévenue",
+        "absence": "Absence prévenue",
+        "bloque": "Ne peut pas entrer",
+        "fini2": "Ce cours est terminé.",
+        "ans(plural, param=n)": {
+          "one": "{n} an",
+          "other": "{n} ans"
+        },
+        "entre": "{nom} est dans la salle",
+        "quitte": "{nom} a quitté la salle",
+        "nomme": "{nom} est appelé pour ce cours",
+        "debut": "Début du cours"
+      }
+    },
     "titre": "Cours en direct",
     "tenu": "Le cours est tenu par {nom} depuis {heure}.",
     "tenuMoi": "Vous tenez ce cours depuis {heure}.",

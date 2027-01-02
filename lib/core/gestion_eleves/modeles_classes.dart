@@ -315,6 +315,12 @@ class LangueClasse {
   final String nom;
 }
 
+/// Un eleve d'une ligne de classe.
+typedef EleveLigneClasse = ({String id, String prenom});
+
+/// Le cours qui se tient, ou le suivant.
+typedef ProchainCoursClasse = ({String id, DateTime debut, DateTime fin});
+
 /// Une ligne de la liste, la meme dans le dossier et le moteur inverse.
 @immutable
 class LigneClasse {
@@ -341,6 +347,8 @@ class LigneClasse {
     this.creeLe,
     this.finLe,
     this.motifFin,
+    this.eleves = const <EleveLigneClasse>[],
+    this.prochainCours,
   });
 
   /// Lit une ligne.
@@ -388,8 +396,29 @@ class LigneClasse {
       creeLe: j['creeLe'] as String?,
       finLe: j['finLe'] as String?,
       motifFin: j['motifFin'] as String?,
+      eleves: <EleveLigneClasse>[
+        for (final Object? e in (j['eleves'] as List?) ?? const <Object?>[])
+          if (e is Map)
+            (id: '${e['id']}', prenom: e['prenom'] as String? ?? ''),
+      ],
+      prochainCours: _prochainCours(j['prochainCours']),
     );
   }
+
+  static ProchainCoursClasse? _prochainCours(Object? v) {
+    if (v is! Map) return null;
+    final DateTime? debut = DateTime.tryParse('${v['debut']}')?.toUtc();
+    final DateTime? fin = DateTime.tryParse('${v['fin']}')?.toUtc();
+    return debut == null || fin == null
+        ? null
+        : (id: '${v['id']}', debut: debut, fin: fin);
+  }
+
+  /// Les eleves, six au plus ; [effectif] dit combien ils sont en tout.
+  final List<EleveLigneClasse> eleves;
+
+  /// Le cours qui se tient, sinon le suivant.
+  final ProchainCoursClasse? prochainCours;
 
   /// L'identifiant de la classe.
   final String id;

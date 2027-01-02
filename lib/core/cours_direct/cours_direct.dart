@@ -16,6 +16,10 @@ import 'package:flutter_riverpod/misc.dart'
     show FutureProviderFamily, StreamProviderFamily;
 
 import '../communications/visibilite_onglet.dart';
+import 'signaux_cours.dart';
+import 'suivi_cours.dart';
+
+export 'signaux_cours.dart';
 
 /// A quel titre une personne tient le cours.
 enum RoleDuCours {
@@ -59,6 +63,164 @@ enum MotifEleveDehors {
   compte,
 }
 
+/// Le genre d'une personne, pour les accords ; inconnu : tournure neutre.
+enum GenrePersonne {
+  /// Masculin.
+  homme,
+
+  /// Feminin.
+  femme,
+
+  /// Le serveur ne le sait pas.
+  inconnu,
+}
+
+/// Ce qui demande la direction pendant un cours, du plus leger au plus grave.
+/// Le serveur n'en rend qu'un par cours.
+enum CodeProbleme {
+  /// L'heure de fin est passee, la salle est encore occupee.
+  depassement(1),
+
+  /// Le cours a commence sans aucun eleve, sans absence annoncee.
+  elevesAbsents(2),
+
+  /// Une personne entre et sort sans cesse.
+  vaEtVient(3),
+
+  /// Un eleve ne peut pas entrer.
+  eleveBloque(4),
+
+  /// Personne ne tient le cours, la salle est vide.
+  enseignantAbsent(5),
+
+  /// Des eleves sont dans la salle, personne ne tient le cours.
+  elevesSeuls(6);
+
+  const CodeProbleme(this.rang);
+
+  /// Sa gravite.
+  final int rang;
+}
+
+/// Le geste que le serveur propose.
+enum GesteProbleme {
+  /// Remplacer l'enseignant.
+  remplacer,
+
+  /// Regler le paiement du mois.
+  reglerPaiement,
+
+  /// Rouvrir le compte.
+  reglerCompte,
+
+  /// Le faire revenir dans la salle.
+  readmettre,
+
+  /// Ecrire a la personne (a sa famille pour un eleve).
+  ecrire,
+
+  /// Ecrire aux familles des absents.
+  ecrireFamille,
+}
+
+/// Ce qui est deja en cours : le geste n'est alors pas repropose.
+enum PriseEnMain {
+  /// Un enseignant est nomme et n'est pas encore entre.
+  enseignantDesigne,
+
+  /// L'application cherche un remplacant.
+  remplacantCherche,
+}
+
+/// Une personne nommee par un probleme.
+@immutable
+class PersonneDuProbleme {
+  /// Cree la personne.
+  const PersonneDuProbleme({
+    required this.id,
+    required this.appel,
+    this.genre = GenrePersonne.inconnu,
+    this.enseignant = false,
+    this.motif,
+    this.fois = 0,
+  });
+
+  /// Son profil.
+  final String id;
+
+  /// Son prenom, ou son nom.
+  final String appel;
+
+  /// Son genre.
+  final GenrePersonne genre;
+
+  /// C'est l'enseignant ; sinon un eleve.
+  final bool enseignant;
+
+  /// Pourquoi elle reste dehors.
+  final MotifEleveDehors? motif;
+
+  /// Combien de fois elle est sortie.
+  final int fois;
+}
+
+/// Le probleme le plus grave d'un cours.
+@immutable
+class ProblemeDuCours {
+  /// Cree le probleme.
+  const ProblemeDuCours({
+    required this.code,
+    this.depuis,
+    this.personnes = const <PersonneDuProbleme>[],
+    this.geste,
+    this.prise,
+    this.minutes = 0,
+  });
+
+  /// Lequel.
+  final CodeProbleme code;
+
+  /// Depuis quand.
+  final DateTime? depuis;
+
+  /// Qui est concerne.
+  final List<PersonneDuProbleme> personnes;
+
+  /// Ce que la direction peut faire.
+  final GesteProbleme? geste;
+
+  /// Ce qui est deja en cours.
+  final PriseEnMain? prise;
+
+  /// La duree lue pour les allers et retours.
+  final int minutes;
+
+  /// Vrai : la direction est attendue. Un cours qui deborde n'est qu'une
+  /// information.
+  bool get attendLaDirection => code != CodeProbleme.depassement;
+}
+
+/// Ce qui est arrive pendant le cours.
+enum NatureFait {
+  /// Une personne est entree.
+  entree,
+
+  /// Elle est sortie.
+  sortie,
+
+  /// Un enseignant est appele pour ce cours.
+  nomme,
+
+  /// Un remplacant est cherche.
+  recherche,
+}
+
+/// Un fait du cours, avec son heure.
+typedef FaitDuCours = ({DateTime quand, NatureFait nature, String nom});
+
+/// Plusieurs salles se sont videes en meme temps.
+typedef CauseCommune = ({int salles, DateTime depuis});
+
 /// Un eleve de la classe, vu de la carte.
 @immutable
 class EleveDuCours {
@@ -68,7 +230,38 @@ class EleveDuCours {
     required this.nom,
     required this.etat,
     this.motif,
+    this.prenom,
+    this.genre = GenrePersonne.inconnu,
+    this.depuis,
+    this.prevenu = false,
+    this.foyer,
+    this.age,
+    this.fuseau,
   });
+
+  /// Sa famille, pour lui ecrire.
+  final ({String id, String nom})? foyer;
+
+  /// Son age, si son annee de naissance est connue.
+  final int? age;
+
+  /// Le fuseau de sa famille.
+  final String? fuseau;
+
+  /// Son prenom seul, quand le serveur le rend.
+  final String? prenom;
+
+  /// Son genre, pour les accords.
+  final GenrePersonne genre;
+
+  /// Depuis quand il est la, ou l'heure de sa sortie.
+  final DateTime? depuis;
+
+  /// Son absence est annoncee : on ne l'attend pas.
+  final bool prevenu;
+
+  /// Comment on l'appelle dans une phrase.
+  String get appel => prenom ?? nom;
 
   /// Son profil.
   final String id;
@@ -112,7 +305,66 @@ class CoursDirect {
     this.peutDonner = false,
     this.peutReporter = false,
     this.regarderPermis = false,
+    this.probleme,
+    this.prochainChangement,
+    this.causeCommune,
+    this.tenuPrenom,
+    this.tenuGenre = GenrePersonne.inconnu,
+    this.tenuSortiLe,
+    this.fuseau,
+    this.recuLe,
+    this.faits,
   });
+
+  /// Ce qui s'est passe, le plus recent d'abord ; lu pour un seul cours, `null`
+  /// dans une lecture entiere.
+  final List<FaitDuCours>? faits;
+
+  /// Ce qui demande la direction, ou rien.
+  final ProblemeDuCours? probleme;
+
+  /// L'instant ou la seule marche de l'heure change cette lecture.
+  final DateTime? prochainChangement;
+
+  /// La salle s'est videe en meme temps que d'autres.
+  final CauseCommune? causeCommune;
+
+  /// Le prenom seul de qui tient le cours.
+  final String? tenuPrenom;
+
+  /// Son genre.
+  final GenrePersonne tenuGenre;
+
+  /// L'heure de sa derniere sortie, quand il n'est pas dans la salle.
+  final DateTime? tenuSortiLe;
+
+  /// Le fuseau de la classe.
+  final String? fuseau;
+
+  /// L'heure de cet appareil quand la lecture est arrivee ; `null` dans les
+  /// tests : le temps ne passe pas.
+  final DateTime? recuLe;
+
+  /// Comment on appelle dans une phrase qui tient le cours.
+  String get tenuAppel => tenuPrenom ?? tenuPar.nom;
+
+  /// Vrai quand la direction est attendue dans ce cours.
+  bool get aBesoinDeVous => probleme?.attendLaDirection ?? false;
+
+  /// L'heure du serveur a cet instant : celle de la lecture, et le temps passe
+  /// depuis sur l'appareil. Une horloge d'appareil fausse ne change rien.
+  DateTime get aCetInstant {
+    final DateTime? r = recuLe;
+    if (r == null) return maintenant;
+    final Duration passe = DateTime.now().difference(r);
+    return passe.isNegative ? maintenant : maintenant.add(passe);
+  }
+
+  /// Les minutes qui restent, jamais negatives ; la minute entamee compte.
+  int get minutesRestantes {
+    final int s = fin.difference(aCetInstant).inSeconds;
+    return s <= 0 ? 0 : (s / 60).ceil();
+  }
 
   /// La seance.
   final String seanceId;
@@ -197,7 +449,7 @@ class CoursDirect {
 
   /// Les minutes pleines ecoulees depuis [quand], a l'heure du serveur.
   int minutesDepuis(DateTime quand) {
-    final int m = maintenant.difference(quand).inMinutes;
+    final int m = aCetInstant.difference(quand).inMinutes;
     return m < 0 ? 0 : m;
   }
 }
@@ -362,58 +614,6 @@ abstract interface class PortCoursDirect {
 final Provider<PortCoursDirect?> portCoursDirectProvider =
     Provider<PortCoursDirect?>((Ref _) => null);
 
-/// La cadence des relectures : rapprochee pendant un cours, espacee sinon.
-abstract final class CadenceCoursDirect {
-  /// Un cours se tient : la carte suit les entrees et les sorties.
-  static const Duration pendant = Duration(seconds: 10);
-
-  /// Aucun cours : il suffit de voir le prochain s'ouvrir.
-  static const Duration sinon = Duration(minutes: 1);
-}
-
-/// Suit les cours en direct d'un port, tant qu'on l'ecoute. Un echec apres une
-/// premiere lecture ne retire pas la carte : la relecture suivante la corrige.
-Stream<List<CoursDirect>> suivreCoursDirect(
-  PortCoursDirect port, {
-  String? classeId,
-  String? seanceId,
-}) {
-  Timer? suivante;
-  bool arrete = false;
-  bool lu = false;
-  late final StreamController<List<CoursDirect>> flux;
-
-  Future<void> relever() async {
-    Duration attente = CadenceCoursDirect.pendant;
-    try {
-      final List<CoursDirect> cours = await port.lire(
-        classeId: classeId,
-        seanceId: seanceId,
-      );
-      lu = true;
-      if (cours.isEmpty) attente = CadenceCoursDirect.sinon;
-      if (!arrete) flux.add(cours);
-    } on CoursRefuse catch (e, pile) {
-      // Pas le droit : on le dit une fois et on cesse de relire.
-      if (!arrete) flux.addError(e, pile);
-      return;
-    } on Object catch (e, pile) {
-      if (!arrete && !lu) flux.addError(e, pile);
-    }
-    if (!arrete) suivante = Timer(attente, () => unawaited(relever()));
-  }
-
-  flux = StreamController<List<CoursDirect>>(
-    onListen: () => unawaited(relever()),
-    onCancel: () {
-      arrete = true;
-      suivante?.cancel();
-      unawaited(flux.close());
-    },
-  );
-  return flux.stream;
-}
-
 Stream<List<CoursDirect>> _suivre(
   Ref ref, {
   String? classeId,
@@ -423,9 +623,17 @@ Stream<List<CoursDirect>> _suivre(
   if (port == null) {
     return Stream<List<CoursDirect>>.value(const <CoursDirect>[]);
   }
+  final PortSignauxCours? signaux = ref.watch(portSignauxCoursProvider);
   return fluxQuandVue<List<CoursDirect>>(
     ref.watch(portVisibiliteProvider),
-    () => suivreCoursDirect(port, classeId: classeId, seanceId: seanceId),
+    () => suivreCoursDirect(
+      port,
+      signaux: signaux,
+      classeId: classeId,
+      seanceId: seanceId,
+      tempsReel: ({required bool vivant}) =>
+          ref.read(tempsReelCoursProvider.notifier).dire(vivant: vivant),
+    ),
     definitive: (Object erreur) => erreur is CoursRefuse,
   );
 }

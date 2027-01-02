@@ -3959,6 +3959,7 @@ class _Traductions$coursDirect$en extends Traductions$coursDirect$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$coursDirect$moment$en moment = _Traductions$coursDirect$moment$en._(_root);
 	@override String get titre => 'Live classes';
 	@override String tenu({required Object nom, required Object heure}) => '${nom} has been teaching since ${heure}.';
 	@override String tenuMoi({required Object heure}) => 'You have been teaching since ${heure}.';
@@ -16832,6 +16833,7 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 	@override String get vues => 'Class views';
 	@override late final _Traductions$ge$classes$vue$en vue = _Traductions$ge$classes$vue$en._(_root);
 	@override String get affichage => 'Display';
+	@override String get rechercher => 'Search';
 	@override late final _Traductions$ge$classes$presentation$en presentation = _Traductions$ge$classes$presentation$en._(_root);
 	@override late final _Traductions$ge$classes$projection$en projection = _Traductions$ge$classes$projection$en._(_root);
 	@override late final _Traductions$ge$classes$filtre$en filtre = _Traductions$ge$classes$filtre$en._(_root);
@@ -19216,6 +19218,52 @@ class _Traductions$programmeBases$bases4$en extends Traductions$programmeBases$b
 	@override String get matierePrincipale => 'The Quran: the short surahs, from Al-Masad to Az-Zalzalah';
 	@override String get matiereSecondaireEnfant => 'The surahs already started (An-Nas, Al-Falaq, Al-Ikhlas), then the words of the prayer and the ablutions, then supplications; with reading revision and adab';
 	@override String get matiereSecondaire => 'The words of the prayer and the ablutions until they are confirmed, then reading revision, supplications and adab';
+}
+
+// Path: coursDirect.moment
+class _Traductions$coursDirect$moment$en extends Traductions$coursDirect$moment$fr {
+	_Traductions$coursDirect$moment$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} class right now.',
+		other: '${n} classes right now.',
+	);
+	@override String get aucun => 'No class right now.';
+	@override String prochain({required Object quand}) => 'The next one starts ${quand}.';
+	@override String prochainQuand({required Object jour, required Object heure, required Object aVille}) => '${jour} at ${heure}, ${aVille}';
+	@override String prochainAujourdhui({required Object heure, required Object aVille}) => 'today at ${heure}, ${aVille}';
+	@override String besoin({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} needs you.',
+		other: '${n} need you.',
+	);
+	@override String get bien => 'Everything is going well.';
+	@override String passentBien({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} going well',
+		other: '${n} going well',
+	);
+	@override String bientot({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} class starts soon',
+		other: '${n} classes start soon',
+	);
+	@override String get bientotTitre => 'Soon';
+	@override String min({required Object n}) => '${n} min';
+	@override String commun({required Object n}) => '${n} rooms dropped at the same time.';
+	@override String get communDetail => 'The video service is probably the cause. Classes resume as soon as people are back.';
+	@override String get sansSignal => 'Live updates are off. This page refreshes every ten seconds.';
+	@override String ouvrir({required Object deClasse}) => 'Open the class ${deClasse}';
+	@override String deux({required Object a, required Object b}) => '${a} and ${b}';
+	@override String trois({required Object a, required Object b, required Object c}) => '${a}, ${b} and ${c}';
+	@override String autres({required num n, required Object a, required Object b}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${a}, ${b} and ${n} other',
+		other: '${a}, ${b} and ${n} others',
+	);
+	@override late final _Traductions$coursDirect$moment$pastille$en pastille = _Traductions$coursDirect$moment$pastille$en._(_root);
+	@override late final _Traductions$coursDirect$moment$phrase$en phrase = _Traductions$coursDirect$moment$phrase$en._(_root);
+	@override late final _Traductions$coursDirect$moment$action$en action = _Traductions$coursDirect$moment$action$en._(_root);
+	@override late final _Traductions$coursDirect$moment$apercu$en apercu = _Traductions$coursDirect$moment$apercu$en._(_root);
 }
 
 // Path: coursDirect.pastille
@@ -33418,8 +33466,10 @@ class _Traductions$ge$classes$presentation$en extends Traductions$ge$classes$pre
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get liste => 'List';
-	@override String get grille => 'Grid';
+	@override String get enCeMoment => 'Right now';
+	@override String get toutes => 'All classes';
+	@override String get toutesCourt => 'All';
+	@override String get horairesCourt => 'Schedule';
 	@override String get parHoraire => 'By schedule';
 }
 
@@ -34822,6 +34872,107 @@ class _Traductions$livresClasse$jeuPoints$lus$en extends Traductions$livresClass
 	@override String ventre1({required Object nom}) => '${nom}, one dot in its belly';
 	@override String aucun({required Object nom}) => '${nom}, no dot';
 	@override String juste({required Object lettre}) => '${lettre}: that\'s right.';
+}
+
+// Path: coursDirect.moment.pastille
+class _Traductions$coursDirect$moment$pastille$en extends Traductions$coursDirect$moment$pastille$fr {
+	_Traductions$coursDirect$moment$pastille$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String seuls({required Object n}) => 'Students alone for ${n} min';
+	@override String sansEnseignant({required Object n}) => 'No teacher for ${n} min';
+	@override String bloque({required Object nom}) => '${nom} can\'t get in';
+	@override String bloques({required Object n}) => '${n} students can\'t get in';
+	@override String get vaEtVient => 'In and out';
+	@override String sansEleve({required Object n}) => 'No student for ${n} min';
+	@override String get depasse => 'Running over';
+	@override String get tenu => 'In progress';
+}
+
+// Path: coursDirect.moment.phrase
+class _Traductions$coursDirect$moment$phrase$en extends Traductions$coursDirect$moment$phrase$fr {
+	_Traductions$coursDirect$moment$phrase$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String sorti({required Object nom, required Object heure}) => '${nom} left the room at ${heure}.';
+	@override String pasVenu({required Object nom}) => '${nom} is not in the room yet.';
+	@override String seul({required Object nom}) => '${nom} is waiting alone.';
+	@override String seule({required Object nom}) => '${nom} is waiting alone.';
+	@override String attend({required Object nom}) => '${nom} is waiting.';
+	@override String attendent({required Object noms}) => '${noms} are waiting.';
+	@override String get vide => 'The room is empty.';
+	@override String fois({required Object nom, required Object n, required Object m}) => '${nom} left the room ${n} times in ${m} minutes.';
+	@override String attendus({required Object noms}) => 'We are waiting for ${noms}.';
+	@override String depasse({required Object n}) => 'The class should have ended ${n} min ago and people are still in the room.';
+	@override String prevenu({required Object nom}) => 'We called ${nom}, who is not in the room yet.';
+	@override String tient({required Object nom}) => '${nom} is teaching.';
+}
+
+// Path: coursDirect.moment.action
+class _Traductions$coursDirect$moment$action$en extends Traductions$coursDirect$moment$action$fr {
+	_Traductions$coursDirect$moment$action$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get remplacer => 'Replace';
+	@override String remplacerNom({required Object nom}) => 'Replace ${nom}';
+	@override String get regler => 'Sort it out';
+	@override String get ecrire => 'Write';
+	@override String get ecrireFamille => 'Write to the family';
+	@override String get ecrireFamilles => 'Write to the families';
+}
+
+// Path: coursDirect.moment.apercu
+class _Traductions$coursDirect$moment$apercu$en extends Traductions$coursDirect$moment$apercu$fr {
+	_Traductions$coursDirect$moment$apercu$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String horaire({required Object debut, required Object fin, required Object aVille}) => '${debut} to ${fin}, ${aVille}.';
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} minute left.',
+		other: '${n} minutes left.',
+	);
+	@override String get fini => 'The end time has passed.';
+	@override String get salle => 'In the room';
+	@override String get passe => 'What happened';
+	@override String get classe => 'The class';
+	@override String get jours => 'Days';
+	@override String get niveau => 'Level';
+	@override String get places => 'Places';
+	@override String placesValeur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} student out of ${cap}',
+		other: '${n} students out of ${cap}',
+	);
+	@override String get toutVoir => 'See everything';
+	@override String get enseignant => 'Teacher';
+	@override String get enseignante => 'Teacher';
+	@override String get enseigne => 'Teaching this class';
+	@override String get direction => 'Administration';
+	@override String la({required Object heure}) => 'Here since ${heure}';
+	@override String sorti({required Object heure}) => 'Left at ${heure}';
+	@override String sortie({required Object heure}) => 'Left at ${heure}';
+	@override String parti({required Object heure}) => 'Left at ${heure}';
+	@override String get pasLa => 'Not here yet';
+	@override String get absent => 'Away, told us';
+	@override String get absente => 'Away, told us';
+	@override String get absence => 'Away, told us';
+	@override String get bloque => 'Can\'t get in';
+	@override String get fini2 => 'This class is over.';
+	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} year old',
+		other: '${n} years old',
+	);
+	@override String entre({required Object nom}) => '${nom} is in the room';
+	@override String quitte({required Object nom}) => '${nom} left the room';
+	@override String nomme({required Object nom}) => '${nom} was called for this class';
+	@override String get debut => 'Class started';
 }
 
 // Path: placer.moi.raison

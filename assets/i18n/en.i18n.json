@@ -21436,9 +21436,12 @@
         "toutes": "All"
       },
       "affichage": "Display",
+      "rechercher": "Search",
       "presentation": {
-        "liste": "List",
-        "grille": "Grid",
+        "enCeMoment": "Right now",
+        "toutes": "All classes",
+        "toutesCourt": "All",
+        "horairesCourt": "Schedule",
         "parHoraire": "By schedule"
       },
       "projection": {
@@ -24793,6 +24796,114 @@
     "livreNouveauDetail": "Reload the app to see this lesson."
   },
   "coursDirect": {
+    "moment": {
+      "titre(plural, param=n)": {
+        "one": "{n} class right now.",
+        "other": "{n} classes right now."
+      },
+      "aucun": "No class right now.",
+      "prochain": "The next one starts {quand}.",
+      "prochainQuand": "{jour} at {heure}, {aVille}",
+      "prochainAujourdhui": "today at {heure}, {aVille}",
+      "besoin(plural, param=n)": {
+        "one": "{n} needs you.",
+        "other": "{n} need you."
+      },
+      "bien": "Everything is going well.",
+      "passentBien(plural, param=n)": {
+        "one": "{n} going well",
+        "other": "{n} going well"
+      },
+      "bientot(plural, param=n)": {
+        "one": "{n} class starts soon",
+        "other": "{n} classes start soon"
+      },
+      "bientotTitre": "Soon",
+      "min": "{n} min",
+      "commun": "{n} rooms dropped at the same time.",
+      "communDetail": "The video service is probably the cause. Classes resume as soon as people are back.",
+      "sansSignal": "Live updates are off. This page refreshes every ten seconds.",
+      "ouvrir": "Open the class {deClasse}",
+      "deux": "{a} and {b}",
+      "trois": "{a}, {b} and {c}",
+      "autres(plural, param=n)": {
+        "one": "{a}, {b} and {n} other",
+        "other": "{a}, {b} and {n} others"
+      },
+      "pastille": {
+        "seuls": "Students alone for {n} min",
+        "sansEnseignant": "No teacher for {n} min",
+        "bloque": "{nom} can't get in",
+        "bloques": "{n} students can't get in",
+        "vaEtVient": "In and out",
+        "sansEleve": "No student for {n} min",
+        "depasse": "Running over",
+        "tenu": "In progress"
+      },
+      "phrase": {
+        "sorti": "{nom} left the room at {heure}.",
+        "pasVenu": "{nom} is not in the room yet.",
+        "seul": "{nom} is waiting alone.",
+        "seule": "{nom} is waiting alone.",
+        "attend": "{nom} is waiting.",
+        "attendent": "{noms} are waiting.",
+        "vide": "The room is empty.",
+        "fois": "{nom} left the room {n} times in {m} minutes.",
+        "attendus": "We are waiting for {noms}.",
+        "depasse": "The class should have ended {n} min ago and people are still in the room.",
+        "prevenu": "We called {nom}, who is not in the room yet.",
+        "tient": "{nom} is teaching."
+      },
+      "action": {
+        "remplacer": "Replace",
+        "remplacerNom": "Replace {nom}",
+        "regler": "Sort it out",
+        "ecrire": "Write",
+        "ecrireFamille": "Write to the family",
+        "ecrireFamilles": "Write to the families"
+      },
+      "apercu": {
+        "horaire": "{debut} to {fin}, {aVille}.",
+        "reste(plural, param=n)": {
+          "one": "{n} minute left.",
+          "other": "{n} minutes left."
+        },
+        "fini": "The end time has passed.",
+        "salle": "In the room",
+        "passe": "What happened",
+        "classe": "The class",
+        "jours": "Days",
+        "niveau": "Level",
+        "places": "Places",
+        "placesValeur(plural, param=n)": {
+          "one": "{n} student out of {cap}",
+          "other": "{n} students out of {cap}"
+        },
+        "toutVoir": "See everything",
+        "enseignant": "Teacher",
+        "enseignante": "Teacher",
+        "enseigne": "Teaching this class",
+        "direction": "Administration",
+        "la": "Here since {heure}",
+        "sorti": "Left at {heure}",
+        "sortie": "Left at {heure}",
+        "parti": "Left at {heure}",
+        "pasLa": "Not here yet",
+        "absent": "Away, told us",
+        "absente": "Away, told us",
+        "absence": "Away, told us",
+        "bloque": "Can't get in",
+        "fini2": "This class is over.",
+        "ans(plural, param=n)": {
+          "one": "{n} year old",
+          "other": "{n} years old"
+        },
+        "entre": "{nom} is in the room",
+        "quitte": "{nom} left the room",
+        "nomme": "{nom} was called for this class",
+        "debut": "Class started"
+      }
+    },
     "titre": "Live classes",
     "tenu": "{nom} has been teaching since {heure}.",
     "tenuMoi": "You have been teaching since {heure}.",

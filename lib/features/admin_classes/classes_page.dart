@@ -53,7 +53,6 @@ import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pied_de_liste.dart';
-import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/puce_filtre_actif.dart';
 import '../../core/widgets/rangee_commandes.dart';
 import '../../core/widgets/rangee_filtres.dart';
@@ -66,19 +65,20 @@ import '../creneaux/plages.dart' show jourCapitalise;
 import '../exporter/exporter.dart';
 import '../listes_imprimees/sources_liste.dart';
 import '../selection_personnes/lien_exporter.dart';
+import 'en_ce_moment.dart';
 import 'libelles_classes.dart';
 import 'ligne_vers_classe.dart';
 import 'par_horaire_classes.dart';
 import 'reglages_classes.dart';
 import 'vues_classes.dart';
 
-/// La presentation de la page : la meme liste vue de trois facons.
+/// Les trois pages de « Classes ».
 enum PresentationClasses {
+  /// Les cours qui se tiennent.
+  enCeMoment,
+
   /// Une ligne par classe (tableau au bureau).
   liste,
-
-  /// Une carte par classe.
-  grille,
 
   /// Par horaire et par public (l'ex Pilotage).
   parHoraire,
@@ -99,7 +99,7 @@ class ClassesPage extends ConsumerStatefulWidget {
   /// La vue ouverte (valeur serveur), ou « Ouvertes ».
   final String? vueInitiale;
 
-  /// La presentation ouverte (`liste`, `grille`).
+  /// La presentation ouverte (`liste` ; sinon « En ce moment »).
   final String? presentationInitiale;
 
   /// Le texte cherche a l'ouverture.
@@ -119,6 +119,9 @@ class ClassesPage extends ConsumerStatefulWidget {
 
   /// « Reglages des classes », avec la capacite seulement.
   static const Key cleReglages = ValueKey<String>('classes-reglages');
+
+  /// « Rechercher », depuis « En ce moment ».
+  static const Key cleRechercher = ValueKey<String>('classes-rechercher');
 
   /// La cle de la recherche.
   static const Key cleRecherche = ValueKey<String>('classes-recherche');
@@ -164,9 +167,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     if (w.vueInitiale == VueClasses.parHoraire.valeurSql) {
       return PresentationClasses.parHoraire;
     }
-    return w.presentationInitiale == 'grille'
-        ? PresentationClasses.grille
-        : PresentationClasses.liste;
+    // `?aff=grille` est l'ancienne grille. Une adresse qui cherche ou qui filtre
+    // ouvre la liste.
+    final bool liste =
+        w.presentationInitiale == 'liste' ||
+        w.vueInitiale != null ||
+        w.rechercheInitiale.trim().isNotEmpty;
+    return liste ? PresentationClasses.liste : PresentationClasses.enCeMoment;
   }
 
   static VueClasses _vueDe(ClassesPage w) {
@@ -547,16 +554,20 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     }),
     sections: <Segment<PresentationClasses>>[
       Segment<PresentationClasses>(
-        valeur: PresentationClasses.liste,
-        libelle: t.ge.classes.presentation.liste,
+        valeur: PresentationClasses.enCeMoment,
+        libelle: t.ge.classes.presentation.enCeMoment,
       ),
       Segment<PresentationClasses>(
-        valeur: PresentationClasses.grille,
-        libelle: t.ge.classes.presentation.grille,
+        valeur: PresentationClasses.liste,
+        libelle: _telephone
+            ? t.ge.classes.presentation.toutesCourt
+            : t.ge.classes.presentation.toutes,
       ),
       Segment<PresentationClasses>(
         valeur: PresentationClasses.parHoraire,
-        libelle: t.ge.classes.presentation.parHoraire,
+        libelle: _telephone
+            ? t.ge.classes.presentation.horairesCourt
+            : t.ge.classes.presentation.parHoraire,
       ),
     ],
   );
@@ -763,6 +774,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   @override
   Widget build(BuildContext context) {
     final bool bureau = DataCollection.enTableau(context);
+    if (_presentation == PresentationClasses.enCeMoment) return _pageMoment();
     final Widget page = _horaire
         ? _pageHoraire(context, bureau)
         : _pageListe(context, bureau);
@@ -788,6 +800,73 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
           ),
         ),
       ],
+    );
+  }
+
+  /// « Rechercher » depuis « En ce moment » : la liste, le curseur dans le champ.
+  void _rechercher() {
+    setState(() => _presentation = PresentationClasses.liste);
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      final BuildContext? c = _cleChampRecherche.currentContext;
+      if (!mounted || c == null) return;
+      void visiter(Element e) {
+        if (e.widget is EditableText) {
+          (e.widget as EditableText).focusNode.requestFocus();
+          return;
+        }
+        e.visitChildElements(visiter);
+      }
+
+      (c as Element).visitChildElements(visiter);
+    });
+  }
+
+  /// A partir de cette largeur, les trois pages et « Rechercher » tiennent sur la
+  /// ligne du titre (texte non agrandi).
+  static const double _largeurAuTitre = 1400;
+
+  Widget _pageMoment() {
+    final bool bureau = !_telephone;
+    final bool auTitre =
+        MediaQuery.sizeOf(context).width >= _largeurAuTitre &&
+        MediaQuery.textScalerOf(context).scale(1) <= 1;
+    final Widget rechercher = ActionPrincipale(
+      key: ClassesPage.cleRechercher,
+      libelle: t.ge.classes.rechercher,
+      niveau: NiveauAction.secondaire,
+      pleineLargeur: false,
+      compacte: !auTitre,
+      onPress: _rechercher,
+    );
+    return PageShell(
+      key: ClassesPage.clePage,
+      entete: _enteteTitre(bureau, null, horaire: false),
+      titre: t.admin.groupes.titre,
+      teteAvecLaListe: true,
+      listeBureau: true,
+      actionsEntete: <Widget>[
+        if (auTitre) ...<Widget>[_presentations(), rechercher],
+        if (bureau) _boutonProjection(),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (_telephone) ...<Widget>[
+            _presentations(),
+            Ecart.vLg,
+          ] else if (!auTitre) ...<Widget>[
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.lg,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[_presentations(), rechercher],
+            ),
+            Ecart.vLg,
+          ],
+          const EnCeMoment(),
+        ],
+      ),
     );
   }
 
@@ -876,7 +955,6 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     final PageListeClasses? connue = lecture.value;
     final FacettesClasses facettes =
         connue?.facettes ?? const FacettesClasses();
-    final bool grille = _presentation == PresentationClasses.grille;
     final Widget barre = BarreRechargement(actif: _lecture.recharge);
     final Widget bloc = BlocAsynchrone<PageListeClasses>(
       valeur: lecture,
@@ -884,7 +962,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       titreEchec: t.ge.classes.erreur,
       onReessayer: _relire,
       erreurVersEtat: _etatHorsLigne,
-      construire: (PageListeClasses page) => _corpsListe(page, bureau, grille),
+      construire: (PageListeClasses page) => _corpsListe(page, bureau),
     );
     final List<FiltreActif> actifs = _filtresActifs(facettes);
     return PageShell(
@@ -900,20 +978,14 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
             ? null
             : _lienExporter(connue),
       ),
-      // Le tableau porte son propre defilement (la tete de la page avec lui) ;
-      // la grille defile avec la page : une seule barre de defilement.
-      defilante: grille,
-      child: grille
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[barre, bloc],
-            )
-          : ColonneCorps(
-              children: <Widget>[
-                barre,
-                Expanded(child: bloc),
-              ],
-            ),
+      // Le tableau porte son propre defilement, la tete de la page avec lui.
+      defilante: false,
+      child: ColonneCorps(
+        children: <Widget>[
+          barre,
+          Expanded(child: bloc),
+        ],
+      ),
     );
   }
 
@@ -936,7 +1008,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
         ),
   );
 
-  Widget _corpsListe(PageListeClasses page, bool bureau, bool grille) {
+  Widget _corpsListe(PageListeClasses page, bool bureau) {
     _fuseaux = fuseauxDesLignes(ref, page.lignes);
     final Widget tete = _tete(
       bureau,
@@ -979,18 +1051,6 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       );
     }
     final Widget pied = _pied(page);
-    if (grille) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          tete,
-          _Grille(lignes: page.lignes, onOuvrir: _ouvrir),
-          Ecart.vMd,
-          pied,
-          const MentionHeures(),
-        ],
-      );
-    }
     return _Tableau(
       lignes: page.lignes,
       tete: tete,
@@ -1279,36 +1339,6 @@ class _Tableau extends ConsumerWidget {
           rendu: (BuildContext _, LigneClasse c) =>
               PastillesSignaux(classe: c, max: bureau ? 2 : 3),
         ),
-      ],
-    );
-  }
-}
-
-/// La vue « Grille » : une carte par classe.
-class _Grille extends ConsumerWidget {
-  const _Grille({required this.lignes, required this.onOuvrir});
-
-  final List<LigneClasse> lignes;
-  final void Function(LigneClasse c) onOuvrir;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final fuseaux = fuseauxDesLignes(ref, lignes);
-    final bool bureau = DataCollection.enTableau(context);
-    return GrilleCartes(
-      // Deux cartes par rangee sur une tablette, debout comprise ; l'ordinateur
-      // garde ses cartes de 360 au moins.
-      largeurMinimale: bureau ? 360 : AppGabarit.largeurMinCarte,
-      colonnesMax: bureau ? 4 : 2,
-      suitTexte: !bureau,
-      children: <Widget>[
-        for (final LigneClasse c in lignes)
-          CarteClasse(
-            key: ClassesPage.cleLigne(c.id),
-            classe: c,
-            horaire: c.fermee ? '' : horaireDeClasse(c, fuseaux),
-            onOuvrir: () => onOuvrir(c),
-          ),
       ],
     );
   }
