@@ -12,6 +12,12 @@ Chaque ligne a **un seul statut et sa preuve** :
   (`GESTION-CLASSES/UN-SEUL-CHEMIN-2027-01-02.md`). Réglages : « Classes et placement ». Images : `captures/E2E/PLACER-UN-ELEVE/`.
   **Reste** : réunir de petites classes et le placement sans la direction (second temps), « Changer l'heure » côté famille, l'emploi du
   temps à imprimer, les scénarios à ajouter à `ci.yml`, la preuve en production.
+- **PLACER UN ÉLÈVE, SECOND TEMPS : réunir, et placer sans la direction** (02/01/2027) : À LIVRER après le premier temps, branche
+  `claude/placer-second-temps`, migrations `20261226402730` et `20261226402740` **pas installées**. « Ils pourraient être ensemble » :
+  le moteur existant, l'heure mise à part ; mêmes heures, réunis en un geste ; autre heure, chaque famille répond d'abord. Placement
+  automatique **éteint** (`placement.automatique`), délais en réglages. L'avis à la famille est écrit mais éteint
+  (`placement.avis_reunion`) : il attend l'accord du directeur. Preuves : `scenarios_reunir_des_eleves.sql` (8),
+  `scenarios_placement_automatique.sql` (7), `concurrence_reunir_des_eleves.sh` (3), `docs/current/captures/E2E/PLACER-SECOND-TEMPS/`.
 - **LA SEMAINE** (directeur, 02/01/2027 : « D'accord pour les maquettes ») : À LIVRER, branche `claude/la-semaine`, aucune
   migration : l'absence annoncée se lit dans `mes_seances_v.absence_annoncee` (#1235). Une seule page de la semaine pour l'enseignant, la famille et
   l'adulte qui étudie : cette semaine, puis la suivante, l'heure de chacun. Elle remplace le planning par classe de la famille,

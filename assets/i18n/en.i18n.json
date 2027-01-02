@@ -21259,6 +21259,11 @@
       }
     },
     "codes": {
+      "cours_individuel": "A one-to-one class can’t be shared.",
+      "classe_a_un_enseignant": "This class already has a teacher: the students stay there.",
+      "reunion_en_cours": "There is already a request open for these students. Withdraw it first.",
+      "reunion_fermee": "This request is no longer open. Nothing has changed.",
+      "reunion_perimee": "That time is no longer available. Nothing changes for you.",
       "classe_plus_en_attente": "This class already has its teacher.",
       "deja_propose": "This student has already been offered to a teacher: withdraw that request first.",
       "famille_reflechit": "The family is thinking about another time: wait for their answer.",
@@ -22077,6 +22082,17 @@
             "prendreEnCharge": "File taken in charge",
             "inviterVitrine": "Times sent to the family",
             "contacterFamille": "Family contacted",
+            "proposerEleve": "Offered to a teacher",
+            "placerChezEnseignant": "Placed with a teacher",
+            "placerSansEnseignant": "Placed, waiting for a teacher",
+            "annulerPropositionEleve": "Offer withdrawn",
+            "annulerPlacementEleve": "Placement undone",
+            "repondrePropositionEleve": "Teacher’s answer",
+            "repondreReunion": "Family’s answer about a different time",
+            "placementAutomatique": "Placed automatically",
+            "propositionAutomatique": "Offered to a teacher automatically",
+            "propositionSansReponse": "The teacher did not answer in time",
+            "placementSansPersonne": "No teacher at these times",
             "autre": "Other action"
           }
         },
@@ -25217,7 +25233,12 @@
       "retire": "The request has been withdrawn.",
       "demande": "The family has been asked.",
       "motifAnnuler": "Undone right after placing",
-      "motifPlacer": "Agreed in person"
+      "motifPlacer": "Agreed in person",
+      "reunis": "Done. They are together now.",
+      "familles": "The families have been asked. Nothing changes until they say yes.",
+      "reunisEtFamilles": "Those with the same time are together. The other families need to answer first.",
+      "demandeRetiree": "Request withdrawn. Nothing has changed.",
+      "motifReunir": "Brought together by the management"
     },
     "reglages": {
       "titre": "Classes and placement",
@@ -25229,11 +25250,24 @@
       "journeeAide": "Two classes further apart than this do not follow each other.",
       "ecart": "Look for another time",
       "ecartAide": "When the requested time is not free: how far to look, before or after.",
-      "bornes": "From {min} to {max} minutes."
+      "bornes": "From {min} to {max} minutes.",
+      "avisReunion": "Notify the family about a different time",
+      "avisReunionAide": "To bring students together, a family is sometimes asked about a different time. They then get a notice in the app and on their phone.",
+      "automatique": "Place students even when you are away",
+      "automatiqueAide": "When a student has waited too long, the app adds them to a class that already has their times, or offers them to the best teacher. Every decision is recorded, and you can change it.",
+      "delai": "Time left to the management",
+      "delaiAide": "The app only acts on its own after this time.",
+      "reponse": "Time for a teacher to answer",
+      "reponseAide": "With no answer after this time, the student is offered to the next teacher.",
+      "bornesHeures": "From {min} to {max} hours."
     },
     "avis": {
       "nomme": "You have been offered a new student, {prenom}: see the times and answer.",
-      "sansNom": "You have been offered a new student: see the times and answer."
+      "sansNom": "You have been offered a new student: see the times and answer.",
+      "reunion": "A different class time is possible for {prenom}: let us know if it works for you.",
+      "reunionSansNom": "A different class time is possible: let us know if it works for you.",
+      "personne": "No one can take {prenom} at the requested times: look for another time with the family.",
+      "personneSansNom": "No one can take a student at the requested times: look for another time with the family."
     },
     "famille": {
       "attend": "{prenom} is waiting for a teacher",
@@ -25246,6 +25280,50 @@
       "premier": "First class",
       "semaine": "The week",
       "chezEnseignant": "{heure} where {nom} is"
+    },
+    "reunir": {
+      "titre": "They could learn together",
+      "noms": "{noms} could learn together",
+      "ensemble": "All together: {heures}. {ville}.",
+      "memeHeure": "{noms}: same time already.",
+      "autreHeure": "{noms}: currently {heures}. The family will be asked first.",
+      "autresHeures": "{noms}: currently {heures}. The families will be asked first.",
+      "action": "Bring them together",
+      "demander": "Ask the families",
+      "enCours": "{noms} could join {cible}",
+      "enCoursTous": "{noms} could join {cible}",
+      "attend": "Waiting to hear from the family of {noms}.",
+      "oui": "The family said yes: {noms}.",
+      "retirer": "Withdraw the request",
+      "refusee": "{noms}: the family is keeping the current times. Nothing has changed.",
+      "erreur": "We can’t load the students to bring together right now."
+    },
+    "reunion": {
+      "titre": "A different time for {prenom}?",
+      "titreMoi": "A different time for you?",
+      "phrase": "{prenom} can learn with other students, at a different time.",
+      "phraseMoi": "You can learn with other students, at a different time.",
+      "avant": "Now",
+      "apres": "With the other students",
+      "fuseau": "Your local time, {ville}.",
+      "enseignant": "With {nom}.",
+      "siNon": "If you say no, nothing changes.",
+      "accepter": "Yes, that works for us",
+      "accepterMoi": "Yes, that works for me",
+      "refuser": "No, keep the current times",
+      "refuserMoi": "No, keep my current times",
+      "attendent": "Thank you. The other families still need to answer.",
+      "faite": "All set: {prenom} has new class times.",
+      "faiteMoi": "All set: you have new class times.",
+      "refusee": "Got it. Nothing changes."
+    },
+    "auto": {
+      "titre": "Placed automatically",
+      "homme": "Placed automatically on {date}",
+      "femme": "Placed automatically on {date}",
+      "avec": "{prenom} is learning with {nom}",
+      "propose": "{nom} was asked automatically",
+      "allume": "After {duree} of waiting, the app finds a teacher on its own. You can change anything."
     }
   }
 }

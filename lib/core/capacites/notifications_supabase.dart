@@ -137,8 +137,12 @@ const Set<String> evenementsNotificationConnus = <String>{
   'absence_periode',
   // Un eleve a prevenu de son absence, a l'enseignant du cours.
   'eleve_absent_annonce',
-  // Ecrit, eteint au serveur (reglage placement.avis_proposition).
+  // A l'enseignant (reglage placement.avis_proposition).
   'eleve_propose',
+  // A la famille, eteint au serveur (reglage placement.avis_reunion).
+  'reunion_proposee',
+  // A la direction, une fois : l'application n'a trouve personne.
+  'placement_sans_enseignant',
   // Poses par le serveur seul, a la direction. Un versement de paie manquant le
   // 3 du mois (P9 du guide) et une garantie de demande a rembourser
   // (VT-PAIEMENT).

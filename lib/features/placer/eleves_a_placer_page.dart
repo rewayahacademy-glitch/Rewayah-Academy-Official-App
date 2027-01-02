@@ -17,6 +17,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/placer/modele_placer.dart';
+import '../../core/placer/modele_reunir.dart';
 import '../../core/placer/port_placer.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/router/routes_gestion_eleves.dart';
@@ -35,6 +36,8 @@ import 'classes_existantes.dart';
 import 'composants_placer.dart';
 import 'gestes_placer.dart';
 import 'phrases_placer.dart';
+import 'places_automatiquement.dart';
+import 'reunir.dart';
 
 /// La liste de ceux qui attendent.
 class ElevesAPlacerPage extends ConsumerStatefulWidget {
@@ -56,6 +59,9 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
   static const int _lot = 4;
   int _tour = 0;
   bool _suiteEnCours = false;
+  Reunions _reunions = const Reunions();
+  bool _reunionsEnPanne = false;
+  PlacementsAutomatiques _auto = const PlacementsAutomatiques();
 
   @override
   void initState() {
@@ -80,7 +86,27 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
       _eleves = lu.whenData((PageAPlacer p) => p.eleves);
       _suite = lu.value?.suite;
     });
+    // Ceux qu'on peut reunir se placent au-dessus : ils arrivent avant les
+    // boutons de la liste, pour qu'aucun ne bouge sous le doigt.
+    await _lireAutour(tour);
     await _chercher(tour, 0, lu.value?.eleves.length ?? 0);
+  }
+
+  Future<void> _lireAutour(int tour) async {
+    final PortPlacer port = ref.read(portPlacerProvider);
+    final (
+      AsyncValue<Reunions> r,
+      AsyncValue<PlacementsAutomatiques> a,
+    ) = await (
+      AsyncValue.guard(port.reunions),
+      AsyncValue.guard(port.placementsAutomatiques),
+    ).wait;
+    if (!mounted || tour != _tour) return;
+    setState(() {
+      _reunions = r.value ?? const Reunions();
+      _reunionsEnPanne = r.hasError;
+      _auto = a.value ?? const PlacementsAutomatiques();
+    });
   }
 
   /// La liste est a l'ecran ; l'enseignant de chacun arrive par petits lots.
@@ -155,6 +181,21 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         avis,
+        if (_reunionsEnPanne) ...<Widget>[
+          PhrasePlacer(
+            t.placer.reunir.erreur,
+            encre: AppPalette.of(context).inkAlert,
+          ),
+          Ecart.vLg,
+        ] else if (!_reunions.vide) ...<Widget>[
+          SectionReunir(
+            reunions: _reunions,
+            enCours: enCours,
+            onReunir: (ReunionPossible r) => unawaited(reunir(r)),
+            onRetirer: (ReunionDemandee r) => unawaited(retirerReunion(r)),
+          ),
+          Ecart.vXxl,
+        ],
         BlocAsynchrone<List<EleveAPlacer>>(
           key: const ValueKey<String>('placer-liste'),
           valeur: _eleves,
@@ -208,6 +249,7 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             );
           },
         ),
+        PlacesAutomatiquement(lu: _auto),
       ],
     ),
   );
@@ -261,7 +303,9 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             Ecart.vLg,
             TetePersonne(
               personne: p.enseignant,
-              titre: t.placer.propose(nom: p.enseignant.nomComplet),
+              titre: p.automatique
+                  ? t.placer.auto.propose(nom: p.enseignant.nomComplet)
+                  : t.placer.propose(nom: p.enseignant.nomComplet),
               ligne: p.perimee
                   ? t.placer.perimee
                   : p.enseignant.feminin

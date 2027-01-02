@@ -16,6 +16,8 @@
 
 **Mise à jour du 02/01/2027, soir (lot B1)** : le nouveau chemin existe sur la branche `claude/placer-un-eleve` : « Élèves à placer », « Placer {prénom} », la carte de l'enseignant, l'attente et l'annonce de la famille. Fonctions : `proposer_eleve`, `placer_chez_enseignant`, `placer_sans_enseignant`, `repondre_proposition_eleve`, `annuler_proposition_eleve`, `annuler_placement_eleve` (`20261226402700` à `402720`, pas encore installées). Une classe ne se crée plus vide. Restent dans B1 : un seul « Retirer », une seule feuille de transfert, les visages de « Changer l'enseignant ». Captures : `docs/current/captures/E2E/PLACER-UN-ELEVE/`.
 
+**Second temps (branche `claude/placer-second-temps`)** : « Ils pourraient être ensemble » sur « Élèves à placer » (`reunions_possibles`, `reunir_eleves`, `annuler_reunion`, `mes_reunions_proposees`, `repondre_reunion`), et le placement sans la direction, éteint (`private.auto_passer`, toutes les deux minutes quand il est allumé). Ordre : une classe qui existe, aux heures exactes de la famille ; sinon le meilleur enseignant, puis le suivant ; sinon la direction, prévenue une fois. Aucun second moteur : `private.moteur_classer` et ses réglages.
+
 Deviennent sans appel, à ajouter à A2 : `creer_classe_creneaux_admin`, `creer_cours_individuel`, `creer_classe_depuis_demandes`, `creer_cours_individuel_depuis_demande`, `accepter_et_placer`, `apercu_vitrine_eleve`, `placer_choix_classe`, `classes_conseillees`, `enseignants_conseilles`, `eleves_proposables_classe` (vérifier chaque nom dans la base d'abord).
 
 ## Une case par porte

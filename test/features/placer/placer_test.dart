@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/theme/app_spacing.dart';
 import 'package:rewayah_academy/core/widgets/page_shell.dart';
 import 'package:rewayah_academy/features/admin_personnes/dossier/corrections_eleve_dossier.dart'
     show RelancerFamille;
+import 'package:rewayah_academy/features/placer/autre_heure_demandee.dart';
 import 'package:rewayah_academy/features/placer/composants_placer.dart';
 import 'package:rewayah_academy/features/placer/eleves_a_placer_page.dart';
 import 'package:rewayah_academy/features/placer/eleves_proposes.dart';
@@ -126,6 +127,13 @@ Future<void> _monter(
   );
   await tester.pumpAndSettle();
 }
+
+Widget _autreHeure() => const Scaffold(
+  body: SingleChildScrollView(
+    padding: EdgeInsets.all(AppSpacing.lg),
+    child: AutresHeuresDemandees(),
+  ),
+);
 
 Map<String, Object?> _recu({int trou = 15, bool classe = false}) =>
     <String, Object?>{
@@ -649,6 +657,142 @@ void main() {
     expect(port.gestes, <String>['repondre p1 oui']);
   });
 
+  testWidgets('ceux qui pourraient etre ensemble : les heures de chacun, un '
+      'geste, et les familles d\'abord', (WidgetTester tester) async {
+    final FauxPlacer port = FauxPlacer(ensemble: reunionsPossibles());
+    await _monter(tester, port, const ElevesAPlacerPage());
+    expect(
+      _dit('Moussa, Issa et Younous pourraient être ensemble'),
+      findsOneWidget,
+    );
+    expect(
+      _dit('Tous ensemble : vendredi, 20 h. Heure de Riyad.'),
+      findsOneWidget,
+    );
+    expect(
+      _dit(
+        "Issa : aujourd'hui samedi, 20 h. Sa famille dira d'abord si cela lui "
+        'convient.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text(t.placer.reunir.action), findsNothing);
+    await tester.tap(_cle('placer-reunir-action-r1'));
+    await tester.pumpAndSettle();
+    expect(port.gestes, <String>['reunir r1 r2,r3 ']);
+    expect(find.text(t.placer.fait.familles), findsOneWidget);
+  });
+
+  testWidgets('memes heures : « Les reunir », tout de suite', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(
+      ensemble: reunionsPossibles(memes: true),
+    );
+    await _monter(tester, port, const ElevesAPlacerPage());
+    expect(find.text(t.placer.reunir.action), findsOneWidget);
+    expect(_dit('Issa : la même heure.'), findsOneWidget);
+    await tester.tap(_cle('placer-reunir-action-r1'));
+    await tester.pumpAndSettle();
+    expect(find.text(t.placer.fait.reunis), findsOneWidget);
+  });
+
+  testWidgets('une demande posee aux familles se lit et se retire ; un non se '
+      'lit aussi', (WidgetTester tester) async {
+    final FauxPlacer port = FauxPlacer(ensemble: reunionsPossibles());
+    await _monter(tester, port, const ElevesAPlacerPage());
+    expect(
+      _dit('Nous attendons la réponse de la famille : Harouna.'),
+      findsOneWidget,
+    );
+    expect(
+      _dit("Nouh : la famille garde ses heures. Rien n'a changé."),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(_cle('placer-reunion-retirer-d1'));
+    await tester.tap(_cle('placer-reunion-retirer-d1'));
+    await tester.pumpAndSettle();
+    expect(port.gestes, <String>['retirer reunion d1']);
+  });
+
+  testWidgets('la lecture de ceux a reunir echoue : la liste reste', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(liste: listeAPlacer())
+      ..reunionsEnPanne = true;
+    await _monter(tester, port, const ElevesAPlacerPage());
+    expect(find.text(t.placer.reunir.erreur), findsOneWidget);
+    expect(_cle('placer-proposer-yacine'), findsOneWidget);
+  });
+
+  testWidgets('place automatiquement : c\'est ecrit, avec sa date et son '
+      'dossier', (WidgetTester tester) async {
+    await _monter(
+      tester,
+      FauxPlacer(auto: places()),
+      const ElevesAPlacerPage(),
+    );
+    expect(_dit('Placée automatiquement le samedi 2 janvier'), findsOneWidget);
+    expect(_dit('Maryam apprend avec Salma'), findsOneWidget);
+    expect(_cle('placer-auto-dossier-maryam'), findsOneWidget);
+  });
+
+  testWidgets('eteint et rien fait : aucun mot du placement automatique', (
+    WidgetTester tester,
+  ) async {
+    await _monter(tester, FauxPlacer(), const ElevesAPlacerPage());
+    expect(find.text(t.placer.auto.titre), findsNothing);
+    expect(find.text(t.placer.reunir.titre), findsNothing);
+  });
+
+  testWidgets('la famille lit les deux heures et repond', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(autresHeures: <Object?>[autreHeure()]);
+    await _monter(tester, port, _autreHeure());
+    expect(find.text('Une autre heure pour Issa ?'), findsOneWidget);
+    expect(_dit('Samedi'), findsOneWidget);
+    expect(_dit('Vendredi'), findsOneWidget);
+    expect(_dit('Si vous dites non, rien ne change.'), findsOneWidget);
+    port.autresHeures = const <Object?>[];
+    await tester.tap(_cle('autre-heure-oui-issa'));
+    await tester.pumpAndSettle();
+    expect(port.gestes, <String>['autre heure d1 issa true']);
+    expect(find.text(t.placer.reunion.attendent), findsOneWidget);
+    expect(_cle('autre-heure-d1-issa'), findsNothing);
+  });
+
+  testWidgets('la famille garde son heure ; un refus du serveur se lit', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(autresHeures: <Object?>[autreHeure()])
+      ..echec = const GesteRefuse('reunion_perimee');
+    await _monter(tester, port, _autreHeure());
+    await tester.tap(_cle('autre-heure-oui-issa'));
+    await tester.pumpAndSettle();
+    expect(
+      _dit("Ce n'est plus possible à cette heure. Rien ne change pour vous."),
+      findsOneWidget,
+    );
+    await tester.tap(_cle('autre-heure-non-issa'));
+    await tester.pumpAndSettle();
+    expect(port.gestes.last, 'autre heure d1 issa false');
+    expect(find.text(t.placer.reunion.refusee), findsOneWidget);
+  });
+
+  testWidgets('deja repondu : on attend les autres, plus de bouton', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      FauxPlacer(autresHeures: <Object?>[autreHeure(moi: true, repondu: true)]),
+      _autreHeure(),
+    );
+    expect(find.text('Une autre heure pour vous ?'), findsOneWidget);
+    expect(find.text(t.placer.reunion.attendent), findsOneWidget);
+    expect(_cle('autre-heure-oui-issa'), findsNothing);
+  });
+
   testWidgets('sans proposition, l\'accueil ne montre rien', (
     WidgetTester tester,
   ) async {
@@ -675,6 +819,25 @@ void main() {
           () => const ElevesAPlacerPage(),
           () => FauxPlacer(liste: listeAPlacer()),
           2700,
+        ),
+        'direction-reunir': (
+          () => const ElevesAPlacerPage(),
+          () => FauxPlacer(
+            liste: <String, Object?>{
+              'total': 1,
+              'eleves': (listeAPlacer()['eleves']! as List<Object?>)
+                  .take(1)
+                  .toList(),
+            },
+            ensemble: reunionsPossibles(),
+            auto: places(),
+          ),
+          2900,
+        ),
+        'famille-autre-heure': (
+          _autreHeure,
+          () => FauxPlacer(autresHeures: <Object?>[autreHeure()]),
+          800,
         ),
         'direction-classe': (
           () => const PlacerElevePage(eleveId: 'adam'),

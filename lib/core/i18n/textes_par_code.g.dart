@@ -65,6 +65,11 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
   'ge.antifuite.traiter.envoyer' => t.ge.antifuite.traiter.envoyer,
   'ge.antifuite.traiter.ok' => t.ge.antifuite.traiter.ok,
   'ge.antifuite.traiter.choixManquant' => t.ge.antifuite.traiter.choixManquant,
+  'ge.codes.cours_individuel' => t.ge.codes.cours_individuel,
+  'ge.codes.classe_a_un_enseignant' => t.ge.codes.classe_a_un_enseignant,
+  'ge.codes.reunion_en_cours' => t.ge.codes.reunion_en_cours,
+  'ge.codes.reunion_fermee' => t.ge.codes.reunion_fermee,
+  'ge.codes.reunion_perimee' => t.ge.codes.reunion_perimee,
   'ge.codes.classe_plus_en_attente' => t.ge.codes.classe_plus_en_attente,
   'ge.codes.deja_propose' => t.ge.codes.deja_propose,
   'ge.codes.famille_reflechit' => t.ge.codes.famille_reflechit,
@@ -261,6 +266,28 @@ Object? texteParCode(Traductions t, String cle) => switch (cle) {
     t.ge.eleves.dossier.journal.gestes.inviterVitrine,
   'ge.eleves.dossier.journal.gestes.contacterFamille' =>
     t.ge.eleves.dossier.journal.gestes.contacterFamille,
+  'ge.eleves.dossier.journal.gestes.proposerEleve' =>
+    t.ge.eleves.dossier.journal.gestes.proposerEleve,
+  'ge.eleves.dossier.journal.gestes.placerChezEnseignant' =>
+    t.ge.eleves.dossier.journal.gestes.placerChezEnseignant,
+  'ge.eleves.dossier.journal.gestes.placerSansEnseignant' =>
+    t.ge.eleves.dossier.journal.gestes.placerSansEnseignant,
+  'ge.eleves.dossier.journal.gestes.annulerPropositionEleve' =>
+    t.ge.eleves.dossier.journal.gestes.annulerPropositionEleve,
+  'ge.eleves.dossier.journal.gestes.annulerPlacementEleve' =>
+    t.ge.eleves.dossier.journal.gestes.annulerPlacementEleve,
+  'ge.eleves.dossier.journal.gestes.repondrePropositionEleve' =>
+    t.ge.eleves.dossier.journal.gestes.repondrePropositionEleve,
+  'ge.eleves.dossier.journal.gestes.repondreReunion' =>
+    t.ge.eleves.dossier.journal.gestes.repondreReunion,
+  'ge.eleves.dossier.journal.gestes.placementAutomatique' =>
+    t.ge.eleves.dossier.journal.gestes.placementAutomatique,
+  'ge.eleves.dossier.journal.gestes.propositionAutomatique' =>
+    t.ge.eleves.dossier.journal.gestes.propositionAutomatique,
+  'ge.eleves.dossier.journal.gestes.propositionSansReponse' =>
+    t.ge.eleves.dossier.journal.gestes.propositionSansReponse,
+  'ge.eleves.dossier.journal.gestes.placementSansPersonne' =>
+    t.ge.eleves.dossier.journal.gestes.placementSansPersonne,
   'ge.eleves.dossier.journal.gestes.autre' =>
     t.ge.eleves.dossier.journal.gestes.autre,
   'ge.eleves.dossier.raisons.horaireIdentique' =>

@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../gestion_eleves/reponse_geste.dart';
 import 'modele_placer.dart';
+import 'modele_reunir.dart';
 
 /// Les lectures et les gestes du placement.
 abstract interface class PortPlacer {
@@ -86,6 +87,36 @@ abstract interface class PortPlacer {
 
   /// Famille : l'enseignant de l'eleve, ou `null` s'il attend.
   Future<EnseignantDeLEleve?> enseignantDe(String eleve);
+
+  /// Direction : ceux qui pourraient etre ensemble, et les demandes posees aux
+  /// familles.
+  Future<Reunions> reunions();
+
+  /// Direction : reunit [classes] et [eleves] dans [cible]. Si l'heure change,
+  /// chaque famille repond d'abord.
+  Future<ReponseGeste> reunir(
+    String cible, {
+    required List<String> classes,
+    required List<String> eleves,
+    required String motif,
+    required String cle,
+  });
+
+  /// Direction : retire une demande posee aux familles.
+  Future<ReponseGeste> retirerReunion(String id, {required String cle});
+
+  /// Direction : ce que l'application a place seule.
+  Future<PlacementsAutomatiques> placementsAutomatiques();
+
+  /// Famille : les autres heures qu'on lui demande.
+  Future<List<AutreHeureDemandee>> mesAutresHeures();
+
+  /// Famille : accepte l'autre heure, ou garde la sienne.
+  Future<ReponseGeste> repondreAutreHeure(
+    String id,
+    String eleve, {
+    required bool accepte,
+  });
 }
 
 /// Le port employe par l'application.
@@ -97,6 +128,12 @@ final Provider<PortPlacer> portPlacerProvider = Provider<PortPlacer>(
 final FutureProvider<List<EleveRecu>> mesElevesProposesProvider =
     FutureProvider.autoDispose<List<EleveRecu>>(
       (Ref ref) => ref.watch(portPlacerProvider).mesElevesProposes(),
+    );
+
+/// Les autres heures demandees a la famille connectee.
+final FutureProvider<List<AutreHeureDemandee>> mesAutresHeuresProvider =
+    FutureProvider.autoDispose<List<AutreHeureDemandee>>(
+      (Ref ref) => ref.watch(portPlacerProvider).mesAutresHeures(),
     );
 
 /// L'enseignant d'un eleve, lu par sa famille.
@@ -274,4 +311,66 @@ class PlacerSupabase implements PortPlacer {
           'p_eleve': eleve,
         }),
       );
+
+  /// Un serveur d'avant ne connait pas encore cette lecture : rien a montrer.
+  Future<T> _siConnue<T>(String nom, T Function(Object?) lire, T sans) async {
+    try {
+      return lire(await _lire(nom, const <String, Object?>{}));
+    } on PostgrestException catch (e) {
+      if (e.code == 'PGRST202' || e.code == '42883') return sans;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Reunions> reunions() =>
+      _siConnue('reunions_possibles', Reunions.depuisJson, const Reunions());
+
+  @override
+  Future<ReponseGeste> reunir(
+    String cible, {
+    required List<String> classes,
+    required List<String> eleves,
+    required String motif,
+    required String cle,
+  }) => appelerGeste(_client, 'reunir_eleves', <String, Object?>{
+    'p_cible': cible,
+    'p_classes': classes,
+    'p_eleves': eleves,
+    'p_motif': motif,
+    'p_cle': cle,
+  });
+
+  @override
+  Future<ReponseGeste> retirerReunion(String id, {required String cle}) =>
+      appelerGeste(_client, 'annuler_reunion', <String, Object?>{
+        'p_reunion': id,
+        'p_motif': null,
+        'p_cle': cle,
+      });
+
+  @override
+  Future<PlacementsAutomatiques> placementsAutomatiques() => _siConnue(
+    'placements_automatiques',
+    PlacementsAutomatiques.depuisJson,
+    const PlacementsAutomatiques(),
+  );
+
+  @override
+  Future<List<AutreHeureDemandee>> mesAutresHeures() => _siConnue(
+    'mes_reunions_proposees',
+    AutreHeureDemandee.liste,
+    const <AutreHeureDemandee>[],
+  );
+
+  @override
+  Future<ReponseGeste> repondreAutreHeure(
+    String id,
+    String eleve, {
+    required bool accepte,
+  }) => appelerGeste(_client, 'repondre_reunion', <String, Object?>{
+    'p_reunion': id,
+    'p_eleve': eleve,
+    'p_accepte': accepte,
+  });
 }

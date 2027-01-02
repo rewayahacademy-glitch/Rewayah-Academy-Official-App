@@ -467,6 +467,16 @@ const String clePlacementJournee = 'placement.meme_journee_minutes';
 /// Jusqu'ou chercher une autre heure, avant ou apres.
 const String clePlacementEcart = 'placement.autre_heure_ecart_minutes';
 
+/// L'avis a la famille quand une autre heure lui est demandee ; eteint
+/// (`20261226402730_reunir_des_eleves.sql`).
+const String clePlacementAvisReunion = 'placement.avis_reunion';
+
+/// L'application place seule, passe le delai ; eteint
+/// (`20261226402740_placement_automatique.sql`).
+const String clePlacementAutomatique = 'placement.automatique';
+const String clePlacementDelai = 'placement.automatique_delai_heures';
+const String clePlacementReponse = 'placement.reponse_enseignant_heures';
+
 /// Les cles du domaine Configuration > Fonctionnalites.
 const List<String> clesFonctionnalites = <String>[
   'allow_multi_participant_sessions',
@@ -479,6 +489,10 @@ const List<String> clesFonctionnalites = <String>[
   clePlacementAttente,
   clePlacementJournee,
   clePlacementEcart,
+  clePlacementAvisReunion,
+  clePlacementAutomatique,
+  clePlacementDelai,
+  clePlacementReponse,
 ];
 
 /// Les defauts d'Academie de l'observation par les tuteurs.

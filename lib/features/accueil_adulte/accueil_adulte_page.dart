@@ -98,6 +98,7 @@ import '../cartes_eleve/carte_rendez_vous.dart';
 import '../cartes_eleve/ouvrir_coran.dart';
 import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../parcours_offres/libelles_parcours.dart' show detailEtape, titreEtape;
+import '../placer/autre_heure_demandee.dart';
 import '../point_seance/carte_lecon.dart' show CarteLecon;
 import '../semaine/lien_semaine.dart';
 import '../tc_espace_groupe/carte_session.dart'
@@ -467,6 +468,7 @@ class _AvecSuiviAttente extends StatelessWidget {
         ),
         Ecart.vMd,
       ],
+      const AutresHeuresDemandees(),
       const CarteSuiviAttente(chemins: CheminsAttente.adulte),
       // Une ligne discrète sous la salutation, rendue seulement sur un
       // téléphone où l'application n'est pas installée.

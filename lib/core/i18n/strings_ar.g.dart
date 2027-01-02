@@ -4282,6 +4282,9 @@ class _Traductions$placer$ar extends Traductions$placer$fr {
 	@override late final _Traductions$placer$reglages$ar reglages = _Traductions$placer$reglages$ar._(_root);
 	@override late final _Traductions$placer$avis$ar avis = _Traductions$placer$avis$ar._(_root);
 	@override late final _Traductions$placer$famille$ar famille = _Traductions$placer$famille$ar._(_root);
+	@override late final _Traductions$placer$reunir$ar reunir = _Traductions$placer$reunir$ar._(_root);
+	@override late final _Traductions$placer$reunion$ar reunion = _Traductions$placer$reunion$ar._(_root);
+	@override late final _Traductions$placer$auto$ar auto = _Traductions$placer$auto$ar._(_root);
 }
 
 // Path: notifications.cloche
@@ -17214,6 +17217,11 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get cours_individuel => 'الحصة الفردية لا يشترك فيها طلاب آخرون.';
+	@override String get classe_a_un_enseignant => 'لهذا الفصل معلّم، فيبقى طلابه معه.';
+	@override String get reunion_en_cours => 'يوجد طلب قائم لهؤلاء الطلاب، ويلزم سحبه أولًا.';
+	@override String get reunion_fermee => 'لم يعد هذا الطلب قائمًا، ولم يتغير شيء.';
+	@override String get reunion_perimee => 'لم يعد هذا الموعد متاحًا، ولن يتغير شيء عليكم.';
 	@override String get classe_plus_en_attente => 'لهذا الفصل معلّمه بالفعل.';
 	@override String get deja_propose => 'عُرض هذا الطالب على معلّم من قبل: يلزم سحب العرض أولًا.';
 	@override String get famille_reflechit => 'تدرس الأسرة موعدًا آخر: يلزم انتظار ردّها.';
@@ -20305,6 +20313,11 @@ class _Traductions$placer$fait$ar extends Traductions$placer$fait$fr {
 	@override String get demande => 'سُئلت الأسرة.';
 	@override String get motifAnnuler => 'أُلغي بعد الإلحاق مباشرة';
 	@override String get motifPlacer => 'موافقة شفهية';
+	@override String get reunis => 'تمّ، وهم الآن في فصل واحد.';
+	@override String get familles => 'استُؤذنت الأسر، ولن يتغير شيء قبل موافقتها.';
+	@override String get reunisEtFamilles => 'اجتمع أصحاب الموعد الواحد، وبقي جواب الأسر الأخرى.';
+	@override String get demandeRetiree => 'سُحب الطلب ولم يتغير شيء.';
+	@override String get motifReunir => 'جمعتهم الإدارة';
 }
 
 // Path: placer.reglages
@@ -20324,6 +20337,15 @@ class _Traductions$placer$reglages$ar extends Traductions$placer$reglages$fr {
 	@override String get ecart => 'البحث عن موعد آخر';
 	@override String get ecartAide => 'إذا كان الموعد المطلوب مشغولًا: مدى البحث قبله أو بعده.';
 	@override String bornes({required Object min, required Object max}) => 'من ${min} إلى ${max} دقيقة.';
+	@override String get avisReunion => 'إشعار الأسرة بموعد آخر';
+	@override String get avisReunionAide => 'قد تُسأل الأسرة عن موعد آخر لجمع الطلاب، فيصلها إشعار في التطبيق وعلى هاتفها.';
+	@override String get automatique => 'إلحاق الطلاب في غياب الإدارة';
+	@override String get automatiqueAide => 'إذا طال انتظار الطالب ألحقه التطبيق بفصل في مواعيده نفسها، أو عرضه على أنسب معلّم. كل قرار مكتوب، ويمكنكم تغييره.';
+	@override String get delai => 'مهلة الإدارة';
+	@override String get delaiAide => 'لا يتصرف التطبيق وحده إلا بعد هذه المدة.';
+	@override String get reponse => 'مهلة جواب المعلّم';
+	@override String get reponseAide => 'إن لم يجب المعلّم خلال هذه المدة عُرض الطالب على من يليه.';
+	@override String bornesHeures({required Object min, required Object max}) => 'من ${min} إلى ${max} ساعة.';
 }
 
 // Path: placer.avis
@@ -20335,6 +20357,10 @@ class _Traductions$placer$avis$ar extends Traductions$placer$avis$fr {
 	// Translations
 	@override String nomme({required Object prenom}) => 'تعرض عليكم الإدارة تدريس ${prenom}: اطّلعوا على المواعيد وأجيبوا.';
 	@override String get sansNom => 'تعرض عليكم الإدارة طالبًا جديدًا: اطّلعوا على المواعيد وأجيبوا.';
+	@override String reunion({required Object prenom}) => 'يوجد موعد آخر ممكن لـ${prenom}: أخبرونا هل يناسبكم.';
+	@override String get reunionSansNom => 'يوجد موعد آخر ممكن: أخبرونا هل يناسبكم.';
+	@override String personne({required Object prenom}) => 'لا يوجد معلّم متاح لـ${prenom} في مواعيده: يلزم الاتفاق مع الأسرة على موعد آخر.';
+	@override String get personneSansNom => 'لا يوجد معلّم متاح لأحد الطلاب في مواعيده: يلزم الاتفاق مع الأسرة على موعد آخر.';
 }
 
 // Path: placer.famille
@@ -20354,6 +20380,71 @@ class _Traductions$placer$famille$ar extends Traductions$placer$famille$fr {
 	@override String get premier => 'الحصة الأولى';
 	@override String get semaine => 'مواعيد الأسبوع';
 	@override String chezEnseignant({required Object heure, required Object nom}) => '${heure} بتوقيت ${nom}';
+}
+
+// Path: placer.reunir
+class _Traductions$placer$reunir$ar extends Traductions$placer$reunir$fr {
+	_Traductions$placer$reunir$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'يمكن جمعهم في فصل واحد';
+	@override String noms({required Object noms}) => 'يمكن جمع ${noms} في فصل واحد';
+	@override String ensemble({required Object heures, required Object ville}) => 'الموعد المشترك: ${heures}. ${ville}.';
+	@override String memeHeure({required Object noms}) => '${noms}: الموعد نفسه.';
+	@override String autreHeure({required Object noms, required Object heures}) => '${noms}: الموعد الحالي ${heures}، وتُستأذن الأسرة أولًا.';
+	@override String autresHeures({required Object noms, required Object heures}) => '${noms}: الموعد الحالي ${heures}، وتُستأذن الأسر أولًا.';
+	@override String get action => 'جمعهم';
+	@override String get demander => 'استئذان الأسر';
+	@override String enCours({required Object noms, required Object cible}) => 'اقتراح انضمام ${noms} إلى ${cible}';
+	@override String enCoursTous({required Object noms, required Object cible}) => 'اقتراح انضمام ${noms} إلى ${cible}';
+	@override String attend({required Object noms}) => 'بانتظار جواب الأسرة: ${noms}.';
+	@override String oui({required Object noms}) => 'وافقت الأسرة: ${noms}.';
+	@override String get retirer => 'سحب الطلب';
+	@override String refusee({required Object noms}) => '${noms}: فضّلت الأسرة موعدها الحالي، ولم يتغير شيء.';
+	@override String get erreur => 'تعذّر الآن عرض الطلاب الذين يمكن جمعهم.';
+}
+
+// Path: placer.reunion
+class _Traductions$placer$reunion$ar extends Traductions$placer$reunion$fr {
+	_Traductions$placer$reunion$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object prenom}) => 'موعد آخر لـ${prenom}؟';
+	@override String get titreMoi => 'موعد آخر لكم؟';
+	@override String phrase({required Object prenom}) => 'يمكن ضمّ ${prenom} إلى طلاب آخرين في موعد آخر.';
+	@override String get phraseMoi => 'يمكنكم التعلّم مع طلاب آخرين في موعد آخر.';
+	@override String get avant => 'الموعد الحالي';
+	@override String get apres => 'مع الطلاب الآخرين';
+	@override String fuseau({required Object ville}) => 'بتوقيتكم، ${ville}.';
+	@override String enseignant({required Object nom}) => 'التدريس: ${nom}.';
+	@override String get siNon => 'إن لم يناسبكم فلن يتغير شيء.';
+	@override String get accepter => 'نعم، يناسبنا';
+	@override String get accepterMoi => 'نعم، يناسبني';
+	@override String get refuser => 'لا، نُبقي الموعد الحالي';
+	@override String get refuserMoi => 'لا، أُبقي موعدي الحالي';
+	@override String get attendent => 'شكرًا لكم. بقي جواب الأسر الأخرى.';
+	@override String faite({required Object prenom}) => 'تمّ: صار لـ${prenom} موعد جديد.';
+	@override String get faiteMoi => 'تمّ: صار لكم موعد جديد.';
+	@override String get refusee => 'وصلنا جوابكم، ولن يتغير شيء.';
+}
+
+// Path: placer.auto
+class _Traductions$placer$auto$ar extends Traductions$placer$auto$fr {
+	_Traductions$placer$auto$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'إلحاق تلقائي';
+	@override String homme({required Object date}) => 'أُلحق تلقائيًا في ${date}';
+	@override String femme({required Object date}) => 'أُلحقت تلقائيًا في ${date}';
+	@override String avec({required Object prenom, required Object nom}) => '${prenom} مع ${nom}';
+	@override String propose({required Object nom}) => 'عُرض الأمر تلقائيًا على ${nom}';
+	@override String allume({required Object duree}) => 'بعد انتظار ${duree} يعرض التطبيق الطالب من تلقاء نفسه، ويمكنكم تغيير كل شيء.';
 }
 
 // Path: notifications.evenements.individuel
@@ -41673,6 +41764,17 @@ class _Traductions$ge$eleves$dossier$journal$gestes$ar extends Traductions$ge$el
 	@override String get prendreEnCharge => 'تولّي الملف';
 	@override String get inviterVitrine => 'إرسال المواعيد إلى العائلة';
 	@override String get contacterFamille => 'التواصل مع العائلة';
+	@override String get proposerEleve => 'عُرض على معلّم';
+	@override String get placerChezEnseignant => 'أُلحق بمعلّم';
+	@override String get placerSansEnseignant => 'أُلحق بانتظار معلّم';
+	@override String get annulerPropositionEleve => 'سُحب العرض';
+	@override String get annulerPlacementEleve => 'أُلغي الإلحاق';
+	@override String get repondrePropositionEleve => 'جواب المعلّم';
+	@override String get repondreReunion => 'جواب الأسرة عن موعد آخر';
+	@override String get placementAutomatique => 'أُلحق تلقائيًا';
+	@override String get propositionAutomatique => 'عُرض تلقائيًا على معلّم';
+	@override String get propositionSansReponse => 'لم يجب المعلّم في المهلة';
+	@override String get placementSansPersonne => 'لا معلّم في هذه المواعيد';
 	@override String get autre => 'إجراء آخر';
 }
 

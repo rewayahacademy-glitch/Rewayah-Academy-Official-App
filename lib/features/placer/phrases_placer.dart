@@ -3,6 +3,7 @@
 library;
 
 import '../../core/gestion_eleves/reponse_geste.dart';
+import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
@@ -68,6 +69,10 @@ String joursEtHeures(List<HeureCours> c) => memeHeure(c)
             .join(t.vitrine.virgule),
       );
 
+/// Les memes, au milieu d'une phrase : « mercredi et vendredi, 19 h ».
+String joursEtHeuresDansPhrase(List<HeureCours> c) =>
+    dateDansLaPhrase(joursEtHeures(c));
+
 /// « Yacine, 8 ans » ; un adulte : son prenom seul.
 String nomEtAge(PersonnePlacer p, {bool complet = false}) {
   final String nom = complet ? p.nomComplet : p.prenom;
@@ -75,6 +80,19 @@ String nomEtAge(PersonnePlacer p, {bool complet = false}) {
   return p.adulte || age == null
       ? nom
       : LibellesGroupe.insecable(t.placer.prenomAge(prenom: nom, age: '$age'));
+}
+
+/// « Adam, Inès et Yacine ».
+String nomsDe(List<PersonnePlacer> personnes) {
+  final List<String> noms = <String>[
+    for (final PersonnePlacer p in personnes) p.prenom,
+  ];
+  return noms.length < 2
+      ? noms.join()
+      : t.placer.et(
+          debut: noms.sublist(0, noms.length - 1).join(t.vitrine.virgule),
+          fin: noms.last,
+        );
 }
 
 /// Le niveau en mots, ou `null`.
@@ -219,10 +237,13 @@ String villeDansPhrase(String fuseau) {
 /// « Mercredi 6 janvier, 21 h 45 » : une heure murale ecrite par le serveur,
 /// deja a l'heure de la personne qui lit ; l'appareil ne convertit rien.
 String dateEtHeureLisible(DateTime murale) =>
-    t.enseignant.journee.date(
-      jour: t.commun.dates.jours[murale.weekday - 1],
-      numero: '${murale.day}',
-      mois: t.commun.dates.mois[murale.month - 1],
-    ) +
+    dateLisible(murale) +
     t.vitrine.virgule +
     heureMinutes(murale.hour * 60 + murale.minute);
+
+/// « Mercredi 6 janvier ».
+String dateLisible(DateTime d) => t.enseignant.journee.date(
+  jour: t.commun.dates.jours[d.weekday - 1],
+  numero: '${d.day}',
+  mois: t.commun.dates.mois[d.month - 1],
+);

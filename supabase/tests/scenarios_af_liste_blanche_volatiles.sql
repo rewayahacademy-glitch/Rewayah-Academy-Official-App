@@ -1158,7 +1158,12 @@ declare
     'placer_sans_enseignant(uuid,jsonb,text,text,uuid)',
     'annuler_proposition_eleve(uuid,text,uuid)',
     'annuler_placement_eleve(uuid,uuid,text,uuid)',
-    'repondre_proposition_eleve(uuid,boolean,text,text)'
+    'repondre_proposition_eleve(uuid,boolean,text,text)',
+    -- REUNIR DES ELEVES (20261226402730, 02/01) : reunir et retirer passent par private.ge_ouvrir ; la famille ne repond que
+    -- pour SON eleve (public.peut_decrire_apprenant), a une demande encore ouverte. Aucun effacement.
+    'reunir_eleves(uuid,uuid[],uuid[],text,uuid)',
+    'annuler_reunion(uuid,text,uuid)',
+    'repondre_reunion(uuid,uuid,boolean)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.

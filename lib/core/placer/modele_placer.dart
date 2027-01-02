@@ -226,6 +226,7 @@ class PropositionPlacer {
     required this.enseignant,
     required this.voeu,
     this.perimee = false,
+    this.automatique = false,
   });
 
   static PropositionPlacer? depuisJson(Object? json) {
@@ -236,6 +237,7 @@ class PropositionPlacer {
       enseignant: PersonnePlacer.depuisJson(j['enseignant']),
       voeu: VoeuPlacer.depuisJson(j['voeu']),
       perimee: j['perimee'] == true,
+      automatique: j['automatique'] == true,
     );
   }
 
@@ -245,6 +247,9 @@ class PropositionPlacer {
 
   /// Vrai si la famille a change sa demande depuis.
   final bool perimee;
+
+  /// Vrai si l'application l'a proposee elle-meme.
+  final bool automatique;
 }
 
 /// Une classe qui attend son enseignant, et ses eleves.

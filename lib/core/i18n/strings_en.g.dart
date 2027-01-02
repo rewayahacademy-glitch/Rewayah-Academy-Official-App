@@ -4151,6 +4151,9 @@ class _Traductions$placer$en extends Traductions$placer$fr {
 	@override late final _Traductions$placer$reglages$en reglages = _Traductions$placer$reglages$en._(_root);
 	@override late final _Traductions$placer$avis$en avis = _Traductions$placer$avis$en._(_root);
 	@override late final _Traductions$placer$famille$en famille = _Traductions$placer$famille$en._(_root);
+	@override late final _Traductions$placer$reunir$en reunir = _Traductions$placer$reunir$en._(_root);
+	@override late final _Traductions$placer$reunion$en reunion = _Traductions$placer$reunion$en._(_root);
+	@override late final _Traductions$placer$auto$en auto = _Traductions$placer$auto$en._(_root);
 }
 
 // Path: commun.langue
@@ -16622,6 +16625,11 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get cours_individuel => 'A one-to-one class can’t be shared.';
+	@override String get classe_a_un_enseignant => 'This class already has a teacher: the students stay there.';
+	@override String get reunion_en_cours => 'There is already a request open for these students. Withdraw it first.';
+	@override String get reunion_fermee => 'This request is no longer open. Nothing has changed.';
+	@override String get reunion_perimee => 'That time is no longer available. Nothing changes for you.';
 	@override String get classe_plus_en_attente => 'This class already has its teacher.';
 	@override String get deja_propose => 'This student has already been offered to a teacher: withdraw that request first.';
 	@override String get famille_reflechit => 'The family is thinking about another time: wait for their answer.';
@@ -19612,6 +19620,11 @@ class _Traductions$placer$fait$en extends Traductions$placer$fait$fr {
 	@override String get demande => 'The family has been asked.';
 	@override String get motifAnnuler => 'Undone right after placing';
 	@override String get motifPlacer => 'Agreed in person';
+	@override String get reunis => 'Done. They are together now.';
+	@override String get familles => 'The families have been asked. Nothing changes until they say yes.';
+	@override String get reunisEtFamilles => 'Those with the same time are together. The other families need to answer first.';
+	@override String get demandeRetiree => 'Request withdrawn. Nothing has changed.';
+	@override String get motifReunir => 'Brought together by the management';
 }
 
 // Path: placer.reglages
@@ -19631,6 +19644,15 @@ class _Traductions$placer$reglages$en extends Traductions$placer$reglages$fr {
 	@override String get ecart => 'Look for another time';
 	@override String get ecartAide => 'When the requested time is not free: how far to look, before or after.';
 	@override String bornes({required Object min, required Object max}) => 'From ${min} to ${max} minutes.';
+	@override String get avisReunion => 'Notify the family about a different time';
+	@override String get avisReunionAide => 'To bring students together, a family is sometimes asked about a different time. They then get a notice in the app and on their phone.';
+	@override String get automatique => 'Place students even when you are away';
+	@override String get automatiqueAide => 'When a student has waited too long, the app adds them to a class that already has their times, or offers them to the best teacher. Every decision is recorded, and you can change it.';
+	@override String get delai => 'Time left to the management';
+	@override String get delaiAide => 'The app only acts on its own after this time.';
+	@override String get reponse => 'Time for a teacher to answer';
+	@override String get reponseAide => 'With no answer after this time, the student is offered to the next teacher.';
+	@override String bornesHeures({required Object min, required Object max}) => 'From ${min} to ${max} hours.';
 }
 
 // Path: placer.avis
@@ -19642,6 +19664,10 @@ class _Traductions$placer$avis$en extends Traductions$placer$avis$fr {
 	// Translations
 	@override String nomme({required Object prenom}) => 'You have been offered a new student, ${prenom}: see the times and answer.';
 	@override String get sansNom => 'You have been offered a new student: see the times and answer.';
+	@override String reunion({required Object prenom}) => 'A different class time is possible for ${prenom}: let us know if it works for you.';
+	@override String get reunionSansNom => 'A different class time is possible: let us know if it works for you.';
+	@override String personne({required Object prenom}) => 'No one can take ${prenom} at the requested times: look for another time with the family.';
+	@override String get personneSansNom => 'No one can take a student at the requested times: look for another time with the family.';
 }
 
 // Path: placer.famille
@@ -19661,6 +19687,71 @@ class _Traductions$placer$famille$en extends Traductions$placer$famille$fr {
 	@override String get premier => 'First class';
 	@override String get semaine => 'The week';
 	@override String chezEnseignant({required Object heure, required Object nom}) => '${heure} where ${nom} is';
+}
+
+// Path: placer.reunir
+class _Traductions$placer$reunir$en extends Traductions$placer$reunir$fr {
+	_Traductions$placer$reunir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'They could learn together';
+	@override String noms({required Object noms}) => '${noms} could learn together';
+	@override String ensemble({required Object heures, required Object ville}) => 'All together: ${heures}. ${ville}.';
+	@override String memeHeure({required Object noms}) => '${noms}: same time already.';
+	@override String autreHeure({required Object noms, required Object heures}) => '${noms}: currently ${heures}. The family will be asked first.';
+	@override String autresHeures({required Object noms, required Object heures}) => '${noms}: currently ${heures}. The families will be asked first.';
+	@override String get action => 'Bring them together';
+	@override String get demander => 'Ask the families';
+	@override String enCours({required Object noms, required Object cible}) => '${noms} could join ${cible}';
+	@override String enCoursTous({required Object noms, required Object cible}) => '${noms} could join ${cible}';
+	@override String attend({required Object noms}) => 'Waiting to hear from the family of ${noms}.';
+	@override String oui({required Object noms}) => 'The family said yes: ${noms}.';
+	@override String get retirer => 'Withdraw the request';
+	@override String refusee({required Object noms}) => '${noms}: the family is keeping the current times. Nothing has changed.';
+	@override String get erreur => 'We can’t load the students to bring together right now.';
+}
+
+// Path: placer.reunion
+class _Traductions$placer$reunion$en extends Traductions$placer$reunion$fr {
+	_Traductions$placer$reunion$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object prenom}) => 'A different time for ${prenom}?';
+	@override String get titreMoi => 'A different time for you?';
+	@override String phrase({required Object prenom}) => '${prenom} can learn with other students, at a different time.';
+	@override String get phraseMoi => 'You can learn with other students, at a different time.';
+	@override String get avant => 'Now';
+	@override String get apres => 'With the other students';
+	@override String fuseau({required Object ville}) => 'Your local time, ${ville}.';
+	@override String enseignant({required Object nom}) => 'With ${nom}.';
+	@override String get siNon => 'If you say no, nothing changes.';
+	@override String get accepter => 'Yes, that works for us';
+	@override String get accepterMoi => 'Yes, that works for me';
+	@override String get refuser => 'No, keep the current times';
+	@override String get refuserMoi => 'No, keep my current times';
+	@override String get attendent => 'Thank you. The other families still need to answer.';
+	@override String faite({required Object prenom}) => 'All set: ${prenom} has new class times.';
+	@override String get faiteMoi => 'All set: you have new class times.';
+	@override String get refusee => 'Got it. Nothing changes.';
+}
+
+// Path: placer.auto
+class _Traductions$placer$auto$en extends Traductions$placer$auto$fr {
+	_Traductions$placer$auto$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Placed automatically';
+	@override String homme({required Object date}) => 'Placed automatically on ${date}';
+	@override String femme({required Object date}) => 'Placed automatically on ${date}';
+	@override String avec({required Object prenom, required Object nom}) => '${prenom} is learning with ${nom}';
+	@override String propose({required Object nom}) => '${nom} was asked automatically';
+	@override String allume({required Object duree}) => 'After ${duree} of waiting, the app finds a teacher on its own. You can change anything.';
 }
 
 // Path: commun.etats.recharge1
@@ -40358,6 +40449,17 @@ class _Traductions$ge$eleves$dossier$journal$gestes$en extends Traductions$ge$el
 	@override String get prendreEnCharge => 'File taken in charge';
 	@override String get inviterVitrine => 'Times sent to the family';
 	@override String get contacterFamille => 'Family contacted';
+	@override String get proposerEleve => 'Offered to a teacher';
+	@override String get placerChezEnseignant => 'Placed with a teacher';
+	@override String get placerSansEnseignant => 'Placed, waiting for a teacher';
+	@override String get annulerPropositionEleve => 'Offer withdrawn';
+	@override String get annulerPlacementEleve => 'Placement undone';
+	@override String get repondrePropositionEleve => 'Teacher’s answer';
+	@override String get repondreReunion => 'Family’s answer about a different time';
+	@override String get placementAutomatique => 'Placed automatically';
+	@override String get propositionAutomatique => 'Offered to a teacher automatically';
+	@override String get propositionSansReponse => 'The teacher did not answer in time';
+	@override String get placementSansPersonne => 'No teacher at these times';
 	@override String get autre => 'Other action';
 }
 

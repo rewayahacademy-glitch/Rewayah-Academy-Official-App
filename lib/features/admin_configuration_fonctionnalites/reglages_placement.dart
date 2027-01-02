@@ -18,13 +18,15 @@ List<Widget> lignesReglagesPlacement({
   required VoidCallback onEcrit,
 }) {
   final r = t.placer.reglages;
-  Widget? minutes(
+  // Une duree, en minutes ou en heures entieres selon le reglage.
+  Widget? duree(
     String cle,
     String titre,
     String aide, {
     required int min,
     required int max,
     required List<int> proposees,
+    bool heures = false,
   }) {
     final int? valeur = valeurs[cle]?.versEntier;
     return valeur == null
@@ -39,9 +41,11 @@ List<Widget> lignesReglagesPlacement({
             max: max,
             proposition: ReglageEntierPropose(proposees: proposees, max: max),
             aideBornes: LibellesGroupe.insecable(
-              r.bornes(min: '$min', max: '$max'),
+              heures
+                  ? r.bornesHeures(min: '$min', max: '$max')
+                  : r.bornes(min: '$min', max: '$max'),
             ),
-            affichage: dureeMinutes,
+            affichage: (int v) => dureeMinutes(heures ? v * 60 : v),
             champValeur: t.admin.regles.champValeur,
             envoyer: t.admin.regles.envoyer,
             valeurInvalide: t.admin.regles.valeurInvalide,
@@ -50,19 +54,43 @@ List<Widget> lignesReglagesPlacement({
           );
   }
 
-  final bool? avis = valeurs[clePlacementAvis]?.versBooleen;
+  Widget? ouiNon(String cle, String titre, String aide) =>
+      switch (valeurs[cle]?.versBooleen) {
+        null => null,
+        final bool valeur => ConfigLigneBooleenne(
+          key: ValueKey<String>('reglage-$cle'),
+          titre: titre,
+          description: aide,
+          cle: cle,
+          valeur: valeur,
+          erreurEcriture: erreurEcriture,
+          onEcrit: onEcrit,
+        ),
+      };
+
   return <Widget>[
-    if (avis != null)
-      ConfigLigneBooleenne(
-        key: const ValueKey<String>('reglage-$clePlacementAvis'),
-        titre: r.avis,
-        description: r.avisAide,
-        cle: clePlacementAvis,
-        valeur: avis,
-        erreurEcriture: erreurEcriture,
-        onEcrit: onEcrit,
-      ),
-    ?minutes(
+    ?ouiNon(clePlacementAvis, r.avis, r.avisAide),
+    ?ouiNon(clePlacementAvisReunion, r.avisReunion, r.avisReunionAide),
+    ?ouiNon(clePlacementAutomatique, r.automatique, r.automatiqueAide),
+    ?duree(
+      clePlacementDelai,
+      r.delai,
+      r.delaiAide,
+      min: 1,
+      max: 336,
+      proposees: const <int>[12, 24, 48, 72],
+      heures: true,
+    ),
+    ?duree(
+      clePlacementReponse,
+      r.reponse,
+      r.reponseAide,
+      min: 1,
+      max: 168,
+      proposees: const <int>[6, 12, 24, 48],
+      heures: true,
+    ),
+    ?duree(
       clePlacementAttente,
       r.longue,
       r.longueAide,
@@ -70,7 +98,7 @@ List<Widget> lignesReglagesPlacement({
       max: 180,
       proposees: const <int>[15, 30, 45, 60],
     ),
-    ?minutes(
+    ?duree(
       clePlacementJournee,
       r.journee,
       r.journeeAide,
@@ -78,7 +106,7 @@ List<Widget> lignesReglagesPlacement({
       max: 720,
       proposees: const <int>[180, 240, 360, 480],
     ),
-    ?minutes(
+    ?duree(
       clePlacementEcart,
       r.ecart,
       r.ecartAide,

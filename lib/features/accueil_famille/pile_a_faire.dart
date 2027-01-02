@@ -11,11 +11,13 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/mouvement/apparition_douce.dart';
 import '../../core/offres/port_suivi_demandes.dart'
     show portSuiviDemandesProvider, suiviDemandesProvider;
+import '../../core/placer/port_placer.dart' show mesAutresHeuresProvider;
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/section_header.dart';
 import '../attente_classe/carte_suivi_attente.dart';
 import '../attente_classe/suivi_attente_page.dart' show CheminsAttente;
 import '../consentements/consentement_observation_page.dart';
+import '../placer/autre_heure_demandee.dart';
 import '../presentation_tuteur/demandes_presentation_page.dart'
     show CarteDemandePresentation;
 import '../suivi_demandes/carte_suivi_demandes.dart';
@@ -62,6 +64,8 @@ class PileAFaire extends ConsumerWidget {
           Ecart.vMd,
           ?alerte,
           if (alerte != null) Ecart.vMd,
+          // Une autre heure demandee, pour reunir des eleves : une reponse.
+          const AutresHeuresDemandees(),
           const CarteSuiviAttente(
             chemins: CheminsAttente.tuteur,
             repli: CarteSuiviDemandes(),
@@ -81,7 +85,7 @@ class PileAFaire extends ConsumerWidget {
 /// Combien de cartes de la pile s'affichent, selon **la regle d'affichage de
 /// chacune** (relue ici pour ne compter que le visible).
 int compterALaFaire(WidgetRef ref) {
-  var n = 0;
+  var n = ref.watch(mesAutresHeuresProvider).value?.length ?? 0;
   // Suivi de la demande de classe, ou son ancienne carte tant que le suivi
   // n'est pas branche.
   if (ref.watch(portSuiviAttenteProvider) == null) {

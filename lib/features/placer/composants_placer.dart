@@ -101,11 +101,15 @@ class TetePersonnes extends StatelessWidget {
     required this.titre,
     super.key,
     this.ligne,
+    this.prenoms = true,
   });
 
   final List<PersonnePlacer> personnes;
   final String titre;
   final String? ligne;
+
+  /// Faux quand [titre] porte deja les prenoms.
+  final bool prenoms;
 
   @override
   Widget build(BuildContext context) {
@@ -133,10 +137,13 @@ class TetePersonnes extends StatelessWidget {
         ),
         Ecart.vSm,
         PhrasePlacer(titre, forte: true),
-        TexteSansCoupure(
-          personnes.map((PersonnePlacer p) => p.prenom).join(t.vitrine.virgule),
-          style: texteDoux(context),
-        ),
+        if (prenoms)
+          TexteSansCoupure(
+            personnes
+                .map((PersonnePlacer p) => p.prenom)
+                .join(t.vitrine.virgule),
+            style: texteDoux(context),
+          ),
         if (l != null && l.isNotEmpty)
           TexteSansCoupure(l, style: texteDoux(context)),
       ],
@@ -180,6 +187,7 @@ class DeuxHeures extends StatelessWidget {
     required this.labas,
     required this.heuresLabas,
     super.key,
+    this.joursDits = false,
   });
 
   final String ici;
@@ -187,17 +195,24 @@ class DeuxHeures extends StatelessWidget {
   final String labas;
   final List<HeureCours> heuresLabas;
 
+  /// Vrai pour deux horaires differents : chaque case dit ses jours.
+  final bool joursDits;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints c) {
       final bool empilees =
           c.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 260;
-      final Widget a = _CaseHeure(libelle: ici, heures: heuresIci);
+      final Widget a = _CaseHeure(
+        libelle: ici,
+        heures: heuresIci,
+        joursDits: joursDits,
+      );
       final Widget b = _CaseHeure(
         libelle: labas,
         heures: heuresLabas,
         // Passe minuit, ce n'est plus le meme jour la-bas : on le dit.
-        joursDits: joursDe(heuresIci) != joursDe(heuresLabas),
+        joursDits: joursDits || joursDe(heuresIci) != joursDe(heuresLabas),
       );
       return empilees
           ? Column(

@@ -517,6 +517,17 @@ NotificationContenu contenuNotificationPour(
       null => t.placer.avis.sansNom,
       final String prenom => t.placer.avis.nomme(prenom: prenom),
     },
+    'reunion_proposee' => switch (_texteParam(params, 'eleve_prenom')) {
+      null => t.placer.avis.reunionSansNom,
+      final String prenom => t.placer.avis.reunion(prenom: prenom),
+    },
+    'placement_sans_enseignant' => switch (_texteParam(
+      params,
+      'eleve_prenom',
+    )) {
+      null => t.placer.avis.personneSansNom,
+      final String prenom => t.placer.avis.personne(prenom: prenom),
+    },
     'absence_periode' => _absencePeriode(params),
     'eleve_absent_annonce' when portee == 'foyer' || portee == 'soi' =>
       _absenceFamille(params, soi: portee == 'soi'),

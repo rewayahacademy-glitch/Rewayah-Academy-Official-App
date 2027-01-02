@@ -55,6 +55,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../placer/autre_heure_demandee.dart';
 import 'bloc_garantie_demande.dart';
 import 'carte_contre_proposition.dart';
 import 'libelles_suivi_demandes.dart';
@@ -89,36 +90,46 @@ class SuiviDemandesPage extends ConsumerWidget {
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
-          child: BlocAsynchrone<List<SuiviDemande>>(
-            key: const ValueKey<String>('suivi-demandes-bloc'),
-            valeur: demandes,
-            squelette: const Skeleton.liste(lignes: 3),
-            onReessayer: relire,
-            vide: EmptyState(
-              key: const ValueKey<String>('suivi-demandes-vide'),
-              message: t.suiviDemandes.vide,
-              icone: AppIcons.creneaux,
-              registre: RegistreVide.subi,
-            ),
-            erreurVersEtat: (Object _, VoidCallback? reessayer) => horsLigne
-                ? EtatSansDonnees(
-                    key: const ValueKey<String>('suivi-demandes-sans-donnees'),
-                    quoi: t.suiviDemandes.sansDonnees,
-                    onAction: reessayer,
-                  )
-                : EtatSysteme(
-                    key: const ValueKey<String>('suivi-demandes-erreur'),
-                    nature: NatureEtat.echecServeur,
-                    phrase: t.suiviDemandes.erreur,
-                    onAction: reessayer,
-                  ),
-            construire: (List<SuiviDemande> lues) => PileCartes(
-              key: const ValueKey<String>('suivi-demandes-contenu'),
-              children: <Widget>[
-                for (final SuiviDemande d in trierDemandes(lues))
-                  CarteDemande(demande: d),
-              ],
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              // L'avis « une autre heure est possible » ouvre cette page.
+              const AutresHeuresDemandees(),
+              BlocAsynchrone<List<SuiviDemande>>(
+                key: const ValueKey<String>('suivi-demandes-bloc'),
+                valeur: demandes,
+                squelette: const Skeleton.liste(lignes: 3),
+                onReessayer: relire,
+                vide: EmptyState(
+                  key: const ValueKey<String>('suivi-demandes-vide'),
+                  message: t.suiviDemandes.vide,
+                  icone: AppIcons.creneaux,
+                  registre: RegistreVide.subi,
+                ),
+                erreurVersEtat: (Object _, VoidCallback? reessayer) => horsLigne
+                    ? EtatSansDonnees(
+                        key: const ValueKey<String>(
+                          'suivi-demandes-sans-donnees',
+                        ),
+                        quoi: t.suiviDemandes.sansDonnees,
+                        onAction: reessayer,
+                      )
+                    : EtatSysteme(
+                        key: const ValueKey<String>('suivi-demandes-erreur'),
+                        nature: NatureEtat.echecServeur,
+                        phrase: t.suiviDemandes.erreur,
+                        onAction: reessayer,
+                      ),
+                construire: (List<SuiviDemande> lues) => PileCartes(
+                  key: const ValueKey<String>('suivi-demandes-contenu'),
+                  children: <Widget>[
+                    for (final SuiviDemande d in trierDemandes(lues))
+                      CarteDemande(demande: d),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

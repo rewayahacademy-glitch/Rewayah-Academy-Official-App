@@ -21250,6 +21250,11 @@
       }
     },
     "codes": {
+      "cours_individuel": "Un cours individuel ne se partage pas.",
+      "classe_a_un_enseignant": "Cette classe a déjà son enseignant : ses élèves restent avec lui.",
+      "reunion_en_cours": "Une demande est déjà en cours pour ces élèves. Retirez-la d'abord.",
+      "reunion_fermee": "Cette demande n'est plus ouverte. Rien n'a changé.",
+      "reunion_perimee": "Ce n'est plus possible à cette heure. Rien ne change pour vous.",
       "classe_plus_en_attente": "Cette classe a déjà son enseignant.",
       "deja_propose": "Cet élève est déjà proposé à un enseignant : retirez d'abord cette proposition.",
       "famille_reflechit": "Une autre heure est proposée à sa famille : attendez sa réponse.",
@@ -22068,6 +22073,17 @@
             "prendreEnCharge": "Dossier pris en charge",
             "inviterVitrine": "Horaires envoyés à la famille",
             "contacterFamille": "Famille contactée",
+            "proposerEleve": "Élève proposé à un enseignant",
+            "placerChezEnseignant": "Placé chez un enseignant",
+            "placerSansEnseignant": "Placé, en attente d'un enseignant",
+            "annulerPropositionEleve": "Proposition retirée",
+            "annulerPlacementEleve": "Placement annulé",
+            "repondrePropositionEleve": "Réponse de l'enseignant",
+            "repondreReunion": "Réponse de la famille à une autre heure",
+            "placementAutomatique": "Placé automatiquement",
+            "propositionAutomatique": "Proposé automatiquement à un enseignant",
+            "propositionSansReponse": "L'enseignant n'a pas répondu à temps",
+            "placementSansPersonne": "Aucun enseignant à ces heures",
             "autre": "Autre geste"
           }
         },
@@ -25208,7 +25224,12 @@
       "retire": "Proposition retirée.",
       "demande": "La question est posée à sa famille.",
       "motifAnnuler": "Annulé juste après le placement",
-      "motifPlacer": "Accord donné de vive voix"
+      "motifPlacer": "Accord donné de vive voix",
+      "reunis": "C'est fait. Ils sont ensemble.",
+      "familles": "La question est posée aux familles. Rien ne change avant leur oui.",
+      "reunisEtFamilles": "Ceux qui ont la même heure sont ensemble. Les autres familles répondent d'abord.",
+      "demandeRetiree": "Demande retirée. Rien n'a changé.",
+      "motifReunir": "Réunis par la direction"
     },
     "reglages": {
       "titre": "Classes et placement",
@@ -25220,11 +25241,24 @@
       "journeeAide": "Deux cours plus éloignés que cela ne se suivent pas.",
       "ecart": "Chercher une autre heure",
       "ecartAide": "Quand l'heure demandée n'est pas libre : jusqu'où chercher, avant ou après.",
-      "bornes": "De {min} à {max} minutes."
+      "bornes": "De {min} à {max} minutes.",
+      "avisReunion": "Prévenir la famille d'une autre heure",
+      "avisReunionAide": "Pour réunir des élèves, une autre heure est parfois demandée à une famille. Elle reçoit alors un avis dans sa cloche et sur son téléphone.",
+      "automatique": "Placer même sans la direction",
+      "automatiqueAide": "Quand un élève attend trop longtemps, l'application le met dans une classe qui a déjà ses heures, ou le propose à l'enseignant qui convient le mieux. Chaque décision est écrite, et vous pouvez la changer.",
+      "delai": "Attendre la direction",
+      "delaiAide": "L'application n'agit seule qu'après ce temps.",
+      "reponse": "Temps de réponse de l'enseignant",
+      "reponseAide": "Sans réponse après ce temps, l'élève est proposé à l'enseignant suivant.",
+      "bornesHeures": "De {min} à {max} heures."
     },
     "avis": {
       "nomme": "La direction vous propose {prenom} : lisez ses heures et répondez.",
-      "sansNom": "La direction vous propose un élève : lisez ses heures et répondez."
+      "sansNom": "La direction vous propose un élève : lisez ses heures et répondez.",
+      "reunion": "Une autre heure est possible pour {prenom} : dites-nous si elle vous convient.",
+      "reunionSansNom": "Une autre heure est possible : dites-nous si elle vous convient.",
+      "personne": "Personne ne peut prendre {prenom} à ses heures : cherchez avec sa famille une autre heure.",
+      "personneSansNom": "Personne ne peut prendre un élève à ses heures : cherchez avec sa famille une autre heure."
     },
     "famille": {
       "attend": "{prenom} attend son enseignant",
@@ -25237,6 +25271,50 @@
       "premier": "Premier cours",
       "semaine": "Sa semaine",
       "chezEnseignant": "{heure} chez {nom}"
+    },
+    "reunir": {
+      "titre": "Ils pourraient être ensemble",
+      "noms": "{noms} pourraient être ensemble",
+      "ensemble": "Tous ensemble : {heures}. {ville}.",
+      "memeHeure": "{noms} : la même heure.",
+      "autreHeure": "{noms} : aujourd'hui {heures}. Sa famille dira d'abord si cela lui convient.",
+      "autresHeures": "{noms} : aujourd'hui {heures}. Leurs familles diront d'abord si cela leur convient.",
+      "action": "Les réunir",
+      "demander": "Demander aux familles",
+      "enCours": "{noms} pourrait rejoindre {cible}",
+      "enCoursTous": "{noms} pourraient rejoindre {cible}",
+      "attend": "Nous attendons la réponse de la famille : {noms}.",
+      "oui": "La famille a dit oui : {noms}.",
+      "retirer": "Retirer la demande",
+      "refusee": "{noms} : la famille garde ses heures. Rien n'a changé.",
+      "erreur": "Les élèves à réunir ne se lisent pas pour le moment."
+    },
+    "reunion": {
+      "titre": "Une autre heure pour {prenom} ?",
+      "titreMoi": "Une autre heure pour vous ?",
+      "phrase": "{prenom} peut apprendre avec d'autres élèves, à une autre heure.",
+      "phraseMoi": "Vous pouvez apprendre avec d'autres élèves, à une autre heure.",
+      "avant": "Aujourd'hui",
+      "apres": "Avec les autres élèves",
+      "fuseau": "Heure de chez vous, {ville}.",
+      "enseignant": "Avec {nom}.",
+      "siNon": "Si vous dites non, rien ne change.",
+      "accepter": "Oui, cela nous convient",
+      "accepterMoi": "Oui, cela me convient",
+      "refuser": "Non, garder ses heures",
+      "refuserMoi": "Non, garder mes heures",
+      "attendent": "Merci. Les autres familles répondent à leur tour.",
+      "faite": "C'est fait : {prenom} a ses nouvelles heures.",
+      "faiteMoi": "C'est fait : vous avez vos nouvelles heures.",
+      "refusee": "C'est noté. Rien ne change."
+    },
+    "auto": {
+      "titre": "Placés automatiquement",
+      "homme": "Placé automatiquement le {date}",
+      "femme": "Placée automatiquement le {date}",
+      "avec": "{prenom} apprend avec {nom}",
+      "propose": "Proposé automatiquement à {nom}",
+      "allume": "Après {duree} d'attente, l'application propose elle-même l'élève. Vous pouvez tout changer."
     }
   }
 }

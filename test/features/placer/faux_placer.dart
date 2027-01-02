@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:rewayah_academy/core/gestion_eleves/reponse_geste.dart';
 import 'package:rewayah_academy/core/photos/photo_personne.dart';
 import 'package:rewayah_academy/core/placer/modele_placer.dart';
+import 'package:rewayah_academy/core/placer/modele_reunir.dart';
 import 'package:rewayah_academy/core/placer/port_placer.dart';
 
 List<Map<String, Object?>> heures(
@@ -221,6 +222,103 @@ Map<String, Object?> listeAPlacer() => <String, Object?>{
   ],
 };
 
+Map<String, Object?> _eleve(String prenom, {bool feminin = false}) =>
+    <String, Object?>{
+      ...yacine(),
+      'id': prenom.toLowerCase(),
+      'prenom': prenom,
+      'genre': feminin ? 'female' : 'male',
+    };
+
+Map<String, Object?> _petite(
+  String id,
+  String libelle,
+  String prenom,
+  int jour,
+) => <String, Object?>{
+  'id': id,
+  'libelle': libelle,
+  'places': 4,
+  'enseignant': null,
+  'eleves': <Object?>[_eleve(prenom)],
+  'academie': heures(<int>[jour], 20, 0, 45),
+};
+
+/// Trois petites classes sans enseignant, trois soirs ; une demande deja posee
+/// et une famille qui a garde ses heures.
+Map<String, Object?> reunionsPossibles({bool memes = false}) =>
+    <String, Object?>{
+      'fuseau': 'Asia/Riyadh',
+      'possibles': <Object?>[
+        <String, Object?>{
+          'cible': _petite('r1', 'Al-Fajr', 'Moussa', 5),
+          'ensemble': <Object?>[
+            for (final (String id, String nom, int jour)
+                in const <(String, String, int)>[
+                  ('r2', 'Issa', 6),
+                  ('r3', 'Younous', 7),
+                ])
+              <String, Object?>{
+                'classe': _petite(id, 'Classe', nom, memes ? 5 : jour),
+                'eleve': null,
+                'academie': null,
+                'memes_heures': memes,
+              },
+          ],
+        },
+      ],
+      'en_cours': <Object?>[
+        <String, Object?>{
+          'id': 'd1',
+          'classe': _petite('r4', 'Al-Asr', 'Harouna', 2),
+          'cible': _petite('r5', 'Al-Isha', 'Daoud', 4),
+          'accords': <Object?>[
+            <String, Object?>{'eleve': _eleve('Harouna'), 'accepte': null},
+          ],
+        },
+      ],
+      'refusees': <Object?>[
+        <String, Object?>{
+          'id': 'd2',
+          'classe': _petite('r6', 'Ad-Duha', 'Nouh', 1),
+          'cible': _petite('r5', 'Al-Isha', 'Daoud', 4),
+        },
+      ],
+    };
+
+/// L'autre heure demandee a une famille.
+Map<String, Object?> autreHeure({bool moi = false, bool? repondu}) =>
+    <String, Object?>{
+      'id': 'd1',
+      'eleve': 'issa',
+      'prenom': 'Issa',
+      'moi': moi,
+      'fuseau': 'Europe/Paris',
+      'repondu': repondu,
+      'avant': heures(<int>[6], 18, 0, 45),
+      'apres': heures(<int>[5], 18, 0, 45),
+      'enseignant': null,
+      'autres': 2,
+    };
+
+/// Ce que l'application a place seule.
+Map<String, Object?> places() => <String, Object?>{
+  'allume': true,
+  'delai_heures': 24,
+  'reponse_heures': 24,
+  'faits': <Object?>[
+    <String, Object?>{
+      'le': '2027-01-02T09:00:00Z',
+      'eleve': _eleve('Maryam', feminin: true),
+      'classe': 'g9',
+      'enseignant': <String, Object?>{
+        ...enseignant('Salma'),
+        'genre': 'female',
+      },
+    },
+  ],
+};
+
 /// Un eleve et ses enseignants possibles.
 Map<String, Object?> choixEnseignant({
   Map<String, Object?>? proposition,
@@ -283,7 +381,17 @@ class FauxPlacer implements PortPlacer {
     this.choix = const <String, Object?>{'code': 'introuvable'},
     this.recus = const <Object?>[],
     this.trouve,
+    this.ensemble,
+    this.autresHeures = const <Object?>[],
+    this.auto,
   });
+
+  Map<String, Object?>? ensemble;
+  List<Object?> autresHeures;
+  Map<String, Object?>? auto;
+
+  /// Vrai : la lecture des eleves a reunir echoue.
+  bool reunionsEnPanne = false;
 
   Map<String, Object?> liste;
   Map<String, Object?> choix;
@@ -441,4 +549,39 @@ class FauxPlacer implements PortPlacer {
   @override
   Future<EnseignantDeLEleve?> enseignantDe(String eleve) async =>
       EnseignantDeLEleve.depuisJson(trouve);
+
+  @override
+  Future<Reunions> reunions() async {
+    if (reunionsEnPanne) throw Exception('reunions');
+    return ensemble == null ? const Reunions() : Reunions.depuisJson(ensemble);
+  }
+
+  @override
+  Future<ReponseGeste> reunir(
+    String cible, {
+    required List<String> classes,
+    required List<String> eleves,
+    required String motif,
+    required String cle,
+  }) => _geste('reunir $cible ${classes.join(',')} ${eleves.join(',')}', cle);
+
+  @override
+  Future<ReponseGeste> retirerReunion(String id, {required String cle}) =>
+      _geste('retirer reunion $id', cle);
+
+  @override
+  Future<PlacementsAutomatiques> placementsAutomatiques() async => auto == null
+      ? const PlacementsAutomatiques()
+      : PlacementsAutomatiques.depuisJson(auto);
+
+  @override
+  Future<List<AutreHeureDemandee>> mesAutresHeures() async =>
+      AutreHeureDemandee.liste(autresHeures);
+
+  @override
+  Future<ReponseGeste> repondreAutreHeure(
+    String id,
+    String eleve, {
+    required bool accepte,
+  }) => _geste('autre heure $id $eleve $accepte');
 }

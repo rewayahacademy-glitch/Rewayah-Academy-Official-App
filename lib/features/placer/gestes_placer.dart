@@ -13,6 +13,7 @@ import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/placer/modele_placer.dart';
+import '../../core/placer/modele_reunir.dart';
 import '../../core/placer/port_placer.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
@@ -182,6 +183,33 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     'retirer-${p.id}',
     (String cle) => _port.retirerProposition(p.id, cle: cle),
     fait: (_) => t.placer.fait.retire,
+  );
+
+  /// Reunit ceux de [r] ; les familles dont l'heure change repondent d'abord.
+  Future<void> reunir(ReunionPossible r) => faire(
+    'reunir-${r.cible.id}',
+    (String cle) => _port.reunir(
+      r.cible.id,
+      classes: <String>[for (final VenantReunir v in r.venants) ?v.classe],
+      eleves: <String>[
+        for (final VenantReunir v in r.venants)
+          if (v.classe == null) v.personnes.single.id,
+      ],
+      motif: t.placer.fait.motifReunir,
+      cle: cle,
+    ),
+    fait: (_) => r.venants.every((VenantReunir v) => v.memesHeures)
+        ? t.placer.fait.reunis
+        : r.venants.any((VenantReunir v) => v.memesHeures)
+        ? t.placer.fait.reunisEtFamilles
+        : t.placer.fait.familles,
+  );
+
+  /// Retire une demande posee aux familles.
+  Future<void> retirerReunion(ReunionDemandee r) => faire(
+    'retirer-reunion-${r.id}',
+    (String cle) => _port.retirerReunion(r.id, cle: cle),
+    fait: (_) => t.placer.fait.demandeRetiree,
   );
 
   /// Ouvre la journee de [enseignant], l'eleve dedans.

@@ -8204,6 +8204,9 @@ class Traductions$placer$fr {
 	late final Traductions$placer$reglages$fr reglages = Traductions$placer$reglages$fr.internal(_root);
 	late final Traductions$placer$avis$fr avis = Traductions$placer$avis$fr.internal(_root);
 	late final Traductions$placer$famille$fr famille = Traductions$placer$famille$fr.internal(_root);
+	late final Traductions$placer$reunir$fr reunir = Traductions$placer$reunir$fr.internal(_root);
+	late final Traductions$placer$reunion$fr reunion = Traductions$placer$reunion$fr.internal(_root);
+	late final Traductions$placer$auto$fr auto = Traductions$placer$auto$fr.internal(_root);
 }
 
 // Path: commun.langue
@@ -34380,6 +34383,21 @@ class Traductions$ge$codes$fr {
 
 	// Translations
 
+	/// fr: 'Un cours individuel ne se partage pas.'
+	String get cours_individuel => 'Un cours individuel ne se partage pas.';
+
+	/// fr: 'Cette classe a déjà son enseignant : ses élèves restent avec lui.'
+	String get classe_a_un_enseignant => 'Cette classe a déjà son enseignant : ses élèves restent avec lui.';
+
+	/// fr: 'Une demande est déjà en cours pour ces élèves. Retirez-la d'abord.'
+	String get reunion_en_cours => 'Une demande est déjà en cours pour ces élèves. Retirez-la d\'abord.';
+
+	/// fr: 'Cette demande n'est plus ouverte. Rien n'a changé.'
+	String get reunion_fermee => 'Cette demande n\'est plus ouverte. Rien n\'a changé.';
+
+	/// fr: 'Ce n'est plus possible à cette heure. Rien ne change pour vous.'
+	String get reunion_perimee => 'Ce n\'est plus possible à cette heure. Rien ne change pour vous.';
+
 	/// fr: 'Cette classe a déjà son enseignant.'
 	String get classe_plus_en_attente => 'Cette classe a déjà son enseignant.';
 
@@ -40197,6 +40215,21 @@ class Traductions$placer$fait$fr {
 
 	/// fr: 'Accord donné de vive voix'
 	String get motifPlacer => 'Accord donné de vive voix';
+
+	/// fr: 'C'est fait. Ils sont ensemble.'
+	String get reunis => 'C\'est fait. Ils sont ensemble.';
+
+	/// fr: 'La question est posée aux familles. Rien ne change avant leur oui.'
+	String get familles => 'La question est posée aux familles. Rien ne change avant leur oui.';
+
+	/// fr: 'Ceux qui ont la même heure sont ensemble. Les autres familles répondent d'abord.'
+	String get reunisEtFamilles => 'Ceux qui ont la même heure sont ensemble. Les autres familles répondent d\'abord.';
+
+	/// fr: 'Demande retirée. Rien n'a changé.'
+	String get demandeRetiree => 'Demande retirée. Rien n\'a changé.';
+
+	/// fr: 'Réunis par la direction'
+	String get motifReunir => 'Réunis par la direction';
 }
 
 // Path: placer.reglages
@@ -40236,6 +40269,33 @@ class Traductions$placer$reglages$fr {
 
 	/// fr: 'De {min} à {max} minutes.'
 	String bornes({required Object min, required Object max}) => 'De ${min} à ${max} minutes.';
+
+	/// fr: 'Prévenir la famille d'une autre heure'
+	String get avisReunion => 'Prévenir la famille d\'une autre heure';
+
+	/// fr: 'Pour réunir des élèves, une autre heure est parfois demandée à une famille. Elle reçoit alors un avis dans sa cloche et sur son téléphone.'
+	String get avisReunionAide => 'Pour réunir des élèves, une autre heure est parfois demandée à une famille. Elle reçoit alors un avis dans sa cloche et sur son téléphone.';
+
+	/// fr: 'Placer même sans la direction'
+	String get automatique => 'Placer même sans la direction';
+
+	/// fr: 'Quand un élève attend trop longtemps, l'application le met dans une classe qui a déjà ses heures, ou le propose à l'enseignant qui convient le mieux. Chaque décision est écrite, et vous pouvez la changer.'
+	String get automatiqueAide => 'Quand un élève attend trop longtemps, l\'application le met dans une classe qui a déjà ses heures, ou le propose à l\'enseignant qui convient le mieux. Chaque décision est écrite, et vous pouvez la changer.';
+
+	/// fr: 'Attendre la direction'
+	String get delai => 'Attendre la direction';
+
+	/// fr: 'L'application n'agit seule qu'après ce temps.'
+	String get delaiAide => 'L\'application n\'agit seule qu\'après ce temps.';
+
+	/// fr: 'Temps de réponse de l'enseignant'
+	String get reponse => 'Temps de réponse de l\'enseignant';
+
+	/// fr: 'Sans réponse après ce temps, l'élève est proposé à l'enseignant suivant.'
+	String get reponseAide => 'Sans réponse après ce temps, l\'élève est proposé à l\'enseignant suivant.';
+
+	/// fr: 'De {min} à {max} heures.'
+	String bornesHeures({required Object min, required Object max}) => 'De ${min} à ${max} heures.';
 }
 
 // Path: placer.avis
@@ -40251,6 +40311,18 @@ class Traductions$placer$avis$fr {
 
 	/// fr: 'La direction vous propose un élève : lisez ses heures et répondez.'
 	String get sansNom => 'La direction vous propose un élève : lisez ses heures et répondez.';
+
+	/// fr: 'Une autre heure est possible pour {prenom} : dites-nous si elle vous convient.'
+	String reunion({required Object prenom}) => 'Une autre heure est possible pour ${prenom} : dites-nous si elle vous convient.';
+
+	/// fr: 'Une autre heure est possible : dites-nous si elle vous convient.'
+	String get reunionSansNom => 'Une autre heure est possible : dites-nous si elle vous convient.';
+
+	/// fr: 'Personne ne peut prendre {prenom} à ses heures : cherchez avec sa famille une autre heure.'
+	String personne({required Object prenom}) => 'Personne ne peut prendre ${prenom} à ses heures : cherchez avec sa famille une autre heure.';
+
+	/// fr: 'Personne ne peut prendre un élève à ses heures : cherchez avec sa famille une autre heure.'
+	String get personneSansNom => 'Personne ne peut prendre un élève à ses heures : cherchez avec sa famille une autre heure.';
 }
 
 // Path: placer.famille
@@ -40290,6 +40362,147 @@ class Traductions$placer$famille$fr {
 
 	/// fr: '{heure} chez {nom}'
 	String chezEnseignant({required Object heure, required Object nom}) => '${heure} chez ${nom}';
+}
+
+// Path: placer.reunir
+class Traductions$placer$reunir$fr {
+	Traductions$placer$reunir$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ils pourraient être ensemble'
+	String get titre => 'Ils pourraient être ensemble';
+
+	/// fr: '{noms} pourraient être ensemble'
+	String noms({required Object noms}) => '${noms} pourraient être ensemble';
+
+	/// fr: 'Tous ensemble : {heures}. {ville}.'
+	String ensemble({required Object heures, required Object ville}) => 'Tous ensemble : ${heures}. ${ville}.';
+
+	/// fr: '{noms} : la même heure.'
+	String memeHeure({required Object noms}) => '${noms} : la même heure.';
+
+	/// fr: '{noms} : aujourd'hui {heures}. Sa famille dira d'abord si cela lui convient.'
+	String autreHeure({required Object noms, required Object heures}) => '${noms} : aujourd\'hui ${heures}. Sa famille dira d\'abord si cela lui convient.';
+
+	/// fr: '{noms} : aujourd'hui {heures}. Leurs familles diront d'abord si cela leur convient.'
+	String autresHeures({required Object noms, required Object heures}) => '${noms} : aujourd\'hui ${heures}. Leurs familles diront d\'abord si cela leur convient.';
+
+	/// fr: 'Les réunir'
+	String get action => 'Les réunir';
+
+	/// fr: 'Demander aux familles'
+	String get demander => 'Demander aux familles';
+
+	/// fr: '{noms} pourrait rejoindre {cible}'
+	String enCours({required Object noms, required Object cible}) => '${noms} pourrait rejoindre ${cible}';
+
+	/// fr: '{noms} pourraient rejoindre {cible}'
+	String enCoursTous({required Object noms, required Object cible}) => '${noms} pourraient rejoindre ${cible}';
+
+	/// fr: 'Nous attendons la réponse de la famille : {noms}.'
+	String attend({required Object noms}) => 'Nous attendons la réponse de la famille : ${noms}.';
+
+	/// fr: 'La famille a dit oui : {noms}.'
+	String oui({required Object noms}) => 'La famille a dit oui : ${noms}.';
+
+	/// fr: 'Retirer la demande'
+	String get retirer => 'Retirer la demande';
+
+	/// fr: '{noms} : la famille garde ses heures. Rien n'a changé.'
+	String refusee({required Object noms}) => '${noms} : la famille garde ses heures. Rien n\'a changé.';
+
+	/// fr: 'Les élèves à réunir ne se lisent pas pour le moment.'
+	String get erreur => 'Les élèves à réunir ne se lisent pas pour le moment.';
+}
+
+// Path: placer.reunion
+class Traductions$placer$reunion$fr {
+	Traductions$placer$reunion$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Une autre heure pour {prenom} ?'
+	String titre({required Object prenom}) => 'Une autre heure pour ${prenom} ?';
+
+	/// fr: 'Une autre heure pour vous ?'
+	String get titreMoi => 'Une autre heure pour vous ?';
+
+	/// fr: '{prenom} peut apprendre avec d'autres élèves, à une autre heure.'
+	String phrase({required Object prenom}) => '${prenom} peut apprendre avec d\'autres élèves, à une autre heure.';
+
+	/// fr: 'Vous pouvez apprendre avec d'autres élèves, à une autre heure.'
+	String get phraseMoi => 'Vous pouvez apprendre avec d\'autres élèves, à une autre heure.';
+
+	/// fr: 'Aujourd'hui'
+	String get avant => 'Aujourd\'hui';
+
+	/// fr: 'Avec les autres élèves'
+	String get apres => 'Avec les autres élèves';
+
+	/// fr: 'Heure de chez vous, {ville}.'
+	String fuseau({required Object ville}) => 'Heure de chez vous, ${ville}.';
+
+	/// fr: 'Avec {nom}.'
+	String enseignant({required Object nom}) => 'Avec ${nom}.';
+
+	/// fr: 'Si vous dites non, rien ne change.'
+	String get siNon => 'Si vous dites non, rien ne change.';
+
+	/// fr: 'Oui, cela nous convient'
+	String get accepter => 'Oui, cela nous convient';
+
+	/// fr: 'Oui, cela me convient'
+	String get accepterMoi => 'Oui, cela me convient';
+
+	/// fr: 'Non, garder ses heures'
+	String get refuser => 'Non, garder ses heures';
+
+	/// fr: 'Non, garder mes heures'
+	String get refuserMoi => 'Non, garder mes heures';
+
+	/// fr: 'Merci. Les autres familles répondent à leur tour.'
+	String get attendent => 'Merci. Les autres familles répondent à leur tour.';
+
+	/// fr: 'C'est fait : {prenom} a ses nouvelles heures.'
+	String faite({required Object prenom}) => 'C\'est fait : ${prenom} a ses nouvelles heures.';
+
+	/// fr: 'C'est fait : vous avez vos nouvelles heures.'
+	String get faiteMoi => 'C\'est fait : vous avez vos nouvelles heures.';
+
+	/// fr: 'C'est noté. Rien ne change.'
+	String get refusee => 'C\'est noté. Rien ne change.';
+}
+
+// Path: placer.auto
+class Traductions$placer$auto$fr {
+	Traductions$placer$auto$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Placés automatiquement'
+	String get titre => 'Placés automatiquement';
+
+	/// fr: 'Placé automatiquement le {date}'
+	String homme({required Object date}) => 'Placé automatiquement le ${date}';
+
+	/// fr: 'Placée automatiquement le {date}'
+	String femme({required Object date}) => 'Placée automatiquement le ${date}';
+
+	/// fr: '{prenom} apprend avec {nom}'
+	String avec({required Object prenom, required Object nom}) => '${prenom} apprend avec ${nom}';
+
+	/// fr: 'Proposé automatiquement à {nom}'
+	String propose({required Object nom}) => 'Proposé automatiquement à ${nom}';
+
+	/// fr: 'Après {duree} d'attente, l'application propose elle-même l'élève. Vous pouvez tout changer.'
+	String allume({required Object duree}) => 'Après ${duree} d\'attente, l\'application propose elle-même l\'élève. Vous pouvez tout changer.';
 }
 
 // Path: commun.etats.recharge1
@@ -80110,6 +80323,39 @@ class Traductions$ge$eleves$dossier$journal$gestes$fr {
 
 	/// fr: 'Famille contactée'
 	String get contacterFamille => 'Famille contactée';
+
+	/// fr: 'Élève proposé à un enseignant'
+	String get proposerEleve => 'Élève proposé à un enseignant';
+
+	/// fr: 'Placé chez un enseignant'
+	String get placerChezEnseignant => 'Placé chez un enseignant';
+
+	/// fr: 'Placé, en attente d'un enseignant'
+	String get placerSansEnseignant => 'Placé, en attente d\'un enseignant';
+
+	/// fr: 'Proposition retirée'
+	String get annulerPropositionEleve => 'Proposition retirée';
+
+	/// fr: 'Placement annulé'
+	String get annulerPlacementEleve => 'Placement annulé';
+
+	/// fr: 'Réponse de l'enseignant'
+	String get repondrePropositionEleve => 'Réponse de l\'enseignant';
+
+	/// fr: 'Réponse de la famille à une autre heure'
+	String get repondreReunion => 'Réponse de la famille à une autre heure';
+
+	/// fr: 'Placé automatiquement'
+	String get placementAutomatique => 'Placé automatiquement';
+
+	/// fr: 'Proposé automatiquement à un enseignant'
+	String get propositionAutomatique => 'Proposé automatiquement à un enseignant';
+
+	/// fr: 'L'enseignant n'a pas répondu à temps'
+	String get propositionSansReponse => 'L\'enseignant n\'a pas répondu à temps';
+
+	/// fr: 'Aucun enseignant à ces heures'
+	String get placementSansPersonne => 'Aucun enseignant à ces heures';
 
 	/// fr: 'Autre geste'
 	String get autre => 'Autre geste';
