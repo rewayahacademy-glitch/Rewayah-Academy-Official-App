@@ -32,9 +32,11 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../carte_membre/preparation_carte.dart' show motsCarteProvider;
 import '../carte_membre/textes_carte.dart' show dateCarte;
+import '../compte/donnees_compte.dart' show paiementsFoyerProvider;
 import '../contrats/contrat_signe.dart' show aSesChamps, champsDuPapier;
 import '../contrats/ligne_contrat.dart' show contratFermeEnMagasin;
 import '../contrats/texte_contrat.dart' show nomPiece;
+import '../exporter/papiers_prets.dart' show LienPapier;
 // Le dessin (portes, QR, mise en pages) ne se charge qu'au moment de creer un
 // document : la page Paiements et les fiches n'en portent pas le poids.
 import 'dessin_attestes.dart' deferred as dessin;
@@ -131,6 +133,55 @@ VoidCallback? ouvertureDuRecu(
   );
 }
 
+/// Les recus des derniers paiements du foyer, pour la feuille « Exporter » :
+/// ceux que le serveur a, du plus recent au plus ancien.
+List<LienPapier> liensDesRecus(BuildContext context, WidgetRef ref) {
+  final List<LienPapier> liens = <LienPapier>[];
+  for (final PaiementFoyer p
+      in ref.watch(paiementsFoyerProvider(null)).value?.lignes ??
+          const <PaiementFoyer>[]) {
+    if (ouvertureDuRecu(context, ref, p) case final VoidCallback ouvrir) {
+      liens.add((
+        cle: 'recu-${p.id}',
+        libelle: t.exporter.recuDu(date: dateCarte(t, p.date.toLocal())),
+        ouvrir: ouvrir,
+      ));
+      if (liens.length == 6) break;
+    }
+  }
+  return liens;
+}
+
+/// Le certificat d'inscription de [personneId], pour la feuille « Exporter » :
+/// seulement quand le serveur dit qu'il existe.
+List<LienPapier> lienDuCertificat(
+  BuildContext context,
+  WidgetRef ref, {
+  required String personneId,
+  required String? demandee,
+}) {
+  final DocumentsPersonne? d = ref
+      .watch(documentsPersonneProvider(demandee))
+      .value;
+  final PortDocumentsAttestes? port = ref.watch(portDocumentsAttestesProvider);
+  if (d == null || port == null || !d.certificat || d.classe == null) {
+    return const <LienPapier>[];
+  }
+  return <LienPapier>[
+    (
+      cle: 'certificat',
+      libelle: t.documentsAttestes.certificat.titre,
+      ouvrir: () => ouvrirFeuilleDocument(
+        context,
+        titre: t.documentsAttestes.certificat.titre,
+        langues: LangueCarte.values,
+        emettre: (ChoixDocument c) =>
+            port.certificat(eleveId: personneId, langue: c.langue),
+      ),
+    ),
+  ];
+}
+
 /// Les autres documents de [personneId] ; [demandee] est nulle pour soi.
 class SectionDocumentsAttestes extends ConsumerWidget {
   /// Cree la section.
@@ -193,29 +244,16 @@ class SectionDocumentsAttestes extends ConsumerWidget {
           legende: t.fichePartage.ligneDetail,
           onPress: ouvrirFiche,
         ),
-      if (d != null && port != null && d.certificat)
-        if (d.classe case final String classe)
-          LigneRubrique(
-            cle: ClesAttestes.certificat,
-            icone: AppIcons.dossiers,
-            libelle: k.certificat.titre,
-            legende: k.certificat.detail(classe: classe),
-            onPress: () => ouvrirFeuilleDocument(
-              context,
-              titre: k.certificat.titre,
-              langues: LangueCarte.values,
-              emettre: (ChoixDocument c) =>
-                  port.certificat(eleveId: personneId, langue: c.langue),
-            ),
-          )
-        else
-          // Une ligne qui informe : rien a presser, rien de grise.
-          LigneRubrique(
-            cle: ClesAttestes.certificat,
-            icone: AppIcons.dossiers,
-            libelle: k.certificat.titre,
-            legende: k.certificat.sansClasse,
-          ),
+      // Le certificat se prend dans « Exporter », en haut ; sans classe, la
+      // page dit quoi faire.
+      if (d != null && port != null && d.certificat && d.classe == null)
+        // Une ligne qui informe : rien a presser, rien de grise.
+        LigneRubrique(
+          cle: ClesAttestes.certificat,
+          icone: AppIcons.dossiers,
+          libelle: k.certificat.titre,
+          legende: k.certificat.sansClasse,
+        ),
       ..._contrats(context, ref),
       if (d != null && port != null)
         for (final EngagementSigne e in d.engagements)

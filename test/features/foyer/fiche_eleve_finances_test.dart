@@ -1316,7 +1316,12 @@ void main() {
         ),
       );
       verifierUnSeulBoutonPlein(tester);
+      // La feuille « Exporter » nomme le recu, puis l'ouvre.
       await _toucher(tester, recu);
+      await _toucher(
+        tester,
+        find.byKey(const ValueKey<String>('exporter-lien-recu-40')),
+      );
       expect(find.byKey(ClesAttestes.pdf), findsOneWidget);
       expect(documents.demandes, isEmpty, reason: 'ouvrir n ecrit rien');
       expect(tester.takeException(), isNull);

@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/capacites/capacite_indisponible.dart';
 import '../../../core/capacites/port_accents_profils.dart';
-import '../../../core/capacites/port_paiements_foyer.dart';
 import '../../../core/capacites/port_recharge_foyer.dart'
     show PaiementAVerifier;
 import '../../../core/finance/finances_profil.dart';
@@ -44,8 +43,9 @@ import '../../../core/widgets/pastille_financiere.dart';
 import '../../../core/widgets/pile_cartes.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_pill.dart';
-import '../../compte/donnees_compte.dart' show paiementsFoyerProvider;
-import '../../documents_attestes/section_attestes.dart' show ouvertureDuRecu;
+import '../../documents_attestes/section_attestes.dart'
+    show liensDesRecus;
+import '../../exporter/exporter.dart';
 import '../bandeau_a_verifier.dart';
 import '../fiche_eleve_page.dart';
 import '../finances_foyer.dart';
@@ -880,7 +880,7 @@ class VueFinancesProfil extends ConsumerWidget {
         ],
         // Le recu du dernier paiement (maquette 06, revue 3 g) : une action
         // secondaire, seulement quand une periode a ete financee.
-        if (recuDuFoyer && finance.periode != null) BoutonRecu(bureau: bureau),
+        if (recuDuFoyer && finance.periode != null) const BoutonRecu(),
       ],
     );
 
@@ -1007,32 +1007,23 @@ class _BandeauFaits extends StatelessWidget {
 /// : le bouton ne promet que ce qui existe, et « Paiements » les a tous.
 class BoutonRecu extends ConsumerWidget {
   /// Cree le bouton.
-  const BoutonRecu({required this.bureau, super.key});
-
-  /// Sur bureau : au bord de fin, largeur du contenu (contrat B).
-  final bool bureau;
+  const BoutonRecu({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    for (final PaiementFoyer p
-        in ref.watch(paiementsFoyerProvider(null)).value?.lignes ??
-            const <PaiementFoyer>[]) {
-      if (ouvertureDuRecu(context, ref, p) case final VoidCallback ouvrir) {
-        return Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.lg),
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ActionPrincipale(
-              key: FinancesElevePage.recuKey,
-              libelle: t.ficheEleve.finances.telechargerRecu,
-              niveau: NiveauAction.secondaire,
-              pleineLargeur: !bureau,
-              onPress: ouvrir,
-            ),
-          ),
-        );
-      }
-    }
-    return const SizedBox.shrink();
+    final List<LienPapier> recus = liensDesRecus(context, ref);
+    if (recus.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.lg),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: BoutonExporter.papiers(
+          key: FinancesElevePage.recuKey,
+          libelle: t.ficheEleve.finances.telechargerRecu,
+          papiers: const <PapierPret>[],
+          liens: recus,
+        ),
+      ),
+    );
   }
 }

@@ -69,6 +69,10 @@ void main() {
       find.byKey(RevenusEnseignantPage.telechargerKey),
     );
     await tester.tap(find.byKey(RevenusEnseignantPage.telechargerKey));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('exporter-telecharger')),
+    );
     for (int i = 0; i < 12; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 80)),

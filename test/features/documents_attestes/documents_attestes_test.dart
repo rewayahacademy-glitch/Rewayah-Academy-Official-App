@@ -2,6 +2,7 @@
 // pas, et ce que le serveur recoit.
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/documents/carte_membre.dart';
@@ -10,6 +11,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
 import 'package:rewayah_academy/core/tc_telechargement/port_enregistrement_fichier.dart';
 import 'package:rewayah_academy/features/documents_attestes/section_attestes.dart';
+import 'package:rewayah_academy/features/exporter/exporter.dart';
 
 import '../../capture/outil_capture.dart' hide stabiliser;
 import '../../support/carte_membre.dart' show FauxEnregistrement;
@@ -55,10 +57,27 @@ Future<void> _monter(
     hote(
       Scaffold(
         body: SingleChildScrollView(
-          child: SectionDocumentsAttestes(
-            personneId: 'p',
-            demandee: 'p',
-            fiche: fiche,
+          child: Column(
+            children: <Widget>[
+              // Le certificat se prend dans « Exporter », comme sur la page.
+              Consumer(
+                builder: (BuildContext context, WidgetRef ref, Widget? _) =>
+                    BoutonExporter.papiers(
+                      papiers: const <PapierPret>[],
+                      liens: lienDuCertificat(
+                        context,
+                        ref,
+                        personneId: 'p',
+                        demandee: 'p',
+                      ),
+                    ),
+              ),
+              SectionDocumentsAttestes(
+                personneId: 'p',
+                demandee: 'p',
+                fiche: fiche,
+              ),
+            ],
           ),
         ),
       ),
@@ -172,6 +191,13 @@ void main() {
     );
     await tester.tap(find.byKey(ClesAttestes.certificat), warnIfMissed: false);
     await _attendre(tester);
+    // Et « Exporter » ne le propose pas.
+    await tester.tap(find.byKey(BoutonExporter.cle));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey<String>('exporter-lien-certificat')),
+      findsNothing,
+    );
     expect(find.byKey(ClesAttestes.pdf), findsNothing);
   });
 
@@ -181,7 +207,11 @@ void main() {
     )..refus = const CarteRefusee(RefusCarte.acces);
     final FauxEnregistrement fichiers = FauxEnregistrement();
     await _monter(tester, port, fichiers: fichiers);
-    await tester.tap(find.byKey(ClesAttestes.certificat));
+    await tester.tap(find.byKey(BoutonExporter.cle));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('exporter-lien-certificat')),
+    );
     await _attendre(tester);
     await tester.tap(find.byKey(ClesAttestes.pdf));
     await _attendre(tester);

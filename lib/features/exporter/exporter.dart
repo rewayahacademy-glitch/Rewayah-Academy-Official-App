@@ -17,6 +17,7 @@ import '../../core/documents/habillage_papier.dart';
 import '../../core/documents/impression.dart';
 import '../../core/documents/liste_imprimee.dart';
 import '../../core/documents/rendu_hors_ecran.dart';
+import '../../core/documents/sortie_papier.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/port_partage_offre.dart';
 import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
@@ -72,14 +73,19 @@ Future<void> ouvrirExporter(
 /// Le bouton « Exporter » en haut de la page d'un sujet.
 class BoutonExporter extends ConsumerWidget {
   /// Le bouton d'une page de la direction : les papiers du catalogue.
-  const BoutonExporter({required this.sujet, required this.id, super.key})
-    : papiers = const <PapierPret>[],
-      liens = const <LienPapier>[];
+  const BoutonExporter({
+    required this.sujet,
+    required this.id,
+    this.liens = const <LienPapier>[],
+    super.key,
+  }) : papiers = const <PapierPret>[],
+       libelle = null;
 
   /// Le bouton d'une page qui donne ses propres papiers.
   const BoutonExporter.papiers({
     required this.papiers,
     this.liens = const <LienPapier>[],
+    this.libelle,
     super.key,
   }) : sujet = SujetExport.eleve,
        id = null;
@@ -96,13 +102,16 @@ class BoutonExporter extends ConsumerWidget {
   /// Les liens de la page.
   final List<LienPapier> liens;
 
+  /// Le nom du bouton quand la page en dit un plus precis qu'« Exporter ».
+  final String? libelle;
+
   /// La cle du bouton.
   static const Key cle = ValueKey<String>('exporter');
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => LienFleche(
     key: cle,
-    libelle: t.exporter.titre,
+    libelle: libelle ?? t.exporter.titre,
     onPress: () => unawaited(
       ouvrirExporter(
         context,
@@ -303,11 +312,19 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
       if (geste != _Geste.voir) await _noter();
       // La langue choisie est chargee avant la composition.
       await _langue.build();
-      final PagesPapier pages = await p.preparer();
-      if (!mounted) return;
-      phrase = pages.isEmpty
-          ? t.papiers.impression.aucune
-          : await _sortir(geste, p, pages);
+      if (p.fichier case final fichier?) {
+        final f = await fichier();
+        if (!mounted) return;
+        if (await enregistrerEnPdf(ref, f.papier, nom: f.nom)) {
+          phrase = t.papiers.impression.pret(n: f.papier.pages);
+        }
+      } else {
+        final PagesPapier pages = await p.preparer();
+        if (!mounted) return;
+        phrase = pages.isEmpty
+            ? t.papiers.impression.aucune
+            : await _sortir(geste, p, pages);
+      }
     } on PapierImpossible catch (e) {
       phrase = e.raison();
     } on RefusImpression catch (r) {
@@ -456,7 +473,15 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
                 ),
             ],
           ),
-        if (papier != null) ...<Widget>[
+        if (papier?.fichier != null) ...<Widget>[
+          Ecart.vSm,
+          Text(papier!.service.nom(t), style: textes.bodyMedium),
+          Ecart.vMd,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: bouton(_Geste.telecharger, k.telecharger, principal: true),
+          ),
+        ] else if (papier != null) ...<Widget>[
           Ecart.vSm,
           Text(papier.service.nom(t), style: textes.bodyMedium),
           Ecart.vSm,
@@ -539,7 +564,7 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
           Ecart.vMd,
           Image.memory(image),
         ],
-        if (widget.papiers.isEmpty) ...<Widget>[
+        if (widget.papiers.isEmpty && widget.ids.isNotEmpty) ...<Widget>[
           Ecart.vLg,
           Text(
             k.pasEncore(liste: papiersAVenir(t, widget.sujet).join(', ')),

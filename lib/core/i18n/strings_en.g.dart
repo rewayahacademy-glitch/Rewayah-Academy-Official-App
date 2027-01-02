@@ -4154,6 +4154,7 @@ class _Traductions$exporter$en extends Traductions$exporter$fr {
 	// Translations
 	@override String get villeInconnue => 'Your city is not known: set your time zone in your account, then try again.';
 	@override String get separateur => ': ';
+	@override String recuDu({required Object date}) => 'Receipt of ${date}';
 	@override String get titre => 'Export';
 	@override String get voir => 'View';
 	@override String get telecharger => 'Download (PDF)';
@@ -19928,6 +19929,7 @@ class _Traductions$exporter$papier$en extends Traductions$exporter$papier$fr {
 	@override String get ficheComplete => 'Full record sheet';
 	@override String get emploi => 'Timetable';
 	@override String pourEleve({required Object papier, required Object prenom}) => '${papier} · ${prenom}';
+	@override String get revenus => 'This month’s earnings';
 	@override String get votreEnseignant => 'Your teacher (for the family)';
 	@override String get nouvelEleve => 'Your new student (for the teacher)';
 }

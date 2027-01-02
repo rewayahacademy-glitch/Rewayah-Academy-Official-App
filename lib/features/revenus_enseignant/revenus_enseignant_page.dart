@@ -43,10 +43,9 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_autres_revenus.dart';
 import '../../core/capacites/port_identite_titulaire.dart';
 import '../../core/capacites/port_revenus_enseignant.dart';
-import '../../core/documents/sortie_papier.dart';
+import '../../core/documents/service_papier.dart';
 import '../../core/finance/format_montant.dart';
 import '../../core/finance/montant.dart';
-import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/dates_appareil.dart' show jourDansLaPhrase;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
@@ -64,7 +63,6 @@ import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/carte_groupee.dart';
@@ -80,8 +78,8 @@ import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_mois.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
-
 import '../compte/donnees_compte.dart' show identiteTitulaireProvider;
+import '../exporter/exporter.dart';
 import 'contestation_paie.dart';
 import 'detail_papier.dart' deferred as papier;
 
@@ -291,59 +289,41 @@ class RevenusEnseignantPage extends ConsumerWidget {
 
 /// « Télécharger le détail du mois » : les seances de la page, sur le papier de
 /// l'academie. Le dessin ne se charge qu'au toucher.
-class _TelechargerMois extends ConsumerStatefulWidget {
+class _TelechargerMois extends ConsumerWidget {
   const _TelechargerMois({required this.revenus});
 
   final RevenusEnseignant revenus;
 
   @override
-  ConsumerState<_TelechargerMois> createState() => _TelechargerMoisState();
-}
-
-class _TelechargerMoisState extends ConsumerState<_TelechargerMois> {
-  bool _enCours = false;
-
-  Future<void> _telecharger() async {
-    if (_enCours) return;
-    setState(() => _enCours = true);
-    final p = t.enseignant.revenus.papier;
-    final AvisEphemereControleur avis = ref.read(avisEphemereProvider.notifier);
-    try {
-      await papier.loadLibrary();
-      final IdentiteTitulaire qui = await ref.read(
-        identiteTitulaireProvider.future,
-      );
-      if (!mounted) return;
-      final DateTime mois = widget.revenus.debut;
-      final bool fait = await enregistrerEnPdf(
-        ref,
-        papier.papierDuMois(
-          widget.revenus,
-          nom: '${qui.prenom} ${qui.nom}'.trim(),
-          jour: DateTime.now(),
-        ),
-        nom:
-            'rewayah-seances-${mois.year}-'
-            '${mois.month.toString().padLeft(2, '0')}.pdf',
-      );
-      if (fait) avis.reussite(p.pret);
-    } on Object {
-      avis.echec(p.echec);
-    } finally {
-      if (mounted) setState(() => _enCours = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => Align(
+  Widget build(BuildContext context, WidgetRef ref) => Align(
     alignment: AlignmentDirectional.centerStart,
-    child: ActionPrincipale(
+    child: BoutonExporter.papiers(
       key: RevenusEnseignantPage.telechargerKey,
       libelle: t.enseignant.revenus.papier.telecharger,
-      niveau: NiveauAction.secondaire,
-      pleineLargeur: false,
-      enCours: _enCours,
-      onPress: () => unawaited(_telecharger()),
+      papiers: <PapierPret>[
+        PapierPret(
+          cle: 'revenus-du-mois',
+          nom: (Traductions l) => l.exporter.papier.revenus,
+          service: ServicePapier.finance,
+          fichier: () async {
+            await papier.loadLibrary();
+            final IdentiteTitulaire qui = await ref.read(
+              identiteTitulaireProvider.future,
+            );
+            final DateTime mois = revenus.debut;
+            return (
+              papier: papier.papierDuMois(
+                revenus,
+                nom: '${qui.prenom} ${qui.nom}'.trim(),
+                jour: DateTime.now(),
+              ),
+              nom:
+                  'rewayah-seances-${mois.year}-'
+                  '${mois.month.toString().padLeft(2, '0')}.pdf',
+            );
+          },
+        ),
+      ],
     ),
   );
 }

@@ -8189,6 +8189,9 @@ class Traductions$exporter$fr {
 	/// fr: ' : '
 	String get separateur => ' : ';
 
+	/// fr: 'Reçu du {date}'
+	String recuDu({required Object date}) => 'Reçu du ${date}';
+
 	/// fr: 'Exporter'
 	String get titre => 'Exporter';
 
@@ -40879,6 +40882,9 @@ class Traductions$exporter$papier$fr {
 
 	/// fr: '{papier} · {prenom}'
 	String pourEleve({required Object papier, required Object prenom}) => '${papier} · ${prenom}';
+
+	/// fr: 'Revenus du mois'
+	String get revenus => 'Revenus du mois';
 
 	/// fr: 'Votre enseignant (pour la famille)'
 	String get votreEnseignant => 'Votre enseignant (pour la famille)';

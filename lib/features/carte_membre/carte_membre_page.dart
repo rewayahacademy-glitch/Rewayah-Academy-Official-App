@@ -154,13 +154,14 @@ class CarteMembrePage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
-                          // Sa page a soi : « Exporter » en haut.
-                          if (personneId == null)
-                            ExporterMesPapiers(
-                              espaces: <EspaceCarte>{
-                                for (final PlaceCarte p in d.places) p.espace,
-                              },
-                            ),
+                          // « Exporter » en haut : ce que cette page sait sortir.
+                          ExporterMesPapiers(
+                            personneId: d.personneId,
+                            demandee: personneId,
+                            espaces: <EspaceCarte>{
+                              for (final PlaceCarte p in d.places) p.espace,
+                            },
+                          ),
                           SectionHeader(titre: k.titreRepli),
                           Ecart.vMd,
                           _Cartes(dossier: d, demandee: personneId),

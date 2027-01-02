@@ -25549,6 +25549,7 @@
   "exporter": {
     "villeInconnue": "Your city is not known: set your time zone in your account, then try again.",
     "separateur": ": ",
+    "recuDu": "Receipt of {date}",
     "titre": "Export",
     "voir": "View",
     "telecharger": "Download (PDF)",
@@ -25564,6 +25565,7 @@
       "ficheComplete": "Full record sheet",
       "emploi": "Timetable",
       "pourEleve": "{papier} · {prenom}",
+      "revenus": "This month’s earnings",
       "votreEnseignant": "Your teacher (for the family)",
       "nouvelEleve": "Your new student (for the teacher)"
     },

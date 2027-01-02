@@ -26869,6 +26869,7 @@
   "exporter": {
     "villeInconnue": "مدينتك غير معروفة: أضف منطقتك الزمنية في حسابك ثم أعد المحاولة.",
     "separateur": ": ",
+    "recuDu": "إيصال ⁨{date}⁩",
     "titre": "تصدير",
     "voir": "عرض",
     "telecharger": "تنزيل (PDF)",
@@ -26884,6 +26885,7 @@
       "ficheComplete": "البطاقة الكاملة",
       "emploi": "الجدول الأسبوعي",
       "pourEleve": "⁨{papier}⁩ · ⁨{prenom}⁩",
+      "revenus": "مستحقات الشهر",
       "votreEnseignant": "معلّمكم (للأسرة)",
       "nouvelEleve": "طالبك الجديد (للمعلّم)"
     },

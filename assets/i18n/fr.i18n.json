@@ -25540,6 +25540,7 @@
   "exporter": {
     "villeInconnue": "Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.",
     "separateur": " : ",
+    "recuDu": "Reçu du {date}",
     "titre": "Exporter",
     "voir": "Voir",
     "telecharger": "Télécharger (PDF)",
@@ -25555,6 +25556,7 @@
       "ficheComplete": "Fiche complète",
       "emploi": "Emploi du temps",
       "pourEleve": "{papier} · {prenom}",
+      "revenus": "Revenus du mois",
       "votreEnseignant": "Votre enseignant (pour la famille)",
       "nouvelEleve": "Votre nouvel élève (pour l’enseignant)"
     },
