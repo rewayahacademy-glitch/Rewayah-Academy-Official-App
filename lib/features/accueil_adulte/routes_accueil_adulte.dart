@@ -272,7 +272,7 @@ String? _redirectionFinances(BuildContext contexte) {
   ).read(sessionProvider);
   return redirectionFinancesAdulte(
     eleveAutonome: session.eleveAutonome,
-    enLecture: session.capaciteEleveEnLecture,
+    enLecture: session.eleveAdulteInconnu,
   );
 }
 
