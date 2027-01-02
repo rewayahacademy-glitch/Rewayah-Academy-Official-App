@@ -1,19 +1,13 @@
-/// C11BIS-AFFECTATION : le refus, par le serveur, de confirmer un enseignant
-/// pour une classe en attente.
+/// Le refus, par le serveur, de donner un enseignant a une classe ou de changer
+/// l'horaire de celle qui en a un.
 ///
-/// Depuis la migration `20261021210100`, `affecter_enseignant_classe_c11bis`
-/// delegue a `tc_verifier_affectation_enseignant` : le serveur refuse donc
-/// legitimement (piece d'identite, langue, genre, plafond, disponibilites,
-/// chevauchement). Ces refus sont un verdict (P0001, 42501 :
+/// Le serveur refuse legitimement (piece d'identite, langue, genre, plafond,
+/// disponibilites, chevauchement). Ces refus sont un verdict (P0001, 42501 :
 /// [estRefusAffectation]), pas une reponse perdue ni une erreur passagere :
-/// l'adaptateur les leve en [AffectationRefusee], avec un [motif] ferme, et
+/// l'adaptateur les leve en [AffectationRefusee], avec un motif ferme, et
 /// l'ecran dit une phrase par motif. **Jamais le texte SQL** (« enseignant non
 /// disponible: jour %, heure %... » est technique, et en francais meme dans
 /// l'interface arabe) ; un motif inconnu donne une phrase generique honnete.
-///
-/// Hors d'un fichier `port_*.dart` a dessein : le port `PortRegroupementsAdmin`
-/// reste inchange, sans ligne Contrats a ouvrir. Un autre adaptateur du meme
-/// port peut lever la meme erreur.
 library;
 
 import 'package:flutter/foundation.dart';

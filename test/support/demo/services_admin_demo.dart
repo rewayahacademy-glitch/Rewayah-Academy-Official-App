@@ -26,7 +26,6 @@ import 'package:rewayah_academy/core/auth/service_auth.dart';
 import 'package:rewayah_academy/core/capacites/capacite_indisponible.dart';
 import 'package:rewayah_academy/core/controle/service_controle.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/tc_observation/port_politique_observation.dart';
 import 'package:rewayah_academy/features/admin_observations/annuaire_observations.dart';
@@ -100,10 +99,6 @@ class ServiceJournalDemo with _IndisponibleDemo implements ServiceJournal {
   const ServiceJournalDemo();
 }
 
-class ServiceMatchingDemo with _IndisponibleDemo implements ServiceMatching {
-  const ServiceMatchingDemo();
-}
-
 class ServiceControleDemo with _IndisponibleDemo implements ServiceControle {
   const ServiceControleDemo();
 }
@@ -172,8 +167,6 @@ List<Override> surchargesServicesAdminIndisponibles({
     servicePlanClasseProvider.overrideWithValue(const ServicePlanClasseDemo()),
   if (!sauf.contains(serviceJournalProvider))
     serviceJournalProvider.overrideWithValue(const ServiceJournalDemo()),
-  if (!sauf.contains(serviceMatchingProvider))
-    serviceMatchingProvider.overrideWithValue(const ServiceMatchingDemo()),
   if (!sauf.contains(serviceControleProvider))
     serviceControleProvider.overrideWithValue(const ServiceControleDemo()),
   if (!sauf.contains(serviceReglesProvider))
@@ -221,7 +214,6 @@ final List<Provider<Object>> providersServicesAdmin = <Provider<Object>>[
   serviceDiagnosticsProvider,
   servicePlanClasseProvider,
   serviceJournalProvider,
-  serviceMatchingProvider,
   serviceControleProvider,
   serviceReglesProvider,
   serviceAuthProvider,

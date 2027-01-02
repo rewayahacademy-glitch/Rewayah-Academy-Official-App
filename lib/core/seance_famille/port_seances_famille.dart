@@ -45,17 +45,6 @@ abstract interface class PortSeancesFamille {
   /// la meme seance ; sans lui, la premiere ligne lue est rendue.
   Future<SeanceFamille?> seance(String seanceId, {String? eleveId});
 
-  /// Le planning date d'une classe.
-  ///
-  /// Leve `CapaciteIndisponible` tant que le serveur ne rend pas d'occurrences
-  /// datees avec heures rendues : le client n'a aucune bibliotheque de fuseaux
-  /// et n'invente aucune occurrence.
-  Future<List<SeanceFamille>> planning({
-    required String groupeId,
-    required String eleveId,
-    required DateTimeRange periode,
-  });
-
   /// L'instant serveur (`maintenant_serveur()`).
   ///
   /// Leve `CapaciteIndisponible` quand aucune horloge serveur n'est branchee :
@@ -435,15 +424,6 @@ class SeancesFamilleDepuisPlanning implements PortSeancesFamille {
         ? null
         : _avecHorloge(seanceFamilleDepuis(ancienne));
   }
-
-  @override
-  Future<List<SeanceFamille>> planning({
-    required String groupeId,
-    required String eleveId,
-    required DateTimeRange periode,
-  }) => Future<List<SeanceFamille>>.error(
-    const CapaciteIndisponible('DB-CRS-03'),
-  );
 
   /// La lecture de l'heure en cours : les profils d'un foyer, lus ensemble, la
   /// partagent.
