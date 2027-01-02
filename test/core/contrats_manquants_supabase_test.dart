@@ -432,4 +432,37 @@ void main() {
     expect(soi, contains('Ad-Duha'));
     expect(soi, isNot(contains('Adam')));
   });
+
+  test('notification paiement_recu : la direction lit pour qui et combien, '
+      'la famille garde sa phrase', () {
+    NotificationTuteur avis(Map<String, dynamic> params, String destination) =>
+        notificationDepuis(<String, dynamic>{
+          'id': 'n3',
+          'evenement': 'paiement_recu',
+          'params': <String, dynamic>{
+            'montant_mineur': 5500,
+            'devise': 'USD',
+            ...params,
+          },
+          'destination': destination,
+          'cree_le': '2026-10-16T10:00:00Z',
+          'lu_le': null,
+        }, titrePour: contenuNotificationPour);
+    const String dossier = '/admin/eleves/e0000000-0000-4000-8000-000000000001';
+    final NotificationTuteur un = avis(<String, dynamic>{
+      'portee': 'direction',
+      'eleve': 'Adam',
+    }, dossier);
+    expect(un.titre, allOf(contains('Adam'), contains('55')));
+    expect(un.destination, dossier);
+    final String deux = avis(<String, dynamic>{
+      'portee': 'direction',
+      'nombre': 2,
+    }, '/admin/finance/paiements').titre;
+    expect(deux, allOf(contains('2'), contains('55')));
+    expect(
+      avis(<String, dynamic>{}, '/tuteur/foyer/recharge').titre,
+      t.notifications.evenements.paiementRecu,
+    );
+  });
 }

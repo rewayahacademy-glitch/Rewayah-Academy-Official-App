@@ -364,7 +364,8 @@ NotificationContenu contenuNotificationPour(
         ),
       ),
     ),
-    'paiement_recu' => evenements.paiementRecu,
+    'paiement_recu' =>
+      gestion ? _paiementRecuDirection(params) : evenements.paiementRecu,
     // FN-115b : la famille et la direction ne lisent pas la meme phrase.
     'remboursement_effectue' =>
       gestion
@@ -1228,6 +1229,24 @@ String _eleveAbsent(Map<String, dynamic> params) {
       complet && eleve.isNotEmpty
           ? n.absentQuand(quand: quand, eleve: eleve, classe: classe)
           : n.absent,
+  };
+}
+
+/// A la direction : la somme recue, et pour qui.
+String _paiementRecuDirection(Map<String, dynamic> params) {
+  final e = t.notifications.evenements;
+  final Object? mineur = params['montant_mineur'];
+  final Object? devise = params['devise'];
+  if (mineur is! int || devise is! String) return e.paiementRecuDirection;
+  final String montant = formaterMontant(Montant(mineur, devise));
+  final Object? nombre = params['nombre'];
+  return switch (_texteParam(params, 'eleve')) {
+    final String eleve => e.paiementRecuPour(eleve: eleve, montant: montant),
+    _ when nombre is int => e.paiementRecuPlusieurs(
+      nombre: '$nombre',
+      montant: montant,
+    ),
+    _ => e.paiementRecuDirection,
   };
 }
 

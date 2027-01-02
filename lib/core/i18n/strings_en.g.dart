@@ -10659,6 +10659,9 @@ class _Traductions$notifications$evenements$en extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'Access is suspended: this month\'s payment has not been received.';
 	@override String get accesRetabliPaiement => 'Access is restored: the payment has been received.';
 	@override String get paiementRecu => 'The payment has been received. The balance is up to date.';
+	@override String paiementRecuPour({required Object eleve, required Object montant}) => 'Payment received for ${eleve}: ${montant}.';
+	@override String paiementRecuPlusieurs({required Object nombre, required Object montant}) => 'Payment received for ${nombre} students: ${montant}.';
+	@override String get paiementRecuDirection => 'A family has paid.';
 	@override String get paiementAVerifier => 'Please don\'t pay again: we are checking the payment you made.';
 	@override String paiementVerifie({required Object situation}) => 'Payment checked. ${situation}';
 	@override String get accesSuspenduRemboursement => 'Your month was refunded: access is suspended.';

@@ -926,10 +926,11 @@ Map<String, dynamic> _parametresAffichables(
           if (e.key is String && e.value is num) e.key as String: e.value,
       };
     } else if ((evenement == 'remboursement_demande' ||
-            evenement == 'paiement_relance') &&
+            evenement == 'paiement_relance' ||
+            (evenement == 'paiement_recu' && bruts['portee'] == 'direction')) &&
         ((cle == 'montant_mineur' && brut is int) ||
             (cle == 'devise' && brut is String))) {
-      // La somme rendue, ou a payer, telle que le serveur l'ecrit.
+      // La somme rendue, a payer ou recue, telle que le serveur l'ecrit.
       valeurs[cle] = brut;
     } else if (evenement == 'paiement_verifie' &&
         ((const <String>{'reste_mineur', 'frais_mineur'}.contains(cle) &&

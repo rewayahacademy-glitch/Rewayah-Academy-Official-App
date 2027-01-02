@@ -4284,6 +4284,9 @@ class _Traductions$notifications$evenements$ar extends Traductions$notifications
 	@override String get accesSuspenduPaiement => 'تم تعليق الوصول: لم تُستلم دفعة هذا الشهر.';
 	@override String get accesRetabliPaiement => 'أُعيد الوصول: تم استلام الدفعة.';
 	@override String get paiementRecu => 'وصلت الدفعة. الرصيد محدَّث.';
+	@override String paiementRecuPour({required Object eleve, required Object montant}) => 'وصلت دفعة ⁨${eleve}⁩: ⁨${montant}⁩.';
+	@override String paiementRecuPlusieurs({required Object nombre, required Object montant}) => 'وصلت دفعة عن عدد من الطلاب (⁨${nombre}⁩): ⁨${montant}⁩.';
+	@override String get paiementRecuDirection => 'وصلت دفعة من إحدى الأسر.';
 	@override String get paiementAVerifier => 'لا تدفع مرة ثانية: وصلنا مبلغ من دفعتك، والإدارة تتحقق منه.';
 	@override String paiementVerifie({required Object situation}) => 'انتهى التحقق من دفعتك. ⁨${situation}⁩';
 	@override String get accesSuspenduRemboursement => 'أُعيد إليك مبلغ الشهر، فتوقف الدخول إلى الحصص.';

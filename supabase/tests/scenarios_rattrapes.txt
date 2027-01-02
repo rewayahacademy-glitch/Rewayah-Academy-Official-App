@@ -364,3 +364,4 @@ isole scenarios_nomme_pendant_le_cours.sql
 # Un cours donne se paie plein (01/01/2027) : cours courts, a moitie, partage, absents, individuel, avant l'effet, rejoue.
 isole scenarios_cours_donne_paie_plein.sql
 isole scenarios_changer_de_classe.sql
+isole scenarios_une_famille_a_paye.sql

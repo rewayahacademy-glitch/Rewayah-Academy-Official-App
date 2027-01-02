@@ -22240,6 +22240,15 @@ class Traductions$notifications$evenements$fr {
 	/// fr: 'Le paiement est reçu. Le solde est à jour.'
 	String get paiementRecu => 'Le paiement est reçu. Le solde est à jour.';
 
+	/// fr: 'Paiement reçu pour {eleve} : {montant}.'
+	String paiementRecuPour({required Object eleve, required Object montant}) => 'Paiement reçu pour ${eleve} : ${montant}.';
+
+	/// fr: 'Paiement reçu pour {nombre} élèves : {montant}.'
+	String paiementRecuPlusieurs({required Object nombre, required Object montant}) => 'Paiement reçu pour ${nombre} élèves : ${montant}.';
+
+	/// fr: 'Une famille a payé.'
+	String get paiementRecuDirection => 'Une famille a payé.';
+
 	/// fr: 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s'en occupe.'
 	String get paiementAVerifier => 'Votre paiement est à vérifier. Ne payez pas une seconde fois : la direction s\'en occupe.';
 
