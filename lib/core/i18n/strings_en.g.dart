@@ -4091,6 +4091,7 @@ class _Traductions$absenceEleve$en extends Traductions$absenceEleve$fr {
 	@override String get pasDeCoursPlusieursElles => 'No lesson: the students are away and told us in advance.';
 	@override String get libre => 'You do not need to enter the room.';
 	@override String get enfantNeutre => 'No lesson that day: we knew you would be away.';
+	@override String get carte => 'Absence announced for that day.';
 	@override late final _Traductions$absenceEleve$section$en section = _Traductions$absenceEleve$section$en._(_root);
 	@override late final _Traductions$absenceEleve$feuille$en feuille = _Traductions$absenceEleve$feuille$en._(_root);
 	@override late final _Traductions$absenceEleve$corriger$en corriger = _Traductions$absenceEleve$corriger$en._(_root);
@@ -19915,7 +19916,7 @@ class _Traductions$absenceEleve$feuille$en extends Traductions$absenceEleve$feui
 	// Translations
 	@override String get titre => 'Record an absence';
 	@override String get titreModifier => 'Edit the absence';
-	@override String phrase({required Object prenom}) => '${prenom} will miss class on these days. The teacher is told if a lesson falls within the next 24 hours.';
+	@override String phrase({required Object prenom}) => '${prenom} will miss class on these days. The family gets a notice; so does the teacher, if a lesson falls within the next 24 hours.';
 	@override String get phraseSeance => 'Choose the student who told us.';
 	@override String get du => 'First day';
 	@override String get au => 'Last day, included';
@@ -19949,7 +19950,7 @@ class _Traductions$absenceEleve$corriger$en extends Traductions$absenceEleve$cor
 	@override String phraseNom({required Object prenom}) => '${prenom} had told us: the session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher\'s record and there is no new date to set.';
 	@override String phrasePlusieurs({required Object prenoms}) => 'Every student in this session had told us: ${prenoms}. The absence is removed from the teacher\'s record and there is no new date to set.';
 	@override String manque({required Object prenoms}) => 'This session had several students. Record each one\'s absence first; still missing: ${prenoms}.';
-	@override String get reportAnnonce => 'The family was told the session was postponed; they will not be told about this correction.';
+	@override String get reportAnnonce => 'The family was told the session was postponed; they will read that there was no lesson and no new date to wait for.';
 }
 
 // Path: absenceEleve.planning
@@ -19983,6 +19984,15 @@ class _Traductions$absenceEleve$notifications$en extends Traductions$absenceElev
 	@override String presentQuand({required Object quand, required Object eleve, required Object classe}) => '${quand}: ${eleve} is expected again in class ${classe}.';
 	@override String get corrigee => 'Your session is corrected: the student had told us, and the absence is off your record.';
 	@override String corrigeeQuand({required Object quand, required Object classe}) => '${quand}, class ${classe}: the student had told us. The absence is off your record and there is no new date to set.';
+	@override String foyerNotee({required Object quand, required Object eleve}) => '${quand}: ${eleve}\'s absence is recorded.';
+	@override String foyerChangee({required Object quand, required Object eleve}) => '${quand}: these are the new dates of ${eleve}\'s absence.';
+	@override String foyerAnnulee({required Object quand, required Object eleve}) => '${quand}: ${eleve}\'s absence is cancelled. Lessons go ahead as planned.';
+	@override String soiNotee({required Object quand}) => '${quand}: your absence is recorded.';
+	@override String soiChangee({required Object quand}) => '${quand}: these are the new dates of your absence.';
+	@override String soiAnnulee({required Object quand}) => '${quand}: your absence is cancelled. Your lessons go ahead as planned.';
+	@override String get familleSansDates => 'An announced absence has changed: check your lessons in the app.';
+	@override String get familleCorrigee => 'There was no lesson: the absence had been announced. There is no new date to wait for.';
+	@override String familleCorrigeeQuand({required Object quand}) => '${quand}: there was no lesson, as the absence had been announced. There is no new date to wait for.';
 }
 
 // Path: commun.etats.recharge1

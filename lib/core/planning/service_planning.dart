@@ -114,6 +114,7 @@ class Seance {
     this.classeNom,
     this.aCreer = false,
     this.motifAnnulation,
+    this.absenceAnnoncee = false,
   });
 
   /// Lit une ligne de `cours_du_moment_mes_classes()` dont la seance n'existe
@@ -187,6 +188,7 @@ class Seance {
       texte: json['motif_annulation'],
       code: json['motif_annulation_code'],
     ),
+    absenceAnnoncee: json['absence_annoncee'] == true,
   );
 
   /// Un remplacant donne la seance (`remplacant_id`, 20261226340000).
@@ -305,6 +307,9 @@ class Seance {
   /// Pourquoi la seance est annulee, quand le serveur le dit ; `null` pour une
   /// seance qui n'est pas annulee, ou sans motif.
   final MotifAnnulation? motifAnnulation;
+
+  /// Vrai quand l'eleve a une absence annoncee ce jour-la et n'est pas entre.
+  final bool absenceAnnoncee;
 
   /// La duree prevue.
   Duration get duree => fin.difference(debut);

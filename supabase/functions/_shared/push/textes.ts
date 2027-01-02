@@ -578,11 +578,24 @@ export const TEXTES: Record<string, Ligne> = {
     en: 'A refund did not go through: see the details in the app.',
   },
   // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur. Ni nom ni montant sur l'ecran verrouille.
-  // ABSENCE-ELEVE (01/01/2027) : a l'enseignant. Ni le nom de l'eleve, ni le motif.
+  // ABSENCE-ELEVE (01/01/2027) : a l'enseignant, puis (20261226402500) a la famille et a l'eleve adulte. Ni le nom de
+  // l'eleve, ni le motif.
   eleve_absent_annonce: {
-    fr: 'Une absence d\'élève change un de vos cours : voyez votre journée dans l\'application.',
-    ar: 'غياب طالب يغيّر أحد دروسكم: اطّلعوا على يومكم في التطبيق.',
-    en: 'A student absence changes one of your lessons: see your day in the app.',
+    fr: (p) => p === 'foyer' || p === 'soi'
+      ? 'Du nouveau sur une absence annoncée : lisez-le dans l\'application.'
+      : 'Une absence d\'élève change un de vos cours : voyez votre journée dans l\'application.',
+    ar: (p) => p === 'foyer' || p === 'soi'
+      ? 'لديكم جديد بشأن غياب مُبلَّغ عنه: اقرؤوه في التطبيق.'
+      : 'غياب طالب يغيّر أحد دروسكم: اطّلعوا على يومكم في التطبيق.',
+    en: (p) => p === 'foyer' || p === 'soi'
+      ? 'There is news about an announced absence: read it in the app.'
+      : 'A student absence changes one of your lessons: see your day in the app.',
+    es: (p) => p === 'foyer' || p === 'soi'
+      ? 'Hay novedades sobre una ausencia anunciada: léalas en la aplicación.'
+      : 'La ausencia de un alumno cambia una de sus clases: vea su jornada en la aplicación.',
+    pt: (p) => p === 'foyer' || p === 'soi'
+      ? 'Há novidades sobre uma ausência anunciada: leia-as na aplicação.'
+      : 'A ausência de um aluno altera uma das suas aulas: veja o seu dia na aplicação.',
   },
   enseignant_sorti_salle: {
     fr: 'Un enseignant est sorti de sa salle pendant son cours : voyez le planning dans l\'application.',

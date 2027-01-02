@@ -41,7 +41,7 @@ cours » la changent.
 
 ## Mise en ligne, dans cet ordre
 
-1. `20261226402200`, `402300` et `402400` sont en production (lu le 02/01/2027) ; les 29 fonctions, la vue et la partie 10 du guide
+1. `20261226402200` à `402500` sont en production (lu le 02/01/2027) ; les 29 fonctions, la vue et la partie 10 du guide
    que ce lot retouche y sont identiques à la base d'essai. **Jamais pendant un cours.**
 2. Les cinq fichiers `20261227100000`, `100010`, `100020`, `100030`, `100100`, dans cet ordre, puis les trois fonctions Edge, puis l'application. L'application d'avant marche avec la base d'après.
 3. `supabase/tests/scenarios_cours_en_direct.sql` est rejoué par la CI (`scenarios_rattrapes.txt`, seul sur une copie).

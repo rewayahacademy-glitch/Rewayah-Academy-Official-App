@@ -25626,6 +25626,7 @@
     "pasDeCoursPlusieursElles": "No lesson: the students are away and told us in advance.",
     "libre": "You do not need to enter the room.",
     "enfantNeutre": "No lesson that day: we knew you would be away.",
+    "carte": "Absence announced for that day.",
     "section": {
       "aucune": "No announced absence.",
       "noter": "Record an absence",
@@ -25639,7 +25640,7 @@
     "feuille": {
       "titre": "Record an absence",
       "titreModifier": "Edit the absence",
-      "phrase": "{prenom} will miss class on these days. The teacher is told if a lesson falls within the next 24 hours.",
+      "phrase": "{prenom} will miss class on these days. The family gets a notice; so does the teacher, if a lesson falls within the next 24 hours.",
       "phraseSeance": "Choose the student who told us.",
       "du": "First day",
       "au": "Last day, included",
@@ -25666,7 +25667,7 @@
       "phraseNom": "{prenom} had told us: the session will read “No lesson: student away, told us in advance”. The absence is removed from the teacher's record and there is no new date to set.",
       "phrasePlusieurs": "Every student in this session had told us: {prenoms}. The absence is removed from the teacher's record and there is no new date to set.",
       "manque": "This session had several students. Record each one's absence first; still missing: {prenoms}.",
-      "reportAnnonce": "The family was told the session was postponed; they will not be told about this correction."
+      "reportAnnonce": "The family was told the session was postponed; they will read that there was no lesson and no new date to wait for."
     },
     "action": "Record a student's absence {deClasse}",
     "planning": {
@@ -25686,7 +25687,16 @@
       "present": "A student who was to be away is expected again.",
       "presentQuand": "{quand}: {eleve} is expected again in class {classe}.",
       "corrigee": "Your session is corrected: the student had told us, and the absence is off your record.",
-      "corrigeeQuand": "{quand}, class {classe}: the student had told us. The absence is off your record and there is no new date to set."
+      "corrigeeQuand": "{quand}, class {classe}: the student had told us. The absence is off your record and there is no new date to set.",
+      "foyerNotee": "{quand}: {eleve}'s absence is recorded.",
+      "foyerChangee": "{quand}: these are the new dates of {eleve}'s absence.",
+      "foyerAnnulee": "{quand}: {eleve}'s absence is cancelled. Lessons go ahead as planned.",
+      "soiNotee": "{quand}: your absence is recorded.",
+      "soiChangee": "{quand}: these are the new dates of your absence.",
+      "soiAnnulee": "{quand}: your absence is cancelled. Your lessons go ahead as planned.",
+      "familleSansDates": "An announced absence has changed: check your lessons in the app.",
+      "familleCorrigee": "There was no lesson: the absence had been announced. There is no new date to wait for.",
+      "familleCorrigeeQuand": "{quand}: there was no lesson, as the absence had been announced. There is no new date to wait for."
     },
     "viendra": "If the student comes anyway, we will let you know."
   }

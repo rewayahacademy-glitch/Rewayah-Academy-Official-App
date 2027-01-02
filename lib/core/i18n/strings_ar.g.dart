@@ -4238,6 +4238,7 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override String get pasDeCoursPlusieursElles => 'لا درس: الطالبات غائبات وقد أبلغن مسبقًا.';
 	@override String get libre => 'لا حاجة إلى دخول القاعة.';
 	@override String get enfantNeutre => 'لا درس في ذلك اليوم: كنّا نعلم أنك ستغيب.';
+	@override String get carte => 'غياب مُبلَّغ عنه في هذا اليوم.';
 	@override late final _Traductions$absenceEleve$section$ar section = _Traductions$absenceEleve$section$ar._(_root);
 	@override late final _Traductions$absenceEleve$feuille$ar feuille = _Traductions$absenceEleve$feuille$ar._(_root);
 	@override late final _Traductions$absenceEleve$corriger$ar corriger = _Traductions$absenceEleve$corriger$ar._(_root);
@@ -20747,7 +20748,7 @@ class _Traductions$absenceEleve$feuille$ar extends Traductions$absenceEleve$feui
 	// Translations
 	@override String get titre => 'تسجيل غياب';
 	@override String get titreModifier => 'تعديل الغياب';
-	@override String phrase({required Object prenom}) => 'لن يحضر ⁨${prenom}⁩ الدرس في هذه الأيام. يُبلَّغ المعلّم إن كان هناك درس خلال أربع وعشرين ساعة.';
+	@override String phrase({required Object prenom}) => 'لن يحضر ⁨${prenom}⁩ الدرس في هذه الأيام. يصل إشعار إلى الأسرة، وإلى المعلّم أيضًا إن كان هناك درس خلال أربع وعشرين ساعة.';
 	@override String get phraseSeance => 'اختاروا الطالب الذي أبلغ بغيابه.';
 	@override String get du => 'أول يوم';
 	@override String get au => 'آخر يوم، وهو محسوب';
@@ -20781,7 +20782,7 @@ class _Traductions$absenceEleve$corriger$ar extends Traductions$absenceEleve$cor
 	@override String phraseNom({required Object prenom}) => 'كان ⁨${prenom}⁩ قد أبلغ: سيُكتب على الحصة «لا درس: الطالب غائب وقد أبلغ مسبقًا». يُحذف الغياب من سجل المعلّم، ولا يبقى موعد جديد يُحدَّد.';
 	@override String phrasePlusieurs({required Object prenoms}) => 'كان جميع طلاب هذه الحصة قد أبلغوا: ⁨${prenoms}⁩. يُحذف الغياب من سجل المعلّم، ولا يبقى موعد جديد يُحدَّد.';
 	@override String manque({required Object prenoms}) => 'في هذه الحصة أكثر من طالب. سجّلوا أولًا غياب كل واحد منهم؛ بقي: ⁨${prenoms}⁩.';
-	@override String get reportAnnonce => 'كانت الأسرة قد تلقّت إشعار التأجيل؛ ولن تُبلَّغ بهذا التصحيح.';
+	@override String get reportAnnonce => 'كانت الأسرة قد تلقّت إشعار التأجيل؛ وسيصلها أن الدرس لم يكن قائمًا وأنه لا موعد جديد يُنتظر.';
 }
 
 // Path: absenceEleve.planning
@@ -20819,6 +20820,15 @@ class _Traductions$absenceEleve$notifications$ar extends Traductions$absenceElev
 	@override String presentQuand({required Object quand, required Object eleve, required Object classe}) => '⁨${quand}⁩: ⁨${eleve}⁩ منتظَر من جديد في الفصل ⁨${classe}⁩.';
 	@override String get corrigee => 'صُحّحت حصتكم: كان الطالب قد أبلغ، وحُذف الغياب من سجلكم.';
 	@override String corrigeeQuand({required Object quand, required Object classe}) => '⁨${quand}⁩، الفصل ⁨${classe}⁩: كان الطالب قد أبلغ. حُذف الغياب من سجلكم، ولا موعد جديد يُحدَّد لهذه الحصة.';
+	@override String foyerNotee({required Object quand, required Object eleve}) => '⁨${quand}⁩: سُجّل غياب ⁨${eleve}⁩.';
+	@override String foyerChangee({required Object quand, required Object eleve}) => '⁨${quand}⁩: هذه هي المواعيد الجديدة لغياب ⁨${eleve}⁩.';
+	@override String foyerAnnulee({required Object quand, required Object eleve}) => '⁨${quand}⁩: أُلغي غياب ⁨${eleve}⁩، والدروس في مواعيدها.';
+	@override String soiNotee({required Object quand}) => '⁨${quand}⁩: سُجّل غيابكم.';
+	@override String soiChangee({required Object quand}) => '⁨${quand}⁩: هذه هي المواعيد الجديدة لغيابكم.';
+	@override String soiAnnulee({required Object quand}) => '⁨${quand}⁩: أُلغي غيابكم، ودروسكم في مواعيدها.';
+	@override String get familleSansDates => 'طرأ تغيير على غياب مُبلَّغ عنه: راجعوا دروسكم في التطبيق.';
+	@override String get familleCorrigee => 'لم يكن هناك درس لأن الغياب كان مُبلَّغًا عنه، ولا موعد جديد يُنتظر.';
+	@override String familleCorrigeeQuand({required Object quand}) => '⁨${quand}⁩: لم يكن هناك درس لأن الغياب كان مُبلَّغًا عنه، ولا موعد جديد يُنتظر.';
 }
 
 // Path: notifications.evenements.individuel

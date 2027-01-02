@@ -6,6 +6,7 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
+import '../../core/salle_attente/ligne_absence_annoncee.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/salle_attente/ligne_remplacant_seance.dart';
 import '../../core/tc_groupe/group_home_vm.dart';
@@ -337,6 +338,12 @@ class _CarteSessionState extends State<CarteSession> {
           // l'identite ([identite], Mode Accessibilite), elle le nomme deja.
           if (widget.identite == null && emplacement.etat != EtatEntree.annulee)
             LigneRemplacantSeance(
+              seanceId:
+                  espace.identite.horloge?.sessionId ??
+                  espace.identite.prochaineSeance?.sessionId,
+            ),
+          if (emplacement.etat != EtatEntree.annulee)
+            LigneMonAbsenceAnnoncee(
               seanceId:
                   espace.identite.horloge?.sessionId ??
                   espace.identite.prochaineSeance?.sessionId,
