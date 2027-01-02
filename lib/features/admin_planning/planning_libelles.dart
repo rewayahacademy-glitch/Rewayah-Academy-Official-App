@@ -70,6 +70,26 @@ String? libelleRemplacementSeance(
         : t.admin.planning.remplacement.remplacePar(nom: remplacant ?? ''),
 };
 
+/// « 2 élèves présents sur 3. Point de fin de séance envoyé. », ou `null` tant
+/// que le serveur ne dit rien du cours.
+String? libelleCoursTermine(CoursTermine? c) {
+  if (c == null || c.inscrits == 0) return null;
+  final l = t.admin.planning;
+  return <String>[
+    c.presents == 0
+        ? l.termineAucunPresent
+        : t.notifications.evenements.seanceTermineePresents(
+            n: c.presents,
+            total: c.inscrits,
+          ),
+    ?switch (c.point) {
+      PointCoursTermine.envoye => l.terminePointEnvoye,
+      PointCoursTermine.aEcrire => l.terminePointAttendu,
+      null => null,
+    },
+  ].join(' ');
+}
+
 /// L'etat d'une seance, quand il merite la pastille d'etat de seance
 /// (en direct, annulee), sinon `null`.
 EtatPastilleSeance? pastilleDe(StatutSeance statut) => switch (statut) {

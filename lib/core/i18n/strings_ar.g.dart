@@ -9849,6 +9849,9 @@ class _Traductions$admin$planning$ar extends Traductions$admin$planning$fr {
 	@override String get statutPrevue => 'مقرَّرة';
 	@override String get statutPreparation => 'قيد التحضير';
 	@override String get statutTerminee => 'منتهية';
+	@override String get termineAucunPresent => 'لم يحضر أي طالب.';
+	@override String get terminePointEnvoye => 'أُرسل ملخّص نهاية الحصة.';
+	@override String get terminePointAttendu => 'لم يُرسَل ملخّص نهاية الحصة بعد.';
 	@override String get statutIncident => 'عطل تقني';
 	@override String get statutEnseignantAbsent => 'المعلم غائب';
 	@override String get statutEleveAbsent => 'الطالب غائب';

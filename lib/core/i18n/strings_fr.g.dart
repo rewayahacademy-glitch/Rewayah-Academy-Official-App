@@ -20049,6 +20049,15 @@ class Traductions$admin$planning$fr {
 	/// fr: 'Terminée'
 	String get statutTerminee => 'Terminée';
 
+	/// fr: 'Aucun élève présent.'
+	String get termineAucunPresent => 'Aucun élève présent.';
+
+	/// fr: 'Point de fin de séance envoyé.'
+	String get terminePointEnvoye => 'Point de fin de séance envoyé.';
+
+	/// fr: 'Point de fin de séance pas encore envoyé.'
+	String get terminePointAttendu => 'Point de fin de séance pas encore envoyé.';
+
 	/// fr: 'Incident technique'
 	String get statutIncident => 'Incident technique';
 

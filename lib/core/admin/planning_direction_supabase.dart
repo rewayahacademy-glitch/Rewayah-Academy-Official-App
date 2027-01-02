@@ -4,7 +4,8 @@ import '../domain/enums.dart';
 import 'port_planning_direction.dart';
 
 /// Supabase adapter for the weekly direction schedule.
-class PlanningDirectionSupabase implements PortPlanningDirection {
+class PlanningDirectionSupabase
+    implements PortPlanningDirection, PortCoursTermines {
   const PlanningDirectionSupabase(this._client);
   final SupabaseClient _client;
   static const int _pageSize = 100;
@@ -44,6 +45,35 @@ class PlanningDirectionSupabase implements PortPlanningDirection {
             return c != 0 ? c : x.id.compareTo(y.id);
           });
     return result;
+  }
+
+  @override
+  Future<Map<String, CoursTermine>> coursTermines(DateTime lundi) async {
+    final ({DateTime debut, DateTime fin}) b = bornesSemaineChezMoi(lundi);
+    final Map<String, dynamic> lus = await _client.rpc<Map<String, dynamic>>(
+      'cours_termines_direction',
+      params: <String, dynamic>{
+        'p_debut': b.debut.toIso8601String(),
+        'p_fin': b.fin.toIso8601String(),
+      },
+    );
+    return <String, CoursTermine>{
+      for (final MapEntry<String, dynamic>(:String key, :dynamic value)
+          in lus.entries)
+        if (value case {
+          'presents': final int presents,
+          'inscrits': final int inscrits,
+        })
+          key: CoursTermine(
+            presents: presents,
+            inscrits: inscrits,
+            point: switch (value['point']) {
+              'envoye' => PointCoursTermine.envoye,
+              'a_ecrire' => PointCoursTermine.aEcrire,
+              _ => null,
+            },
+          ),
+    };
   }
 
   /// Toutes les pages de la RPC a partir de l'instant [depuis].
