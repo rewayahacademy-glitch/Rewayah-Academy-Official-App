@@ -25,10 +25,14 @@ String? cheminPourCible(CibleRecherche cible, EspaceRecherche espace) {
         EspaceRecherche.famille => Routes.classePour(cible.reference),
         EspaceRecherche.eleve ||
         EspaceRecherche.eleveGuide => CheminsTcA.espaceGroupe(ref),
-        // L'enseignant et l'administration n'ont pas de fiche de classe par
-        // identifiant : leur liste, qui existe, est la destination.
+        // L'enseignant n'a pas de fiche de classe par identifiant : sa liste,
+        // qui existe, est la destination.
         EspaceRecherche.enseignant => Routes.enseignantClasses,
-        EspaceRecherche.administration => Routes.adminOperationsGroupes,
+        // La direction ouvre la classe trouvee, jamais la liste ou la
+        // rechercher une seconde fois.
+        EspaceRecherche.administration => RoutesGestionEleves.classePour(
+          cible.reference,
+        ),
         EspaceRecherche.controleur || EspaceRecherche.comptable => null,
       };
     case KindCible.support:

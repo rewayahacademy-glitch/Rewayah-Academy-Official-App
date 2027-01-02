@@ -303,7 +303,9 @@ SELECT pg_temp.vrai(
      FROM pg_catalog.pg_attribute a
     WHERE a.attrelid = 'public.mes_seances_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped
       -- 20261226340000 ajoute ensuite le remplacant qui donne la seance.
-      AND a.attname NOT LIKE 'remplacant\_%')[1:2]
+      AND a.attname NOT LIKE 'remplacant\_%'
+      -- 20261226402500 ajoute ensuite l'absence annoncee de l'eleve.
+      AND a.attname <> 'absence_annoncee')[1:2]
     = ARRAY['motif_annulation_code', 'motif_annulation']
   AND (SELECT pg_catalog.array_agg(a.attname::text ORDER BY a.attnum DESC)
          FROM pg_catalog.pg_attribute a

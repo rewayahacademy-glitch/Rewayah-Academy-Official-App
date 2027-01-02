@@ -111,6 +111,7 @@ class SeanceFamille {
     this.classePublic,
     this.classeGenre,
     this.motifAnnulation,
+    this.absenceAnnoncee = false,
   }) : _heureProfil = heureFoyer;
 
   /// Identifiant de la seance.
@@ -171,6 +172,9 @@ class SeanceFamille {
   /// Pourquoi la seance est annulee (`mes_seances_v`), quand le serveur le dit
   /// ; `null` sinon.
   final MotifAnnulation? motifAnnulation;
+
+  /// Vrai quand l'eleve a une absence annoncee ce jour-la et n'est pas entre.
+  final bool absenceAnnoncee;
 
   /// La duree prevue.
   Duration get dureePrevue => finPrevueUtc.difference(debutUtc);
