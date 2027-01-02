@@ -822,6 +822,16 @@ void main() {
       expect(cheminPourCible(trouve.cible, EspaceRecherche.comptable), isNull);
     });
 
+    test('la direction ouvre la fiche de la classe trouvee', () {
+      expect(
+        cheminPourCible(
+          const CibleRecherche(kind: KindCible.classe, reference: 'g1'),
+          EspaceRecherche.administration,
+        ),
+        RoutesGestionEleves.classePour('g1'),
+      );
+    });
+
     test('la phase : une indication n\'est ni un vide ni une panne', () {
       EtatDomaine d(AvancementDomaine a, {StatutRecherche? echec}) =>
           EtatDomaine(

@@ -125,6 +125,8 @@ SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
   AND a.attname NOT IN ('motif_annulation', 'motif_annulation_code')
   -- 20261226340000 ajoute ensuite le remplacant qui donne la seance.
   AND a.attname NOT LIKE 'remplacant\_%'
+  -- 20261226402500 ajoute ensuite l'absence annoncee de l'eleve.
+  AND a.attname <> 'absence_annoncee'
   ORDER BY a.attnum DESC LIMIT 1) = 'groupe_genre', 'mes_seances_v : groupe_genre en derniere colonne');
 SELECT pg_temp.vrai((SELECT a.attname FROM pg_catalog.pg_attribute a
   WHERE a.attrelid = 'public.mes_seances_enseignant_v'::pg_catalog.regclass AND a.attnum > 0 AND NOT a.attisdropped
