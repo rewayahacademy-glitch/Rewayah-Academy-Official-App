@@ -26824,6 +26824,7 @@
       "classes": "عدد الحلقات",
       "eleves": "عدد الطلاب",
       "heures": "الساعات في الأسبوع",
+      "chezLaFamille": "عند الأسرة، ⁨{ville}⁩",
       "chezPersonne": "بتوقيت ⁨{nom}⁩، ⁨{ville}⁩",
       "elevesClasse(plural, param=n)": {
         "zero": "لا طلاب",
@@ -26867,6 +26868,7 @@
   },
   "exporter": {
     "villeInconnue": "مدينتك غير معروفة: أضف منطقتك الزمنية في حسابك ثم أعد المحاولة.",
+    "separateur": ": ",
     "titre": "تصدير",
     "voir": "عرض",
     "telecharger": "تنزيل (PDF)",
@@ -26881,6 +26883,7 @@
     "papier": {
       "ficheComplete": "البطاقة الكاملة",
       "emploi": "الجدول الأسبوعي",
+      "pourEleve": "⁨{papier}⁩ · ⁨{prenom}⁩",
       "votreEnseignant": "معلّمكم (للأسرة)",
       "nouvelEleve": "طالبك الجديد (للمعلّم)"
     },

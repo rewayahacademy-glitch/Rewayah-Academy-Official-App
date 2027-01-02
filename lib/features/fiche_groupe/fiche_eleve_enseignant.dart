@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/documents/service_papier.dart';
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/i18n/elision.dart';
@@ -25,6 +26,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/suivi/port_suivi_pedagogique.dart';
 import '../../core/suivi/texte_programme.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_outils/fonction_indisponible.dart';
 import '../../core/tc_parcours/port_signalement.dart';
 import '../../core/tc_parcours/student_concern.dart' show CategorieSignalement;
@@ -37,6 +39,9 @@ import '../../core/widgets/groupe_reglages.dart';
 import '../../core/widgets/section_header.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/zone_saisie.dart';
+import '../exporter/exporter.dart';
+import '../fiches_personnes/imprimer_fiches.dart' show pageFiche;
+import '../fiches_personnes/lecture_fiches.dart';
 import '../foyer/photo_eleve.dart';
 import '../point_seance/cartes_cahier.dart' show phraseReponsePoint;
 import '../point_seance/historique_seances.dart';
@@ -211,6 +216,11 @@ class FicheEleveEnseignant extends StatelessWidget {
             ),
           ),
         ),
+        if (eleve.groupeId case final String groupeId
+            when eleve.seanceId == null) ...<Widget>[
+          Ecart.vMd,
+          _PapierNouvelEleve(eleve: eleve, groupeId: groupeId),
+        ],
         // La fiche se lit dans l'ordre des questions du suivi. Chaque donnee
         // garde sa ligne ; « Comment on le mesure » et « A quelle vitesse »
         // n'ont encore ni donnee ni ecran cote serveur : rien n'est invente a
@@ -1053,4 +1063,46 @@ class _SignalerBesoinState extends State<SignalerBesoin> {
       ],
     );
   }
+}
+
+/// « Exporter » : la fiche « Votre nouvel eleve » de cet enseignant.
+class _PapierNouvelEleve extends ConsumerWidget {
+  const _PapierNouvelEleve({required this.eleve, required this.groupeId});
+
+  final EleveFiche eleve;
+  final String groupeId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: BoutonExporter.papiers(
+      papiers: <PapierPret>[
+        PapierPret(
+          cle: 'nouvel-eleve',
+          nom: (Traductions l) => l.exporter.papier.nouvelEleve,
+          service: ServicePapier.planification,
+          preparer: () async {
+            final DateTime m = DateTime.now();
+            if (fuseauChezMoi(m) == null) {
+              throw PapierImpossible(() => t.exporter.villeInconnue);
+            }
+            final FicheLue f = await lireVotreNouvelEleveEnseignant(
+              ref,
+              eleveId: eleve.membre.studentId,
+              prenom: eleve.prenom,
+              groupeId: groupeId,
+              classe: eleve.classe,
+              niveau: eleve.membre.niveau,
+              reprise: eleve.projection?.pageReprise,
+              aPreparer: eleve.projection?.travailAPreparer,
+              maintenant: m,
+            );
+            return <Widget Function()>[
+              () => pageFiche(f(), date: m, signataire: null),
+            ];
+          },
+        ),
+      ],
+    ),
+  );
 }

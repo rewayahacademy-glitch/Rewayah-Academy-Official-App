@@ -25503,6 +25503,7 @@
       "classes": "Classes",
       "eleves": "Élèves",
       "heures": "Heures par semaine",
+      "chezLaFamille": "chez la famille, {ville}",
       "chezPersonne": "chez {nom}, {ville}",
       "elevesClasse(plural, param=n)": {
         "one": "{n} élève",
@@ -25538,6 +25539,7 @@
   },
   "exporter": {
     "villeInconnue": "Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.",
+    "separateur": " : ",
     "titre": "Exporter",
     "voir": "Voir",
     "telecharger": "Télécharger (PDF)",
@@ -25552,6 +25554,7 @@
     "papier": {
       "ficheComplete": "Fiche complète",
       "emploi": "Emploi du temps",
+      "pourEleve": "{papier} · {prenom}",
       "votreEnseignant": "Votre enseignant (pour la famille)",
       "nouvelEleve": "Votre nouvel élève (pour l’enseignant)"
     },

@@ -4284,6 +4284,7 @@ class _Traductions$exporter$ar extends Traductions$exporter$fr {
 
 	// Translations
 	@override String get villeInconnue => 'مدينتك غير معروفة: أضف منطقتك الزمنية في حسابك ثم أعد المحاولة.';
+	@override String get separateur => ': ';
 	@override String get titre => 'تصدير';
 	@override String get voir => 'عرض';
 	@override String get telecharger => 'تنزيل (PDF)';
@@ -20642,6 +20643,7 @@ class _Traductions$papiers$fiche$ar extends Traductions$papiers$fiche$fr {
 	@override String get classes => 'عدد الحلقات';
 	@override String get eleves => 'عدد الطلاب';
 	@override String get heures => 'الساعات في الأسبوع';
+	@override String chezLaFamille({required Object ville}) => 'عند الأسرة، ⁨${ville}⁩';
 	@override String chezPersonne({required Object nom, required Object ville}) => 'بتوقيت ⁨${nom}⁩، ⁨${ville}⁩';
 	@override String elevesClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: 'لا طلاب',
@@ -20690,6 +20692,7 @@ class _Traductions$exporter$papier$ar extends Traductions$exporter$papier$fr {
 	// Translations
 	@override String get ficheComplete => 'البطاقة الكاملة';
 	@override String get emploi => 'الجدول الأسبوعي';
+	@override String pourEleve({required Object papier, required Object prenom}) => '⁨${papier}⁩ · ⁨${prenom}⁩';
 	@override String get votreEnseignant => 'معلّمكم (للأسرة)';
 	@override String get nouvelEleve => 'طالبك الجديد (للمعلّم)';
 }

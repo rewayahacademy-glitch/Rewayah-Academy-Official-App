@@ -310,6 +310,8 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
           : await _sortir(geste, p, pages);
     } on PapierImpossible catch (e) {
       phrase = e.raison();
+    } on RefusImpression catch (r) {
+      phrase = <String>[?r.nom, _raison(r.raison)].join(t.exporter.separateur);
     } on Object {
       phrase = t.papiers.impression.echec;
     }

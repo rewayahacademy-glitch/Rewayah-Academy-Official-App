@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/admin/fiche_eleve_direction.dart';
 import '../../core/capacites/port_partage_pedagogique.dart';
 import '../../core/documents/service_papier.dart';
+import '../../core/enseignant/modeles_enseignant.dart';
+import '../../core/enseignant/service_enseignant.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/fiches_personnes/port_fiche_enseignant.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
@@ -23,8 +25,10 @@ import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
 import '../../core/offres/offre_horaire.dart';
 import '../../core/photos/photo_personne.dart';
+import '../../core/planning/service_planning.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart';
 import '../../core/tc_horloge/fuseaux_interlocuteurs.dart';
+import '../../core/tc_horloge/mon_horloge.dart';
 import '../../core/tc_horloge/port_interlocuteurs.dart';
 import '../admin_admissions/reponses_admission.dart';
 import '../candidature/libelles_parcours.dart' show nomDeLangue;
@@ -167,7 +171,9 @@ DateTime? _murale({
   return instant == null ? null : chez.muraleA(instant);
 }
 
-String _ville(String iana) => villeDuFuseauLibelle(iana);
+String _ville(String iana) => iana == 'Asia/Riyadh'
+    ? t.tc.groupe.horloges.laMecque
+    : t.semaine.villes[cleVilleFuseau(iana)] ?? villeDuFuseauLibelle(iana);
 
 /// Le compte rendu le plus recent que la famille de l'eleve peut lire.
 Future<CompteRenduFamille?> _dernierCompteRendu(
@@ -594,16 +600,57 @@ Future<FicheLue> lireVotreEnseignant(
   }
   // Non nul ici : `id` vient de la classe.
   final ClasseFiche c = classe!;
+  return _votreEnseignant(
+    ref,
+    id,
+    prenom: prenom,
+    prenomConnu: c.enseignantPrenom,
+    suite: () {
+      final FichePersonne f = lue();
+      final k = t.papiers.fiche;
+      final BlocFaits eleve = f.blocs.first;
+      final BlocFaits cours = f.blocs.length > 1
+          ? f.blocs[1]
+          : BlocFaits(k.sesCours, const <(String, String)>[]);
+      final Set<String> duCours = <String>{k.coursSemaine, k.duree};
+      return (
+        eleve: <(String, String)>[
+          for (final (String cle, String valeur) in eleve.lignes)
+            if (cle == k.age || cle == k.niveau) (cle, valeur),
+          for (final (String cle, String valeur) in cours.lignes)
+            if (duCours.contains(cle)) (cle, valeur),
+        ],
+        titreCours: f.titreCours,
+        cours: f.cours,
+      );
+    },
+  );
+}
+
+/// Ce que le papier dit de l'eleve, sous la fiche de son enseignant.
+typedef _SuiteEleve = ({
+  List<(String, String)> eleve,
+  String? titreCours,
+  List<CarteCours> cours,
+});
+
+Future<FicheLue> _votreEnseignant(
+  WidgetRef ref,
+  String id, {
+  required String prenom,
+  required String? prenomConnu,
+  required _SuiteEleve Function() suite,
+}) async {
   final FicheEnseignantVitrine? v = await _sansEchec<FicheEnseignantVitrine>(
     () => ref.read(portNosEnseignantsProvider).fiche(id),
   );
-  final String ens = v?.personne.prenom ?? c.enseignantPrenom ?? '';
+  final String ens = v?.personne.prenom ?? prenomConnu ?? '';
   if (ens.isEmpty) throw RefusImpression(RaisonRefus.masque, prenom);
   final ui.Image? photo = v == null || !v.personne.aPhoto
       ? null
       : await _photo(ref, id);
   return () {
-    final FichePersonne f = lue();
+    final _SuiteEleve e = suite();
     final k = t.papiers.fiche;
     final String? mot = v?.bio;
     final String? riwayat = v == null
@@ -611,11 +658,6 @@ Future<FicheLue> lireVotreEnseignant(
         : riwayatEnTable(v.parcours.riwayat)
               .map((LigneRiwaya r) => r.riwaya)
               .join(', ');
-    final BlocFaits eleve = f.blocs.first;
-    final BlocFaits cours = f.blocs.length > 1
-        ? f.blocs[1]
-        : BlocFaits(k.sesCours, const <(String, String)>[]);
-    final Set<String> duCours = <String>{k.coursSemaine, k.duree};
     return FichePersonne(
       service: ServicePapier.planification,
       nom: ens,
@@ -636,15 +678,155 @@ Future<FicheLue> lireVotreEnseignant(
           ),
           (k.lecture, riwayat),
         ]),
-        BlocFaits(prenom, <(String, String)>[
-          for (final (String cle, String valeur) in eleve.lignes)
-            if (cle == k.age || cle == k.niveau) (cle, valeur),
-          for (final (String cle, String valeur) in cours.lignes)
-            if (duCours.contains(cle)) (cle, valeur),
+        BlocFaits(prenom, e.eleve),
+      ],
+      titreCours: e.titreCours,
+      cours: e.cours,
+    );
+  };
+}
+
+/// « Votre enseignant » depuis l'espace de la famille ou de l'eleve : la page
+/// publique de l'enseignant et les seances que le serveur donne deja au foyer
+/// (`mes_seances_v`). Ni dossier ni lecture de la direction.
+Future<FicheLue> lireVotreEnseignantFamille(
+  WidgetRef ref, {
+  required String prenomEleve,
+  required String enseignantId,
+  required String prenomEnseignant,
+  required List<Seance> seances,
+  required DateTime maintenant,
+  FuseauVu? zoneEnseignant,
+}) async {
+  final String? moi = fuseauChezMoi(maintenant);
+  if (seances.isEmpty) {
+    throw RefusImpression(RaisonRefus.sansCours, prenomEleve);
+  }
+  return _votreEnseignant(
+    ref,
+    enseignantId,
+    prenom: prenomEleve,
+    prenomConnu: prenomEnseignant,
+    suite: () {
+      final k = t.papiers.fiche;
+      final Map<String, ({int ordre, CarteCours carte})> parCreneau =
+          <String, ({int ordre, CarteCours carte})>{};
+      final Set<int> durees = <int>{};
+      for (final Seance s in seances) {
+        final DateTime ici = chezMoi(s.debut);
+        final DateTime? la = zoneEnseignant?.muraleA(s.debut.toUtc());
+        durees.add(s.fin.difference(s.debut).inMinutes);
+        final bool ailleurs =
+            la != null && (la.hour != ici.hour || la.minute != ici.minute);
+        parCreneau['${ici.weekday}:${ici.hour}:${ici.minute}'] = (
+          ordre: ici.weekday * 1440 + ici.hour * 60 + ici.minute,
+          carte: CarteCours(
+            jour: _jour(ici.weekday),
+            heure: _hm(ici.hour, ici.minute),
+            lieu: _ville(moi!),
+            autreHeure: ailleurs ? _hm(la.hour, la.minute) : null,
+            autreLieu: ailleurs
+                ? k.chezPersonne(
+                    nom: prenomEnseignant,
+                    ville: _ville(zoneEnseignant!.fuseau),
+                  )
+                : null,
+          ),
+        );
+      }
+      final List<({int ordre, CarteCours carte})> cours =
+          parCreneau.values.toList()
+            ..sort((a, b) => a.ordre.compareTo(b.ordre));
+      return (
+        eleve: <(String, String)>[
+          (k.coursSemaine, '${cours.length}'),
+          if (durees.length == 1)
+            (k.duree, k.minutes(n: durees.single)),
+        ],
+        titreCours: k.coursDe(dePrenom: deDevant(prenomEleve)),
+        cours: <CarteCours>[for (final c in cours) c.carte],
+      );
+    },
+  );
+}
+
+/// « Votre nouvel eleve » depuis la classe de l'enseignant : ce que sa liste de
+/// classe montre deja, et les seances de cette classe. Ni matricule, ni nom de
+/// famille, ni paiement, ni coordonnees.
+Future<FicheLue> lireVotreNouvelEleveEnseignant(
+  WidgetRef ref, {
+  required String eleveId,
+  required String prenom,
+  required String groupeId,
+  required String classe,
+  required DateTime maintenant,
+  String? niveau,
+  String? reprise,
+  String? aPreparer,
+}) async {
+  final String? moi = fuseauChezMoi(maintenant);
+  final List<SeanceEnseignant> seances = <SeanceEnseignant>[
+    for (final SeanceEnseignant s in await ref.read(
+      seancesEnseignantProvider.future,
+    ))
+      if (s.groupeId == groupeId && s.fin.isAfter(maintenant)) s,
+  ];
+  if (seances.isEmpty) throw RefusImpression(RaisonRefus.sansCours, prenom);
+  final InterlocuteursClasse? inter = await _sansEchec<InterlocuteursClasse>(
+    () => ref.read(portInterlocuteursProvider).lire(groupeId),
+  );
+  // Une seule ville chez les familles : son heure s'ecrit ; plusieurs : rien,
+  // pour ne pas laisser croire qu'une vaut pour toutes.
+  final Set<String> villes = <String>{
+    for (final FamillesDuFuseau f in inter?.familles ?? <FamillesDuFuseau>[])
+      ?f.fuseau?.fuseau,
+  };
+  final FuseauVu? familles = villes.length == 1
+      ? inter!.familles.first.fuseau
+      : null;
+  final ui.Image? photo = await _photo(ref, eleveId);
+  return () {
+    final k = t.papiers.fiche;
+    final Map<String, ({int ordre, CarteCours carte})> parCreneau =
+        <String, ({int ordre, CarteCours carte})>{};
+    for (final SeanceEnseignant s in seances) {
+      final DateTime ici = chezMoi(s.debut);
+      final DateTime? la = familles?.muraleA(s.debut.toUtc());
+      final bool ailleurs =
+          la != null && (la.hour != ici.hour || la.minute != ici.minute);
+      parCreneau['${ici.weekday}:${ici.hour}:${ici.minute}'] = (
+        ordre: ici.weekday * 1440 + ici.hour * 60 + ici.minute,
+        carte: CarteCours(
+          jour: _jour(ici.weekday),
+          heure: _hm(ici.hour, ici.minute),
+          lieu: _ville(moi!),
+          autreHeure: ailleurs ? _hm(la.hour, la.minute) : null,
+          autreLieu: ailleurs
+              ? k.chezLaFamille(ville: _ville(familles!.fuseau))
+              : null,
+        ),
+      );
+    }
+    final List<({int ordre, CarteCours carte})> cours =
+        parCreneau.values.toList()..sort((a, b) => a.ordre.compareTo(b.ordre));
+    return FichePersonne(
+      service: ServicePapier.planification,
+      nom: prenom,
+      etiquette: k.nouvelEleve,
+      photo: photo,
+      blocs: <BlocFaits>[
+        BlocFaits.sansVides(prenom, <(String, String?)>[
+          (k.classe, classe),
+          (k.niveau, niveau),
+          (k.coursSemaine, '${cours.length}'),
         ]),
       ],
-      titreCours: f.titreCours,
-      cours: f.cours,
+      titreCours: k.vosCours(prenom: prenom),
+      cours: <CarteCours>[for (final c in cours) c.carte],
+      suivi: BlocFaits.sansVides(k.reprise, <(String, String?)>[
+        (k.travaille, reprise),
+        (k.aPreparer, aPreparer),
+      ]),
     );
   };
 }

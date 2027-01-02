@@ -8186,6 +8186,9 @@ class Traductions$exporter$fr {
 	/// fr: 'Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.'
 	String get villeInconnue => 'Votre ville n’est pas connue : ajoutez votre fuseau horaire dans votre compte, puis réessayez.';
 
+	/// fr: ' : '
+	String get separateur => ' : ';
+
 	/// fr: 'Exporter'
 	String get titre => 'Exporter';
 
@@ -40800,6 +40803,9 @@ class Traductions$papiers$fiche$fr {
 	/// fr: 'Heures par semaine'
 	String get heures => 'Heures par semaine';
 
+	/// fr: 'chez la famille, {ville}'
+	String chezLaFamille({required Object ville}) => 'chez la famille, ${ville}';
+
 	/// fr: 'chez {nom}, {ville}'
 	String chezPersonne({required Object nom, required Object ville}) => 'chez ${nom}, ${ville}';
 
@@ -40870,6 +40876,9 @@ class Traductions$exporter$papier$fr {
 
 	/// fr: 'Emploi du temps'
 	String get emploi => 'Emploi du temps';
+
+	/// fr: '{papier} · {prenom}'
+	String pourEleve({required Object papier, required Object prenom}) => '${papier} · ${prenom}';
 
 	/// fr: 'Votre enseignant (pour la famille)'
 	String get votreEnseignant => 'Votre enseignant (pour la famille)';

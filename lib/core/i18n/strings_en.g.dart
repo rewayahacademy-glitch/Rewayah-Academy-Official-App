@@ -4153,6 +4153,7 @@ class _Traductions$exporter$en extends Traductions$exporter$fr {
 
 	// Translations
 	@override String get villeInconnue => 'Your city is not known: set your time zone in your account, then try again.';
+	@override String get separateur => ': ';
 	@override String get titre => 'Export';
 	@override String get voir => 'View';
 	@override String get telecharger => 'Download (PDF)';
@@ -19885,6 +19886,7 @@ class _Traductions$papiers$fiche$en extends Traductions$papiers$fiche$fr {
 	@override String get classes => 'Groups';
 	@override String get eleves => 'Students';
 	@override String get heures => 'Hours a week';
+	@override String chezLaFamille({required Object ville}) => 'at the family’s, ${ville}';
 	@override String chezPersonne({required Object nom, required Object ville}) => 'for ${nom}, ${ville}';
 	@override String elevesClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} student',
@@ -19925,6 +19927,7 @@ class _Traductions$exporter$papier$en extends Traductions$exporter$papier$fr {
 	// Translations
 	@override String get ficheComplete => 'Full record sheet';
 	@override String get emploi => 'Timetable';
+	@override String pourEleve({required Object papier, required Object prenom}) => '${papier} · ${prenom}';
 	@override String get votreEnseignant => 'Your teacher (for the family)';
 	@override String get nouvelEleve => 'Your new student (for the teacher)';
 }

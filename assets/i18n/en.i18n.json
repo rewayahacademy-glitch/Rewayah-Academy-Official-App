@@ -25512,6 +25512,7 @@
       "classes": "Groups",
       "eleves": "Students",
       "heures": "Hours a week",
+      "chezLaFamille": "at the family’s, {ville}",
       "chezPersonne": "for {nom}, {ville}",
       "elevesClasse(plural, param=n)": {
         "one": "{n} student",
@@ -25547,6 +25548,7 @@
   },
   "exporter": {
     "villeInconnue": "Your city is not known: set your time zone in your account, then try again.",
+    "separateur": ": ",
     "titre": "Export",
     "voir": "View",
     "telecharger": "Download (PDF)",
@@ -25561,6 +25563,7 @@
     "papier": {
       "ficheComplete": "Full record sheet",
       "emploi": "Timetable",
+      "pourEleve": "{papier} · {prenom}",
       "votreEnseignant": "Your teacher (for the family)",
       "nouvelEleve": "Your new student (for the teacher)"
     },

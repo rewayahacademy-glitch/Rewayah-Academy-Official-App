@@ -46,6 +46,8 @@ import '../../core/widgets/skeleton.dart';
 import '../accueil_famille/seances_reportees_famille.dart';
 import '../exporter/dessin_semaine.dart';
 import '../exporter/exporter.dart';
+import '../fiches_personnes/imprimer_fiches.dart' show pageFiche;
+import '../fiches_personnes/lecture_fiches.dart';
 import '../foyer/photo_eleve.dart';
 import '../journee/journee_page.dart' show heureEnseignantProvider;
 import 'lignes_semaine.dart';
@@ -332,6 +334,13 @@ class _CorpsFamille extends ConsumerWidget {
     final GoRouter routeur = GoRouter.of(context);
     return _Lecture(
       valeur: lues,
+      autresPapiers: _papiersEnseignants(
+        ref,
+        seances,
+        interlocuteurs: _valeurs(interlocuteurs),
+        pourSoi: pourSoi,
+        lire: lire,
+      ),
       pour: pourSoi ? PourQui.soi : PourQui.famille,
       // L'echec des reports se dit deja dans leur bloc, en tete.
       attendre: <AsyncValue<Object?>>[mesReports],
@@ -381,6 +390,69 @@ class _CorpsFamille extends ConsumerWidget {
   }
 }
 
+/// « Votre enseignant » : un papier par eleve et par enseignant attitre (un
+/// remplacant n'en a pas). Les seances sont celles que le serveur donne au
+/// foyer ; la page de l'enseignant, celle de « Nos enseignants ».
+List<PapierPret> _papiersEnseignants(
+  WidgetRef ref,
+  List<Seance> seances, {
+  required Map<String, InterlocuteursClasse> interlocuteurs,
+  required bool pourSoi,
+  required DateTime Function() lire,
+}) {
+  final Map<String, List<Seance>> paires = <String, List<Seance>>{};
+  for (final Seance s in seances) {
+    if (s.remplacee ||
+        s.enseignantId.isEmpty ||
+        s.enseignantPrenom.trim().isEmpty ||
+        (s.statut?.estAnnulee ?? false)) {
+      continue;
+    }
+    paires
+        .putIfAbsent('${s.eleveId}-${s.enseignantId}', () => <Seance>[])
+        .add(s);
+  }
+  return <PapierPret>[
+    for (final MapEntry<String, List<Seance>> p in paires.entries)
+      PapierPret(
+        cle: 'votre-enseignant-${p.key}',
+        nom: (Traductions l) => pourSoi || paires.length == 1
+            ? l.exporter.papier.votreEnseignant
+            : l.exporter.papier.pourEleve(
+                papier: l.exporter.papier.votreEnseignant,
+                prenom: p.value.first.elevePrenom,
+              ),
+        service: ServicePapier.planification,
+        preparer: () async {
+          final DateTime m = lire();
+          final Seance s = p.value.first;
+          final EnseignantInterlocuteur? e =
+              interlocuteurs[s.groupeId]?.enseignant;
+          final FicheLue f = await lireVotreEnseignantFamille(
+            ref,
+            prenomEleve: s.elevePrenom,
+            enseignantId: s.enseignantId,
+            prenomEnseignant: s.enseignantPrenom.trim(),
+            seances: p.value,
+            zoneEnseignant:
+                e != null &&
+                    !e.remplacant &&
+                    e.prenom?.trim() == s.enseignantPrenom.trim()
+                ? e.fuseau
+                : null,
+            maintenant: m,
+          );
+          if (fuseauChezMoi(m) == null) {
+            throw PapierImpossible(() => t.exporter.villeInconnue);
+          }
+          return <Widget Function()>[
+            () => pageFiche(f(), date: m, signataire: null),
+          ];
+        },
+      ),
+  ];
+}
+
 /// Les etats de la page, les memes pour tous : chargement, echec (et hors
 /// ligne), vide, contenu. Tout ce que la liste dit arrive avec elle : rien ne
 /// pousse la page apres coup. L'echec d'une lecture secondaire n'emporte que ce
@@ -397,6 +469,7 @@ class _Lecture extends StatelessWidget {
     required this.vide,
     required this.onOuvrir,
     this.attendre = const <AsyncValue<Object?>>[],
+    this.autresPapiers = const <PapierPret>[],
     this.tete,
     this.pied,
   });
@@ -419,6 +492,9 @@ class _Lecture extends StatelessWidget {
   final void Function(LigneSemaine ligne) onOuvrir;
   final Widget? tete;
   final Widget? pied;
+
+  /// Les autres papiers de la page, apres l'emploi du temps.
+  final List<PapierPret> autresPapiers;
 
   /// L'emploi du temps de cette page, sur papier.
   PapierPret _papier(
@@ -496,7 +572,10 @@ class _Lecture extends StatelessWidget {
                         Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: BoutonExporter.papiers(
-                            papiers: <PapierPret>[_papier(construire, lire)],
+                            papiers: <PapierPret>[
+                              _papier(construire, lire),
+                              ...autresPapiers,
+                            ],
                           ),
                         ),
                         Ecart.vMd,
