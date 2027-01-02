@@ -1,4 +1,4 @@
--- Placer un élève chez un enseignant (20261226402600 et 20261226402700).
+-- Placer un élève chez un enseignant (20261226402700 et 20261226402710).
 --   1 proposer : rien n'est créé ; accepter : la classe existe, ses trois séances par semaine, l'élève dedans, la demande fermée,
 --     un seul avis à la famille, celui du premier paiement ; rejouer ne double rien ;
 --   2 l'enseignant dit pourquoi non, puis un autre accepte ;

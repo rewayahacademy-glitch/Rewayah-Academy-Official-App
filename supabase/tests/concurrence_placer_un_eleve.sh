@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Placer un élève, deux mains en même temps (20261226402600), sur une base jetable où toutes les migrations sont passées.
+# Placer un élève, deux mains en même temps (20261226402700), sur une base jetable où toutes les migrations sont passées.
 #   1 deux directions placent deux élèves chez le même enseignant à la même heure : une seule classe, l'autre refusée en clair ;
 #   2 l'enseignant accepte pendant que la direction place le même élève chez lui : une seule classe ;
 #   3 deux fois la même réponse au même instant : une seule classe.

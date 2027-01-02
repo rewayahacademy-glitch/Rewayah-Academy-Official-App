@@ -1,4 +1,4 @@
--- PLACER UN ELEVE, CE QUE CHACUN LIT (suite de 20261226402600).
+-- PLACER UN ELEVE, CE QUE CHACUN LIT (suite de 20261226402700).
 --   . la direction : qui attend, et pour chacun l'enseignant qui convient le mieux ; puis tous ceux qui pourraient convenir, avec ce
 --     qui va et ce qui ne va pas (heures libres, cours voisin, attente entre deux cours, charge), et l'autre heure la plus proche ;
 --   . l'enseignant : l'eleve qu'on lui propose, et sa journee avec lui ;
