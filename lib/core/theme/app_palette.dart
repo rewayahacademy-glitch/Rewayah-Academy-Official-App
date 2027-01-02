@@ -1510,10 +1510,6 @@ abstract final class AppCouleursCouverture {
     background: Color(0xFF737318),
     onBackground: Color(0xFFFFFFFF),
   );
-
-  /// Le filet du cadre et du medaillon du Coran : la lavande de la marque
-  /// (`#E8D8FF`, celle de la scene de la porte), 7,9:1 sur [coran].
-  static const AppInkColor filetCoran = AppInkColor(Color(0xFFE8D8FF));
 }
 
 /// VT-F : les quatre moments de la journee, chez la famille.

@@ -499,8 +499,7 @@
     "etagere": {
       "etape": "Etapa {numero}",
       "coranCouverture": {
-        "titre": "القرآن الكريم",
-        "edition": "مصحف المدينة"
+        "titre": "القرآن الكريم"
       },
       "intro": "Toque num documento: ele abre e a turma vê-o.",
       "reprise": "A turma ficou na página {page}.",
@@ -11827,34 +11826,19 @@
     "accueil": {
       "rejoindre": "Entrar",
       "coran": "O Alcorão",
-      "coranDetail": "Para ler quando quiseres",
       "coranEcouter": "Ouvir: O Alcorão",
       "prochainCours": "Próxima aula",
       "coursEnDirect": "Está na hora da tua aula",
       "avec": "Com {prenom}",
-      "dansMinutes": "Dentro de {minutes} min",
-      "dansHeures": "Dentro de {heures} h {minutes}",
-      "demainA": "Amanhã às {heure}",
-      "dansJours(param=jours)": {
-        "one": "Dentro de {jours} dia",
-        "other": "Dentro de {jours} dias"
-      },
-      "imminent": "Está quase na hora",
       "aucunCours": "Hoje não há aula",
       "aucunCoursDetail": "O teu professor está a preparar a próxima.",
       "erreurCours": "Não foi possível ler as tuas aulas. Tenta outra vez daqui a pouco.",
       "erreurCoursHorsLigneTitre": "As tuas aulas não estão disponíveis",
-      "prochainAujourdhui": "A tua próxima aula é hoje, mais tarde.",
-      "prochainDemain": "A tua próxima aula é amanhã.",
       "annulee": "Esta aula não se vai realizar",
       "horsLigne": "Entrada em espera",
       "horsLigneDetail": "Podes entrar assim que a rede voltar.",
       "pausePriere": "Pausa para a oração",
       "pausePriereDetail": "Às {heure}",
-      "prochainDansJours(param=jours)": {
-        "one": "A tua próxima aula é daqui a {jours} dia.",
-        "other": "A tua próxima aula é daqui a {jours} dias."
-      },
       "entreeSePrepare": "A tua entrada está a ser preparada. Tenta outra vez daqui a pouco."
     },
     "coran": {
@@ -24036,9 +24020,15 @@
     "reviser": "Rever",
     "derniereFois": "Da última vez, {jour}",
     "aSuivi": "{prenom} seguiu",
+    "tuAsSuivi": "Estiveste na tua aula",
+    "relisVu": "Volta a ler o que viste",
     "revoirVu": "Reler o que foi visto",
     "voir": "Ver",
     "voirLecteur": "Ver a última sessão",
+    "tesProchainsCours": "As tuas próximas aulas",
+    "separateur": ", ",
+    "tonLivre": "O teu livro",
+    "jeuAvec": "Com o Bilal e a Khadija",
     "premierCours": "A sua primeira aula",
     "premiereEtape": "Começa pela etapa «{etape}».",
     "votreChemin": "O seu caminho",

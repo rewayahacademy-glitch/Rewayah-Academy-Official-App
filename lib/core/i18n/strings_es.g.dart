@@ -3616,9 +3616,15 @@ class _Traductions$cartesEleve$es extends Traductions$cartesEleve$fr {
 	@override String get reviser => 'Repasar';
 	@override String derniereFois({required Object jour}) => 'La última vez, ${jour}';
 	@override String aSuivi({required Object prenom}) => '${prenom} ha seguido';
+	@override String get tuAsSuivi => 'Has asistido a tu clase';
+	@override String get relisVu => 'Repasa lo que has visto';
 	@override String get revoirVu => 'Releer lo visto';
 	@override String get voir => 'Ver';
 	@override String get voirLecteur => 'Ver la última sesión';
+	@override String get tesProchainsCours => 'Tus próximas clases';
+	@override String get separateur => ', ';
+	@override String get tonLivre => 'Tu libro';
+	@override String get jeuAvec => 'Con Bilal y Khadija';
 	@override String get premierCours => 'Su primera clase';
 	@override String premiereEtape({required Object etape}) => 'Empieza por la etapa «${etape}».';
 	@override String get votreChemin => 'Su camino';
@@ -10722,34 +10728,19 @@ class _Traductions$eleve$accueil$es extends Traductions$eleve$accueil$fr {
 	// Translations
 	@override String get rejoindre => 'Entrar';
 	@override String get coran => 'El Corán';
-	@override String get coranDetail => 'Para leer cuando quieras';
 	@override String get coranEcouter => 'Escuchar: El Corán';
 	@override String get prochainCours => 'Próxima clase';
 	@override String get coursEnDirect => 'Es la hora de tu clase';
 	@override String avec({required Object prenom}) => 'Con ${prenom}';
-	@override String dansMinutes({required Object minutes}) => 'En ${minutes} min';
-	@override String dansHeures({required Object heures, required Object minutes}) => 'En ${heures} h ${minutes}';
-	@override String demainA({required Object heure}) => 'Mañana a las ${heure}';
-	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
-		one: 'En ${jours} día',
-		other: 'En ${jours} días',
-	);
-	@override String get imminent => 'Ya casi es la hora';
 	@override String get aucunCours => 'Hoy no hay clase';
 	@override String get aucunCoursDetail => 'Tu profesor está preparando la próxima.';
 	@override String get erreurCours => 'No se han podido leer tus clases. Inténtalo otra vez en un momento.';
 	@override String get erreurCoursHorsLigneTitre => 'Tus clases no están disponibles';
-	@override String get prochainAujourdhui => 'Tu próxima clase es hoy, más tarde.';
-	@override String get prochainDemain => 'Tu próxima clase es mañana.';
 	@override String get annulee => 'Esta clase no tendrá lugar';
 	@override String get horsLigne => 'Entrada en espera';
 	@override String get horsLigneDetail => 'Podrás entrar en cuanto vuelva la red.';
 	@override String get pausePriere => 'Pausa para la oración';
 	@override String pausePriereDetail({required Object heure}) => 'A las ${heure}';
-	@override String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
-		one: 'Tu próxima clase es dentro de ${jours} día.',
-		other: 'Tu próxima clase es dentro de ${jours} días.',
-	);
 	@override String get entreeSePrepare => 'Tu entrada se está preparando. Inténtalo otra vez en un momento.';
 }
 
@@ -19722,7 +19713,6 @@ class _Traductions$salle$etagere$coranCouverture$es extends Traductions$salle$et
 
 	// Translations
 	@override String get titre => 'القرآن الكريم';
-	@override String get edition => 'مصحف المدينة';
 }
 
 // Path: salle.barre.groupes

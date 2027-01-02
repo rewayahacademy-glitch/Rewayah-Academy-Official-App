@@ -825,7 +825,7 @@
     "motifs": {
       "accesSuspenduEnseignant": "لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.",
       "accesSuspenduFamille": "كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.",
-      "accesSuspenduEnfant": "كان الدخول إلى دروسك مغلقًا: لم يكن هناك درس. يستطيع وليّ أمرك إدارة الدخول.",
+      "accesSuspenduEnfant": "كان الدخول إلى حصصك مغلقًا، فلم تُعقد الحصة. يستطيع وليّ أمرك إدارة الدخول.",
       "aucunEleve": "لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.",
       "classeFermee": "الفصل مغلق.",
       "classeFermeeAvec": "الفصل مغلق: ⁨{motif}⁩",
@@ -1309,8 +1309,7 @@
     "etagere": {
       "etape": "المرحلة ⁨{numero}⁩",
       "coranCouverture": {
-        "titre": "القرآن الكريم",
-        "edition": "مصحف المدينة"
+        "titre": "القرآن الكريم"
       },
       "intro": "المس مستندًا: يُفتح ويراه الفصل.",
       "reprise": "توقّف الفصل عند الصفحة \u2068{page}\u2069.",
@@ -2265,43 +2264,20 @@
     "accueil": {
       "rejoindre": "انضمام",
       "coran": "القرآن",
-      "coranDetail": "اقرأه متى شئت",
       "coranEcouter": "استمع: القرآن",
-      "prochainCours": "الدرس القادم",
-      "coursEnDirect": "حان وقت درسك",
+      "prochainCours": "الحصة القادمة",
+      "coursEnDirect": "حان وقت حصتك",
       "avec": "مع ⁨{prenom}⁩",
-      "dansMinutes": "بعد ⁨{minutes}⁩ د",
-      "dansHeures": "بعد ⁨{heures}⁩ س ⁨{minutes}⁩ د",
-      "demainA": "غدًا الساعة ⁨{heure}⁩",
-      "dansJours(param=jours)": {
-        "zero": "اليوم",
-        "one": "بعد يوم واحد",
-        "two": "بعد يومين",
-        "few": "بعد ⁨{jours}⁩ أيام",
-        "many": "بعد ⁨{jours}⁩ يومًا",
-        "other": "بعد ⁨{jours}⁩ يوم"
-      },
-      "imminent": "حان الوقت تقريبًا",
-      "aucunCours": "لا دروس اليوم",
-      "aucunCoursDetail": "معلمك يحضّر الدرس القادم.",
-      "erreurCours": "تعذّرت قراءة دروسك. أعد المحاولة بعد لحظة.",
-      "prochainAujourdhui": "درسك القادم لاحقًا اليوم.",
-      "prochainDemain": "درسك القادم غدًا.",
-      "prochainDansJours(param=jours)": {
-        "zero": "درسك القادم اليوم.",
-        "one": "درسك القادم بعد يوم واحد.",
-        "two": "درسك القادم بعد يومين.",
-        "few": "درسك القادم بعد ⁨{jours}⁩ أيام.",
-        "many": "درسك القادم بعد ⁨{jours}⁩ يومًا.",
-        "other": "درسك القادم بعد ⁨{jours}⁩ يوم."
-      },
-      "annulee": "لن يُعقد هذا الدرس",
-      "horsLigne": "لا شبكة",
+      "aucunCours": "لا حصص اليوم",
+      "aucunCoursDetail": "معلمك يحضّر الحصة القادمة.",
+      "erreurCours": "تعذّر عرض حصصك. أعد المحاولة بعد لحظة.",
+      "annulee": "لن تُعقد هذه الحصة",
+      "horsLigne": "دخولك في الانتظار",
       "horsLigneDetail": "يمكنك الدخول بمجرد عودة الشبكة.",
       "pausePriere": "استراحة الصلاة",
       "pausePriereDetail": "الساعة \u2068{heure}\u2069",
       "entreeSePrepare": "دخولك قيد التحضير. أعد المحاولة بعد لحظة.",
-      "erreurCoursHorsLigneTitre": "دروسك غير متاحة"
+      "erreurCoursHorsLigneTitre": "حصصك غير متاحة"
     },
     "coran": {
       "titre": "القرآن",
@@ -25645,10 +25621,16 @@
     "ensemble": "⁨{intention}⁩ معًا قبل الحصة",
     "reviser": "مراجعة",
     "derniereFois": "آخر حصة، ⁨{jour}⁩",
-    "aSuivi": "\u2068{prenom}\u2069: تمّت متابعة الدرس",
+    "aSuivi": "\u2068{prenom}\u2069: تمّت متابعة الحصة",
+    "tuAsSuivi": "تابعت حصتك",
+    "relisVu": "للمراجعة: ما تعلّمته في الحصة",
     "revoirVu": "إعادة قراءة ما دُرس",
     "voir": "عرض",
     "voirLecteur": "عرض آخر حصة",
+    "tesProchainsCours": "حصصك القادمة",
+    "separateur": "، ",
+    "tonLivre": "كتابك",
+    "jeuAvec": "مع بلال وخديجة",
     "premierCours": "حصتك الأولى",
     "premiereEtape": "البداية بمرحلة «\u2068{etape}\u2069».",
     "votreChemin": "مسيرتك",

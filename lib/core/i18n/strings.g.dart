@@ -7016,6 +7016,12 @@ abstract class Traductions$cartesEleve$fr {
 	/// fr: '{prenom} a suivi'
 	String aSuivi({required Object prenom});
 
+	/// fr: 'Tu as suivi ton cours'
+	String get tuAsSuivi;
+
+	/// fr: 'Relis ce que tu as vu'
+	String get relisVu;
+
 	/// fr: 'Relire ce qui a été vu'
 	String get revoirVu;
 
@@ -7024,6 +7030,18 @@ abstract class Traductions$cartesEleve$fr {
 
 	/// fr: 'Voir la dernière séance'
 	String get voirLecteur;
+
+	/// fr: 'Tes prochains cours'
+	String get tesProchainsCours;
+
+	/// fr: ', '
+	String get separateur;
+
+	/// fr: 'Ton livre'
+	String get tonLivre;
+
+	/// fr: 'Avec Bilal et Khadija'
+	String get jeuAvec;
 
 	/// fr: 'Votre premier cours'
 	String get premierCours;
@@ -21673,9 +21691,6 @@ abstract class Traductions$eleve$accueil$fr {
 	/// fr: 'Le Coran'
 	String get coran;
 
-	/// fr: 'À lire quand tu veux'
-	String get coranDetail;
-
 	/// fr: 'Écouter : Le Coran'
 	String get coranEcouter;
 
@@ -21688,21 +21703,6 @@ abstract class Traductions$eleve$accueil$fr {
 	/// fr: 'Avec {prenom}'
 	String avec({required Object prenom});
 
-	/// fr: 'Dans {minutes} min'
-	String dansMinutes({required Object minutes});
-
-	/// fr: 'Dans {heures} h {minutes}'
-	String dansHeures({required Object heures, required Object minutes});
-
-	/// fr: 'Demain à {heure}'
-	String demainA({required Object heure});
-
-	/// fr: '(one) {Dans {jours} jour} (other) {Dans {jours} jours}'
-	String dansJours({required num jours});
-
-	/// fr: 'C'est presque l'heure'
-	String get imminent;
-
 	/// fr: 'Pas de cours aujourd'hui'
 	String get aucunCours;
 
@@ -21714,12 +21714,6 @@ abstract class Traductions$eleve$accueil$fr {
 
 	/// fr: 'Tes cours ne sont pas disponibles'
 	String get erreurCoursHorsLigneTitre;
-
-	/// fr: 'Ton prochain cours est plus tard aujourd'hui.'
-	String get prochainAujourdhui;
-
-	/// fr: 'Ton prochain cours est demain.'
-	String get prochainDemain;
 
 	/// fr: 'Ce cours n'aura pas lieu'
 	String get annulee;
@@ -21735,9 +21729,6 @@ abstract class Traductions$eleve$accueil$fr {
 
 	/// fr: 'À {heure}'
 	String pausePriereDetail({required Object heure});
-
-	/// fr: '(one) {Ton prochain cours est dans {jours} jour.} (other) {Ton prochain cours est dans {jours} jours.}'
-	String prochainDansJours({required num jours});
 
 	/// fr: 'Ton entrée se prépare. Réessaie dans un instant.'
 	String get entreeSePrepare;
@@ -38858,9 +38849,6 @@ abstract class Traductions$salle$etagere$coranCouverture$fr {
 
 	/// fr: 'القرآن الكريم'
 	String get titre;
-
-	/// fr: 'مصحف المدينة'
-	String get edition;
 }
 
 class Traductions$salle$etagere$demo$fr {

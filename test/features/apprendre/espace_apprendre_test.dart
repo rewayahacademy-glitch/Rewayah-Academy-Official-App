@@ -683,10 +683,10 @@ void main() {
     testWidgets('le titre arabe du Coran, sur sa vignette, est en UthmanicHafs '
         '(decision du directeur, 13/11)', (WidgetTester tester) async {
       await monterApprendre(tester, documents: documentsComplets());
-      final Text titre = tester.widget<Text>(
-        find.byKey(const ValueKey<String>('couverture-coran-titre')),
+      final RichText titre = tester.widget<RichText>(
+        find.text(t.salle.etagere.coranCouverture.titre, findRichText: true),
       );
-      expect(titre.style?.fontFamily, AppFontFamily.arabeMushaf);
+      expect(titre.text.style?.fontFamily, AppFontFamily.arabeMushaf);
       // L'arabe d'interface, lui, ne change pas : le libelle de la barre
       // reste en police d'interface.
       expect(AppFontFamily.arabeMushaf, isNot(AppFontFamily.arabeInterface));
