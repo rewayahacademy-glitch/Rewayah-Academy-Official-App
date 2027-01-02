@@ -10,7 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../core/calendrier/libelles_calendrier.dart' show jourEnMots;
+import '../../core/calendrier/libelles_calendrier.dart'
+    show jourEnMots, periodeAbsence;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/absences_eleve.dart';
 import '../../core/gestion_eleves/reponse_geste.dart' show ReponseGeste;
@@ -30,10 +31,8 @@ import '../../core/widgets/skeleton.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
 
-/// « Du 1 janvier 2027 au 3 janvier 2027 », ou « Le 1 janvier 2027 ».
-String periodeAbsenceEleve(AbsenceEleve a) => a.du == a.au
-    ? t.absenceEleve.unJour(jour: jourEnMots(a.du))
-    : t.absenceEleve.periode(du: jourEnMots(a.du), au: jourEnMots(a.au));
+/// Les jours d'une absence, en mots.
+String periodeAbsenceEleve(AbsenceEleve a) => periodeAbsence(a.du, a.au);
 
 /// Ouvre la feuille pour [cible]. [absence] : celle a modifier, quand on la
 /// connait ; sinon celle du jour, s'il y en a une, sinon une nouvelle.
