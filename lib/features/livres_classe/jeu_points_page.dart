@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +15,7 @@ import '../../core/livres_classe/jeu_points_donnees.g.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
+import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/livres_classe/partie_points.dart';
 import '../../core/son_du_jeu/lecteur_du_jeu.dart';
 import '../../core/theme/app_color_pair.dart';
@@ -39,6 +41,7 @@ import 'personnages_points.dart';
 import 'phare_points.dart';
 import 'plan_points.dart';
 import 'scene_points.dart';
+import 'suivi_du_jeu.dart';
 import 'voix_du_jeu.dart';
 
 /// Le premier jeu de l'application : remettre les points des lettres d'une
@@ -57,7 +60,12 @@ class JeuPointsPage extends ConsumerStatefulWidget {
     this.jeu,
     this.onRetour,
     this.hasard,
+    this.salle,
   });
+
+  /// Dans la salle : l'enseignant joue, et la classe regarde la meme partie.
+  /// `null` : la personne joue pour elle.
+  final JeuDeLaSalle? salle;
 
   /// L'age choisi dans le livre : il change l'histoire, pas les lettres.
   final AgeLivre age;
@@ -119,12 +127,16 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
   Widget build(BuildContext context) {
     final AsyncValue<bool> acces = ref.watch(accesLivreClasseProvider(_livre));
     final AsyncValue<bool> police = ref.watch(policeMushafDisponibleProvider);
-    final bool refuse = acces.value == false;
+    // Dans la salle, l'eleve voit ce que l'enseignant montre : le droit est celui
+    // de l'enseignant, comme pour la page du livre.
+    final bool enSalle = widget.salle != null;
+    final bool refuse = !enSalle && acces.value == false;
     final bool panne =
-        (acces.hasError && !acces.isLoading && !_dejaOuvert) ||
+        (!enSalle && acces.hasError && !acces.isLoading && !_dejaOuvert) ||
         police.hasError ||
         police.value == false;
-    final bool ouvert = (acces.value ?? _dejaOuvert) && police.value == true;
+    final bool ouvert =
+        (enSalle || (acces.value ?? _dejaOuvert)) && police.value == true;
     final AppPaletteJeu palette = _palette;
     final AppColorPair surface = refuse || panne
         ? AppPalette.of(context).surfaceCanvas
@@ -182,6 +194,7 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
                     _BoutonsDuJeu(plan: plan, boutons: b),
                 onRetour: widget.onRetour,
                 hasard: widget.hasard,
+                salle: widget.salle,
               ),
             )
           : _Jeu(
@@ -193,21 +206,23 @@ class _JeuPointsPageEtat extends ConsumerState<JeuPointsPage> {
               retour: _retour(),
               onRetour: widget.onRetour,
               hasard: widget.hasard,
+              salle: widget.salle,
             ),
     );
     if (refuse || panne) return page;
+    final Widget joue = Theme(
+      data: AppTheme.pour(
+        InterfaceMode.standard,
+        palette == AppPaletteJeu.nuit ? Brightness.dark : Brightness.light,
+      ),
+      child: page,
+    );
+    // La salle n'a pas la barre de l'application.
+    if (enSalle) return joue;
     // La scene a ses couleurs, claires ou sombres : les boutons les suivent. Et
     // ses tailles : elles viennent de l'ecran, la meme chose pour tous. Khadija
     // et Bilal sont au bord du bas : la barre de l'application les couvrirait.
-    return SansBarreBasse(
-      child: Theme(
-        data: AppTheme.pour(
-          InterfaceMode.standard,
-          palette == AppPaletteJeu.nuit ? Brightness.dark : Brightness.light,
-        ),
-        child: page,
-      ),
-    );
+    return SansBarreBasse(child: joue);
   }
 
   Widget _retour() => widget.onRetour == null
@@ -233,6 +248,7 @@ class _Jeu extends ConsumerStatefulWidget {
     required this.retour,
     required this.onRetour,
     required this.hasard,
+    required this.salle,
     super.key,
   });
 
@@ -243,6 +259,7 @@ class _Jeu extends ConsumerStatefulWidget {
   final Widget retour;
   final VoidCallback? onRetour;
   final math.Random? hasard;
+  final JeuDeLaSalle? salle;
 
   @override
   ConsumerState<_Jeu> createState() => _JeuEtat();
@@ -254,6 +271,12 @@ class _JeuEtat extends ConsumerState<_Jeu> {
   MoteurPoints? _moteur;
   HistoirePoints? _histoire;
   PlanPoints? _plan;
+
+  /// Le lien avec la classe, dans la salle.
+  SuiviDuJeu? _suivi;
+
+  /// Vrai chez l'eleve, qui regarde l'enseignant jouer.
+  bool get _regarde => _suivi?.regarde ?? false;
 
   /// La taille de texte pour laquelle il est fait.
   double _texte = 1;
@@ -273,6 +296,7 @@ class _JeuEtat extends ConsumerState<_Jeu> {
   @override
   void dispose() {
     PaintingBinding.instance.systemFonts.removeListener(_policeArrivee);
+    _suivi?.fermer();
     _histoire?.dispose();
     _voix.dispose();
     _moteur?.dispose();
@@ -302,8 +326,10 @@ class _JeuEtat extends ConsumerState<_Jeu> {
       m.plan = plan;
       return plan;
     }
+    final PartieEnSalle? partie = widget.salle?.partie.value;
+    final bool rejouee = partie != null && partie.manche > 0;
     final MoteurPoints moteur = _moteur = MoteurPoints(
-      lettres,
+      rejouee ? _ordre(lettres, partie.graine) : lettres,
       plan,
       berce: widget.age == AgeLivre.enfants,
       calme: AppMouvement.mouvementReduit(context),
@@ -318,12 +344,38 @@ class _JeuEtat extends ConsumerState<_Jeu> {
         Directionality.of(context),
       ),
       voix: _voix,
+      surGeste: (GesteDeJeu g) => _suivi?.dire(g),
       hasard: widget.hasard,
     );
+    if (widget.salle case final JeuDeLaSalle salle) {
+      _suivi = SuiviDuJeu(
+        salle,
+        refaire: histoire.refaire,
+        presser: histoire.presser,
+        rattraper: ({required bool enCours}) => histoire.rattrape = enCours,
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) histoire.commencer();
+      if (!mounted) return;
+      _suivi?.preparer();
+      histoire.commencer(premiere: !rejouee);
+      _suivi?.suivre();
     });
     return plan;
+  }
+
+  static List<String> _ordre(List<String> lettres, int graine) =>
+      <String>[...lettres]..shuffle(HasardPartage(graine));
+
+  /// « Rejouer » : dans la salle, la classe recommence avec l'enseignant.
+  void _rejouer() {
+    final SuiviDuJeu? suivi = _suivi;
+    if (suivi == null) return _histoire!.rejouer();
+    final List<String> lettres = lettresDeLaLecon(widget.lecon);
+    final List<String> avant = _moteur!.partie.lettres;
+    suivi.rejouer(
+      accepte: (int graine) => !listEquals(_ordre(lettres, graine), avant),
+    );
   }
 
   @override
@@ -357,7 +409,8 @@ class _JeuEtat extends ConsumerState<_Jeu> {
     final bool enfant = widget.age == AgeLivre.enfants;
     final bool fin = h.moment == MomentPoints.fin;
     final bool phare = fin && enfant;
-    final RepliquePoints? r = h.replique;
+    final bool regarde = _regarde;
+    final RepliquePoints? r = regarde ? h.replique?.sansToucher : h.replique;
     final bool telephoneCouche = plan.forme == FormePoints.telephoneCouche;
     final Map<int, String> mentions = fin && !enfant
         ? _mentions(h)
@@ -460,9 +513,12 @@ class _JeuEtat extends ConsumerState<_Jeu> {
         Positioned.fromRect(
           rect: plan.texte,
           child: ConsignePoints(
-            etiquette: widget.age == AgeLivre.adultes
-                ? textes.aVous
-                : textes.aToi,
+            etiquette: switch ((regarde, widget.age)) {
+              (true, AgeLivre.adultes) => textes.regardez,
+              (true, _) => textes.regarde,
+              (false, AgeLivre.adultes) => textes.aVous,
+              (false, _) => textes.aToi,
+            },
             texte: h.consigne!,
             palette: palette,
             encre: sousLeCiel ? palette.ciel : palette.sol,
@@ -482,9 +538,9 @@ class _JeuEtat extends ConsumerState<_Jeu> {
             palette: palette,
             dessins: _dessins,
             nom: nomDe,
-            actif: h.actif,
+            actif: h.actif && !regarde,
             onDepose: h.deposer,
-            onToucher: h.suite,
+            onToucher: regarde ? null : h.suite,
             mentions: mentions,
             polices: _polices,
           ),
@@ -493,8 +549,8 @@ class _JeuEtat extends ConsumerState<_Jeu> {
       // Quand la scene joue toute seule, les mots passent devant : les points de
       // l'eternuement s'envolent derriere la bulle.
       if (!motsDerriere) ?bulle,
-      if (h.actif) ..._touches(plan, h, moteur, textes),
-      if (h.moment == MomentPoints.voir)
+      if (h.actif && !regarde) ..._touches(plan, h, moteur, textes),
+      if (h.moment == MomentPoints.voir && !regarde)
         _BoutonsDuJeu(
           plan: plan,
           boutons: <ActionPrincipale>[
@@ -505,7 +561,7 @@ class _JeuEtat extends ConsumerState<_Jeu> {
             }, h.vu),
           ],
         ),
-      if (fin)
+      if (fin && !regarde)
         _BoutonsDuJeu(
           plan: plan,
           boutons: <ActionPrincipale>[
@@ -513,7 +569,7 @@ class _JeuEtat extends ConsumerState<_Jeu> {
               plan,
               JeuPointsPage.rejouerKey,
               textes.rejouer,
-              h.rejouer,
+              _rejouer,
             ),
             if (widget.onRetour != null)
               ActionPrincipale(

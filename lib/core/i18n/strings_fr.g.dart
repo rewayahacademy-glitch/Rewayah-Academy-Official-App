@@ -7725,6 +7725,9 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Jeu'
 	String get jeu => 'Jeu';
 
+	/// fr: 'Montrer le jeu'
+	String get montrerLeJeu => 'Montrer le jeu';
+
 	/// fr: 'Jouer : {jeu}'
 	String jouerDetail({required Object jeu}) => 'Jouer : ${jeu}';
 
@@ -40320,6 +40323,12 @@ class Traductions$livresClasse$jeuPoints$fr {
 
 	/// fr: 'Rejouer'
 	String get rejouer => 'Rejouer';
+
+	/// fr: 'Regarde'
+	String get regarde => 'Regarde';
+
+	/// fr: 'Regardez'
+	String get regardez => 'Regardez';
 
 	/// fr: 'À toi'
 	String get aToi => 'À toi';

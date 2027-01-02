@@ -659,3 +659,12 @@ class LivreLu {
     return mots.join(' ');
   }
 }
+
+/// Le rang du chapitre qui porte la page [rangPage] (depuis zero) du fichier :
+/// l'ouverture du livre et l'annonce d'un chapitre en sont aussi.
+int rangDuChapitre(List<ChapitreLivre> chapitres, int rangPage) {
+  final int i = chapitres.lastIndexWhere(
+    (ChapitreLivre c) => c.page <= rangPage + 1,
+  );
+  return i < 0 ? 0 : i;
+}

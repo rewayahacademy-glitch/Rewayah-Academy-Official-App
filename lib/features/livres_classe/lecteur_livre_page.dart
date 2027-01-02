@@ -472,7 +472,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
         onPress: () => jouer!(geste, age),
       );
     }
-    final int rang = _rangDans(
+    final int rang = rangDuChapitre(
       lu.chapitres(version),
       page - volet.etat.premier,
     );
@@ -498,15 +498,6 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
               ? t.livresClasse.jeuLettres.titreEcouterVous
               : t.livresClasse.jeuLettres.titreEcouter,
       };
-
-  /// Le rang du chapitre qui porte la page [rangPage] (depuis zero) du fichier :
-  /// l'ouverture du livre et l'annonce d'un chapitre en sont aussi.
-  static int _rangDans(List<ChapitreLivre> chapitres, int rangPage) {
-    final int i = chapitres.lastIndexWhere(
-      (ChapitreLivre c) => c.page <= rangPage + 1,
-    );
-    return i < 0 ? 0 : i;
-  }
 
   /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
   /// quitte le livre : pas celles qu'on ne fait que passer. Une page pas encore

@@ -268,13 +268,25 @@ const Key cleTailleLivre = ValueKey<String>('livre-salle-taille');
 /// La cle de « A dire » dans la salle.
 const Key cleADireLivre = ValueKey<String>('livre-salle-a-dire');
 
+/// La cle de « Montrer le jeu » dans la salle.
+const Key cleJouerLivre = ValueKey<String>('livre-salle-jouer');
+
 /// Les gestes propres au livre ouvert, dans la salle de l'enseignant : la taille
-/// des mots, et ce qu'il a a dire (la classe ne voit pas cette feuille).
+/// des mots, ce qu'il a a dire (la classe ne voit pas cette feuille), et le jeu de
+/// la page, qu'il montre a la classe.
 List<GesteDocument> gestesDuLivre(
   SupportLivreClasse ouvert, {
   required VoidCallback onTaille,
   required VoidCallback? onADire,
+  VoidCallback? onJouer,
 }) => <GesteDocument>[
+  if (onJouer != null)
+    (
+      cle: cleJouerLivre,
+      icone: AppIcons.reciter,
+      libelle: t.livresClasse.montrerLeJeu,
+      onPress: onJouer,
+    ),
   (
     cle: cleTailleLivre,
     icone: AppIcons.ajusterEcran,

@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
+import 'package:rewayah_academy/core/livres_classe/partie_en_salle.dart';
 import 'package:rewayah_academy/core/pause_seance/port_pause_seance.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_classe/port_rappel_discret.dart';
@@ -450,6 +452,28 @@ void main() {
     await relayer();
     expect(eleve.parole.value, isNull);
 
+    // Le jeu de l'enseignant : chaque geste, le rejeu, la fermeture.
+    const PartieEnSalle jeu = PartieEnSalle(
+      support: 'livre',
+      page: 3,
+      lecon: 'L1',
+      age: AgeLivre.enfants,
+      graine: 7,
+    );
+    expect(eleve.jeuDeLaSalle.mener, isNull);
+    enseignant.jeuDeLaSalle.mener!(jeu);
+    await relayer();
+    expect(eleve.jeu.value?.cle, jeu.cle);
+    enseignant.diffuserJeu(jeu.avec(const GesteDeJeu(NomDuGeste.avancer)));
+    await relayer();
+    expect(eleve.jeu.value?.gestes, hasLength(1));
+    // Il a recharge sa page : son jeu n'est plus la, la classe quitte le sien.
+    enseignant.jeu.value = null;
+    moteurEnseignant.donneesPubliees.clear();
+    enseignant.rejouer();
+    await relayer();
+    expect(eleve.jeu.value, isNull);
+
     // L'eleve ne donne pas la parole : son jeton n'a pas le canal.
     final int avant = moteurEleve.donneesPubliees.length;
     eleve.diffuserParole(yusuf);
@@ -763,7 +787,6 @@ class _MoteurEnErreur extends FauxMoteurSalle {
   Stream<List<ParticipantSalle>> get participants =>
       Stream<List<ParticipantSalle>>.error(StateError('flux coupe'));
 }
-
 
 AccesSalle _accesSession({required bool enseignant}) => AccesSalle(
   urlServeur: 'wss://exemple.invalid',

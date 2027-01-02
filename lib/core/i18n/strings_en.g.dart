@@ -3941,6 +3941,7 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get femme => 'A woman';
 	@override String get jouer => 'Play';
 	@override String get jeu => 'Game';
+	@override String get montrerLeJeu => 'Show the game';
 	@override String jouerDetail({required Object jeu}) => 'Play: ${jeu}';
 	@override String get creditVoix => 'Voices in the lessons and games: Bilal and Khadija speak with Kyutai TTS 1.6B (kyutai.org, CC BY 4.0); the letter names are spoken by Rima Bitar (archive.org, CC0).';
 	@override String jouerLivre({required Object livre}) => 'Play with Bilal and Khadija: ${livre}';
@@ -19588,6 +19589,8 @@ class _Traductions$livresClasse$jeuPoints$en extends Traductions$livresClasse$je
 	@override String get titre => 'The dots';
 	@override String get fermer => 'Back to the book';
 	@override String get rejouer => 'Play again';
+	@override String get regarde => 'Watch';
+	@override String get regardez => 'Watch';
 	@override String get aToi => 'Your turn';
 	@override String get aVous => 'Your turn';
 	@override String get atchoum => 'Ah… ah… achoo!';

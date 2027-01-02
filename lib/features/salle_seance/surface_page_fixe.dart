@@ -65,11 +65,13 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/action_principale.dart';
+import '../livres_classe/jeu_en_salle.dart';
 import '../tc_dock/couche_annotation.dart';
 import 'ecriture_seance.dart'
     show
         diffusionPointeurProvider,
         emettreEcriture,
+        jeuDeLaSalleProvider,
         pointeurDistantProvider,
         traitsDeLaSurface;
 import 'media_salle.dart';
@@ -429,7 +431,7 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
     // Le depart de la copie du rangement (salle de l'enseignant).
     final GlobalKey? repereRangement = PorteeRangement.maybeOf(context)
         ?.feuille;
-    return LayoutBuilder(
+    final Widget laPage = LayoutBuilder(
       builder: (BuildContext _, BoxConstraints c) {
         // TB-7a (plan V2 §9) : une seule geometrie pour l'image et l'encre,
         // la page en `BoxFit.contain` et la lecture locale (zoom, TB-7b :
@@ -583,6 +585,13 @@ class _SurfacePageFixeState extends ConsumerState<SurfacePageFixe> {
           ),
         );
       },
+    );
+    return PageOuJeu(
+      jeu: ref.watch(jeuDeLaSalleProvider),
+      support: page?.id,
+      page: page?.page,
+      montree: fondSupport,
+      child: laPage,
     );
   }
 }

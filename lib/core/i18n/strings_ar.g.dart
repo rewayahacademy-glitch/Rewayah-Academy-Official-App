@@ -4080,6 +4080,7 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get femme => 'امرأة';
 	@override String get jouer => 'العب';
 	@override String get jeu => 'لعبة';
+	@override String get montrerLeJeu => 'اعرض اللعبة';
 	@override String jouerDetail({required Object jeu}) => 'العب: ⁨${jeu}⁩';
 	@override String get creditVoix => 'أصوات الدروس والألعاب: صوتا بلال وخديجة من Kyutai TTS 1.6B (kyutai.org، رخصة CC BY 4.0)، وأسماء الحروف بصوت ريما بيطار (archive.org، رخصة CC0).';
 	@override String jouerLivre({required Object livre}) => 'العب مع بلال وخديجة: ⁨${livre}⁩';
@@ -20412,6 +20413,8 @@ class _Traductions$livresClasse$jeuPoints$ar extends Traductions$livresClasse$je
 	@override String get titre => 'النقاط';
 	@override String get fermer => 'العودة إلى الكتاب';
 	@override String get rejouer => 'العب مرة أخرى';
+	@override String get regarde => 'شاهد';
+	@override String get regardez => 'شاهدوا';
 	@override String get aToi => 'دورك';
 	@override String get aVous => 'دوركم';
 	@override String get atchoum => 'آه… آه… عطسة!';

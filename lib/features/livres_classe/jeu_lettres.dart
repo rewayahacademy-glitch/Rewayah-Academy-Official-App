@@ -9,6 +9,7 @@ import '../../core/livres_classe/jeu_points_donnees.g.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
+import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/livres_classe/partie_lettres.dart';
 import '../../core/livres_classe/partie_points.dart';
 import '../../core/son_du_jeu/lecteur_du_jeu.dart';
@@ -27,6 +28,7 @@ import 'personnages_points.dart';
 import 'phare_points.dart';
 import 'plan_points.dart';
 import 'scene_points.dart';
+import 'suivi_du_jeu.dart';
 import 'voix_du_jeu.dart';
 
 /// Ou en est la partie.
@@ -66,7 +68,12 @@ class JeuLettres extends ConsumerStatefulWidget {
     required this.onRetour,
     super.key,
     this.hasard,
+    this.salle,
   });
+
+  /// Dans la salle : l'enseignant joue, et la classe regarde. `null` : la
+  /// personne joue pour elle.
+  final JeuDeLaSalle? salle;
 
   /// L'age choisi dans le livre.
   final AgeLivre age;
@@ -146,6 +153,19 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   int _tour = 0;
   Timer? _minuteur;
 
+  /// Ce qui passe tout seul ([_laisser]).
+  Completer<void>? _attente;
+
+  /// Le lien avec la classe, dans la salle.
+  SuiviDuJeu? _suivi;
+
+  /// Vrai pendant qu'on rattrape une partie commencee : rien ne se dit, rien ne
+  /// dure.
+  bool _rattrape = false;
+
+  /// Vrai chez l'eleve, qui regarde l'enseignant jouer.
+  bool get _regarde => _suivi?.regarde ?? false;
+
   bool get _tu => widget.age != AgeLivre.adultes;
   bool get _enfant => widget.age == AgeLivre.enfants;
   bool get _ecoute => _partie.jeu == JeuDuChapitre.ecouter;
@@ -164,7 +184,10 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   void initState() {
     super.initState();
     _voix.addListener(_surLeSon);
-    final PartieLettres? avant = _commencees[widget.lecon];
+    final JeuDeLaSalle? salle = widget.salle;
+    final PartieLettres? avant = salle == null
+        ? _commencees[widget.lecon]
+        : null;
     final bool reprise = avant != null && avant.enCours;
     _partie = reprise ? avant : _neuve();
     _replique = RepliquePoints(
@@ -172,10 +195,60 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
       reprise ? _t.reprise : _intro(),
       pose: DessinJeu.khadijaMontre,
     );
+    if (salle != null) {
+      _suivi = SuiviDuJeu(
+        salle,
+        refaire: _refaire,
+        presser: _presser,
+        rattraper: ({required bool enCours}) => _rattrape = enCours,
+      );
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_voix.dire(_replique!.qui, _replique!.texte));
+      if (!mounted) return;
+      _suivi?.preparer();
+      unawaited(_dire(_replique!.qui, _replique!.texte));
+      _suivi?.suivre();
     });
   }
+
+  /// Refait le geste [g] de l'enseignant. Faux : la partie n'en est pas encore
+  /// la.
+  bool _refaire(GesteDeJeu g) {
+    switch (g.nom) {
+      case NomDuGeste.avancer:
+        if (_moment != _Moment.debut && _moment != _Moment.lire) return false;
+        _avancer();
+      case NomDuGeste.toucher:
+        if (_moment != _Moment.jouer) return false;
+        if (g.valeurs case <int>[final int i]
+            when i >= 0 && i < _partie.question!.choix.length) {
+          _toucher(i);
+        }
+      case NomDuGeste.reecouter:
+        if (_moment != _Moment.jouer) return false;
+        _reecouter();
+      case NomDuGeste.suite:
+      case NomDuGeste.poser:
+        break;
+    }
+    return true;
+  }
+
+  /// Ce qui passait tout seul passe tout de suite : l'enseignant est plus loin.
+  void _presser() {
+    _minuteur?.cancel();
+    final Completer<void>? c = _attente;
+    if (c != null && !c.isCompleted) c.complete();
+  }
+
+  /// Le bouton : on commence, ou le mot est lu.
+  void _avancer() {
+    _suivi?.dire(const GesteDeJeu(NomDuGeste.avancer));
+    unawaited(_moment == _Moment.lire ? _aLui() : _poser());
+  }
+
+  Future<void> _dire(QuiPoints qui, String texte) async =>
+      _rattrape ? null : await _voix.dire(qui, texte);
 
   /// Le son vient d'etre coupe, ou remis : la question s'ecrit, ou se redit.
   void _surLeSon() {
@@ -190,14 +263,22 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
     if (!_voix.coupe) unawaited(_nommer());
   }
 
-  PartieLettres _neuve() => _commencees[widget.lecon] = PartieLettres(
-    widget.lecon,
-    hasard: widget.hasard,
-  );
+  PartieLettres _neuve() => switch (widget.salle?.partie.value) {
+    // Devant la classe : le meme tirage sur chaque appareil.
+    final PartieEnSalle p => PartieLettres(
+      widget.lecon,
+      hasard: HasardPartage(p.graine),
+    ),
+    null => _commencees[widget.lecon] = PartieLettres(
+      widget.lecon,
+      hasard: widget.hasard,
+    ),
+  };
 
   @override
   void dispose() {
     _tour++;
+    _suivi?.fermer();
     _minuteur?.cancel();
     _voix
       ..removeListener(_surLeSon)
@@ -220,17 +301,23 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   /// l'on a touche autre chose.
   Future<bool> _laisser(Duration duree, [Future<void>? voix]) async {
     final int tour = _tour;
-    final Completer<void> c = Completer<void>();
+    final Completer<void> c = _attente = Completer<void>();
+    void finir() {
+      if (!c.isCompleted) c.complete();
+    }
+
     _minuteur?.cancel();
-    _minuteur = Timer(duree, c.complete);
+    _minuteur = Timer(duree, () {
+      if (voix == null || tour != _tour) return finir();
+      unawaited(voix.whenComplete(finir));
+    });
     await c.future;
-    if (voix != null && tour == _tour) await voix;
     return mounted && tour == _tour;
   }
 
   Future<void> _parler(QuiPoints qui, String texte, DessinJeu pose) {
     setState(() => _replique = RepliquePoints(qui, texte, pose: pose));
-    return _voix.dire(qui, texte);
+    return _dire(qui, texte);
   }
 
   /// La question d'apres, ou la fin.
@@ -299,6 +386,7 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   Future<void> _nommer() async {
     final int tour = _tour;
     final String lettre = _partie.question!.lettre;
+    if (_rattrape) return;
     final FinDuSon fin = await _voix.nommer(lettre);
     // Coupee par « Reecouter » ou par une phrase, elle n'est pas absente.
     if (fin != FinDuSon.absent) return;
@@ -315,12 +403,14 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   /// « Reecouter » : c'est aussi ce qui redemande un son qui n'etait pas arrive.
   void _reecouter() {
     if (_moment != _Moment.jouer) return;
+    _suivi?.dire(const GesteDeJeu(NomDuGeste.reecouter));
     setState(() => _replique = null);
     unawaited(_nommer());
   }
 
   void _toucher(int i) {
     if (_moment != _Moment.jouer || _pris.contains(i)) return;
+    _suivi?.dire(GesteDeJeu(NomDuGeste.toucher, valeurs: <int>[i]));
     final QuestionLettres q = _partie.question!;
     if (_partie.toucher(q.choix[i])) {
       setState(() {
@@ -392,7 +482,7 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
         i.isEven ? DessinJeu.khadijaBravo : DessinJeu.bilalBravo,
       );
     } else if (_ecoute) {
-      dit = _voix.nommer(q.lettre);
+      dit = _rattrape ? null : _voix.nommer(q.lettre);
     }
     if (!await _laisser(AppMouvement.jeuJuste, dit)) return;
     if (tour != _tour) return;
@@ -401,7 +491,7 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   }
 
   Future<void> _finir() async {
-    _commencees.remove(widget.lecon);
+    if (widget.salle == null) _commencees.remove(widget.lecon);
     final int sues = _partie.bilan.where((b) => b.sue).length;
     final Traductions$livresClasse$jeuPoints$enfant$fr e =
         t.livresClasse.jeuPoints.enfant;
@@ -433,6 +523,8 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   }
 
   void _rejouer() {
+    // Dans la salle, la classe recommence avec l'enseignant.
+    if (_suivi case final SuiviDuJeu s) return s.rejouer();
     _partie = _neuve();
     _dejaDitMemoire = false;
     unawaited(_poser());
@@ -566,9 +658,12 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
         Positioned.fromRect(
           rect: plan.texte,
           child: ConsignePoints(
-            etiquette: _tu
-                ? t.livresClasse.jeuPoints.aToi
-                : t.livresClasse.jeuPoints.aVous,
+            etiquette: switch ((_regarde, _tu)) {
+              (true, true) => t.livresClasse.jeuPoints.regarde,
+              (true, false) => t.livresClasse.jeuPoints.regardez,
+              (false, true) => t.livresClasse.jeuPoints.aToi,
+              (false, false) => t.livresClasse.jeuPoints.aVous,
+            },
             texte: _consigne!,
             palette: palette,
             encre: sousLeCiel ? palette.ciel : palette.sol,
@@ -603,7 +698,9 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
                   refusee: _refusee,
                   refus: _refus,
                   palette: palette,
-                  onToucher: _moment == _Moment.jouer ? _toucher : null,
+                  onToucher: _moment == _Moment.jouer && !_regarde
+                      ? _toucher
+                      : null,
                 ),
         ),
       if (parole != null)
@@ -618,8 +715,9 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
             ),
           ),
         ),
-      if (_boutons() case final List<ActionPrincipale> b when b.isNotEmpty)
-        widget.boutons(plan, b),
+      if (!_regarde)
+        if (_boutons() case final List<ActionPrincipale> b when b.isNotEmpty)
+          widget.boutons(plan, b),
       widget.entete(plan, _titre),
       BoutonDuSon(voix: _voix, plan: plan),
     ];
@@ -648,14 +746,10 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
     );
     return switch (_moment) {
       _Moment.debut => <ActionPrincipale>[
-        bouton(
-          JeuLettres.commencerKey,
-          _t.jeSuisPret,
-          () => unawaited(_poser()),
-        ),
+        bouton(JeuLettres.commencerKey, _t.jeSuisPret, _avancer),
       ],
       _Moment.lire => <ActionPrincipale>[
-        bouton(JeuLettres.commencerKey, _t.jaiLu, () => unawaited(_aLui())),
+        bouton(JeuLettres.commencerKey, _t.jaiLu, _avancer),
       ],
       _Moment.jouer when _ecoute && !_voix.coupe => <ActionPrincipale>[
         bouton(JeuLettres.reecouterKey, _t.reecouter, _reecouter),
