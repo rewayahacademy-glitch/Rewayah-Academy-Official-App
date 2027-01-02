@@ -18,7 +18,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/i18n/villes_fuseau.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/profil/service_declaration.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
@@ -87,7 +86,6 @@ Widget _hote(
 }) => ProviderScope(
   overrides: <Override>[
     sourceSessionProvider.overrideWithValue(FausseSourceSession(_session)),
-    serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
     servicePlanningProvider.overrideWithValue(planning),
     serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
     serviceReseauProvider.overrideWithValue(
@@ -116,9 +114,8 @@ Widget _hote(
             themeMode: theme,
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             builder: (BuildContext context, Widget? app) => MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: TextScaler.linear(echelle)),
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(echelle)),
               child: app!,
             ),
             home: const CreneauxPage(),

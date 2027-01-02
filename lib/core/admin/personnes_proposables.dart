@@ -14,7 +14,7 @@ import 'service_comptes.dart';
 ///
 /// **Aucune lecture serveur de plus** : derive de [comptesProvider]
 /// (`comptes_admin()`, qui rend role, prenom et nom). Ne retient que les
-/// comptes actifs ou provisoires, les seuls que les RPC `creer_groupe`,
+/// comptes actifs ou provisoires, les seuls que les RPC `creer_classe_creneaux_admin`,
 /// `ajouter_eleve_groupe` (`0019_groupes_durcissement.sql`) et
 /// `planifier_evaluation` (`0023_evaluations.sql`) acceptent : proposer un
 /// compte en attente ferait choisir une personne que le serveur refuse. Tri par

@@ -15,7 +15,6 @@ import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/capacites/port_politique_revue_kyc.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/app_router.dart';
@@ -475,7 +474,6 @@ void main() {
               comptesEchus: 0,
             ),
           ),
-          demandesProvider.overrideWith((Ref ref) async => const <Demande>[]),
           ...surchargesServicesAdminIndisponibles(),
         ],
         child: TranslationProvider(child: const RewayahApp()),

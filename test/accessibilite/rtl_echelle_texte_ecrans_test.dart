@@ -17,7 +17,6 @@ import 'package:rewayah_academy/core/dossier/service_dossier.dart';
 import 'package:rewayah_academy/core/dossier/service_validation.dart';
 import 'package:rewayah_academy/core/enseignant/modeles_enseignant.dart';
 import 'package:rewayah_academy/core/enseignant/service_enseignant.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/point_seance/port_point_seance.dart';
 import 'package:rewayah_academy/core/presence/service_presence.dart';
@@ -378,7 +377,6 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
         sourceSessionProvider.overrideWithValue(
           FausseSourceSession(_sessionEnseignant),
         ),
-        serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
         monHorlogeDeTest(),
         servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
         serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
@@ -411,7 +409,6 @@ List<_EcranAVerifier> _ecrans() => <_EcranAVerifier>[
         ),
         monHorlogeDeTest(),
         servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-        serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
         serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
         servicePriereProvider.overrideWithValue(FauxServicePriere()),
         // Depuis le pivot du 19 septembre 2026, la Journee lit le service

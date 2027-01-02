@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -16,8 +15,6 @@ import 'package:rewayah_academy/core/tc_horloge/mon_horloge.dart';
 import 'package:rewayah_academy/core/widgets/skeleton.dart';
 import 'package:rewayah_academy/features/creneaux/creneaux_page.dart';
 
-import '../support/demo/classes_disponibles_demo.dart';
-import '../support/demo/enseignant_demo.dart';
 import '../support/harnais.dart';
 import '../support/stabiliser_borne.dart';
 
@@ -38,7 +35,6 @@ const SessionState _sessionEnseignant = SessionState(
 /// `flutter_test` : l'etat « hors ligne » de l'ecran serait alors decide par un
 /// echec de plugin plutot que par la fixture.
 List<Override> _surcharges({
-  required FauxServiceMatching matching,
   required FauxServicePlanning planning,
   required FauxServiceRegles regles,
   bool horsLigne = false,
@@ -46,7 +42,6 @@ List<Override> _surcharges({
   sourceSessionProvider.overrideWithValue(
     FausseSourceSession(_sessionEnseignant),
   ),
-  serviceMatchingProvider.overrideWithValue(matching),
   servicePlanningProvider.overrideWithValue(planning),
   serviceReglesProvider.overrideWithValue(regles),
   serviceReseauProvider.overrideWithValue(
@@ -88,12 +83,10 @@ final MonHorloge _horlogeParis = MonHorloge(
 
 Future<void> _monter(
   WidgetTester tester, {
-  FauxServiceMatching? matching,
   FauxServicePlanning? planning,
   FauxServiceRegles? regles,
   bool horsLigne = false,
   Future<MonHorloge?> Function()? horloge,
-  List<Override> extra = const <Override>[],
 }) async {
   _telephone(tester);
   await tester.pumpWidget(
@@ -101,7 +94,6 @@ Future<void> _monter(
       const CreneauxPage(),
       surcharges: <Override>[
         ..._surcharges(
-          matching: matching ?? FauxServiceMatching(),
           planning: planning ?? FauxServicePlanning(),
           regles: regles ?? _reglesAvecPlafond(5),
           horsLigne: horsLigne,
@@ -111,7 +103,6 @@ Future<void> _monter(
         monHorlogeProvider.overrideWith(
           (_) => horloge?.call() ?? Future<MonHorloge?>.value(_horlogeParis),
         ),
-        ...extra,
       ],
     ),
   );
@@ -147,7 +138,6 @@ void main() {
       await _monter(tester);
 
       expect(find.byType(TabBar), findsNothing);
-      expect(find.text(t.creneaux.ongletEleves), findsNothing);
       expect(find.textContaining('Prendre'), findsNothing);
     });
 
@@ -168,103 +158,6 @@ void main() {
       expect(find.textContaining(_de(17)), findsOneWidget);
       expect(find.textContaining(_a(19)), findsOneWidget);
       expect(find.text(t.enseignant.creneaux.ajouterPlage), findsOneWidget);
-    });
-
-    testWidgets('sans offres branchees, aucune section Classes (BR-1)', (
-      WidgetTester tester,
-    ) async {
-      await _monter(tester);
-
-      expect(find.text(t.enseignant.creneaux.classesDisponibles), findsNothing);
-    });
-  });
-
-  group('ENS-06 Classes disponibles et ENS-06B', () {
-    testWidgets('les trois etats sont ECRITS', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        extra: <Override>[
-          sectionClassesDisponiblesProvider.overrideWithValue(
-            const ClassesDisponiblesDemo(offres: DonneesEnseignantDemo.offres),
-          ),
-        ],
-      );
-
-      expect(
-        find.text(t.enseignant.creneaux.classesDisponibles),
-        findsOneWidget,
-      );
-      // Seule l'exception porte une pastille.
-      expect(find.text(t.enseignant.creneaux.etatDisponible), findsNothing);
-      expect(find.text(t.enseignant.creneaux.etatEnAttente), findsOneWidget);
-      expect(find.text(t.enseignant.creneaux.etatLimite), findsOneWidget);
-      expect(
-        find.textContaining(t.enseignant.creneaux.limiteDetail),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('aucune offre : le texte vide du document §15.7', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        extra: <Override>[
-          sectionClassesDisponiblesProvider.overrideWithValue(
-            const ClassesDisponiblesDemo(offres: <OffreClasseDemo>[]),
-          ),
-        ],
-      );
-
-      expect(find.text(t.enseignant.creneaux.aucuneClasse), findsOneWidget);
-      expect(
-        find.text(t.enseignant.creneaux.aucuneClasseDetail),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('detail, confirmation, puis succes honnete (E7)', (
-      WidgetTester tester,
-    ) async {
-      await _monter(
-        tester,
-        extra: <Override>[
-          sectionClassesDisponiblesProvider.overrideWithValue(
-            const ClassesDisponiblesDemo(offres: DonneesEnseignantDemo.offres),
-          ),
-        ],
-      );
-
-      final Finder carte = find.text('Ar-Rahma');
-      await tester.ensureVisible(carte);
-      await tester.tap(carte);
-      await tester.pumpAndSettle();
-
-      // Tout le rendez-vous est lu avant de s'engager.
-      expect(find.text('Mercredi, Vendredi'), findsOneWidget);
-
-      final Finder reserver = find.text(t.enseignant.creneaux.reserver);
-      await tester.ensureVisible(reserver);
-      await tester.tap(reserver);
-      await tester.pumpAndSettle();
-
-      expect(find.text(t.enseignant.creneaux.confirmerTitre), findsOneWidget);
-      expect(find.text(t.enseignant.creneaux.revenir), findsOneWidget);
-
-      // « Revenir » ne reserve rien.
-      await tester.tap(find.text(t.enseignant.creneaux.revenir));
-      await tester.pumpAndSettle();
-      expect(find.text(t.enseignant.demo.mention), findsNothing);
-
-      await tester.tap(find.text(t.enseignant.creneaux.reserver));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t.enseignant.creneaux.confirmer));
-      await tester.pumpAndSettle();
-
-      // La demonstration ne pretend aucun envoi reel.
-      expect(find.text(t.enseignant.demo.mention), findsOneWidget);
-      expect(find.text(t.enseignant.creneaux.reserver), findsNothing);
-      expect(find.text(t.enseignant.creneaux.etatEnAttente), findsOneWidget);
     });
   });
 

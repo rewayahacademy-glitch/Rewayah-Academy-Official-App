@@ -1,10 +1,10 @@
-// Lot creer_groupe : un refus de `creer_groupe` par le serveur devient un motif
+// Un refus de `creer_classe_creneaux_admin` par le serveur devient un motif
 // ferme, puis une phrase par motif, en francais et en arabe ; jamais le texte
 // SQL.
 //
 // Les messages du serveur ne sont pas recopies a la main : le test lit, dans
 // `supabase/migrations/` (dans l'ordre ou la CI les applique), la derniere
-// definition de `public.creer_groupe` et de
+// definition de `public.creer_classe_creneaux_admin` et de
 // `app_private.verifier_affectation_enseignant`, et en extrait chaque litteral
 // de RAISE EXCEPTION. Un message change, ajoute ou retire cote serveur fait
 // echouer le groupe « Messages lus dans les migrations » : il faut alors le
@@ -28,7 +28,7 @@ const String _migrationDuLot =
     '20261021210200_creer_groupe_predicat_affectation.sql';
 
 /// Les deux fonctions dont les refus atteignent la feuille Classes.
-const String _creerGroupe = 'public.creer_groupe';
+const String _creerClasse = 'public.creer_classe_creneaux_admin';
 const String _predicat = 'app_private.verifier_affectation_enseignant';
 
 /// Depuis `20261022000200`, `_predicat` n'est qu'une enveloppe qui appelle la
@@ -41,8 +41,9 @@ const String _predicatBase = 'app_private.verifier_affectation_enseignant_base';
 /// (`%` pour un parametre de format), avec leur motif. Aucun n'est inconnu.
 const Map<String, MotifRefusCreationClasse> _joignables =
     <String, MotifRefusCreationClasse>{
-      "creation de groupe reservee a l'administration":
-          MotifRefusCreationClasse.reservee,
+      'CreneauNonAutorise': MotifRefusCreationClasse.reservee,
+      'CreneauxInvalides': MotifRefusCreationClasse.creneaux,
+      'CreneauxEnDouble': MotifRefusCreationClasse.creneaux,
       "cet enseignant n'existe pas ou son compte n'est pas valide":
           MotifRefusCreationClasse.compteEnseignant,
       'enseignant indisponible ou genre inconnu':
@@ -59,14 +60,22 @@ const Map<String, MotifRefusCreationClasse> _joignables =
 /// Les messages que l'ecran ne peut pas provoquer, avec la raison : ils
 /// donnent la phrase generique, jamais leur texte.
 const Map<String, String> _horsEcran = <String, String>{
-  'fuseau IANA inconnu : %': 'le fuseau part nul (p_timezone_iana null)',
+  'GenreInvalide': 'le genre vient de GenreClasse',
+  'fuseau IANA inconnu : %': 'le fuseau vient de la liste du formulaire',
   'type de public inconnu : %': 'le public vient de TypePublicGroupe',
   'classe ou enseignant absent':
       "la classe vient d'etre creee et l'enseignant existe",
   'classe indisponible': "la classe vient d'etre creee, non close",
   'enseignant non disponible: jour %, heure %, fuseau %, semaine %, '
           'instant %':
-      'creer_groupe passe false : disponibilites non exigees',
+      'la creation passe false : disponibilites non exigees',
+};
+
+/// Le SQLSTATE d'un message : P0001, sauf ceux que le serveur leve avec un autre.
+String _code(String message) => switch (message) {
+  'CreneauNonAutorise' => '42501',
+  'CreneauxInvalides' || 'CreneauxEnDouble' || 'GenreInvalide' => '22023',
+  _ => 'P0001',
 };
 
 /// Un message concret tire d'un modele : chaque `%` recoit une valeur.
@@ -136,7 +145,7 @@ void main() {
     late List<String> leves;
 
     setUpAll(() {
-      creer = _derniereDefinition(_creerGroupe);
+      creer = _derniereDefinition(_creerClasse);
       predicat = _derniereDefinition(_predicatBase);
       leves = <String>[
         ..._messagesLeves(creer.corps),
@@ -152,7 +161,7 @@ void main() {
       );
     });
 
-    test('creer_groupe appelle le predicat sans exiger les disponibilites '
+    test('la creation appelle le predicat sans exiger les disponibilites '
         '(raison du dernier message hors ecran)', () {
       expect(
         creer.corps,
@@ -171,7 +180,7 @@ void main() {
         leves.toSet(),
         <String>{..._joignables.keys, ..._horsEcran.keys},
         reason:
-            'un message de $_creerGroupe ou de $_predicatBase a change : '
+            'un message de $_creerClasse ou de $_predicatBase a change : '
             'le classer dans _joignables ou _horsEcran',
       );
     });
@@ -181,7 +190,7 @@ void main() {
       for (final String leve in leves) {
         if (_horsEcran.containsKey(leve)) continue;
         final MotifRefusCreationClasse motif = motifRefusCreationClasse(
-          code: 'P0001',
+          code: _code(leve),
           message: _exemple(leve),
         );
         expect(motif, isNot(MotifRefusCreationClasse.inconnu), reason: leve);
@@ -190,12 +199,15 @@ void main() {
     });
   });
 
-  group('Motif d\'un refus de creer_groupe (fonction pure)', () {
+  group('Motif d\'un refus de la creation (fonction pure)', () {
     for (final MapEntry<String, MotifRefusCreationClasse> e
         in _joignables.entries) {
       test('« ${e.key} » -> ${e.value.name}', () {
         expect(
-          motifRefusCreationClasse(code: 'P0001', message: _exemple(e.key)),
+          motifRefusCreationClasse(
+            code: _code(e.key),
+            message: _exemple(e.key),
+          ),
           e.value,
         );
       });
@@ -204,7 +216,10 @@ void main() {
     for (final MapEntry<String, String> e in _horsEcran.entries) {
       test('« ${e.key} » -> inconnu (${e.value})', () {
         expect(
-          motifRefusCreationClasse(code: 'P0001', message: _exemple(e.key)),
+          motifRefusCreationClasse(
+            code: _code(e.key),
+            message: _exemple(e.key),
+          ),
           MotifRefusCreationClasse.inconnu,
         );
       });
@@ -215,7 +230,7 @@ void main() {
       expect(
         motifRefusCreationClasse(
           code: '42501',
-          message: 'permission denied for function creer_groupe',
+          message: 'permission denied for function creer_classe_creneaux_admin',
         ),
         MotifRefusCreationClasse.reservee,
       );

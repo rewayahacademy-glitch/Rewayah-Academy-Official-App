@@ -25,7 +25,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
@@ -124,7 +123,6 @@ List<Override> _surcharges({
     FauxEnseignantsClasse(_enseignants),
   ),
   portPlacementProvider.overrideWithValue(placement),
-  portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
   capacitesDirectionProvider.overrideWith(
     (Ref _) =>
         (capacites == null

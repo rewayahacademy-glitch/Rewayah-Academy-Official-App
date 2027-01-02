@@ -193,7 +193,7 @@ class _Contenu extends ConsumerWidget {
       ],
     );
 
-    // Les rubriques en deux groupes, ce qu'on suit d'un regard (planning,
+    // Les rubriques en deux groupes, ce qu'on suit d'un regard (semaine,
     // travail, progression, historique), puis les documents. Memes lignes,
     // memes adresses (`segmentsClasse`) : seul le regroupement change.
     final Widget rubriques = Column(
@@ -203,9 +203,15 @@ class _Contenu extends ConsumerWidget {
         GroupeReglages(
           titre: t.classe.groupeSuivre,
           lignes: <LigneRubrique>[
+            // La semaine de tous les enfants, cette classe comprise.
+            LigneRubrique(
+              icone: AppIcons.journee,
+              libelle: t.semaine.titre,
+              onPress: () =>
+                  unawaited(routeur.push<void>(Routes.tuteurSemaine)),
+            ),
             for (final (String segment, AppIcon icone, String libelle)
                 in <(String, AppIcon, String)>[
-                  ('planning', AppIcons.journee, t.classe.planning),
                   ('travail', AppIcons.lecon, t.classe.travail),
                   ('progression', AppIcons.suivi, t.classe.progression),
                 ])

@@ -220,8 +220,6 @@ void main() {
         // K-47 : D03 (famille dispensee, un tuteur) est retire.
         9,
       );
-      // AD-X : deux demandes fictives (Espace de traitement).
-      expect(await conteneur.read(demandesProvider.future), hasLength(2));
     });
 
     test('aucun service admin ne resout un adaptateur Supabase', () async {
