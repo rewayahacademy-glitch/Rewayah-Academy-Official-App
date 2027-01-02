@@ -14,7 +14,11 @@ fallback_strategy: base_locale
 input_directory: assets/i18n
 input_file_pattern: .i18n.json
 
-output_directory: lib/core/i18n
+# slang ecrit dans un dossier de travail (non versionne) ; `dart run build_runner
+# build`, lance juste apres, en tire `lib/core/i18n/strings*.g.dart`, ou le
+# francais se charge a la demande comme les autres langues
+# (`tool/i18n/alleger_traductions.dart`, 02/01/2027).
+output_directory: tool/i18n/brut
 output_file_name: strings.g.dart
 
 translate_var: t

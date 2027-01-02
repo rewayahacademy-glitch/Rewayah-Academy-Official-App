@@ -11,8 +11,8 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 void main() {
   group('langueDepuisEtiquettes', () {
     const List<String> malFormees = <String>[
-      'es-ES@posix',
-      'es_ES@posix',
+      'it-IT@posix',
+      'it_IT@posix',
       'C',
       'POSIX',
       'C.UTF-8',
@@ -32,7 +32,7 @@ void main() {
       '\u0000',
       'zz-ZZ-garbage-1234567890',
       'de-DE',
-      'es',
+      'it',
       'zh-Hant-TW',
     ];
 
@@ -58,7 +58,7 @@ void main() {
         expect(langueDepuisEtiquettes(<String>['en-US@posix']), AppLocale.en);
         expect(langueDepuisEtiquettes(<String>['en_GB.UTF-8']), AppLocale.en);
         expect(
-          langueDepuisEtiquettes(<String>['es', 'en', 'fr']),
+          langueDepuisEtiquettes(<String>['it', 'en', 'fr']),
           AppLocale.en,
           reason: 'la premiere langue traduite de la liste l emporte',
         );
@@ -75,12 +75,16 @@ void main() {
         AppLocale.ar,
       );
       expect(langueDepuisEtiquettes(<String>['AR-ma']), AppLocale.ar);
+      expect(langueDepuisEtiquettes(<String>['es-MX']), AppLocale.es);
+      expect(langueDepuisEtiquettes(<String>['es_ES@posix']), AppLocale.es);
+      expect(langueDepuisEtiquettes(<String>['pt-BR']), AppLocale.pt);
+      expect(langueDepuisEtiquettes(<String>['pt_PT.UTF-8']), AppLocale.pt);
     });
 
     test("l'ordre de preference est respecte, les etiquettes illisibles "
         'sautees', () {
       expect(
-        langueDepuisEtiquettes(<String>['es-ES@posix', '', 'ar-MA', 'fr']),
+        langueDepuisEtiquettes(<String>['it-IT@posix', '', 'ar-MA', 'fr']),
         AppLocale.ar,
       );
       expect(
@@ -116,7 +120,7 @@ void main() {
       for (final List<Locale> langues in <List<Locale>>[
         const <Locale>[],
         const <Locale>[Locale('und')],
-        const <Locale>[Locale('es', 'ES'), Locale('de')],
+        const <Locale>[Locale('it', 'IT'), Locale('de')],
         const <Locale>[Locale.fromSubtags(languageCode: 'zz')],
       ]) {
         await LocaleSettings.setLocale(AppLocale.ar);
@@ -140,10 +144,21 @@ void main() {
     });
   });
 
+  test('les cinq langues se chargent et comptent, sans francais oublie', () async {
+    addTearDown(() => LocaleSettings.setLocale(AppLocale.fr));
+    for (final AppLocale langue in AppLocale.values) {
+      await chargerLaLangue(langue);
+      expect(LocaleSettings.currentLocale, langue);
+      expect(t.$meta.locale, langue);
+    }
+    await chargerLaLangue(AppLocale.pt);
+    expect(t.connexion.titre, isNot('Connexion'));
+  });
+
   testWidgets('au demarrage, les langues reelles du moteur de test, '
       'mal formees, ne font pas lever', (WidgetTester tester) async {
     tester.platformDispatcher.localesTestValue = const <Locale>[
-      Locale('es', 'ES'),
+      Locale('it', 'IT'),
       Locale.fromSubtags(languageCode: 'C'),
     ];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);

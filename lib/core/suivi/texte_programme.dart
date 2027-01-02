@@ -12,10 +12,8 @@ library;
 
 import '../i18n/strings.g.dart';
 
-/// Tous les textes du programme portes par [textes], toujours dans le meme
-/// ordre.
-List<String> _textes(Traductions textes) {
-  final p = textes.programmeBases;
+/// Tous les textes du programme portes par [p], toujours dans le meme ordre.
+List<String> _textes(Traductions$programmeBases$fr p) {
   return <String>[
     p.niveau,
     p.bases1.nom,
@@ -46,8 +44,12 @@ List<String> _textes(Traductions textes) {
 String _nu(String texte) =>
     texte.trim().replaceAll('\u00a0', ' ').replaceAll('\u2019', "'");
 
+/// Le francais du programme : il reste dans l'application quelle que soit la
+/// langue chargee (`famillesToujoursEnFrancais`,
+/// `tool/i18n/alleger_traductions.dart`).
 final List<String> _sources = <String>[
-  for (final String s in _textes(AppLocale.fr.buildSync())) _nu(s),
+  for (final String s in _textes(Traductions$programmeBases$fr.internal(t)))
+    _nu(s),
 ];
 
 /// [francais], un texte du programme tel que la base le donne, dans la langue
@@ -56,7 +58,7 @@ final List<String> _sources = <String>[
 String texteProgramme(String francais) {
   if (LocaleSettings.currentLocale == AppLocale.fr) return francais;
   final int i = _sources.indexOf(_nu(francais));
-  return i < 0 ? francais : _textes(t)[i];
+  return i < 0 ? francais : _textes(t.programmeBases)[i];
 }
 
 /// Le nom d'une etape dans la langue de l'application. Son texte d'abord : il dit

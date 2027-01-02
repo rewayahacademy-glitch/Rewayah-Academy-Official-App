@@ -43,7 +43,7 @@ $$;
 -- ===== M1 : le seme
 DO $cas$ DECLARE n integer; BEGIN
   SELECT count(*) INTO n FROM private.whatsapp_modeles;
-  PERFORM pg_temp.verifier(n = 90, 'M1 : 90 textes (18 modeles, 5 langues depuis 20261226402800) ' || n);
+  PERFORM pg_temp.verifier(n = 90, 'M1 : 90 textes (18 modeles, 5 langues depuis 20261227100200) ' || n);
   PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM private.whatsapp_modeles WHERE texte !~ E'#RA_STAFF\nRewayah Academy$'),
     'M1 : signature');
   PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM private.whatsapp_modeles WHERE langue = 'fr' AND texte !~ '^Assalamou alaykum ')

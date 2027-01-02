@@ -2943,7 +2943,7 @@
       "titre": "As minhas horas de oração",
       "intro": "As horas do dia, calculadas pela Rewayah para o seu local. Pode ajustar cada oração até 30 minutos.",
       "ligne": "As minhas horas de oração",
-      "ligneDetail": "Ver as suas horas do dia e ajustá-las",
+      "ligneDetail": "Ver e ajustar as suas horas do dia",
       "vide": "O seu local de oração ainda não é conhecido. Basta um toque: a Rewayah lê a posição deste dispositivo, arredonda-a a cerca de um quilómetro e calcula as suas horas.",
       "utiliserPosition": "Usar a minha posição",
       "positionRefusee": "Posição não partilhada. Pode tentar de novo, ou a direção indicará o seu local.",
@@ -15131,7 +15131,7 @@
   },
   "argent": {
     "transparence": {
-      "titre": "Os nossos preços, com toda a transparência",
+      "titre": "Preços com transparência",
       "lien": "Ver os nossos preços, com toda a transparência",
       "base": "Estas percentagens estão calculadas para {total} alunos. Ainda não chegámos lá: hoje, a academia não é rentável.",
       "intro": "Eis para onde vai cada pagamento de um aluno, rubrica a rubrica, em percentagens.",
@@ -17545,7 +17545,7 @@
   },
   "reprisesAdmin": {
     "onglet": "Mudanças de titular",
-    "titre": "Mudanças de titular da família",
+    "titre": "Mudanças de titular",
     "sousTitre": "Pedidos de um segundo adulto para ser titular da família. A administração decide.",
     "demandeur": "Requerente",
     "foyer": "Família",

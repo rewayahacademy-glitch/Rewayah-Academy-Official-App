@@ -495,7 +495,7 @@ class _Traductions$attente$pt extends Traductions$attente$fr {
 	@override String get lireEtAccepter => 'Ler e aceitar as nossas condições';
 	@override String get nosConditions => 'As nossas condições, para ler e aceitar';
 	@override String get etatAAccepter => 'Por aceitar';
-	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta entregar um elemento.',
 		other: 'Falta entregar ${n} elementos.',
 	);
@@ -558,7 +558,7 @@ class _Traductions$accords$pt extends Traductions$accords$fr {
 	@override String get caseSavoir => 'Li e compreendi o que devo saber.';
 	@override String get sectionContrat => 'O seu contrato';
 	@override String get caseContrat => 'Li e aceito o meu contrato, incluindo as visitas de supervisão.';
-	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta assinalar um acordo.',
 		other: 'Falta assinalar ${n} acordos.',
 	);
@@ -958,7 +958,7 @@ class _Traductions$disponibilites$pt extends Traductions$disponibilites$fr {
 		'sábado',
 		'domingo',
 	];
-	@override String posees({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String posees({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} hora proposta',
 		other: '${nombre} horas propostas',
 	);
@@ -988,19 +988,19 @@ class _Traductions$creneaux$pt extends Traductions$creneaux$fr {
 	@override String get demandeEnvoyer => 'Enviar o pedido';
 	@override String get demandeEnvoyee => 'Pedido enviado. A direção decidirá.';
 	@override String erreur({required Object message}) => 'A operação não foi concluída: ${message}';
-	@override String mesEleves({required num nombre, required Object plafond}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String mesEleves({required num nombre, required Object plafond}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: 'Acompanha ${nombre} aluno de ${plafond} possíveis.',
 		other: 'Acompanha ${nombre} alunos de ${plafond} possíveis.',
 	);
-	@override String attendDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String attendDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Em espera há ${jours} dia',
 		other: 'Em espera há ${jours} dias',
 	);
-	@override String plafondAtteint({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String plafondAtteint({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: 'Já acompanha ${nombre} aluno, o seu máximo. Aceitar um aluno é um compromisso duradouro, não uma reserva.',
 		other: 'Já acompanha ${nombre} alunos, o seu máximo. Aceitar um aluno é um compromisso duradouro, não uma reserva.',
 	);
-	@override String eleves({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String eleves({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} aluno',
 		other: '${nombre} alunos',
 	);
@@ -1126,7 +1126,7 @@ class _Traductions$dossiers$pt extends Traductions$dossiers$fr {
 	@override late final _Traductions$dossiers$refus$pt refus = _Traductions$dossiers$refus$pt._(_root);
 	@override late final _Traductions$dossiers$validation$pt validation = _Traductions$dossiers$validation$pt._(_root);
 	@override late final _Traductions$dossiers$decision$pt decision = _Traductions$dossiers$decision$pt._(_root);
-	@override String inscritDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String inscritDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Inscrito há ${jours} dia',
 		other: 'Inscrito há ${jours} dias',
 	);
@@ -1411,15 +1411,15 @@ class _Traductions$parcours$pt extends Traductions$parcours$fr {
 	@override String get voirHoraires => 'Ver os horários';
 	@override String get changerHoraire => 'Mudar de horário';
 	@override String get renoncerMotif => 'A família mudou de horário desde o percurso';
-	@override String offreRecurrence({required num seances, required Object duree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(seances,
+	@override String offreRecurrence({required num seances, required Object duree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(seances,
 		one: '${seances} sessão por semana, ${duree} min',
 		other: '${seances} sessões por semana, ${duree} min',
 	);
-	@override String offreRecurrencePause({required num seances, required Object duree, required Object pause}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(seances,
+	@override String offreRecurrencePause({required num seances, required Object duree, required Object pause}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(seances,
 		one: '${seances} sessão por semana, ${duree} min, com ${pause} min de pausa',
 		other: '${seances} sessões por semana, ${duree} min, com ${pause} min de pausa',
 	);
-	@override String etatClasseEnFormationDetail({required num minimum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(minimum,
+	@override String etatClasseEnFormationDetail({required num minimum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(minimum,
 		one: 'Uma turma arranca a partir de ${minimum} aluno. Avisamos assim que for confirmada.',
 		other: 'Uma turma arranca a partir de ${minimum} alunos. Avisamos assim que for confirmada.',
 	);
@@ -1623,7 +1623,7 @@ class _Traductions$notifications$pt extends Traductions$notifications$fr {
 	@override String get gestePrendreSeance => 'Ficar com a sessão';
 	@override String get gesteRecharger => 'Recarregar';
 	@override String get ecartNonConfirme => 'Ainda não há confirmação de que foi descartada. Tente de novo daqui a pouco.';
-	@override String repetitions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String repetitions({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} vezes',
 		other: '${n} vezes',
 	);
@@ -2063,7 +2063,7 @@ class _Traductions$reprisesAdmin$pt extends Traductions$reprisesAdmin$fr {
 
 	// Translations
 	@override String get onglet => 'Mudanças de titular';
-	@override String get titre => 'Mudanças de titular da família';
+	@override String get titre => 'Mudanças de titular';
 	@override String get sousTitre => 'Pedidos de um segundo adulto para ser titular da família. A administração decide.';
 	@override String get demandeur => 'Requerente';
 	@override String get foyer => 'Família';
@@ -2105,7 +2105,7 @@ class _Traductions$recherche$pt extends Traductions$recherche$fr {
 	@override String get chargement => 'A procurar…';
 	@override String get lent => 'A pesquisa demora mais do que o previsto. Os resultados já recebidos continuam no ecrã.';
 	@override String resultatsPour({required Object requete}) => 'Resultados de «${requete}»';
-	@override String categoriesAffichees({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String categoriesAffichees({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} categoria mostrada',
 		other: '${nombre} categorias mostradas',
 	);
@@ -2203,7 +2203,7 @@ class _Traductions$admissions$pt extends Traductions$admissions$fr {
 	@override String get population => 'Público';
 	@override String get familles => 'Famílias';
 	@override String get elevesAdultes => 'Alunos adultos';
-	@override String aTraiter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String aTraiter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Nenhum pedido a tratar',
 		one: '${n} pedido a tratar',
 		other: '${n} pedidos a tratar',
@@ -2554,11 +2554,11 @@ class _Traductions$suiviPedagogique$pt extends Traductions$suiviPedagogique$fr {
 	@override String get aFinirAvant => 'A terminar até';
 	@override String aFinirAvantDate({required Object numero, required Object mois, required Object annee, required Object prevue}) => '${numero} de ${mois} de ${annee}, para ${prevue} semanas previstas';
 	@override String get rythme => 'Ritmo';
-	@override String dansLesTemps({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(ecoulees,
+	@override String dansLesTemps({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(ecoulees,
 		one: 'Dentro da duração prevista: ${ecoulees} semana de ${prevue}',
 		other: 'Dentro da duração prevista: ${ecoulees} semanas de ${prevue}',
 	);
-	@override String auDelaDuPrevu({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(ecoulees,
+	@override String auDelaDuPrevu({required num ecoulees, required Object prevue}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(ecoulees,
 		one: 'Para além da duração prevista: ${ecoulees} semana de ${prevue}, antes da data limite',
 		other: 'Para além da duração prevista: ${ecoulees} semanas de ${prevue}, antes da data limite',
 	);
@@ -2572,7 +2572,7 @@ class _Traductions$suiviPedagogique$pt extends Traductions$suiviPedagogique$fr {
 	@override String get revision => 'Revisão por semana';
 	@override String revisionHeures({required Object heures}) => '${heures} h';
 	@override String get repetitions => 'Repetições estimadas';
-	@override String repetitionsNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String repetitionsNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} repetição',
 		other: '${n} repetições',
 	);
@@ -2715,7 +2715,7 @@ class _Traductions$pause$pt extends Traductions$pause$fr {
 	@override late final _Traductions$pause$regle$pt regle = _Traductions$pause$regle$pt._(_root);
 	@override String get choisir => 'Escolha o mês';
 	@override String get moisDansRegle => 'Aceite de imediato';
-	@override String moisALaDirection({required num delai}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(delai,
+	@override String moisALaDirection({required num delai}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(delai,
 		one: 'A direção responde em ${delai} dia',
 		other: 'A direção responde em ${delai} dias',
 	);
@@ -2765,7 +2765,7 @@ class _Traductions$choixCours$pt extends Traductions$choixCours$fr {
 	@override String seul({required Object prenom}) => 'Um professor para ${prenom}, sem outros alunos';
 	@override String seulElle({required Object prenom}) => 'Uma professora para ${prenom}, sem outros alunos';
 	@override String get seulMoi => 'Um professor só para si, sem outros alunos';
-	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão de ${minutes} minutos por semana',
 		other: '${n} sessões de ${minutes} minutos por semana',
 	);
@@ -2778,12 +2778,12 @@ class _Traductions$choixCours$pt extends Traductions$choixCours$fr {
 	@override String get chercheDetail => 'Nenhum prazo é prometido. Não paga nada com o pedido: só quando o professor for encontrado.';
 	@override String get rester => 'Ficar em turma';
 	@override String get apres => 'Pede uma aula individual. Depois da aceitação, propõe os seus dias e a sua hora, e a direção procura um professor.';
-	@override String vosJoursQuestion({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String vosJoursQuestion({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Proponha ${n} dia',
 		other: 'Proponha ${n} dias',
 	);
 	@override String get vosJoursRaison => 'A direção procura um professor livre nesses dias e à mesma hora.';
-	@override String joursMax({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String joursMax({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} dia no máximo: retire-o para o mudar.',
 		other: '${n} dias no máximo: retire um para o mudar.',
 	);
@@ -2984,7 +2984,7 @@ class _Traductions$vitrine$pt extends Traductions$vitrine$fr {
 	@override String get momentApresMidi => 'Tarde';
 	@override String get momentSoir => 'Fim da tarde';
 	@override String get momentNuit => 'Noite';
-	@override String nbLangues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nbLangues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} língua possível',
 		other: '${n} línguas possíveis',
 	);
@@ -3017,7 +3017,7 @@ class _Traductions$vitrine$pt extends Traductions$vitrine$fr {
 	@override String get rang1 => '1';
 	@override String get rang2 => '2.º';
 	@override String get rang3 => '3.º';
-	@override String joursAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String joursAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Escolha mais ${n} dia.',
 		other: 'Escolha mais ${n} dias.',
 	);
@@ -3053,11 +3053,11 @@ class _Traductions$vitrine$pt extends Traductions$vitrine$fr {
 	@override String get autresFin => 'Por agora, são todos os lugares.';
 	@override String get autresAucune => 'Por agora nenhum outro lugar. Volte atrás para escolher entre os primeiros.';
 	@override String creneauTexte({required Object jours, required Object heure}) => '${jours} às ${heure}';
-	@override String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nbEnseignants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} professor pode ficar com esta turma',
 		other: '${n} professores podem ficar com esta turma',
 	);
-	@override String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nbEnseignantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} professora pode ficar com esta turma',
 		other: '${n} professoras podem ficar com esta turma',
 	);
@@ -3511,7 +3511,7 @@ class _Traductions$pointSeance$pt extends Traductions$pointSeance$fr {
 	@override String get enRoute => 'Balanço guardado neste dispositivo. Será enviado sozinho.';
 	@override String get enRouteLigne => 'À espera de envio: será enviado sozinho';
 	@override String get departRefuse => 'Um balanço de sessão não foi enviado. As suas respostas estão guardadas: abra-o em «A terminar».';
-	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O seu balanço da sessão foi enviado.',
 		other: 'Os seus ${n} balanços de sessão foram enviados.',
 	);
@@ -3532,7 +3532,7 @@ class _Traductions$historiqueSeances$pt extends Traductions$historiqueSeances$fr
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String ecritClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String ecritClasse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O professor escreveu ${n} frase à turma',
 		other: 'O professor escreveu ${n} frases à turma',
 	);
@@ -3595,12 +3595,12 @@ class _Traductions$cartesEleve$pt extends Traductions$cartesEleve$fr {
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String dansMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dansMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'daqui a ${n} min',
 		other: 'daqui a ${n} min',
 	);
 	@override String dansHeures({required Object heures, required Object minutes}) => 'dentro de ${heures} h ${minutes}';
-	@override String dansJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dansJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'daqui a ${n} dia',
 		other: 'daqui a ${n} dias',
 	);
@@ -3627,7 +3627,7 @@ class _Traductions$cartesEleve$pt extends Traductions$cartesEleve$fr {
 	@override String sourates({required Object total}) => 'As ${total} suratas';
 	@override String get lesDixSept => 'As 17 suratas';
 	@override String sur({required Object total}) => 'de ${total}';
-	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String validees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} surata validada',
 		other: '${n} suratas validadas',
 	);
@@ -3635,7 +3635,7 @@ class _Traductions$cartesEleve$pt extends Traductions$cartesEleve$fr {
 	@override String etapeSur({required Object n, required Object total}) => 'Passo ${n} de ${total}';
 	@override String ensuite({required Object etape}) => 'A seguir: ${etape}';
 	@override String get tesSourates => 'As tuas suratas';
-	@override String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String tuAsValide({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Validaste ${n} surata',
 		other: 'Validaste ${n} suratas',
 	);
@@ -3742,7 +3742,7 @@ class _Traductions$listesImprimees$pt extends Traductions$listesImprimees$fr {
 	@override String get titre => 'Imprimir a lista';
 	@override String get combien => 'Pessoas';
 	@override String toutes({required Object n}) => 'Toda a lista (${n})';
-	@override String cochees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String cochees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A pessoa assinalada',
 		other: 'As ${n} pessoas assinaladas',
 	);
@@ -3760,7 +3760,7 @@ class _Traductions$listesImprimees$pt extends Traductions$listesImprimees$fr {
 	@override String preparation({required Object page, required Object pages}) => 'Página ${page} de ${pages}';
 	@override String page({required Object page, required Object pages}) => 'Página ${page} de ${pages}';
 	@override String get journal => 'A impressão fica anotada no registo: quem, que lista, quantas pessoas.';
-	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa',
 		other: '${n} pessoas',
 	);
@@ -3809,12 +3809,12 @@ class _Traductions$studio$pt extends Traductions$studio$fr {
 	@override String rythme({required Object jour, required Object semaine}) => '${jour} por dia, ${semaine} por semana.';
 	@override String get maintenant => 'Agora';
 	@override String get ensuite => 'A seguir';
-	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver o outro',
 		other: 'Ver as outras ${n}',
 	);
 	@override String get moins => 'Ver menos';
-	@override String resteFile({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String resteFile({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'E mais ${n} processo depois destes.',
 		other: 'E mais ${n} processos depois destes.',
 	);
@@ -3870,7 +3870,7 @@ class _Traductions$reprendre$pt extends Traductions$reprendre$fr {
 	@override String get titre => 'Retomar';
 	@override String get qui => 'Quem lê?';
 	@override String get moi => 'Eu';
-	@override String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} dia',
 		other: 'Há ${n} dias',
 	);
@@ -4417,7 +4417,7 @@ class _Traductions$salle$phraseClasse$pt extends Traductions$salle$phraseClasse$
 	@override String get titre => 'Escrever à turma';
 	@override String get quiLit => 'Toda a turma lê a sua frase no topo da sala. As famílias e a direção podem relê-la no histórico, mesmo que a retire do ecrã.';
 	@override String get champ => 'A sua frase';
-	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Resta ${n} caráter',
 		other: 'Restam ${n} caracteres',
 	);
@@ -4726,22 +4726,22 @@ class _Traductions$salle$dynamique$pt extends Traductions$salle$dynamique$fr {
 
 	// Translations
 	@override String arriveePrenom({required Object prenom}) => '${prenom} entra na sala';
-	@override String arrivees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String arrivees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'aluno entra na sala',
 		other: 'alunos entram na sala',
 	);
 	@override String arriveeMarquePrenom({required Object prenom}) => '${prenom} na sala';
-	@override String arriveesMarque({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String arriveesMarque({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Mais um aluno na sala',
 		other: 'Mais ${n} alunos na sala',
 	);
 	@override String departPrenom({required Object prenom}) => '${prenom} saiu da sala';
 	@override String horsLignePrenom({required Object prenom}) => '${prenom} já não está online';
-	@override String horsLigne({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String horsLigne({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'aluno já não está online',
 		other: 'alunos já não estão online',
 	);
-	@override String presents({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String presents({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Já não há nenhum aluno na sala',
 		one: 'Um aluno na sala',
 		other: '${n} alunos na sala',
@@ -4933,7 +4933,7 @@ class _Traductions$salle$seance$pt extends Traductions$salle$seance$fr {
 	@override String get titre => 'Sessão em direto';
 	@override String get titreGuidee => 'A minha sessão';
 	@override String ligne({required Object debut, required Object fin}) => '${debut} · ${fin}';
-	@override String minutesRestantes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(minutes,
+	@override String minutesRestantes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(minutes,
 		one: 'Resta ${minutes} min',
 		other: 'Restam ${minutes} min',
 	);
@@ -4945,7 +4945,7 @@ class _Traductions$salle$seance$pt extends Traductions$salle$seance$fr {
 	@override String get votreParentObserve => 'O seu encarregado de educação está a observar a sessão.';
 	@override String get tonParentObserve => 'O teu encarregado de educação está a observar a sessão.';
 	@override String tuteurDeObserve({required Object dePrenom}) => 'O encarregado de educação de ${dePrenom} está a observar.';
-	@override String parentsObservent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String parentsObservent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Um familiar está a observar esta sessão',
 		other: '${n} familiares estão a observar esta sessão',
 	);
@@ -5082,13 +5082,13 @@ class _Traductions$salle$finSeance$pt extends Traductions$salle$finSeance$fr {
 	@override String get entendreCloche => 'Ouvir o sino';
 	@override String get finieTitre => 'A sessão terminou.';
 	@override String fermeA({required Object heure}) => 'A sala fecha às ${heure}.';
-	@override String fermeDansTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String fermeDansTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A sala fecha dentro de ${n} minuto',
 		other: 'A sala fecha dentro de ${n} minutos',
 	);
 	@override String get fermeDansMoinsUneMinute => 'A sala fecha dentro de menos de um minuto';
 	@override String fermeDansCinq({required Object heure}) => 'Às ${heure}, a sala fecha para toda a turma.';
-	@override String compteTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String compteTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A sala fecha dentro de ${n} s',
 		other: 'A sala fecha dentro de ${n} s',
 	);
@@ -5307,7 +5307,7 @@ class _Traductions$contrats$signature$pt extends Traductions$contrats$signature$
 	@override String get luFamille => 'Li o contrato e aceito-o.';
 	@override String get religion => 'Aceito que a academia trate o facto de eu ensinar o Alcorão, o que pode revelar a minha religião, para gerir o meu contrato e as minhas turmas.';
 	@override String get religionFamille => 'Aceito que a academia trate o facto de frequentarmos aulas de Alcorão, o que pode revelar a nossa religião, para dar essas aulas.';
-	@override String debut({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String debut({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Tem ${jours} dia após o primeiro pagamento para mudar de ideias. Quer que as aulas comecem sem esperar?',
 		other: 'Tem ${jours} dias após o primeiro pagamento para mudar de ideias. Quer que as aulas comecem sem esperar?',
 	);
@@ -5440,7 +5440,7 @@ class _Traductions$contrats$direction$pt extends Traductions$contrats$direction$
 	@override String get famille => 'Contrato da família';
 	@override String get prete => 'Pronto. Ainda não é pedido a ninguém.';
 	@override String enVigueur({required Object date, required Object nom}) => 'Em vigor desde ${date}, assinado por ${nom}.';
-	@override String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String signatures({required num n, required Object signes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Assinaturas: ${signes} de ${n} pessoa abrangida',
 		other: 'Assinaturas: ${signes} de ${n} pessoas abrangidas',
 	);
@@ -5448,7 +5448,7 @@ class _Traductions$contrats$direction$pt extends Traductions$contrats$direction$
 	@override String get lireIntro => 'Os números vêm das definições de hoje. Os nomes escrevem-se no momento da assinatura.';
 	@override String get signer => 'Assinar pela academia';
 	@override late final _Traductions$contrats$direction$feuille$pt feuille = _Traductions$contrats$direction$feuille$pt._(_root);
-	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Contrato em vigor. ${n} pessoa foi avisada.',
 		other: 'Contrato em vigor. ${n} pessoas foram avisadas.',
 	);
@@ -5799,11 +5799,11 @@ class _Traductions$inscription$telephone$pt extends Traductions$inscription$tele
 	@override String get numeroCourt => 'Número';
 	@override String get choisirPays => 'Escolher o seu país';
 	@override String get rechercherPays => 'Procurar um país ou um indicativo';
-	@override String longueurFixe({required num n, required Object pays, required Object attendu}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String longueurFixe({required num n, required Object pays, required Object attendu}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Este número tem ${n} algarismo; um número deste país (${pays}) tem ${attendu}.',
 		other: 'Este número tem ${n} algarismos; um número deste país (${pays}) tem ${attendu}.',
 	);
-	@override String longueurPlage({required num n, required Object pays, required Object min, required Object max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String longueurPlage({required num n, required Object pays, required Object min, required Object max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Este número tem ${n} algarismo; um número deste país (${pays}) tem de ${min} a ${max}.',
 		other: 'Este número tem ${n} algarismos; um número deste país (${pays}) tem de ${min} a ${max}.',
 	);
@@ -6088,11 +6088,11 @@ class _Traductions$consentement$comment$pt extends Traductions$consentement$comm
 
 	// Translations
 	@override String get titre => 'Como funciona?';
-	@override String visites({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String visites({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Uma visita de ${minutes} min por sessão.',
 		other: '${n} visitas de ${minutes} min por sessão.',
 	);
-	@override String visitesSansDuree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String visitesSansDuree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Uma visita curta por sessão.',
 		other: '${n} visitas curtas por sessão.',
 	);
@@ -6143,7 +6143,7 @@ class _Traductions$appareils$foyer$pt extends Traductions$appareils$foyer$fr {
 	@override String get videTitre => 'Nenhum perfil de aluno';
 	@override String get vide => 'Adicione um perfil de aluno para lhe ligar um tablet, um telefone ou um computador.';
 	@override String get videAction => 'Adicionar um perfil de aluno';
-	@override String plusieursAppareils({required num nombre, required Object noms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String plusieursAppareils({required num nombre, required Object noms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} dispositivo ligado: ${noms}',
 		other: '${nombre} dispositivos ligados: ${noms}',
 	);
@@ -6737,7 +6737,7 @@ class _Traductions$priere$enseignant$pt extends Traductions$priere$enseignant$fr
 	@override String get titre => 'As minhas horas de oração';
 	@override String get intro => 'As horas do dia, calculadas pela Rewayah para o seu local. Pode ajustar cada oração até 30 minutos.';
 	@override String get ligne => 'As minhas horas de oração';
-	@override String get ligneDetail => 'Ver as suas horas do dia e ajustá-las';
+	@override String get ligneDetail => 'Ver e ajustar as suas horas do dia';
 	@override String get vide => 'O seu local de oração ainda não é conhecido. Basta um toque: a Rewayah lê a posição deste dispositivo, arredonda-a a cerca de um quilómetro e calcula as suas horas.';
 	@override String get utiliserPosition => 'Usar a minha posição';
 	@override String get positionRefusee => 'Posição não partilhada. Pode tentar de novo, ou a direção indicará o seu local.';
@@ -6846,7 +6846,7 @@ class _Traductions$priere$regles$pt extends Traductions$priere$regles$fr {
 	@override String get lieux => 'Locais de oração dos professores';
 	@override String get lieuxDetail => 'O local de cada professor, a oração de sexta-feira, as horas do dia.';
 	@override String unite({required Object n}) => '${n} min';
-	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} dia',
 		other: '${n} dias',
 	);
@@ -7115,7 +7115,7 @@ class _Traductions$recrutement$file$pt extends Traductions$recrutement$file$fr {
 	@override String get ageNonAttestee => 'Idade ainda por declarar';
 	@override String get ageMoins18 => 'Menos de 18 anos';
 	@override String get filtres => 'Filtros';
-	@override String filtresPoses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String filtresPoses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Filtros, ${n} ativo',
 		other: 'Filtros, ${n} ativos',
 	);
@@ -7138,7 +7138,7 @@ class _Traductions$recrutement$file$pt extends Traductions$recrutement$file$fr {
 	@override String get heureDe => 'A partir das';
 	@override String get heureA => 'Até às';
 	@override String get joursMin => 'Dias no mínimo';
-	@override String joursMinN({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String joursMinN({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} dia no mínimo',
 		other: '${n} dias no mínimo',
 	);
@@ -7397,7 +7397,7 @@ class _Traductions$recrutement$portail$pt extends Traductions$recrutement$portai
 	@override String get etatADeposer => 'Por entregar';
 	@override String get elementAccords => 'O contrato e os nossos acordos';
 	@override String get elementReponses => 'As suas respostas';
-	@override String reponsesRestantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String reponsesRestantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta ${n} resposta',
 		other: 'Faltam ${n} respostas',
 	);
@@ -7448,7 +7448,7 @@ class _Traductions$recrutement$entretien$pt extends Traductions$recrutement$entr
 	@override String get termine => 'A hora da sua entrevista já passou. A academia escreve-lhe o que se segue.';
 	@override String get pasEncore => 'A entrevista ainda não está aberta para a sua candidatura.';
 	@override String get portailChoisir => 'Escolher o momento da nossa entrevista';
-	@override String commenceDans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String commenceDans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A sua entrevista começa dentro de ${n} minuto.',
 		other: 'A sua entrevista começa dentro de ${n} minutos.',
 	);
@@ -7580,7 +7580,7 @@ class _Traductions$recrutement$parcours$pt extends Traductions$recrutement$parco
 	// Translations
 	@override String get choisir => 'Escolha uma resposta para continuar.';
 	@override String get choisirPlusieurs => 'Escolha pelo menos uma resposta para continuar.';
-	@override String trop({required num max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(max,
+	@override String trop({required num max}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(max,
 		one: 'Escolha uma só resposta.',
 		other: 'Escolha ${max} respostas no máximo.',
 	);
@@ -7825,15 +7825,15 @@ class _Traductions$admin$liensPromotion$pt extends Traductions$admin$liensPromot
 	@override late final _Traductions$admin$liensPromotion$pages$pt pages = _Traductions$admin$liensPromotion$pages$pt._(_root);
 	@override late final _Traductions$admin$liensPromotion$lien$pt lien = _Traductions$admin$liensPromotion$lien$pt._(_root);
 	@override late final _Traductions$admin$liensPromotion$formulaire$pt formulaire = _Traductions$admin$liensPromotion$formulaire$pt._(_root);
-	@override String montrerRanges({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String montrerRanges({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Mostrar ${n} ligação arrumada',
 		other: 'Mostrar ${n} ligações arrumadas',
 	);
-	@override String enTeteInscriptions({required num n, required Object nom}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String enTeteInscriptions({required num n, required Object nom}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'À frente: ${nom}, ${n} inscrição.',
 		other: 'À frente: ${nom}, ${n} inscrições.',
 	);
-	@override String enTeteVisites({required num n, required Object nom}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String enTeteVisites({required num n, required Object nom}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'À frente: ${nom}, ${n} visita, por agora nenhuma inscrição.',
 		other: 'À frente: ${nom}, ${n} visitas, por agora nenhuma inscrição.',
 	);
@@ -7849,7 +7849,7 @@ class _Traductions$admin$liensPromotion$pt extends Traductions$admin$liensPromot
 	@override String get liensCopies => 'Nomes e ligações copiados.';
 	@override String get resultatsCopies => 'Resultados copiados: cole-os numa tabela.';
 	@override String get copieEchec => 'Não foi possível copiar. Tente de novo.';
-	@override String crees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String crees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} ligação criada.',
 		other: '${n} ligações criadas.',
 	);
@@ -7913,7 +7913,7 @@ class _Traductions$admin$listeEnseignants$pt extends Traductions$admin$listeEnse
 	@override late final _Traductions$admin$listeEnseignants$phases$pt phases = _Traductions$admin$listeEnseignants$phases$pt._(_root);
 	@override late final _Traductions$admin$listeEnseignants$attend$pt attend = _Traductions$admin$listeEnseignants$attend$pt._(_root);
 	@override late final _Traductions$admin$listeEnseignants$manque$pt manque = _Traductions$admin$listeEnseignants$manque$pt._(_root);
-	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma',
 		other: '${n} turmas',
 	);
@@ -7921,11 +7921,11 @@ class _Traductions$admin$listeEnseignants$pt extends Traductions$admin$listeEnse
 	@override String prochaineSeance({required Object date}) => 'Próxima sessão: ${date}';
 	@override String remplacements({required Object donnes, required Object recus}) => 'Substituições em 30 dias: dadas ${donnes}, recebidas ${recus}';
 	@override late final _Traductions$admin$listeEnseignants$colonnes$pt colonnes = _Traductions$admin$listeEnseignants$colonnes$pt._(_root);
-	@override String total({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String total({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} professor',
 		other: '${n} professores',
 	);
-	@override String sansDossier({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String sansDossier({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} conta de professor não tem processo de candidatura: não está nesta lista.',
 		other: '${n} contas de professor não têm processo de candidatura: não estão nesta lista.',
 	);
@@ -7961,7 +7961,7 @@ class _Traductions$admin$candidatures$pt extends Traductions$admin$candidatures$
 	@override String get rechercheAide => 'Nome, referência ou e-mail';
 	@override late final _Traductions$admin$candidatures$filtres$pt filtres = _Traductions$admin$candidatures$filtres$pt._(_root);
 	@override late final _Traductions$admin$candidatures$tri$pt tri = _Traductions$admin$candidatures$tri$pt._(_root);
-	@override String total({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String total({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} candidatura',
 		other: '${n} candidaturas',
 	);
@@ -8116,7 +8116,7 @@ class _Traductions$admin$tableau$pt extends Traductions$admin$tableau$fr {
 	@override late final _Traductions$admin$tableau$activite$pt activite = _Traductions$admin$tableau$activite$pt._(_root);
 	@override String get outilsOffres => 'Ofertas da montra';
 	@override String get outilsOffresDetail => 'Criar, publicar e retirar os horários que as famílias veem na montra.';
-	@override String attenteJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String attenteJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Em espera há ${jours} dia',
 		other: 'Em espera há ${jours} dias',
 	);
@@ -8173,7 +8173,7 @@ class _Traductions$admin$demandes$pt extends Traductions$admin$demandes$fr {
 	// Translations
 	@override String get titre => 'Pedidos e regras';
 	@override String get restanteUne => '1 pedido em espera';
-	@override String restantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String restantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pedido em espera',
 		other: '${n} pedidos em espera',
 	);
@@ -8223,11 +8223,11 @@ class _Traductions$admin$demandes$pt extends Traductions$admin$demandes$fr {
 	@override String get poserEnvoyer => 'Fixar a regra';
 	@override String get cloreEnvoyer => 'Fechar a exceção';
 	@override String get erreurFile => 'Não foi possível carregar a fila dos pedidos. Tente de novo daqui a pouco.';
-	@override String reclamePlafond({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(valeur,
+	@override String reclamePlafond({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(valeur,
 		one: 'Passar o máximo para ${valeur} aluno',
 		other: 'Passar o máximo para ${valeur} alunos',
 	);
-	@override String eleves({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(valeur,
+	@override String eleves({required num valeur}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(valeur,
 		one: '${valeur} aluno',
 		other: '${valeur} alunos',
 	);
@@ -8411,11 +8411,11 @@ class _Traductions$admin$regroupements$pt extends Traductions$admin$regroupement
 	@override String fuseauValeur({required Object deVille}) => 'Hora de ${deVille}';
 	@override String jourHeure({required Object jour, required Object heure}) => '${jour} ${heure}';
 	@override String ailleursJour({required Object jour, required Object ailleurs}) => '${jour} : ${ailleurs}';
-	@override String demandes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String demandes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pedido',
 		other: '${n} pedidos',
 	);
-	@override String classesPossibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String classesPossibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'nenhuma turma possível',
 		one: '${n} turma possível',
 		other: '${n} turmas possíveis',
@@ -8424,7 +8424,7 @@ class _Traductions$admin$regroupements$pt extends Traductions$admin$regroupement
 	@override String get pret => 'Pronta';
 	@override String get incomplete => 'Incompleta';
 	@override String get pretDetail => 'O número necessário foi atingido: a turma pode abrir completa.';
-	@override String manquent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String manquent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta ${n} pedido para atingir o número necessário: a turma poderá ser criada assim que o conjunto estiver pronto.',
 		other: 'Faltam ${n} pedidos para atingir o número necessário: a turma poderá ser criada assim que o conjunto estiver pronto.',
 	);
@@ -8434,11 +8434,11 @@ class _Traductions$admin$regroupements$pt extends Traductions$admin$regroupement
 	@override String get creer => 'Criar a turma';
 	@override String get choisirEnseignant => 'Escolher o professor';
 	@override String get voirClasse => 'Ver a turma';
-	@override String manquentCourt({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String manquentCourt({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta ${n} pedido.',
 		other: 'Faltam ${n} pedidos.',
 	);
-	@override String contexte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String contexte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O aluno destes pedidos entrará na turma assim que for criada. Depois confirmará o professor proposto.',
 		other: 'Os ${n} alunos destes pedidos entrarão na turma assim que for criada. Depois confirmará o professor proposto.',
 	);
@@ -8447,7 +8447,7 @@ class _Traductions$admin$regroupements$pt extends Traductions$admin$regroupement
 	@override String refusee({required Object motif}) => 'A turma não foi criada: ${motif}. Verifique os pedidos e prima de novo.';
 	@override String get fratrieMotif => 'há duas crianças da mesma família neste conjunto, e nunca frequentam a mesma turma';
 	@override String get nonConfirmee => 'A criação não está confirmada: a resposta não chegou. Prima de novo: o mesmo pedido será retomado, sem turma em duplicado.';
-	@override String creee({required num n, required Object libelle}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String creee({required num n, required Object libelle}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Turma ${libelle} criada: ${n} aluno integrado.',
 		other: 'Turma ${libelle} criada: ${n} alunos integrados.',
 	);
@@ -8461,19 +8461,19 @@ class _Traductions$admin$regroupements$pt extends Traductions$admin$regroupement
 	@override String get famillesPrevenues => 'As famílias foram avisadas.';
 	@override String get famillesClasseValidee => 'As famílias foram avisadas de que a turma está validada.';
 	@override String termineDetail({required Object libelle, required Object enseignant}) => 'Turma ${libelle}: o professor é ${enseignant}.';
-	@override String decoupagePleines({required num n, required Object taille}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String decoupagePleines({required num n, required Object taille}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma de ${taille}',
 		other: '${n} turmas de ${taille}',
 	);
 	@override String get decoupageAucuneClasse => 'nenhuma turma';
 	@override String decoupageDerniere({required Object n}) => 'uma última turma de ${n}';
-	@override String decoupageAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String decoupageAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno em espera',
 		other: '${n} alunos em espera',
 	);
 	@override String decoupage({required Object detail}) => 'Divisão prevista: ${detail}.';
 	@override String get contexteReparti => 'Os alunos destes pedidos serão repartidos segundo a divisão abaixo. Depois confirmará o professor proposto.';
-	@override String classesExistantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String classesExistantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma já está aberta neste horário: a nova junta-se, nenhuma é alterada.',
 		other: '${n} turmas já estão abertas neste horário: a nova junta-se, nenhuma é alterada.',
 	);
@@ -8492,7 +8492,7 @@ class _Traductions$admin$diagnostics$pt extends Traductions$admin$diagnostics$fr
 	@override String get aucunProgramme => 'Nenhum programa publicado';
 	@override String get aucunProgrammeDetail => 'Publique uma primeira versão do programa (Pedagogia > Programas) antes de poder decidir um nível.';
 	@override String get erreur => 'Não foi possível ler a fila. Tente de novo daqui a pouco.';
-	@override String restants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String restants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Resta ${n} aluno',
 		other: 'Restam ${n} alunos',
 	);
@@ -8508,7 +8508,7 @@ class _Traductions$admin$diagnostics$pt extends Traductions$admin$diagnostics$fr
 	@override String get decider => 'Decidir o nível de partida';
 	@override String deciderErreur({required Object message}) => 'A decisão não foi guardada: ${message}';
 	@override String get journalisation => 'Cada nível decidido fica no registo de auditoria.';
-	@override String inscritDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String inscritDepuis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Inscrito há ${jours} dia',
 		other: 'Inscrito há ${jours} dias',
 	);
@@ -8523,7 +8523,7 @@ class _Traductions$admin$planClasse$pt extends Traductions$admin$planClasse$fr {
 	// Translations
 	@override String get etapeCle => 'Etapa';
 	@override String get aucuneEtape => 'De momento nenhuma etapa';
-	@override String sansEtapeMembres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String sansEtapeMembres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno da turma sem etapa',
 		other: '${n} alunos da turma sem etapa',
 	);
@@ -8601,7 +8601,7 @@ class _Traductions$admin$qualite$pt extends Traductions$admin$qualite$fr {
 	@override String get champNote => 'Nota (facultativa)';
 	@override String get traiterEnvoyer => 'Marcar como tratada';
 	@override String get traiterErreur => 'Não foi possível confirmar. Verifique a lista antes de recomeçar.';
-	@override String depuisJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String depuisJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: '${jours} dia',
 		other: '${jours} dias',
 	);
@@ -8642,7 +8642,7 @@ class _Traductions$admin$regles$pt extends Traductions$admin$regles$fr {
 	@override String get seancesSimultanees => 'Sessões simultâneas por perfil';
 	@override String get seancesSimultaneesDetail => 'O número de sessões que um mesmo perfil pode seguir ao mesmo tempo.';
 	@override String uniteMinutes({required Object n}) => '${n} min';
-	@override String uniteSemaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String uniteSemaines({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sem.',
 		other: '${n} sem.',
 	);
@@ -8747,17 +8747,17 @@ class _Traductions$admin$conservationDonnees$pt extends Traductions$admin$conser
 	@override String get effacement => 'Eliminação automática';
 	@override String get effacementActif => 'Todas as noites são apagados para sempre os documentos de identificação que ultrapassaram este prazo e os ficheiros das contas eliminadas. A decisão, validada ou recusada, fica no processo.';
 	@override String get effacementEteint => 'Desligado: nada é apagado. Uma vez ligado, os documentos de identificação que ultrapassaram este prazo e os ficheiros das contas eliminadas são apagados todas as noites, para sempre.';
-	@override String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String effacementDus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} ficheiro ultrapassou o prazo.',
 		other: '${n} ficheiros ultrapassaram o prazo.',
 	);
-	@override String effacementAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String effacementAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} documento espera uma decisão há mais tempo do que este prazo: não é apagado.',
 		other: '${n} documentos esperam uma decisão há mais tempo do que este prazo: não são apagados.',
 	);
 	@override String get suppressionCompte => 'Eliminação de uma conta';
 	@override String get suppressionCompteDetail => 'O número de dias de reflexão antes de a direção poder tratar um pedido de eliminação de conta.';
-	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String uniteJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} d',
 		other: '${n} d',
 	);
@@ -8880,7 +8880,7 @@ class _Traductions$admin$progression$pt extends Traductions$admin$progression$fr
 	@override String get champMotif => 'Motivo';
 	@override String get motifRequis => 'É preciso um motivo; fica no registo de auditoria.';
 	@override String get journalisation => 'Cada exceção fixada ou fechada e cada mudança de nível fica no registo de auditoria.';
-	@override String depuisJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String depuisJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: '${jours} dia',
 		other: '${jours} dias',
 	);
@@ -8948,7 +8948,7 @@ class _Traductions$admin$programmes$pt extends Traductions$admin$programmes$fr {
 	@override String get champMotif => 'Motivo';
 	@override String get motifRequis => 'É preciso um motivo; fica no registo de auditoria.';
 	@override String get journalisation => 'Cada criação, alteração, eliminação e publicação fica no registo de auditoria.';
-	@override String niveauxSur({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String niveauxSur({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} nível',
 		other: '${nombre} níveis',
 	);
@@ -9026,11 +9026,11 @@ class _Traductions$admin$journal$pt extends Traductions$admin$journal$fr {
 	@override late final _Traductions$admin$journal$gestes$pt gestes = _Traductions$admin$journal$gestes$pt._(_root);
 	@override late final _Traductions$admin$journal$cibles$pt cibles = _Traductions$admin$journal$cibles$pt._(_root);
 	@override late final _Traductions$admin$journal$evenements$pt evenements = _Traductions$admin$journal$evenements$pt._(_root);
-	@override String chaineIntacteDetail({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String chaineIntacteDetail({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} entrada verificada: não foi alterada nem retirada desde que foi escrita.',
 		other: '${nombre} entradas verificadas uma a uma: nenhuma foi alterada nem retirada desde que foi escrita.',
 	);
-	@override String chaineRompueDetail({required num nombre, required Object entree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String chaineRompueDetail({required num nombre, required Object entree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} entrada já não corresponde à sua marca, a partir da n.º ${entree}. Algo mexeu nos dados fora da aplicação.',
 		other: '${nombre} entradas já não correspondem à sua marca, a partir da n.º ${entree}. Algo mexeu nos dados fora da aplicação.',
 	);
@@ -9103,7 +9103,7 @@ class _Traductions$admin$suppressions$pt extends Traductions$admin$suppressions$
 	@override String get onglet => 'Eliminações';
 	@override String get titre => 'Eliminações de contas';
 	@override String get sousTitre => 'Os pedidos de eliminação. A direção trata-os depois de terminado o prazo de reflexão.';
-	@override String attente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String attente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pedido espera uma decisão.',
 		other: '${n} pedidos esperam uma decisão.',
 	);
@@ -9124,12 +9124,12 @@ class _Traductions$admin$suppressions$pt extends Traductions$admin$suppressions$
 	@override String get soldeTitre => 'Resta um saldo por pagar';
 	@override String soldeDetail({required Object montant}) => 'Restam ${montant} a pagar. Este saldo continua em dívida depois da eliminação.';
 	@override String get seancesTitre => 'Ainda há sessões previstas';
-	@override String seancesDetail({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seancesDetail({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} sessão prevista. Anule-a ou confie-a a outra pessoa. O pedido não pode ser tratado enquanto existir.',
 		other: 'Há ${n} sessões previstas. Anule-as ou confie-as a outra pessoa. O pedido não pode ser tratado enquanto existirem.',
 	);
 	@override String get foyerTitre => 'Alunos nesta família';
-	@override String foyerDetail({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String foyerDetail({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno está na família deste encarregado de educação. Verifique a sua situação antes de continuar.',
 		other: '${n} alunos estão na família deste encarregado de educação. Verifique a sua situação antes de continuar.',
 	);
@@ -9222,22 +9222,22 @@ class _Traductions$admin$comptes$pt extends Traductions$admin$comptes$fr {
 	@override String get pieceSansObjet => 'Não se aplica';
 	@override String get attendAujourdhui => 'Hoje';
 	@override String get attendUnJour => '1 dia';
-	@override String attenteUne({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String attenteUne({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Uma pessoa espera uma decisão há ${jours} dia.',
 		other: 'Uma pessoa espera uma decisão há ${jours} dias.',
 	);
-	@override String attentePlusieurs({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String attentePlusieurs({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} pessoa espera uma decisão.',
 		other: '${nombre} pessoas esperam uma decisão.',
 	);
-	@override String attendJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String attendJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: '${jours} dia',
 		other: '${jours} dias',
 	);
 	@override String get recherche => 'Procurar uma conta';
 	@override String get filtreEtat => 'Estado';
 	@override String get filtreTousLesEtats => 'Todos os estados';
-	@override String compteur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String compteur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} conta',
 		other: '${n} contas',
 	);
@@ -9339,7 +9339,7 @@ class _Traductions$admin$agents$pt extends Traductions$admin$agents$fr {
 	@override String get vide => 'Nenhuma chave de observação';
 	@override String get videDetail => 'Por agora nenhum agente de IA tem acesso à aplicação.';
 	@override String get erreur => 'Não foi possível ler a lista das chaves.';
-	@override String usage({required num nombre, required Object quand}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String usage({required num nombre, required Object quand}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} vezes, a última ${quand}',
 		other: '${nombre} vezes, a última ${quand}',
 	);
@@ -9368,7 +9368,7 @@ class _Traductions$admin$praxis$pt extends Traductions$admin$praxis$fr {
 	@override String get autoriserAutonome => 'Autorizar o modo autónomo';
 	@override String get reprendreDirige => 'Voltar ao modo dirigido';
 	@override String get plafond => 'Mensagens por hora';
-	@override String plafondDetail({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String plafondDetail({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: 'Praxis envia no máximo ${nombre} mensagem por hora.',
 		other: 'Praxis envia no máximo ${nombre} mensagens por hora.',
 	);
@@ -9381,7 +9381,7 @@ class _Traductions$admin$praxis$pt extends Traductions$admin$praxis$fr {
 	@override late final _Traductions$admin$praxis$propositions$pt propositions = _Traductions$admin$praxis$propositions$pt._(_root);
 	@override String get essaiTitre => 'Conversas de teste';
 	@override String get essaiVide => 'Modo de teste desligado: Praxis pode ler todas as conversas da academia que tem permissão para ler.';
-	@override String essaiActif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String essaiActif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: 'Modo de teste: Praxis só vê ${nombre} conversa e não publica nenhum anúncio.',
 		other: 'Modo de teste: Praxis só vê ${nombre} conversas e não publica nenhum anúncio.',
 	);
@@ -9389,11 +9389,11 @@ class _Traductions$admin$praxis$pt extends Traductions$admin$praxis$fr {
 	@override String get essaiAide => 'Assinale no máximo dez conversas entre as das suas Mensagens. Se não tiver nenhuma, crie primeiro uma conversa de teste com uma conta de teste. Enquanto nada estiver assinalado e guardado, não há teste.';
 	@override String get essaiEnregistrer => 'Guardar as conversas de teste';
 	@override String get essaiFin => 'Terminar o teste';
-	@override String essaiChoisies({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String essaiChoisies({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} conversa assinalada.',
 		other: '${nombre} conversas assinaladas.',
 	);
-	@override String essaiTrop({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String essaiTrop({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: 'Dez conversas no máximo: desmarque uma para escolher outra.',
 		other: 'Dez conversas no máximo: desmarque uma para escolher outra.',
 	);
@@ -9418,7 +9418,7 @@ class _Traductions$admin$praxis$pt extends Traductions$admin$praxis$fr {
 	@override String get usageRoutine => 'Rotina';
 	@override String get usageRoutineDetail => 'Praxis trabalha sozinho a horas fixas. Só funciona se o modo autónomo estiver autorizado.';
 	@override String get cleDuree => 'Até quando';
-	@override String dureeJours({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String dureeJours({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} dia',
 		other: '${nombre} dias',
 	);
@@ -9581,13 +9581,13 @@ class _Traductions$admin$guideCommentaires$pt extends Traductions$admin$guideCom
 	@override String get titre => 'Comentários do guia';
 	@override String get intro => 'As perguntas dos leitores do guia do professor, parte por parte. As partes menos claras vêm primeiro. Cada leitor só vê a sua própria conversa.';
 	@override String totaux({required Object jaime, required Object pasClair}) => '${jaime} Gosto · ${pasClair} Não está claro';
-	@override String pasClairTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String pasClairTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Não está claro para ${n} leitor',
 		other: 'Não está claro para ${n} leitores',
 	);
 	@override String pasClairDepuis({required Object nom, required Object date}) => '${nom} · desde ${date}';
 	@override String get pasClairSansPhrase => 'Não escreveu nada.';
-	@override String autresPasClair({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String autresPasClair({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver o outro leitor',
 		other: 'Ver os outros ${n} leitores',
 	);
@@ -9603,12 +9603,12 @@ class _Traductions$admin$guideCommentaires$pt extends Traductions$admin$guideCom
 	@override String get filtres => 'Que conversas mostrar';
 	@override String filtreAttente({required Object n}) => 'À espera de resposta (${n})';
 	@override String filtreTous({required Object n}) => 'Todas as partes (${n})';
-	@override String autresFils({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String autresFils({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver a outra conversa',
 		other: 'Ver as outras ${n} conversas',
 	);
 	@override String get replierFils => 'Manter só 3 conversas';
-	@override String voirFil({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String voirFil({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver a mensagem inteira',
 		other: 'Ver toda a conversa (${n} mensagens)',
 	);
@@ -9724,24 +9724,24 @@ class _Traductions$admin$pilotage$pt extends Traductions$admin$pilotage$fr {
 	@override String get remplissageInconnu => 'Nenhum lugar aberto';
 	@override String get aucun => 'Nenhum';
 	@override String nombreEtGenres({required Object n, required Object genres}) => '${n} (${genres})';
-	@override String genreHommes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String genreHommes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} professor',
 		other: '${n} professores',
 	);
-	@override String genreFemmes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String genreFemmes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} professora',
 		other: '${n} professoras',
 	);
-	@override String genreIndetermine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String genreIndetermine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} professor, género a confirmar',
 		other: '${n} professores, género a confirmar',
 	);
 	@override String get etatPenurie => 'Falta de professores';
-	@override String etatSousMinimum({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String etatSousMinimum({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma abaixo do mínimo',
 		other: '${n} turmas abaixo do mínimo',
 	);
-	@override String etatAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String etatAttente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma à espera de professor',
 		other: '${n} turmas à espera de professor',
 	);
@@ -9771,7 +9771,7 @@ class _Traductions$admin$fusion$pt extends Traductions$admin$fusion$fr {
 	@override String fusionTitre({required Object libelle}) => 'Juntar ${libelle}';
 	@override String get fusionContexte => 'Os alunos desta turma passarão para uma turma paralela do mesmo horário e da mesma categoria com lugares. O professor desta turma fica livre. Nada é feito sem a sua confirmação.';
 	@override String get choixTitre => 'Turma que recebe os alunos';
-	@override String placesLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String placesLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} lugar livre',
 		other: '${n} lugares livres',
 	);
@@ -9783,21 +9783,21 @@ class _Traductions$admin$fusion$pt extends Traductions$admin$fusion$fr {
 	@override String get sansDonneesCibles => 'Não foi possível carregar a lista das turmas paralelas';
 	@override String get apercuTitre => 'O que vai acontecer';
 	@override String get apercuErreur => 'Não foi possível calcular a pré-visualização da junção. Tente de novo daqui a pouco.';
-	@override String apercuMembres({required num n, required Object cible}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String apercuMembres({required num n, required Object cible}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno passa para ${cible}',
 		other: '${n} alunos passam para ${cible}',
 	);
 	@override String apercuEffectif({required Object cible, required Object apres, required Object capacite}) => '${cible} terá ${apres} alunos em ${capacite}.';
 	@override String apercuEnseignantLibere({required Object enseignant}) => '${enseignant} deixa de ter esta turma e volta a ficar livre neste horário.';
 	@override String get apercuSansEnseignant => 'Esta turma não tem professor: ninguém fica livre.';
-	@override String apercuFamilles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String apercuFamilles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} família é avisada.',
 		other: '${n} famílias são avisadas.',
 	);
 	@override String get apercuIrreversible => 'A turma que se junta à outra é encerrada, e o histórico das duas turmas é conservado. Esta decisão não se desfaz.';
 	@override String get confirmerFusion => 'Juntar as duas turmas';
 	@override String get fusionHorsLigne => 'A junção poderá ser confirmada quando a rede voltar. O que escolheu continua visível.';
-	@override String fusionFaite({required num n, required Object cible}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String fusionFaite({required num n, required Object cible}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Turmas juntas: ${n} aluno está agora em ${cible}.',
 		other: 'Turmas juntas: ${n} alunos estão agora em ${cible}.',
 	);
@@ -9827,11 +9827,11 @@ class _Traductions$admin$fusion$pt extends Traductions$admin$fusion$fr {
 	@override String get historiqueVide => 'Nenhum movimento';
 	@override String get historiqueVideDetail => 'As junções e as transferências desta turma aparecerão aqui.';
 	@override String get historiqueErreur => 'Não foi possível ler o histórico. Tente de novo daqui a pouco.';
-	@override String evenementFusionSortante({required num n, required Object autre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String evenementFusionSortante({required num n, required Object autre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Junta a ${autre}: ${n} aluno transferido',
 		other: 'Junta a ${autre}: ${n} alunos transferidos',
 	);
-	@override String evenementFusionEntrante({required num n, required Object autre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String evenementFusionEntrante({required num n, required Object autre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Junção com ${autre}: ${n} aluno recebido',
 		other: 'Junção com ${autre}: ${n} alunos recebidos',
 	);
@@ -9864,7 +9864,7 @@ class _Traductions$admin$tirage$pt extends Traductions$admin$tirage$fr {
 	@override String get nombreInvalide => 'Escreva um número inteiro de 0 a 50, ou escolha um dos valores propostos.';
 	@override String get frequenceAutreChamp => 'Número';
 	@override String enregistreesVersion({required Object n}) => 'Regras guardadas, versão ${n}. Aplicam-se aos próximos sorteios.';
-	@override String missionsParSemaine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String missionsParSemaine({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} missão por semana',
 		other: '${n} missões por semana',
 	);
@@ -10080,11 +10080,11 @@ class _Traductions$nav$halo$pt extends Traductions$nav$halo$fr {
 	@override String urgentNom({required Object compte}) => '${compte}, um alerta urgente';
 	@override String get urgentMot => 'Urgente';
 	@override String get ouvrirAlerte => 'Abrir o alerta';
-	@override String nouveauNom({required num n, required Object compte, required Object nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nouveauNom({required num n, required Object compte, required Object nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${compte}, ${nombre} novidade por ler',
 		other: '${compte}, ${nombre} novidades por ler',
 	);
-	@override String nouveauTitre({required num n, required Object nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nouveauTitre({required num n, required Object nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${nombre} novidade por ler',
 		other: '${nombre} novidades por ler',
 	);
@@ -10292,7 +10292,7 @@ class _Traductions$historique$selecteur$pt extends Traductions$historique$select
 	// Translations
 	@override String get aucune => 'Nenhuma sessão';
 	@override String get une => '1 sessão';
-	@override String plusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão',
 		other: '${n} sessões',
 	);
@@ -10371,7 +10371,7 @@ class _Traductions$historique$observations$pt extends Traductions$historique$obs
 	@override String get filtreVideTitre => 'Nenhuma observação corresponde';
 	@override String get filtreVidePhrase => 'Mude os filtros para encontrar as outras visitas.';
 	@override String get visiteUne => '1 visita';
-	@override String visites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String visites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} visita',
 		other: '${n} visitas',
 	);
@@ -10613,7 +10613,7 @@ class _Traductions$notifications$evenements$pt extends Traductions$notifications
 	@override String get enseignanteAbsente => 'O professor vai faltar a uma sessão. Procura-se um substituto.';
 	@override String enseignanteAbsenteQuand({required Object quand}) => 'O professor vai faltar à sessão de ${quand}. Procura-se um substituto.';
 	@override String get remplacementAvertissement => 'Não está na sala. Entre já: caso contrário, perde o acesso à sessão de hoje.';
-	@override String remplacementAvertissementMinutes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(minutes,
+	@override String remplacementAvertissementMinutes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(minutes,
 		one: 'Não está na sala. Entre dentro de um minuto: caso contrário, perde o acesso à sessão de hoje.',
 		other: 'Não está na sala. Entre dentro de ${minutes} minutos: caso contrário, perde o acesso à sessão de hoje.',
 	);
@@ -10632,7 +10632,7 @@ class _Traductions$notifications$evenements$pt extends Traductions$notifications
 	@override String get seanceTermineeLecon => 'A lição está pronta: abra-a antes da próxima aula.';
 	@override String get seanceTermineeRattraper => 'A lição a recuperar está pronta: abra-a antes da próxima aula.';
 	@override String get seanceTermineeAucunTravail => 'Nenhum trabalho a preparar.';
-	@override String seanceTermineePresents({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seanceTermineePresents({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno presente de ${total}.',
 		other: '${n} alunos presentes de ${total}.',
 	);
@@ -10730,7 +10730,7 @@ class _Traductions$eleve$accueil$pt extends Traductions$eleve$accueil$fr {
 	@override String dansMinutes({required Object minutes}) => 'Dentro de ${minutes} min';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'Dentro de ${heures} h ${minutes}';
 	@override String demainA({required Object heure}) => 'Amanhã às ${heure}';
-	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Dentro de ${jours} dia',
 		other: 'Dentro de ${jours} dias',
 	);
@@ -10746,7 +10746,7 @@ class _Traductions$eleve$accueil$pt extends Traductions$eleve$accueil$fr {
 	@override String get horsLigneDetail => 'Podes entrar assim que a rede voltar.';
 	@override String get pausePriere => 'Pausa para a oração';
 	@override String pausePriereDetail({required Object heure}) => 'Às ${heure}';
-	@override String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String prochainDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'A tua próxima aula é daqui a ${jours} dia.',
 		other: 'A tua próxima aula é daqui a ${jours} dias.',
 	);
@@ -10801,7 +10801,7 @@ class _Traductions$tuteur$accueil$pt extends Traductions$tuteur$accueil$fr {
 	@override String get seanceAnnulee => 'Esta sessão não se vai realizar.';
 	@override String get seanceNonTenue => 'Esta sessão não se pôde realizar.';
 	@override String get horaireIncertain => 'A abertura da sala ainda não está confirmada';
-	@override String horaireIncertainAvant({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String horaireIncertainAvant({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O botão para entrar aparece ${n} minuto antes do início.',
 		other: 'O botão para entrar aparece ${n} minutos antes do início.',
 	);
@@ -10935,7 +10935,7 @@ class _Traductions$classe$entree$pt extends Traductions$classe$entree$fr {
 	@override String coursDans({required Object duree}) => 'Aula dentro de ${duree}';
 	@override String get coursImminent => 'Aula dentro de menos de um minuto';
 	@override String coursDemainA({required Object heure}) => 'Aula amanhã às ${heure}';
-	@override String coursDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String coursDansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Aula dentro de ${jours} dia',
 		other: 'Aula dentro de ${jours} dias',
 	);
@@ -10995,11 +10995,11 @@ class _Traductions$classe$observation$pt extends Traductions$classe$observation$
 	@override String minutesSecondes({required Object minutes, required Object secondes}) => '${minutes} min ${secondes} s';
 	@override String secondes({required Object secondes}) => '${secondes} s';
 	@override late final _Traductions$classe$observation$motif$pt motif = _Traductions$classe$observation$motif$pt._(_root);
-	@override String visites({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String visites({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} visita disponível',
 		other: '${nombre} visitas disponíveis',
 	);
-	@override String restantes({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String restantes({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: 'Resta ${nombre} visita para esta sessão',
 		other: 'Restam ${nombre} visitas para esta sessão',
 	);
@@ -11146,11 +11146,11 @@ class _Traductions$enseignant$classes$pt extends Traductions$enseignant$classes$
 	@override String get vueGrille => 'Grelha';
 	@override String get vueListe => 'Lista';
 	@override String resume({required Object classes, required Object eleves}) => '${classes} · ${eleves}';
-	@override String nombreClasses({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String nombreClasses({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} turma',
 		other: '${nombre} turmas',
 	);
-	@override String eleves({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String eleves({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} aluno',
 		other: '${nombre} alunos',
 	);
@@ -11288,7 +11288,7 @@ class _Traductions$enseignant$journee$pt extends Traductions$enseignant$journee$
 	@override String minuteurMinutes({required Object minutes}) => 'Dentro de ${minutes} min';
 	@override String get minuteurImminent => 'Está a começar';
 	@override String minuteurDemain({required Object heure}) => 'Amanhã às ${heure}';
-	@override String minuteurJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String minuteurJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Dentro de ${jours} dia',
 		other: 'Dentro de ${jours} dias',
 	);
@@ -11358,12 +11358,12 @@ class _Traductions$enseignant$journee$pt extends Traductions$enseignant$journee$
 	@override String date({required Object jour, required Object numero, required Object mois}) => '${jour}, ${numero} de ${mois}';
 	@override late final _Traductions$enseignant$journee$absence$pt absence = _Traductions$enseignant$journee$absence$pt._(_root);
 	@override late final _Traductions$enseignant$journee$remplacement$pt remplacement = _Traductions$enseignant$journee$remplacement$pt._(_root);
-	@override String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String cahiersEnvoyes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} balanço de sessão enviado',
 		other: '${n} balanços de sessão enviados',
 	);
 	@override late final _Traductions$enseignant$journee$sesEleves$pt sesEleves = _Traductions$enseignant$journee$sesEleves$pt._(_root);
-	@override String effectif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String effectif({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} aluno',
 		other: '${nombre} alunos',
 	);
@@ -11529,7 +11529,7 @@ class _Traductions$enseignant$profil$pt extends Traductions$enseignant$profil$fr
 	@override String get revenusDetail => 'O que ganha com as suas sessões, aluno a aluno';
 	@override String get disponibilitesDetail => 'Os dias e as horas em que pode ensinar';
 	@override String get bioDetail => 'O que as famílias leem sobre si, página «Os nossos professores»';
-	@override String plafondValeur({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String plafondValeur({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} h por semana',
 		other: '${nombre} h por semana',
 	);
@@ -11713,7 +11713,7 @@ class _Traductions$enseignant$revenus$pt extends Traductions$enseignant$revenus$
 	@override String jourMois({required Object jour, required Object mois}) => '${jour} de ${mois}';
 	@override String get classesSection => 'Por turma';
 	@override String get classesDetail => 'Toque numa turma para ver as sessões e o que cada aluno rendeu.';
-	@override String nombreSeances({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nombreSeances({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão',
 		other: '${n} sessões',
 	);
@@ -11734,7 +11734,7 @@ class _Traductions$enseignant$revenus$pt extends Traductions$enseignant$revenus$
 	@override String get seanceDureeNonPrecisee => 'Ver o extrato da academia';
 	@override String get seanceConnecte => 'Ligado durante o tempo pago';
 	@override String get partielleNote => 'Uma presença parcial é paga como uma presença.';
-	@override String sansDureePayee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String sansDureePayee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão é contada pelo tempo de ligação: a duração remunerada não está indicada. Vale o extrato da academia.',
 		other: '${n} sessões são contadas pelo tempo de ligação: a duração remunerada não está indicada. Vale o extrato da academia.',
 	);
@@ -12069,7 +12069,7 @@ class _Traductions$controleur$controle$pt extends Traductions$controleur$control
 	@override String get incognito => 'A sua presença não é anunciada no momento.';
 	@override String horaire({required Object debut, required Object fin}) => '${debut} às ${fin}';
 	@override String duree({required Object minutes}) => '${minutes} min previstos';
-	@override String eleves({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String eleves({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno',
 		other: '${n} alunos',
 	);
@@ -12487,7 +12487,7 @@ class _Traductions$adulte$recharge$pt extends Traductions$adulte$recharge$fr {
 	@override String get conditionsRemboursement => 'Reembolso e contestação: ler as condições';
 	@override String get fraisContestation => 'Se contestar um pagamento junto do seu banco e este lhe der razão, os custos da contestação são somados ao que a sua família tem a pagar.';
 	@override String get pourquoiPayer => 'Recebemos muitas contas falsas, spam e burlas. Não podemos guardar um lugar numa turma para uma conta aberta por curiosidade. Pagar antes da primeira aula mostra-nos que é a sério.';
-	@override String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String annulerDansDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Pode cancelar no prazo de ${jours} dia após o primeiro pagamento: reembolsamos o que não tiver sido frequentado.',
 		other: 'Pode cancelar nos ${jours} dias seguintes ao primeiro pagamento: reembolsamos o que não tiver sido frequentado.',
 	);
@@ -13057,11 +13057,11 @@ class _Traductions$suiviFamille$intervalle$pt extends Traductions$suiviFamille$i
 
 	// Translations
 	@override String get moinsHeure => 'Menos de uma hora depois';
-	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} hora depois',
 		other: '${n} horas depois',
 	);
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} dia depois',
 		other: '${n} dias depois',
 	);
@@ -13254,15 +13254,15 @@ class _Traductions$suiviDemandes$jalon$pt extends Traductions$suiviDemandes$jalo
 	// Translations
 	@override String apres({required Object date, required Object heure, required Object duree}) => '${date} às ${heure}, ${duree}';
 	@override String get aussitot => 'logo de seguida';
-	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} minuto depois',
 		other: '${n} minutos depois',
 	);
-	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} hora depois',
 		other: '${n} horas depois',
 	);
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} dia depois',
 		other: '${n} dias depois',
 	);
@@ -13360,7 +13360,7 @@ class _Traductions$argent$transparence$pt extends Traductions$argent$transparenc
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Os nossos preços, com toda a transparência';
+	@override String get titre => 'Preços com transparência';
 	@override String get lien => 'Ver os nossos preços, com toda a transparência';
 	@override String base({required Object total}) => 'Estas percentagens estão calculadas para ${total} alunos. Ainda não chegámos lá: hoje, a academia não é rentável.';
 	@override String get intro => 'Eis para onde vai cada pagamento de um aluno, rubrica a rubrica, em percentagens.';
@@ -13620,7 +13620,7 @@ class _Traductions$com$socle$pt extends Traductions$com$socle$fr {
 
 	// Translations
 	@override late final _Traductions$com$socle$composants$pt composants = _Traductions$com$socle$composants$pt._(_root);
-	@override String conversationsNonLues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String conversationsNonLues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} conversa por ler',
 		other: '${n} conversas por ler',
 	);
@@ -13822,7 +13822,7 @@ class _Traductions$comptable$commun$pt extends Traductions$comptable$commun$fr {
 	@override String get enTransit => 'Em trânsito';
 	@override String get tresorerieLibreDetail => 'O que fica realmente disponível depois dos fundos protegidos, das obrigações e do trânsito.';
 	@override String get objectifFixe => 'Objetivo: valor fixo';
-	@override String objectifMois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String objectifMois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Objetivo atual: 1 mês de despesas essenciais',
 		other: 'Objetivo atual: ${n} meses de despesas essenciais',
 	);
@@ -13959,12 +13959,12 @@ class _Traductions$comptable$paiements$pt extends Traductions$comptable$paiement
 	@override late final _Traductions$comptable$paiements$filtres$pt filtres = _Traductions$comptable$paiements$filtres$pt._(_root);
 	@override late final _Traductions$comptable$paiements$colonnes$pt colonnes = _Traductions$comptable$paiements$colonnes$pt._(_root);
 	@override late final _Traductions$comptable$paiements$types$pt types = _Traductions$comptable$paiements$types$pt._(_root);
-	@override String compteur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String compteur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Um pagamento',
 		other: '${n} pagamentos',
 	);
 	@override late final _Traductions$comptable$paiements$actions$pt actions = _Traductions$comptable$paiements$actions$pt._(_root);
-	@override String selection({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String selection({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Um pagamento selecionado',
 		other: '${n} pagamentos selecionados',
 	);
@@ -14484,7 +14484,7 @@ class _Traductions$juridique$valeurs$pt extends Traductions$juridique$valeurs$fr
 	@override String get lieuxHebergement => 'A base de dados está alojada na Irlanda, na União Europeia. Outros prestadores podem tratar certas informações fora do Reino Unido: essas transferências respeitam as regras de proteção previstas na lei.';
 	@override String get dureesConservation => 'Conta e perfil: enquanto a conta existir. Depois de um pedido de eliminação e de um prazo de reflexão de 14 dias, são apagados o nome, o endereço de e-mail e os contactos. Faturas e pagamentos: 6 anos, como exige a lei contabilística do Reino Unido. Documento de identificação de um professor: no máximo 90 dias após a verificação. Mensagens: enquanto a conta existir; depois da eliminação, o autor passa a ser anónimo.';
 	@override String get droitApplicable => 'Lei de Inglaterra e do País de Gales, tribunais de Inglaterra e do País de Gales. Se for consumidor, mantém a proteção das normas imperativas do seu país de residência.';
-	@override String confirmationConseil({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String confirmationConseil({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Direito de livre resolução: pode anular no prazo de ${jours} dia a contar do seu primeiro pagamento, sem dar nenhum motivo. Se as aulas começaram a seu pedido durante esse prazo, a parte já frequentada continua a ser devida.',
 		other: 'Direito de livre resolução: pode anular no prazo de ${jours} dias a contar do seu primeiro pagamento, sem dar nenhum motivo. Se as aulas começaram a seu pedido durante esse prazo, a parte já frequentada continua a ser devida.',
 	);
@@ -15008,7 +15008,7 @@ class _Traductions$a3bis$notifications$pt extends Traductions$a3bis$notification
 
 	// Translations
 	@override String get avertissement => 'Não está na sala. Entre já: se um professor se ofereceu para o substituir, perde o acesso à sessão de hoje.';
-	@override String avertissementMinutes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(minutes,
+	@override String avertissementMinutes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(minutes,
 		one: 'Não está na sala. Entre dentro de um minuto: passado esse prazo, se um professor se ofereceu para o substituir, perde o acesso à sessão de hoje.',
 		other: 'Não está na sala. Entre dentro de ${minutes} minutos: passado esse prazo, se um professor se ofereceu para o substituir, perde o acesso à sessão de hoje.',
 	);
@@ -15081,11 +15081,11 @@ class _Traductions$candidatsFlux$prevenir$pt extends Traductions$candidatsFlux$p
 	@override String get fermee => 'É preciso abrir primeiro a inscrição online: enquanto estiver fechada, a ligação levaria a uma página fechada e nenhuma mensagem é enviada.';
 	@override String get videTitre => 'Toda a gente já foi avisada';
 	@override String get vide => 'Todas as pessoas que deixaram um endereço já foram avisadas ou já estão inscritas. Não há nada a enviar.';
-	@override String envoyer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String envoyer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Enviar a ligação a ${n} pessoa',
 		other: 'Enviar a ligação a ${n} pessoas',
 	);
-	@override String envoyerSuivantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String envoyerSuivantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Enviar à pessoa seguinte',
 		other: 'Enviar às ${n} seguintes',
 	);
@@ -15103,7 +15103,7 @@ class _Traductions$candidatsFlux$invitationsPersonnelles$pt extends Traductions$
 
 	// Translations
 	@override String get aucuneImportee => 'Ainda não foi importada nenhuma resposta de formulário. Importe primeiro os formulários: sem eles, os códigos não encontrariam nenhuma resposta e nenhum envio é possível.';
-	@override String varianteA({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String varianteA({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'das quais ${n} pessoa que recebeu o e-mail de espera do fim de outubro',
 		other: 'das quais ${n} pessoas que receberam o e-mail de espera do fim de outubro',
 	);
@@ -15115,12 +15115,12 @@ class _Traductions$candidatsFlux$invitationsPersonnelles$pt extends Traductions$
 	@override String rythme({required Object plafond, required Object limite, required Object reste}) => 'No máximo ${plafond} mensagens por dia para este envio, e ${limite} por envio. Ainda possíveis hoje: ${reste}.';
 	@override String get videTitre => 'Ninguém a convidar';
 	@override String get vide => 'Todas as pessoas que deixaram um endereço já têm um código válido ou uma conta. Não há nada a enviar.';
-	@override String plafond({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plafond({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O limite do dia foi atingido. Falta convidar ${n} pessoa: continue amanhã.',
 		other: 'O limite do dia foi atingido. Falta convidar ${n} pessoas: continue amanhã.',
 	);
 	@override String get nombreChange => 'O número de pessoas mudou desde que foi mostrado. Nada foi enviado: reveja o número e envie.';
-	@override String envoyer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String envoyer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Enviar o código a ${n} pessoa',
 		other: 'Enviar o código a ${n} pessoas',
 	);
@@ -15135,24 +15135,24 @@ class _Traductions$candidatsFlux$file$pt extends Traductions$candidatsFlux$file$
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String rythme({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String rythme({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Para não acabar no lixo eletrónico, sai no máximo ${n} mensagem deste tipo por dia. As outras esperam a sua vez e saem sozinhas nos dias seguintes.',
 		other: 'Para não acabar no lixo eletrónico, saem no máximo ${n} mensagens deste tipo por dia. As outras esperam a sua vez e saem sozinhas nos dias seguintes.',
 	);
-	@override String attente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String attente({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} mensagem espera a sua vez.',
 		other: '${n} mensagens esperam a sua vez.',
 	);
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Tudo deve ter saído dentro de um dia, aproximadamente.',
 		other: 'Tudo deve ter saído dentro de ${n} dias, aproximadamente.',
 	);
 	@override String get rienEnAttente => 'Nenhuma mensagem espera a sua vez.';
-	@override String misEnFile({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String misEnFile({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} mensagem posta em fila',
 		other: '${n} mensagens postas em fila',
 	);
-	@override String desinscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String desinscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa pediu para não receber mais mensagens do recrutamento: não receberá a ligação.',
 		other: '${n} pessoas pediram para não receber mais mensagens do recrutamento: não receberão a ligação.',
 	);
@@ -15709,11 +15709,11 @@ class _Traductions$suiviAttente$mePresenter$pt extends Traductions$suiviAttente$
 	@override String get champ => 'A sua mensagem';
 	@override String get rappel => 'Esta mensagem é lida pelos encarregados de educação dos alunos menores e pelos alunos adultos. Nunca é enviada a um menor. Não troquem telefones nem endereços: tudo passa pela aplicação.';
 	@override String get envoyer => 'Enviar às famílias';
-	@override String envoye({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String envoye({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Mensagem enviada a ${n} família.',
 		other: 'Mensagem enviada a ${n} famílias.',
 	);
-	@override String dejaEcrit({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dejaEcrit({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} família já tem uma conversa consigo: não recebe esta mensagem.',
 		other: '${n} famílias já têm uma conversa consigo: não recebem esta mensagem.',
 	);
@@ -15773,7 +15773,7 @@ class _Traductions$journalSorties$rapport$pt extends Traductions$journalSorties$
 	// Translations
 	@override String get titre => 'Saídas da aplicação';
 	@override String get nombreCle => 'Número';
-	@override String nombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} saída',
 		other: '${n} saídas',
 	);
@@ -15919,11 +15919,11 @@ class _Traductions$pause$regle$pt extends Traductions$pause$regle$fr {
 	// Translations
 	@override String get moisEntier => 'Uma pausa dura um mês de calendário inteiro, do primeiro ao último dia do mês.';
 	@override String get sansPayer => 'Não paga um mês de pausa.';
-	@override String preavis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String preavis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Pede-a pelo menos ${jours} dia antes do início do mês.',
 		other: 'Pede-a pelo menos ${jours} dias antes do início do mês.',
 	);
-	@override String plafond({required num delai, required Object mois, required Object fenetre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(delai,
+	@override String plafond({required num delai, required Object mois, required Object fenetre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(delai,
 		one: 'Até ${mois} meses de pausa em ${fenetre} meses. Acima disso, a direção decide e responde em ${delai} dia.',
 		other: 'Até ${mois} meses de pausa em ${fenetre} meses. Acima disso, a direção decide e responde em ${delai} dias.',
 	);
@@ -15940,7 +15940,7 @@ class _Traductions$pause$reponse$pt extends Traductions$pause$reponse$fr {
 
 	// Translations
 	@override String acceptee({required Object mois}) => 'A pausa de ${mois} está aceite. O lugar é guardado e a data limite da etapa é adiada na mesma medida.';
-	@override String demandee({required num delai}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(delai,
+	@override String demandee({required num delai}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(delai,
 		one: 'O seu pedido foi transmitido à direção, que responde em ${delai} dia.',
 		other: 'O seu pedido foi transmitido à direção, que responde em ${delai} dias.',
 	);
@@ -15966,7 +15966,7 @@ class _Traductions$pause$refus$pt extends Traductions$pause$refus$fr {
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String preavis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String preavis({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Este mês começa cedo demais: uma pausa pede-se pelo menos ${jours} dia antes do início. Escolha um mês mais distante.',
 		other: 'Este mês começa cedo demais: uma pausa pede-se pelo menos ${jours} dias antes do início. Escolha um mês mais distante.',
 	);
@@ -16739,7 +16739,7 @@ class _Traductions$ge$classes$pt extends Traductions$ge$classes$fr {
 
 	// Translations
 	@override late final _Traductions$ge$classes$barre$pt barre = _Traductions$ge$classes$barre$pt._(_root);
-	@override String compte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String compte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma',
 		other: '${n} turmas',
 	);
@@ -16757,7 +16757,7 @@ class _Traductions$ge$classes$pt extends Traductions$ge$classes$fr {
 	@override late final _Traductions$ge$classes$public$pt public = _Traductions$ge$classes$public$pt._(_root);
 	@override String get sansEnseignant => 'Sem professor';
 	@override String get langueAPoser => 'A definir';
-	@override String elevesSur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String elevesSur({required num n, required Object cap}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} / ${cap} aluno',
 		other: '${n} / ${cap} alunos',
 	);
@@ -16814,7 +16814,7 @@ class _Traductions$ge$placement$pt extends Traductions$ge$placement$fr {
 	// Translations
 	@override String titre({required Object prenom}) => 'Colocar ${prenom}';
 	@override String get titreAcceptation => 'Aceitar e colocar';
-	@override String titreGroupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String titreGroupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Colocar ${n} aluno',
 		other: 'Colocar ${n} alunos',
 	);
@@ -16846,15 +16846,15 @@ class _Traductions$ge$placement$pt extends Traductions$ge$placement$fr {
 	@override String get rienAChoisir => 'Escolha pelo menos uma turma.';
 	@override String arretTete({required Object places}) => 'Colocação interrompida antes do fim. Colocados: ${places}.';
 	@override String arretRefuses({required Object refuses}) => 'Recusados: ${refuses}.';
-	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(inconnus,
+	@override String arretInconnus({required num inconnus}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(inconnus,
 		one: '${inconnus} aluno tem um resultado desconhecido: o envio não deu uma resposta legível, pode ter sido colocado. Releia a lista.',
 		other: '${inconnus} alunos têm um resultado desconhecido: o envio não deu uma resposta legível, podem ter sido colocados. Releia a lista.',
 	);
-	@override String arretRefusesPaquet({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(refusesPaquet,
+	@override String arretRefusesPaquet({required num refusesPaquet}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(refusesPaquet,
 		one: '${refusesPaquet} aluno foi recusado com o seu lote: continua à espera de uma turma.',
 		other: '${refusesPaquet} alunos foram recusados com o seu lote: continuam à espera de uma turma.',
 	);
-	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(restants,
+	@override String arretPasEnvoyes({required num restants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(restants,
 		one: '${restants} aluno não foi enviado: continua à espera de uma turma.',
 		other: '${restants} alunos não foram enviados: continuam à espera de uma turma.',
 	);
@@ -16883,11 +16883,11 @@ class _Traductions$ge$eleves$pt extends Traductions$ge$eleves$fr {
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String choisis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String choisis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno escolhido',
 		other: '${n} alunos escolhidos',
 	);
-	@override String choisisPage({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String choisisPage({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno escolhido, ${p} nesta página',
 		other: '${n} alunos escolhidos, ${p} nesta página',
 	);
@@ -16919,11 +16919,11 @@ class _Traductions$ge$eleves$pt extends Traductions$ge$eleves$fr {
 	@override String marqueLue({required Object nom, required Object n}) => 'Abrir a família ${nom}, ${n} membros';
 	@override String familleNom({required Object nom}) => 'Família ${nom}';
 	@override String ouvrirFamille({required Object nom}) => 'Abrir a família ${nom}';
-	@override String groupeNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String groupeNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno',
 		other: '${n} alunos',
 	);
-	@override String position({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String position({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno mostrado de ${total}',
 		other: '${n} alunos mostrados de ${total}',
 	);
@@ -16970,12 +16970,12 @@ class _Traductions$ge$familles$pt extends Traductions$ge$familles$fr {
 	@override late final _Traductions$ge$familles$col$pt col = _Traductions$ge$familles$col$pt._(_root);
 	@override late final _Traductions$ge$familles$etat$pt etat = _Traductions$ge$familles$etat$pt._(_root);
 	@override String elevesNombre({required Object n, required Object actifs}) => '${n} alunos, ${actifs} com turma';
-	@override String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String elevesCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Nenhum aluno',
 		one: '${n} aluno',
 		other: '${n} alunos',
 	);
-	@override String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String enClasseCompte({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'nenhum com turma',
 		one: '${n} com turma',
 		other: '${n} com turma',
@@ -17115,7 +17115,7 @@ class _Traductions$cy$individuel$pt extends Traductions$cy$individuel$fr {
 
 	// Translations
 	@override String get filtre => 'Aulas individuais';
-	@override String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aula individual pedida',
 		other: '${n} aulas individuais pedidas',
 	);
@@ -17179,7 +17179,7 @@ class _Traductions$cy$creer$pt extends Traductions$cy$creer$fr {
 	@override String get enseignant => 'Professor';
 	@override String get sansEnseignant => 'Sem professor por agora';
 	@override String get sansEnseignantDetail => 'Sem professor, a turma espera o seu: irá escolhê-lo a partir da turma.';
-	@override String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String possibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há um professor livre neste horário.',
 		other: 'Há ${n} professores livres neste horário.',
 	);
@@ -17205,15 +17205,15 @@ class _Traductions$cy$ligne$pt extends Traductions$cy$ligne$fr {
 	@override String get prisePar => 'Em análise';
 	@override String get sansNom => 'Aluno sem nome';
 	@override String get personne => 'Pessoa';
-	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} min',
 		other: '${n} min',
 	);
-	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} h',
 		other: '${n} h',
 	);
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} d',
 		other: '${n} d',
 	);
@@ -17298,7 +17298,7 @@ class _Traductions$cy$detail$pt extends Traductions$cy$detail$fr {
 	@override String get historique => 'O que já foi feito';
 	@override String get gestes => 'Ações';
 	@override String get groupe => 'Os pedidos do mesmo horário';
-	@override String age({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String age({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} ano',
 		other: '${n} anos',
 	);
@@ -17323,7 +17323,7 @@ class _Traductions$cy$detail$pt extends Traductions$cy$detail$fr {
 	@override String get proposition => 'Horário proposto à família';
 	@override String get sansGroupe => 'Por agora nenhum outro pedido neste horário.';
 	@override String get uneFamille => 'Só uma família pediu este horário: a turma espera outra família antes de poder abrir.';
-	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} família',
 		other: '${n} famílias',
 	);
@@ -17360,7 +17360,7 @@ class _Traductions$cy$dossier$pt extends Traductions$cy$dossier$fr {
 	@override String get taille => 'Tamanho da turma';
 	@override String tailleValeur({required Object nb, required Object taille}) => '${nb} de ${taille} lugares';
 	@override String get manque => 'O que falta';
-	@override String manqueEleves({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String manqueEleves({required num n, required Object nb, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta ${n} pedido para abrir a turma (${nb} de ${seuil}).',
 		other: 'Faltam ${n} pedidos para abrir a turma (${nb} de ${seuil}).',
 	);
@@ -17376,22 +17376,22 @@ class _Traductions$cy$dossier$pt extends Traductions$cy$dossier$fr {
 	@override String get enseignantsDroit => 'A sua conta não tem permissão para ver os professores possíveis. Peça-a à direção.';
 	@override String get enseignantMasque => 'Professor';
 	@override String get conseille => 'Recomendado';
-	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma',
 		other: '${n} turmas',
 	);
-	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String aRecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} candidato conviria depois de admitido: a receber em entrevista.',
 		other: '${n} candidatos conviriam depois de admitidos: a receber em entrevista.',
 	);
 	@override String get aucunEnseignantLibre => 'nenhum professor livre';
 	@override String get plusDe20Libres => 'mais de 20 professores livres';
 	@override String get plusDe20Candidats => 'mais de 20 candidatos a receber';
-	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String enseignantsLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} professor livre',
 		other: '${n} professores livres',
 	);
-	@override String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String candidatsARecevoir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} candidato a receber',
 		other: '${n} candidatos a receber',
 	);
@@ -17486,7 +17486,7 @@ class _Traductions$cy$notifications$pt extends Traductions$cy$notifications$fr {
 	@override String get nouvelleDemandeSansPersonne => 'Há um novo pedido de horário a tratar. Nenhum professor nem candidato a essa hora.';
 	@override String classePeutOuvrirSansActif({required Object nb, required Object candidats}) => '${nb} pedidos num mesmo horário, mas nenhum professor ativo a essa hora: ${candidats}. A turma pode ser criada na mesma, sem professor.';
 	@override String classePeutOuvrirSansPersonne({required Object nb}) => '${nb} pedidos num mesmo horário, mas nenhum professor nem candidato a essa hora. A turma pode ser criada na mesma, sem professor.';
-	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String resumeSansActif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} horário sem professor ativo.',
 		other: '${n} horários sem professor ativo.',
 	);
@@ -17967,7 +17967,7 @@ class _Traductions$pointSeance$revenus$pt extends Traductions$pointSeance$revenu
 
 	// Translations
 	@override String get titre => 'Pagamento à espera do balanço da sessão';
-	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta o balanço de ${n} sessão deste mês. O valor está calculado; é-lhe pago assim que o balanço estiver escrito.',
 		other: 'Falta o balanço de ${n} sessões deste mês. O valor está calculado; é-lhe pago assim que os balanços estiverem escritos.',
 	);
@@ -17982,7 +17982,7 @@ class _Traductions$pointSeance$direction$pt extends Traductions$pointSeance$dire
 	// Translations
 	@override String get statut => 'À espera do balanço';
 	@override String get source => 'Balanço da sessão por escrever';
-	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Pagamento em espera: falta o balanço de ${n} sessão. O professor escreve-o em «A terminar».',
 		other: 'Pagamento em espera: falta o balanço de ${n} sessões. O professor escreve-os em «A terminar».',
 	);
@@ -18474,7 +18474,7 @@ class _Traductions$h18$enseignant$pt extends Traductions$h18$enseignant$fr {
 	@override String echeance({required Object quand}) => 'Confirme-a ou escolha outra até ${quand}: nada é anunciado antes disso.';
 	@override String get sansProposition => 'Não foi encontrado nenhum momento livre para si e para os seus alunos nas próximas quatro semanas: escolha a nova data.';
 	@override String get relance => 'A nova data continua por marcar: a direção foi avisada, e ainda a pode marcar.';
-	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver a outra sessão',
 		other: 'Ver as outras ${n}',
 	);
@@ -18596,7 +18596,7 @@ class _Traductions$listesImprimees$valeur$pt extends Traductions$listesImprimees
 	@override String toutes({required Object n}) => 'Todas (${n})';
 	@override String get tableau => 'Quadro';
 	@override String get fiches => 'Fichas';
-	@override String donnees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String donnees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} dado',
 		other: '${n} dados',
 	);
@@ -18639,7 +18639,7 @@ class _Traductions$documentsAttestes$recu$pt extends Traductions$documentsAttest
 	@override String get titre => 'Recibo de pagamento';
 	@override String detail({required Object date, required Object montant}) => 'Pagamento de ${date}, ${montant}';
 	@override String phrase({required Object nom, required Object matricule, required Object date}) => 'Pagamento recebido pela Rewayah Academy: ${nom}, matrícula ${matricule}, em ${date}.';
-	@override String mois({required num n, required Object debut}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String mois({required num n, required Object debut}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${debut}',
 		other: '${n} meses a partir de ${debut}',
 	);
@@ -18716,7 +18716,7 @@ class _Traductions$documentsAttestes$papier$pt extends Traductions$documentsAtte
 	@override String get classe => 'Turma';
 	@override String get depuis => 'Nesta turma desde';
 	@override String get rythme => 'Ritmo';
-	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seances({required num n, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão de ${minutes} minutos por semana',
 		other: '${n} sessões de ${minutes} minutos por semana',
 	);
@@ -18770,7 +18770,7 @@ class _Traductions$documentsAttestes$contrat$pt extends Traductions$documentsAtt
 	@override String get mois => 'Por mês';
 	@override String get enfants => 'Crianças (6 a 17 anos)';
 	@override String get adultes => 'Adultos (18 anos ou mais)';
-	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} minuto',
 		other: '${n} minutos',
 	);
@@ -18872,7 +18872,7 @@ class _Traductions$studio$avancement$pt extends Traductions$studio$avancement$fr
 	@override String get aujourdhui => 'Hoje';
 	@override String get semaine => 'Esta semana';
 	@override String sur({required Object fait, required Object objectif}) => '${fait} de ${objectif}';
-	@override String sansObjectif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String sansObjectif({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Nenhum processo',
 		one: '${n} processo',
 		other: '${n} processos',
@@ -18979,19 +18979,19 @@ class _Traductions$studio$toutFait$pt extends Traductions$studio$toutFait$fr {
 	@override String titreNom({required Object prenom}) => 'Está tudo feito, ${prenom}';
 	@override String get phrase => 'Nada está à sua espera. Um novo processo vai aparecer aqui sozinho.';
 	@override String get bilan => 'Hoje,';
-	@override String accepter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String accepter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'aceitou ${n} processo',
 		other: 'aceitou ${n} processos',
 	);
-	@override String precision({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String precision({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'pediu ${n} esclarecimento',
 		other: 'pediu ${n} esclarecimentos',
 	);
-	@override String planifier({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String planifier({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'marcou ${n} entrevista',
 		other: 'marcou ${n} entrevistas',
 	);
-	@override String laisser({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String laisser({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'deixou ${n} processo à direção',
 		other: 'deixou ${n} processos à direção',
 	);
@@ -19156,7 +19156,7 @@ class _Traductions$studio$direction$pt extends Traductions$studio$direction$fr {
 	@override String get mot => 'Uma palavra (facultativo)';
 	@override String dit({required Object nom}) => 'Já o dissemos a ${nom}.';
 	@override String get echec => 'Nada foi enviado. Tente de novo.';
-	@override String suivants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String suivants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta rever ${n} trabalho',
 		other: 'Falta rever ${n} trabalhos',
 	);
@@ -19411,7 +19411,7 @@ class _Traductions$absenceEleve$section$pt extends Traductions$absenceEleve$sect
 	@override String get noter => 'Anotar uma ausência';
 	@override String get modifier => 'Alterar';
 	@override String par({required Object nom}) => 'Anotada por ${nom}';
-	@override String seances({required num seances}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(seances,
+	@override String seances({required num seances}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(seances,
 		one: '${seances} sessão em causa',
 		other: '${seances} sessões em causa',
 	);
@@ -19471,7 +19471,7 @@ class _Traductions$absenceEleve$planning$pt extends Traductions$absenceEleve$pla
 
 	// Translations
 	@override String get un => 'Aluno ausente, avisou';
-	@override String plusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno ausente, avisou: a aula realiza-se',
 		other: '${n} alunos ausentes, avisaram: a aula realiza-se',
 	);
@@ -19804,11 +19804,11 @@ class _Traductions$salle$seance$chrono$pt extends Traductions$salle$seance$chron
 	@override String resteSeance({required Object temps}) => 'Restam ${temps}';
 	@override String get pause => 'Pausa';
 	@override String annonce({required Object ecoule, required Object restant}) => 'Sessão: ${ecoule}, ${restant}.';
-	@override String minutesEcoulees({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(minutes,
+	@override String minutesEcoulees({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(minutes,
 		one: '${minutes} min decorrido',
 		other: '${minutes} min decorridos',
 	);
-	@override String minutesRestantes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(minutes,
+	@override String minutesRestantes({required num minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(minutes,
 		one: 'Resta ${minutes} min',
 		other: 'Restam ${minutes} min',
 	);
@@ -19935,7 +19935,7 @@ class _Traductions$salle$seance$fiche$pt extends Traductions$salle$seance$fiche$
 	// Translations
 	@override String get aucuneSeanceSemaine => 'Nenhuma sessão esta semana';
 	@override String get uneSeanceSemaine => '1 sessão esta semana';
-	@override String seancesSemaine({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String seancesSemaine({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} sessão esta semana',
 		other: '${nombre} sessões esta semana',
 	);
@@ -20125,11 +20125,11 @@ class _Traductions$salle$fin$horsApplication$pt extends Traductions$salle$fin$ho
 	// Translations
 	@override String get titre => 'Saiu da sala.';
 	@override String get titreGuidee => 'Saíste da sala.';
-	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String phrase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Esteve fora da aplicação mais de ${n} segundo durante a sessão. Pode voltar enquanto ela estiver aberta.',
 		other: 'Esteve fora da aplicação mais de ${n} segundos durante a sessão. Pode voltar enquanto ela estiver aberta.',
 	);
-	@override String phraseGuidee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String phraseGuidee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Estiveste fora da aplicação mais de ${n} segundo durante a sessão. Podes voltar enquanto ela estiver aberta.',
 		other: 'Estiveste fora da aplicação mais de ${n} segundos durante a sessão. Podes voltar enquanto ela estiver aberta.',
 	);
@@ -20152,7 +20152,7 @@ class _Traductions$salle$fin$enseignant$pt extends Traductions$salle$fin$enseign
 	@override String get phraseSansEleve => 'Não tem nada a escrever sobre esta sessão.';
 	@override String get recapitulatif => 'Resumo da sessão';
 	@override String get fin => 'Fino';
-	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String connectes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno presente',
 		other: '${n} alunos presentes',
 	);
@@ -20188,11 +20188,11 @@ class _Traductions$contrats$direction$feuille$pt extends Traductions$contrats$di
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String consequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String consequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa vai receber um pedido de assinatura.',
 		other: '${n} pessoas vão receber um pedido de assinatura.',
 	);
-	@override String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'O prazo para assinar é de ${jours} dia. Depois, ninguém perde um acesso nem uma turma: vê a lista e decide.',
 		other: 'O prazo para assinar é de ${jours} dias. Depois, ninguém perde um acesso nem uma turma: vê a lista e decide.',
 	);
@@ -20853,7 +20853,7 @@ class _Traductions$recrutement$dossier3$tete$pt extends Traductions$recrutement$
 	@override String get aujourdhui => 'Hoje';
 	@override String get hier => 'Ontem';
 	@override String get anciennete => 'Candidatura recebida';
-	@override String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String ilYa({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} dia',
 		other: 'Há ${n} dias',
 	);
@@ -21066,7 +21066,7 @@ class _Traductions$recrutement$accueil$praxis$pt extends Traductions$recrutement
 
 	// Translations
 	@override String get pieceRefusee => 'O seu documento de identificação não foi aceite. Entregue um novo.';
-	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String reste({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta terminar ${n} elemento no seu processo.',
 		other: 'Falta terminar ${n} elementos no seu processo.',
 	);
@@ -21105,7 +21105,7 @@ class _Traductions$recrutement$accueil$messages$pt extends Traductions$recruteme
 	@override String get intro => 'Escreva à academia: ela responde-lhe aqui.';
 	@override String get vide => 'As mensagens vão abrir aqui assim que a sua candidatura ficar registada.';
 	@override late final _Traductions$recrutement$accueil$messages$sections$pt sections = _Traductions$recrutement$accueil$messages$sections$pt._(_root);
-	@override String nonLus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nonLus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} mensagem por ler',
 		other: '${n} mensagens por ler',
 	);
@@ -21137,14 +21137,14 @@ class _Traductions$recrutement$accueil$retrait$pt extends Traductions$recrutemen
 	@override String get entretien => 'A sua entrevista será anulada. Se retomar a candidatura, escolherá uma nova.';
 	@override String get rienEfface => 'As suas respostas e os seus documentos continuam guardados.';
 	@override String get pause => 'O seu processo está em pausa. Se o retirar agora, não poderá retomá-lo sozinho: terá de escrever à academia, a única que o poderá reabrir.';
-	@override String reprise({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String reprise({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Poderá retomá-la sozinho durante ${n} dia, no separador Processo.',
 		other: 'Poderá retomá-la sozinho durante ${n} dias, no separador Processo.',
 	);
 	@override String get apres => 'Depois desse prazo, só a academia a poderá reabrir.';
 	@override String get garder => 'Não, continuo';
 	@override String get confirmer => 'Sim, retirar a minha candidatura';
-	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Candidatura retirada. Tem ${n} dia para a retomar.',
 		other: 'Candidatura retirada. Tem ${n} dias para a retomar.',
 	);
@@ -21286,7 +21286,7 @@ class _Traductions$recrutement$parcours$juz$pt extends Traductions$recrutement$p
 	@override String get choisir => 'Escolha um número';
 	@override String get moins => 'Um juz a menos';
 	@override String get plus => 'Um juz a mais';
-	@override String valeur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String valeur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} juz',
 		other: '${n} juz',
 	);
@@ -21349,7 +21349,7 @@ class _Traductions$recrutement$parcours$creneaux$pt extends Traductions$recrutem
 	@override String get raccourciMjs => 'Terça, quinta e sábado';
 	@override String get raccourciFinDeSemaine => 'Fim de semana';
 	@override String get raccourcisAide => 'Um atalho escolhe vários dias de uma vez. Depois pode juntar ou retirar algum.';
-	@override String moinsDeTrois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String moinsDeTrois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Escolheu um só dia. Uma Turma tem aulas três vezes por semana, nos mesmos dias: procure escolher pelo menos três.',
 		other: 'Escolheu ${n} dias. Uma Turma tem aulas três vezes por semana, nos mesmos dias: procure escolher pelo menos três.',
 	);
@@ -21357,7 +21357,7 @@ class _Traductions$recrutement$parcours$creneaux$pt extends Traductions$recrutem
 	@override String durees({required Object enfants, required Object adultes}) => 'Uma aula de crianças dura ${enfants}; uma de adultos, ${adultes}.';
 	@override String enseigneEnfants({required Object duree, required Object intervalles}) => 'Aula de crianças (${duree}): ensina ${intervalles}.';
 	@override String enseigneAdultes({required Object duree, required Object intervalles}) => 'Aula de adultos (${duree}): ensina ${intervalles}.';
-	@override String heuresChoisies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String heuresChoisies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Nenhuma hora de início escolhida',
 		one: 'Uma hora de início escolhida',
 		other: '${n} horas de início escolhidas',
@@ -21393,7 +21393,7 @@ class _Traductions$recrutement$parcours$recap$pt extends Traductions$recrutement
 	@override String get titre => 'Reveja a sua candidatura';
 	@override String get explication => 'Toque numa resposta para a mudar. Nada é enviado antes do botão «Enviar a minha candidatura».';
 	@override String get gratuit => 'Enviar a sua candidatura não custa nada: não tem nada a pagar.';
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Um dia por semana',
 		other: '${n} dias por semana',
 	);
@@ -21434,11 +21434,11 @@ class _Traductions$recrutement$parcours$classes$pt extends Traductions$recruteme
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String libelle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String libelle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} Turma',
 		other: '${n} Turmas',
 	);
-	@override String seances({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seances({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão por semana.',
 		other: '${n} sessões por semana.',
 	);
@@ -21448,7 +21448,7 @@ class _Traductions$recrutement$parcours$classes$pt extends Traductions$recruteme
 	@override String get explication => 'Cada Turma tem o seu próprio horário, que mantém todas as semanas.';
 	@override String get exemple1 => 'à segunda, quarta e sexta às 18 h.';
 	@override String get exemple2 => 'à segunda, quarta e sexta às 18 h, e à terça, quinta e sábado às 19 h.';
-	@override String exemplePlusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String exemplePlusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} Turma, com os seus dias e a sua hora.',
 		other: '${n} Turmas, cada uma com os seus dias e a sua hora.',
 	);
@@ -21503,7 +21503,7 @@ class _Traductions$recrutement$talents$competences$pt extends Traductions$recrut
 	@override String get titre => 'O que mais sabe fazer?';
 	@override String get explication => 'Toque em todas as competências que tem. Cada cartão dá um exemplo. Se a sua não estiver lá, escolha «Outra área» no fim da lista.';
 	@override late final _Traductions$recrutement$talents$competences$familles$pt familles = _Traductions$recrutement$talents$competences$familles$pt._(_root);
-	@override String choisies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String choisies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Nenhuma competência escolhida',
 		one: '${n} competência escolhida',
 		other: '${n} competências escolhidas',
@@ -21788,7 +21788,7 @@ class _Traductions$admin$liensPromotion$formulaire$pt extends Traductions$admin$
 	@override String get promotionAide => 'Para reunir as ligações de uma mesma campanha, por exemplo: Inscrições 2027. Facultativo.';
 	@override String get tropDeNoms => 'Cem nomes no máximo de cada vez.';
 	@override String get nomTropLong => 'Um nome é demasiado longo: 80 caracteres no máximo.';
-	@override String envoyerPlusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String envoyerPlusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Criar ${n} ligação',
 		other: 'Criar ${n} ligações',
 	);
@@ -21880,19 +21880,19 @@ class _Traductions$admin$candidatures$entretiensPremier$pt extends Traductions$a
 	@override String get regleFemmes => 'Uma turma de raparigas ou de mulheres só abre com uma professora recrutada: a entrevista de uma candidata passa à frente.';
 	@override String get sansCreneau => 'Nenhum horário de entrevista está aberto.';
 	@override String resume({required Object candidats, required Object femmes, required Object planifies, required Object creneaux}) => '${candidats} (${femmes}) ; ${planifies} ; ${creneaux}.';
-	@override String candidats({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String candidats({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} candidato espera a entrevista',
 		other: '${n} candidatos esperam a entrevista',
 	);
-	@override String femmes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String femmes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'dos quais ${n} mulher',
 		other: 'dos quais ${n} mulheres',
 	);
-	@override String planifies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String planifies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} entrevista marcada',
 		other: '${n} entrevistas marcadas',
 	);
-	@override String creneaux({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String creneaux({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} horário de entrevista livre',
 		other: '${n} horários de entrevista livres',
 	);
@@ -21900,7 +21900,7 @@ class _Traductions$admin$candidatures$entretiensPremier$pt extends Traductions$a
 	@override String get aucuneCandidate => 'Nenhuma candidata espera a entrevista.';
 	@override String get rangement => 'Ordenados pelo que desbloqueiam: primeiro os públicos em que há famílias à espera sem nenhum professor recrutado (as candidatas primeiro para as turmas de raparigas e de mulheres), depois as pessoas que esperam realmente, depois o número de pessoas desbloqueadas, do maior para o menor, depois as horas dadas pelas famílias e, por fim, a antiguidade da candidatura.';
 	@override late final _Traductions$admin$candidatures$entretiensPremier$colonnes$pt colonnes = _Traductions$admin$candidatures$entretiensPremier$colonnes$pt._(_root);
-	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String depuis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Processo em espera há ${n} dia',
 		other: 'Processo em espera há ${n} dias',
 	);
@@ -21908,7 +21908,7 @@ class _Traductions$admin$candidatures$entretiensPremier$pt extends Traductions$a
 	@override String segment({required Object cote, required Object tranche, required Object langue}) => '${cote} ${tranche}, em ${langue}';
 	@override late final _Traductions$admin$candidatures$entretiensPremier$cotes$pt cotes = _Traductions$admin$candidatures$entretiensPremier$cotes$pt._(_root);
 	@override late final _Traductions$admin$candidatures$entretiensPremier$tranches$pt tranches = _Traductions$admin$candidatures$entretiensPremier$tranches$pt._(_root);
-	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'e mais ${n} público',
 		other: 'e mais ${n} públicos',
 	);
@@ -21916,12 +21916,12 @@ class _Traductions$admin$candidatures$entretiensPremier$pt extends Traductions$a
 	@override late final _Traductions$admin$candidatures$entretiensPremier$heures$pt heures = _Traductions$admin$candidatures$entretiensPremier$heures$pt._(_root);
 	@override String planifierDe({required Object nom}) => 'Marcar a entrevista: ${nom}';
 	@override String get nonPlanifiable => 'Não pode marcar esta entrevista a partir deste processo.';
-	@override String horsListe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String horsListe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Mais ${n} candidato pronto não cobre nenhum pedido em espera: está na lista completa.',
 		other: 'Mais ${n} candidatos prontos não cobrem nenhum pedido em espera: estão na lista completa.',
 	);
 	@override String get voirPlus => 'Ver mais';
-	@override String voirTous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String voirTous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver o candidato em espera',
 		other: 'Ver os ${n}',
 	);
@@ -21960,7 +21960,7 @@ class _Traductions$admin$candidatures$lot$pt extends Traductions$admin$candidatu
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String selectionnees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String selectionnees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} selecionada',
 		other: '${n} selecionadas',
 	);
@@ -22005,21 +22005,21 @@ class _Traductions$admin$candidatures$attentes$pt extends Traductions$admin$cand
 	@override String get pieceAValider => 'Documento de identificação a validar';
 	@override String get pieceAide => 'A validar no processo de cada pessoa.';
 	@override String get aucunCreneau => 'Nenhum horário de entrevista aberto.';
-	@override String creneauxOuverts({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String creneauxOuverts({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} horário de entrevista aberto',
 		other: '${n} horários de entrevista abertos',
 	);
 	@override String get versementAide => 'Nenhum meio de recebimento confirmado no país declarado: espera-se uma decisão da direção.';
 	@override String get rien => 'Ninguém espera.';
-	@override String depuisMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String depuisMinutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A mais antiga há ${n} minuto',
 		other: 'A mais antiga há ${n} minutos',
 	);
-	@override String depuisHeures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String depuisHeures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A mais antiga há ${n} hora',
 		other: 'A mais antiga há ${n} horas',
 	);
-	@override String depuisJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String depuisJours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A mais antiga há ${n} dia',
 		other: 'A mais antiga há ${n} dias',
 	);
@@ -22134,7 +22134,7 @@ class _Traductions$admin$candidatures$selection$pt extends Traductions$admin$can
 	// Translations
 	@override String get selectionner => 'Selecionar';
 	@override String get quitter => 'Sair da seleção';
-	@override String retenues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String retenues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} candidatura selecionada',
 		other: '${n} candidaturas selecionadas',
 	);
@@ -22143,15 +22143,15 @@ class _Traductions$admin$candidatures$selection$pt extends Traductions$admin$can
 	@override String get relacher => 'Largar tudo';
 	@override String get horsLigne => 'As ações poderão ser feitas quando a ligação voltar.';
 	@override String get page => 'Selecionar a página';
-	@override String pageRetenue({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String pageRetenue({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A candidatura desta página está selecionada.',
 		other: 'As ${n} candidaturas desta página estão selecionadas.',
 	);
-	@override String tous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String tous({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Selecionar o resultado',
 		other: 'Selecionar os ${n} resultados',
 	);
-	@override String tousRetenus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String tousRetenus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O resultado do filtro está selecionado.',
 		other: 'Os ${n} resultados do filtro estão selecionados.',
 	);
@@ -22674,7 +22674,7 @@ class _Traductions$admin$equipe$mission$pt extends Traductions$admin$equipe$miss
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String porteurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String porteurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Ninguém a tem',
 		one: 'Confiada a ${n} pessoa',
 		other: 'Confiada a ${n} pessoas',
@@ -22705,7 +22705,7 @@ class _Traductions$admin$equipe$perimetre$pt extends Traductions$admin$equipe$pe
 	@override String get tous => 'todas as candidaturas do seu lado';
 	@override String langues({required Object langues}) => 'as candidaturas em ${langues}';
 	@override String salles({required Object salles}) => '${salles}';
-	@override String dossiers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dossiers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} processo confiado',
 		other: '${n} processos confiados',
 	);
@@ -23105,7 +23105,7 @@ class _Traductions$admin$groupes$refusCreation$pt extends Traductions$admin$grou
 	@override String get plafond => 'A turma não foi criada: ultrapassaria o máximo de horas por semana desta pessoa. Escolha outra pessoa na lista.';
 	@override String get chevauchementClasse => 'A turma não foi criada: esta pessoa já tem uma turma ou um aluno à mesma hora. Mude de horário ou escolha outra pessoa na lista.';
 	@override String get chevauchementSeance => 'A turma não foi criada: esta pessoa já tem uma sessão prevista à mesma hora. Mude de horário ou escolha outra pessoa na lista.';
-	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A turma não foi criada: este professor já tem ${n} turma ativa, para um máximo de ${maximum}. Encerre uma das suas turmas, ou aumente o máximo nas Regras.',
 		other: 'A turma não foi criada: este professor já tem ${n} turmas ativas, para um máximo de ${maximum}. Encerre uma das suas turmas, ou aumente o máximo nas Regras.',
 	);
@@ -23216,18 +23216,18 @@ class _Traductions$admin$groupes$reglagesClasse$pt extends Traductions$admin$gro
 	@override String get lectureErreur => 'De momento não é possível ler os horários desta turma.';
 	@override String get horsLigne => 'A mudança poderá seguir quando a rede voltar. O que escolheu continua visível.';
 	@override String get faitGenre => 'O género da turma está guardado.';
-	@override String faitModifie({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String faitModifie({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Horário mudado: de momento nenhuma próxima sessão criada.',
 		one: 'Horário mudado: ${n} próxima sessão criada.',
 		other: 'Horário mudado: ${n} próximas sessões criadas.',
 	);
-	@override String faitRetire({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String faitRetire({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Horário retirado: nenhuma próxima sessão a anular.',
 		one: 'Horário retirado: ${n} próxima sessão anulada.',
 		other: 'Horário retirado: ${n} próximas sessões anuladas.',
 	);
 	@override String get dureeContexte => 'Mudar só a duração não anula nenhuma sessão: as próximas sessões deste horário passam a tê-la.';
-	@override String faitDuree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String faitDuree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Duração guardada: de momento nenhuma próxima sessão a mudar.',
 		one: 'Duração guardada: ${n} próxima sessão passa a tê-la.',
 		other: 'Duração guardada: ${n} próximas sessões passam a tê-la.',
@@ -23264,7 +23264,7 @@ class _Traductions$admin$groupes$refusDeplacement$pt extends Traductions$admin$g
 	@override String get nonDisponible => 'O horário não mudou: o professor não indicou como disponíveis todas as horas desta aula, do início ao fim. Escolha outro horário.';
 	@override String get chevauchementClasse => 'O horário não mudou: o professor já tem uma turma ou um aluno nesse momento. Escolha outro horário.';
 	@override String get chevauchementSeance => 'O horário não mudou: o professor já tem uma sessão prevista nesse momento (nesta turma à hora antiga, ou noutra turma). Escolha outro horário.';
-	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O horário não mudou: o professor já tem ${n} turma ativa, para um máximo de ${maximum}. Encerre uma das suas turmas, ou aumente o máximo nas Regras.',
 		other: 'O horário não mudou: o professor já tem ${n} turmas ativas, para um máximo de ${maximum}. Encerre uma das suas turmas, ou aumente o máximo nas Regras.',
 	);
@@ -23479,12 +23479,12 @@ class _Traductions$admin$groupes$formulaire$pt extends Traductions$admin$groupes
 	@override String get aideEnseignantSansSource => 'Os professores estão ordenados do menos ao mais ocupado, e não se pode escolher um professor que já tem aula neste horário. O género e a disponibilidade ainda não aparecem aqui: verifique-os.';
 	@override String plusAdapteCreneau({required Object charge}) => 'Primeira escolha: livre neste horário, ${charge}.';
 	@override String plusAdapteSansCreneau({required Object libres, required Object charge}) => 'Primeira escolha: ${libres}, ${charge}.';
-	@override String classesEnCours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String classesEnCours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma em curso',
 		other: '${n} turmas em curso',
 	);
 	@override String get aucuneClasse => 'nenhuma turma em curso';
-	@override String creneauxLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String creneauxLibres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} horário livre',
 		other: '${n} horários livres',
 	);
@@ -23509,7 +23509,7 @@ class _Traductions$admin$groupes$formulaire$pt extends Traductions$admin$groupes
 	@override String fuseauNonTransmis({required Object fuseau}) => 'Horas no fuso ${fuseau}. O fuso do professor ainda não é tido em conta.';
 	@override String get titreSeuil => 'Número máximo de alunos';
 	@override String get seuilDetail => 'A turma fica completa assim que atinge este número de alunos. Proposto: 5 para crianças, 6 para adultos; 6 no máximo.';
-	@override String seuilValeur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seuilValeur({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno',
 		other: '${n} alunos',
 	);
@@ -23633,7 +23633,7 @@ class _Traductions$admin$groupes$paiements$pt extends Traductions$admin$groupes$
 	@override String get rien => 'Nada a pagar';
 	@override String get enConfirmation => 'Pagamento a aguardar confirmação';
 	@override String get illisible => 'De momento não é possível ler o pagamento dos alunos.';
-	@override String combien({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String combien({required num n, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '1 aluno em ${total} ainda tem de pagar.',
 		other: '${n} alunos em ${total} ainda têm de pagar.',
 	);
@@ -23703,7 +23703,7 @@ class _Traductions$admin$regroupements$refusAffectation$pt extends Traductions$a
 	@override String get nonDisponible => 'O professor não está confirmado: a disponibilidade não cobre todos os horários da turma. Escolha outra pessoa.';
 	@override String get chevauchementClasse => 'O professor não está confirmado: esta pessoa já tem uma turma ou um aluno à mesma hora. Escolha outra pessoa.';
 	@override String get chevauchementSeance => 'O professor não está confirmado: esta pessoa já tem uma sessão prevista à mesma hora. Escolha outra pessoa.';
-	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plafondClasses({required num n, required Object maximum}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'O professor não está confirmado: já tem ${n} turma ativa, para um máximo de ${maximum}. Encerre uma das suas turmas, ou aumente o máximo nas Regras. Senão, escolha outra pessoa.',
 		other: 'O professor não está confirmado: já tem ${n} turmas ativas, para um máximo de ${maximum}. Encerre uma das suas turmas, ou aumente o máximo nas Regras. Senão, escolha outra pessoa.',
 	);
@@ -23784,7 +23784,7 @@ class _Traductions$admin$planClasse$sansEtape$pt extends Traductions$admin$planC
 	@override String get titre => 'Alunos sem etapa';
 	@override String get intro => 'Estes alunos já estão numa turma, mas ainda não têm etapa do programa.';
 	@override String get classesTitre => 'Turmas sem etapa';
-	@override String membres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String membres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno',
 		other: '${n} alunos',
 	);
@@ -23837,7 +23837,7 @@ class _Traductions$admin$regles$classes$pt extends Traductions$admin$regles$clas
 	@override String get maxAdultesDetail => 'Uma turma de adultos não recebe mais alunos do que este número.';
 	@override String get maxDebutants => 'Máximo de alunos por turma de principiantes';
 	@override String get maxDebutantsDetail => 'Uma turma de principiantes não recebe mais alunos do que este número.';
-	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno',
 		other: '${n} alunos',
 	);
@@ -23863,11 +23863,11 @@ class _Traductions$admin$regles$paiementFamilles$pt extends Traductions$admin$re
 	@override String get individuelSeancesDetail => 'O número de sessões por semana proposto para uma nova aula individual.';
 	@override String get individuelDuree => 'Duração de uma sessão individual';
 	@override String get individuelDureeDetail => 'Proposta para uma nova aula individual, 45 minutos no máximo.';
-	@override String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seancesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} por semana',
 		other: '${n} por semana',
 	);
-	@override String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String minutesUnite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} minuto',
 		other: '${n} minutos',
 	);
@@ -23877,7 +23877,7 @@ class _Traductions$admin$regles$paiementFamilles$pt extends Traductions$admin$re
 	@override String get intro => 'O que uma família pode pagar de uma vez, para cada perfil.';
 	@override String get moisMax => 'Meses que se podem pagar de uma vez';
 	@override String get moisMaxDetail => '1: cada família paga um mês de cada vez. Acima disso, pode pagar vários meses adiantados, incluindo o que está em dívida; o desconto de pagamento adiantado aplica-se a partir de 3 meses.';
-	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String unite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} meses',
 		other: '${n} meses',
 	);
@@ -24209,7 +24209,7 @@ class _Traductions$admin$suppressions$retraits$pt extends Traductions$admin$supp
 	@override String get nonRestaurable => 'Esta conta foi eliminada antes de a aplicação guardar o seu estado anterior. Não pode ser restaurada aqui.';
 	@override String restaurer({required Object deNom}) => 'Restaurar a conta de ${deNom}';
 	@override String restaure({required Object deNom}) => 'A conta de ${deNom} está restaurada. A pessoa pode voltar a entrar.';
-	@override String classesQuittees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String classesQuittees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Tinha deixado ${n} turma e não volta a ela. Adicione o aluno a uma turma em Turmas.',
 		other: 'Tinha deixado ${n} turmas e não volta a elas. Adicione o aluno a uma turma em Turmas.',
 	);
@@ -24391,34 +24391,34 @@ class _Traductions$admin$comptes$retrait$pt extends Traductions$admin$comptes$re
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String retenusPage({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String retenusPage({required num n, required Object p}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} conta escolhida, ${p} delas nesta página',
 		other: '${n} contas escolhidas, ${p} delas nesta página',
 	);
 	@override String tropGrand({required Object n}) => 'Podem eliminar-se ${n} contas de cada vez, no máximo. Retire algumas da seleção.';
 	@override String get selectionRetiree => 'A seleção foi retirada: a lista visível mudou. Escolha de novo as contas.';
 	@override String get actionLigne => 'Eliminar esta conta';
-	@override String retenus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String retenus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} conta escolhida',
 		other: '${n} contas escolhidas',
 	);
-	@override String supprimerSelection({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String supprimerSelection({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Eliminar ${n} conta',
 		other: 'Eliminar ${n} contas',
 	);
 	@override String questionUn({required Object deNom}) => 'Eliminar a conta de ${deNom}?';
-	@override String questionPlusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String questionPlusieurs({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Eliminar ${n} conta?',
 		other: 'Eliminar estas ${n} contas?',
 	);
 	@override String get consequence => 'A pessoa deixa logo de poder entrar. Um aluno sai das suas turmas. A conta é anonimizada no fim do prazo de conservação. Até lá, a direção pode restaurá-la em Pessoas, Eliminações. As faturas e os pagamentos são conservados.';
 	@override String get confirmerUn => 'Eliminar a conta';
 	@override String get rester => 'Não mudar nada';
-	@override String supprimes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String supprimes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} conta eliminada. Está em Pessoas, Eliminações.',
 		other: '${n} contas eliminadas. Estão em Pessoas, Eliminações.',
 	);
-	@override String nonSupprimes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String nonSupprimes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} conta não foi eliminada',
 		other: '${n} contas não foram eliminadas',
 	);
@@ -24514,7 +24514,7 @@ class _Traductions$admin$praxis$propositions$pt extends Traductions$admin$praxis
 	@override String get motif => 'Motivo dito ao candidato';
 	@override String get elements => 'Elementos pedidos';
 	@override String quand({required Object date, required Object heure}) => 'Entrevista proposta em ${date} às ${heure}';
-	@override String duree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String duree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Duração: ${n} minuto',
 		other: 'Duração: ${n} minutos',
 	);
@@ -24747,7 +24747,7 @@ class _Traductions$admin$finance$pol$pt extends Traductions$admin$finance$pol$fr
 	@override String get dateEffetReglable => 'Pode definir-se no rascunho: será aplicada na publicação.';
 	@override String get changerDate => 'Mudar a data de efeito';
 	@override String date({required Object jour, required Object mois, required Object annee}) => '${jour} de ${mois} de ${annee}';
-	@override String differences({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String differences({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Um valor é diferente do da versão ativa: está lembrado por baixo do campo.',
 		other: '${n} valores são diferentes dos da versão ativa: cada um está lembrado por baixo do campo.',
 	);
@@ -24764,19 +24764,19 @@ class _Traductions$admin$finance$pol$pt extends Traductions$admin$finance$pol$fr
 	@override String parHeure({required Object montant}) => '${montant} / h';
 	@override String suffixeParHeure({required Object symbole}) => '${symbole} / h';
 	@override String suffixeRemise({required Object symbole}) => '${symbole} de desconto';
-	@override String eleves({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String eleves({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno',
 		other: '${n} alunos',
 	);
-	@override String seances({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seances({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão',
 		other: '${n} sessões',
 	);
-	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma',
 		other: '${n} turmas',
 	);
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} dia',
 		other: '${n} dias',
 	);
@@ -24784,11 +24784,11 @@ class _Traductions$admin$finance$pol$pt extends Traductions$admin$finance$pol$fr
 	@override String get uniteSeances => 'sessões';
 	@override String get uniteClasses => 'turmas';
 	@override String get uniteJours => 'dias';
-	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} minuto',
 		other: '${n} minutos',
 	);
-	@override String mois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String mois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} meses',
 		other: '${n} meses',
 	);
@@ -24949,7 +24949,7 @@ class _Traductions$admin$finance$pol$pt extends Traductions$admin$finance$pol$fr
 	@override String get apercuFamille => 'Exemplo de família';
 	@override String get apercuFamilleDetail => 'A mensalidade de cada criança pagante, por ordem, e o total da família.';
 	@override String get apercuEnfantsChoix => 'Número de crianças pagantes';
-	@override String apercuEnfants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String apercuEnfants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} criança',
 		other: '${n} crianças',
 	);
@@ -25001,7 +25001,7 @@ class _Traductions$admin$finance$seancesPaie$pt extends Traductions$admin$financ
 
 	// Translations
 	@override String get titre => 'Sessões a decidir';
-	@override String resume({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String resume({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} sessão terminada espera uma decisão sobre o pagamento.',
 		other: '${n} sessões terminadas esperam uma decisão sobre o pagamento.',
 	);
@@ -25015,13 +25015,13 @@ class _Traductions$admin$finance$seancesPaie$pt extends Traductions$admin$financ
 	@override String get classeInconnue => 'Turma sem nome';
 	@override String get enseignantInconnu => 'Professor sem nome';
 	@override late final _Traductions$admin$finance$seancesPaie$cause$pt cause = _Traductions$admin$finance$seancesPaie$cause$pt._(_root);
-	@override String presents({required num n, required Object inscrits}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String presents({required num n, required Object inscrits}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno contado como presente em ${inscrits}.',
 		other: '${n} alunos contados como presentes em ${inscrits}.',
 	);
 	@override String enseignantMesure({required Object minutes}) => 'Presença do professor medida: ${minutes} min.';
 	@override String get enseignantNonMesure => 'Presença do professor não medida.';
-	@override String tarif({required num n, required Object politique, required Object montant, required Object taux, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String tarif({required num n, required Object politique, required Object montant, required Object taux, required Object minutes}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'À tarifa de pagamento em vigor hoje (condições ${politique}), só a título informativo: ${montant} (${taux} por aluno presente e por hora, ${n} aluno, ${minutes} min). Nada é aplicado sem a sua decisão.',
 		other: 'À tarifa de pagamento em vigor hoje (condições ${politique}), só a título informativo: ${montant} (${taux} por aluno presente e por hora, ${n} alunos, ${minutes} min). Nada é aplicado sem a sua decisão.',
 	);
@@ -25193,7 +25193,7 @@ class _Traductions$admin$finance$pai$pt extends Traductions$admin$finance$pai$fr
 	@override String get rembRegleInutilise => 'Este dinheiro ainda não pagou nenhum mês começado. Se estava previsto para um mês futuro, esse mês volta a ficar por pagar.';
 	@override String get rembReglePasServi => 'Este dinheiro ainda não serviu: pode devolvê-lo por inteiro.';
 	@override String get rembReglePrepaiement => 'Plano pago adiantado: os meses começados são devidos ao preço mensal normal, sem desconto; o resto é devolvido.';
-	@override String rembRegleDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String rembRegleDelai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Pago há menos de um dia: devolve-se o que foi pago, menos as sessões frequentadas.',
 		other: 'Pago há menos de ${jours} dias: devolve-se o que foi pago, menos as sessões frequentadas.',
 	);
@@ -25782,7 +25782,7 @@ class _Traductions$compte$donnees$suppression$pt extends Traductions$compte$donn
 
 	// Translations
 	@override String get titre => 'Eliminar a minha conta';
-	@override String intro({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String intro({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A direção analisa o seu pedido depois de um prazo de reflexão de ${n} dia. Pode anulá-lo durante esse tempo.',
 		other: 'A direção analisa o seu pedido depois de um prazo de reflexão de ${n} dias. Pode anulá-lo durante esse tempo.',
 	);
@@ -25792,7 +25792,7 @@ class _Traductions$compte$donnees$suppression$pt extends Traductions$compte$donn
 	@override String get soldeTitre => 'Resta um saldo por pagar';
 	@override String soldeDetail({required Object montant}) => 'Restam ${montant} por pagar. Pode pedir a eliminação, mas este saldo continua em dívida.';
 	@override String get seancesTitre => 'Ainda há sessões previstas';
-	@override String seancesDetail({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seancesDetail({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} sessão prevista. A direção tem de a anular ou confiar a outra pessoa antes de eliminar a sua conta.',
 		other: 'Há ${n} sessões previstas. A direção tem de as anular ou confiar a outra pessoa antes de eliminar a sua conta.',
 	);
@@ -25800,7 +25800,7 @@ class _Traductions$compte$donnees$suppression$pt extends Traductions$compte$donn
 	@override String get motifAide => 'A direção lê-o. É apagado quando o pedido é tratado.';
 	@override String get demander => 'Pedir a eliminação da minha conta';
 	@override String get confirmerQuestion => 'Pedir a eliminação da sua conta?';
-	@override String confirmerConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String confirmerConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Se não o anular dentro de ${n} dia, a direção poderá apagar o seu nome, os seus contactos e a sua foto. Já não poderá entrar. As faturas e os pagamentos são conservados.',
 		other: 'Se não o anular dentro de ${n} dias, a direção poderá apagar o seu nome, os seus contactos e a sua foto. Já não poderá entrar. As faturas e os pagamentos são conservados.',
 	);
@@ -25910,7 +25910,7 @@ class _Traductions$compte$tuteur$foyer$pt extends Traductions$compte$tuteur$foye
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String plusieurs({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String plusieurs({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} perfil de aluno',
 		other: '${nombre} perfis de alunos',
 	);
@@ -25940,7 +25940,7 @@ class _Traductions$compte$tuteur$deconnexion$pt extends Traductions$compte$tuteu
 	@override String get confirmer => 'Sair da minha conta';
 	@override String get echec => 'Não foi possível sair da conta. Tente de novo daqui a pouco.';
 	@override String get rapportsQuestion => 'Sair da conta mesmo assim?';
-	@override String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String rapportsConsequence({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} balanço de sessão por enviar. Se sair da conta, perde-se.',
 		other: 'Há ${n} balanços de sessão por enviar. Se sair da conta, perdem-se.',
 	);
@@ -26159,7 +26159,7 @@ class _Traductions$tuteur$accueil$etatCourt$pt extends Traductions$tuteur$accuei
 	@override String get salleOuverte => 'Sala aberta';
 	@override String dansMinutes({required Object minutes}) => 'Dentro de ${minutes} min';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'Dentro de ${heures} h ${minutes}';
-	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Dentro de ${jours} d',
 		other: 'Dentro de ${jours} d',
 	);
@@ -26314,7 +26314,7 @@ class _Traductions$enseignant$classes$reste$pt extends Traductions$enseignant$cl
 	@override String minutes({required Object minutes}) => 'dentro de ${minutes} min';
 	@override String heures({required Object heures, required Object minutes}) => 'dentro de ${heures} h ${minutes}';
 	@override String get demain => 'amanhã';
-	@override String jours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String jours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'dentro de ${jours} dia',
 		other: 'dentro de ${jours} dias',
 	);
@@ -26404,27 +26404,27 @@ class _Traductions$enseignant$journee$sesEleves$pt extends Traductions$enseignan
 	@override String vuDate({required Object jour, required Object mois}) => 'Visto em ${jour} de ${mois}';
 	@override String get commence => 'A sua aula começou.';
 	@override String depuis({required Object duree}) => 'Há ${duree}';
-	@override String attendentElles({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String attendentElles({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${prenoms} está à sua espera.',
 		other: '${prenoms} estão à sua espera.',
 	);
-	@override String attendentNombreElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String attendentNombreElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno está à sua espera.',
 		other: '${n} alunos estão à sua espera.',
 	);
-	@override String suiteElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String suiteElles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ler mais: ${n} outro aluno',
 		other: 'Ler mais: ${n} outros alunos',
 	);
-	@override String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String attendent({required num n, required Object prenoms}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${prenoms} está à sua espera.',
 		other: '${prenoms} estão à sua espera.',
 	);
-	@override String attendentNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String attendentNombre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} aluno está à sua espera.',
 		other: '${n} alunos estão à sua espera.',
 	);
-	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String suite({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ler mais: ${n} outro aluno',
 		other: 'Ler mais: ${n} outros alunos',
 	);
@@ -26545,7 +26545,7 @@ class _Traductions$tc$groupe$carte$pt extends Traductions$tc$groupe$carte$fr {
 	// Translations
 	@override String ouvrir({required Object libelle}) => 'Abrir a turma ${libelle}';
 	@override String capacite({required Object membres, required Object seuil}) => '${membres} / ${seuil}';
-	@override String capacitePhrase({required num membres, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(membres,
+	@override String capacitePhrase({required num membres, required Object seuil}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(membres,
 		one: '${membres} aluno em ${seuil} lugares',
 		other: '${membres} alunos em ${seuil} lugares',
 	);
@@ -26595,7 +26595,7 @@ class _Traductions$tc$groupe$temps$pt extends Traductions$tc$groupe$temps$fr {
 	@override String dansMinutes({required Object minutes}) => 'Aula dentro de ${minutes} min';
 	@override String dansHeures({required Object heures, required Object minutes}) => 'Aula dentro de ${heures} h ${minutes}';
 	@override String demainA({required Object heure}) => 'Aula amanhã às ${heure}';
-	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String dansJours({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'Aula dentro de ${jours} dia',
 		other: 'Aula dentro de ${jours} dias',
 	);
@@ -26646,7 +26646,7 @@ class _Traductions$tc$groupe$horloges$pt extends Traductions$tc$groupe$horloges$
 	@override String get laMecque => 'Meca';
 	@override String get chezVous => 'Onde está';
 	@override String get chezEnseignantAnonyme => 'Onde está o seu professor';
-	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} família',
 		other: '${n} famílias',
 	);
@@ -27457,7 +27457,7 @@ class _Traductions$tc$observation$explication$pt extends Traductions$tc$observat
 	// Translations
 	@override String get titre => 'Um vislumbre da sua aprendizagem';
 	@override String regleUne({required Object n, required Object duree}) => '${n} visita de ${duree}';
-	@override String regle({required num n, required Object duree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String regle({required num n, required Object duree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} visita de ${duree}',
 		other: '${n} visitas de ${duree}',
 	);
@@ -27540,11 +27540,11 @@ class _Traductions$tc$observation$duree$pt extends Traductions$tc$observation$du
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String secondes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String secondes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} segundo',
 		other: '${n} segundos',
 	);
-	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} minuto',
 		other: '${n} minutos',
 	);
@@ -27635,12 +27635,12 @@ class _Traductions$tc$observation$resultat$pt extends Traductions$tc$observation
 	@override String continuePour({required Object prenom}) => 'A sessão continua para ${prenom}.';
 	@override String get continueSansPrenom => 'A sessão continua.';
 	@override String resteUne({required Object duree}) => 'Resta-lhe uma visita de ${duree}. Volte mais tarde para ouvir.';
-	@override String restent({required num n, required Object duree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String restent({required num n, required Object duree}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Resta-lhe ${n} visita de ${duree}. Volte mais tarde para ouvir.',
 		other: 'Restam-lhe ${n} visitas de ${duree}. Volte mais tarde para ouvir.',
 	);
 	@override String get resteUneSansDuree => 'Resta-lhe uma visita. Volte mais tarde para ouvir.';
-	@override String restentSansDuree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String restentSansDuree({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Resta-lhe ${n} visita. Volte mais tarde para ouvir.',
 		other: 'Restam-lhe ${n} visitas. Volte mais tarde para ouvir.',
 	);
@@ -27661,7 +27661,7 @@ class _Traductions$tc$observation$annonce$pt extends Traductions$tc$observation$
 	@override String tuteurObserve({required Object dePrenomEnfant}) => 'O encarregado de educação de ${dePrenomEnfant} está a observar';
 	@override String restant({required Object secondes}) => '${secondes} s';
 	@override String get enfantIndicateur => 'O teu encarregado de educação está a ver a aula';
-	@override String tuteursObservent({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(nombre,
+	@override String tuteursObservent({required num nombre}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(nombre,
 		one: '${nombre} encarregado de educação observa',
 		other: '${nombre} encarregados de educação observam',
 	);
@@ -27689,7 +27689,7 @@ class _Traductions$tc$observation$reglages$pt extends Traductions$tc$observation
 	@override String get invalideTemps => 'Pelo menos trinta segundos por sessão.';
 	@override String valeurHeritee({required Object valeur}) => 'Academia: ${valeur}';
 	@override String uniteVisiteUne({required Object n}) => '${n} visita';
-	@override String uniteVisites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String uniteVisites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} visita',
 		other: '${n} visitas',
 	);
@@ -27838,11 +27838,11 @@ class _Traductions$adulte$recharge$explication$pt extends Traductions$adulte$rec
 
 	// Translations
 	@override String libelleDette({required Object montant}) => '${montant}: o que está em dívida';
-	@override String libelleMois({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String libelleMois({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${montant} por ${n} meses adiantados',
 		other: '${montant} por ${n} meses adiantados',
 	);
-	@override String libelleDetteEtMois({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String libelleDetteEtMois({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${montant}: o que está em dívida e ${n} meses adiantados',
 		other: '${montant}: o que está em dívida e ${n} meses adiantados',
 	);
@@ -28207,7 +28207,7 @@ class _Traductions$remboursement$demande$prevu$pt extends Traductions$remboursem
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String retractation({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String retractation({required num n, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${montant} previstos pelo contrato: o que pagou, menos ${n} sessão frequentada.',
 		other: '${montant} previstos pelo contrato: o que pagou, menos ${n} sessões frequentadas.',
 	);
@@ -29095,15 +29095,15 @@ class _Traductions$com$communaute$moment$pt extends Traductions$com$communaute$m
 
 	// Translations
 	@override String get instant => 'Agora mesmo';
-	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String minutes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} min',
 		other: 'Há ${n} min',
 	);
-	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String heures({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} h',
 		other: 'Há ${n} h',
 	);
-	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String jours({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Há ${n} d',
 		other: 'Há ${n} d',
 	);
@@ -29238,7 +29238,7 @@ class _Traductions$com$annonces$simple$pt extends Traductions$com$annonces$simpl
 	@override String get aQuiContexte => 'Escolha um ou vários públicos. Por baixo de cada um, o número de pessoas a que chega.';
 	@override String get aQuiFiltres => '«Mulheres» e «Homens» limitam os outros públicos escolhidos.';
 	@override late final _Traductions$com$annonces$simple$publics$pt publics = _Traductions$com$annonces$simple$publics$pt._(_root);
-	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa',
 		other: '${n} pessoas',
 	);
@@ -29255,11 +29255,11 @@ class _Traductions$com$annonces$simple$pt extends Traductions$com$annonces$simpl
 	@override String courrielUnJour({required Object adresses}) => 'E-mails a enviar: ${adresses}. Saem durante o dia.';
 	@override String courrielJours({required Object adresses, required Object parJour, required Object jours}) => 'E-mails a enviar: ${adresses}. Saem no máximo ${parJour} por dia: com os que já aguardam, o envio vai demorar cerca de ${jours} dias.';
 	@override String get courrielAucun => 'Nenhum endereço de e-mail disponível neste público.';
-	@override String envoyerA({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String envoyerA({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Enviar a ${n} pessoa',
 		other: 'Enviar a ${n} pessoas',
 	);
-	@override String programmerPour({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String programmerPour({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Agendar para ${n} pessoa',
 		other: 'Agendar para ${n} pessoas',
 	);
@@ -29275,14 +29275,14 @@ class _Traductions$com$annonces$simple$pt extends Traductions$com$annonces$simpl
 	@override String get apercuVide => 'A sua mensagem vai aparecer aqui.';
 	@override String get apercuSansTitre => 'Sem título, a primeira linha da mensagem serve de título.';
 	@override String get confirmerTitre => 'Enviar este anúncio?';
-	@override String confirmerTexte({required num n, required Object publics}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String confirmerTexte({required num n, required Object publics}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'É enviado a ${publics}: ${n} pessoa. Depois não poderá ser alterado.',
 		other: 'É enviado a ${publics}: ${n} pessoas. Depois não poderá ser alterado.',
 	);
 	@override String confirmerProgrammee({required Object date, required Object heure}) => 'Será enviado em ${date} às ${heure}.';
 	@override String get confirmerCourriel => 'É também enviado um e-mail a cada um.';
 	@override String get revenir => 'Voltar à mensagem';
-	@override String envoyee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String envoyee({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Anúncio enviado a ${n} pessoa.',
 		other: 'Anúncio enviado a ${n} pessoas.',
 	);
@@ -29583,17 +29583,17 @@ class _Traductions$comptable$paiements$confirmation$pt extends Traductions$compt
 	@override String get controlesTitre => 'Verificações concluídas';
 	@override String get controlesPhrase => 'Valor calculado, meio verificado, delegação e duplicados controlados na origem. Só os pagamentos prontos serão enviados.';
 	@override String get sensiblePhrase => 'Este pagamento é sensível: outra pessoa autorizada tem de o validar. Peça a validação; não é enviado antes.';
-	@override String prets({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String prets({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '1 pronto',
 		other: '${n} prontos',
 	);
-	@override String exclus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String exclus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '1 excluído',
 		other: '${n} excluídos',
 	);
 	@override String get total => 'Total dos pagamentos prontos';
 	@override String get beneficiairesCle => 'Beneficiários';
-	@override String beneficiaires({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String beneficiaires({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Um beneficiário',
 		other: '${n} beneficiários',
 	);
@@ -29605,7 +29605,7 @@ class _Traductions$comptable$paiements$confirmation$pt extends Traductions$compt
 	@override String get aucunPret => 'Nada será enviado. Abra cada pagamento excluído para resolver a razão e repita a verificação.';
 	@override String get erreursTitre => 'Erros da verificação';
 	@override String confirmerUn({required Object montant}) => 'Confirmar o pagamento de ${montant}';
-	@override String confirmerLot({required num n, required Object montants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String confirmerLot({required num n, required Object montants}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Confirmar o pagamento pronto de ${montants}',
 		other: 'Confirmar os ${n} pagamentos prontos: ${montants}',
 	);
@@ -30512,7 +30512,7 @@ class _Traductions$juridique$annulation$s1$pt extends Traductions$juridique$annu
 
 	// Translations
 	@override String get titre => '1. Prazo de livre resolução';
-	@override String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(jours,
+	@override String delai({required num jours}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(jours,
 		one: 'O prazo de livre resolução é de ${jours} dia a contar do seu primeiro pagamento, segundo a política de preços em vigor (página Preços).',
 		other: 'O prazo de livre resolução é de ${jours} dias a contar do seu primeiro pagamento, segundo a política de preços em vigor (página Preços).',
 	);
@@ -31422,7 +31422,7 @@ class _Traductions$candidatsFlux$importFormulaires$depot$pt extends Traductions$
 	@override String get carteTitre => 'Escolher um ficheiro CSV';
 	@override String get carteDescription => 'O ficheiro é lido neste dispositivo. Só segue para a Rewayah quando tocar em «Analisar o ficheiro». Tamanho máximo: 5 MB.';
 	@override String carteChoisi({required Object nom}) => 'Ficheiro escolhido: ${nom}';
-	@override String lignesLues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String lignesLues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} linha de respostas neste ficheiro',
 		other: '${n} linhas de respostas neste ficheiro',
 	);
@@ -31488,21 +31488,21 @@ class _Traductions$candidatsFlux$importFormulaires$doublons$pt extends Traductio
 	@override String get explication => 'Quando há linhas com o mesmo e-mail ou telefone, a Rewayah propõe-as como uma mesma pessoa. Se não escolher, fica a linha mais recente e as outras ficam no histórico. Nada é apagado.';
 	@override String get aucun => 'Nenhuma repetição provável neste ficheiro.';
 	@override String get aucunAide => 'Nenhuma linha tem o mesmo e-mail ou telefone que outra.';
-	@override String total({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String total({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} casos a ver',
 		other: '${n} casos a ver',
 	);
 	@override String tranches({required Object choisis, required Object total}) => 'Escolhas feitas por si: ${choisis} de ${total}. Nas outras, fica a linha mais recente.';
 	@override late final _Traductions$candidatsFlux$importFormulaires$doublons$nature$pt nature = _Traductions$candidatsFlux$importFormulaires$doublons$nature$pt._(_root);
 	@override String lignes({required Object liste}) => 'Linhas ${liste}';
-	@override String dansLaBase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dansLaBase({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'e ${n} linha já guardada',
 		other: 'e ${n} linhas já guardadas',
 	);
 	@override String get choisirLigne => 'Escolha a linha a manter ou indique que são pessoas distintas.';
 	@override String get ouvrir => 'Ver as opções deste caso';
 	@override String get fermer => 'Fechar as opções deste caso';
-	@override String plus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver mais ${n} casos',
 		other: 'Ver mais ${n} casos',
 	);
@@ -31533,14 +31533,14 @@ class _Traductions$candidatsFlux$importFormulaires$apercu$pt extends Traductions
 	@override String get question => 'É o ficheiro certo?';
 	@override String get explication => 'Eis o que a Rewayah leu. Nada está ainda guardado.';
 	@override String get contactsMasques => 'Os contactos estão ocultos na pré-visualização.';
-	@override String lignes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String lignes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} linha lida',
 		other: '${n} linhas lidas',
 	);
 	@override String colonnesReconnues({required Object reconnues, required Object total}) => 'Colunas reconhecidas: ${reconnues} de ${total}';
 	@override String get premieres => 'As primeiras linhas';
 	@override String ligne({required Object ligne}) => 'Linha ${ligne}';
-	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String autres({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} outra linha não é mostrada aqui.',
 		other: '${n} outras linhas não são mostradas aqui.',
 	);
@@ -31621,7 +31621,7 @@ class _Traductions$candidatsFlux$importFormulaires$controle$pt extends Traductio
 	@override late final _Traductions$candidatsFlux$importFormulaires$controle$avertissements$pt avertissements = _Traductions$candidatsFlux$importFormulaires$controle$avertissements$pt._(_root);
 	@override late final _Traductions$candidatsFlux$importFormulaires$controle$ignorees$pt ignorees = _Traductions$candidatsFlux$importFormulaires$controle$ignorees$pt._(_root);
 	@override String ligne({required Object ligne, required Object motif}) => 'Linha ${ligne}: ${motif}';
-	@override String plus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver mais ${n} linha',
 		other: 'Ver mais ${n} linhas',
 	);
@@ -31705,11 +31705,11 @@ class _Traductions$candidatsFlux$importFormulaires$unite$pt extends Traductions$
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String lignes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String lignes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} linha',
 		other: '${n} linhas',
 	);
-	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa',
 		other: '${n} pessoas',
 	);
@@ -31753,7 +31753,7 @@ class _Traductions$candidatsFlux$importFormulaires$rapport$pt extends Traduction
 	@override late final _Traductions$candidatsFlux$importFormulaires$rapport$compteurs$pt compteurs = _Traductions$candidatsFlux$importFormulaires$rapport$compteurs$pt._(_root);
 	@override String historique({required Object n}) => 'Substituídas por uma mais recente: ${n}';
 	@override late final _Traductions$candidatsFlux$importFormulaires$rapport$lignes$pt lignes = _Traductions$candidatsFlux$importFormulaires$rapport$lignes$pt._(_root);
-	@override String plus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String plus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Ver mais ${n} linha',
 		other: 'Ver mais ${n} linhas',
 	);
@@ -31767,15 +31767,15 @@ class _Traductions$candidatsFlux$prevenir$comptes$pt extends Traductions$candida
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String aPrevenir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String aPrevenir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa a avisar',
 		other: '${n} pessoas a avisar',
 	);
-	@override String dejaPrevenus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dejaPrevenus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa já avisada',
 		other: '${n} pessoas já avisadas',
 	);
-	@override String dejaInscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dejaInscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa já inscrita',
 		other: '${n} pessoas já inscritas',
 	);
@@ -31789,11 +31789,11 @@ class _Traductions$candidatsFlux$prevenir$resultat$pt extends Traductions$candid
 
 	// Translations
 	@override String get titre => 'Envio iniciado';
-	@override String mis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String mis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} mensagem sai nos próximos minutos',
 		other: '${n} mensagens saem nos próximos minutos',
 	);
-	@override String restants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String restants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta avisar ${n} pessoa.',
 		other: 'Falta avisar ${n} pessoas.',
 	);
@@ -31842,31 +31842,31 @@ class _Traductions$candidatsFlux$invitationsPersonnelles$comptes$pt extends Trad
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String aInviter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String aInviter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa a convidar',
 		other: '${n} pessoas a convidar',
 	);
-	@override String aRenvoyer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String aRenvoyer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} código expirado a reenviar',
 		other: '${n} códigos expirados a reenviar',
 	);
-	@override String dejaInvites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dejaInvites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa já tem um código válido',
 		other: '${n} pessoas já têm um código válido',
 	);
-	@override String dejaInscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String dejaInscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa já inscrita: existe uma conta com o seu endereço, nenhum convite é enviado',
 		other: '${n} pessoas já inscritas: existe uma conta com o seu endereço, nenhum convite é enviado',
 	);
-	@override String revoquees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String revoquees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} código retirado pela direção: sem envio em grupo para esta pessoa',
 		other: '${n} códigos retirados pela direção: sem envio em grupo para estas pessoas',
 	);
-	@override String desinscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String desinscrits({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pessoa já não quer receber as mensagens do recrutamento',
 		other: '${n} pessoas já não querem receber as mensagens do recrutamento',
 	);
-	@override String sansAdresse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String sansAdresse({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} resposta sem e-mail',
 		other: '${n} respostas sem e-mail',
 	);
@@ -31879,7 +31879,7 @@ class _Traductions$candidatsFlux$invitationsPersonnelles$resultat$pt extends Tra
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String restants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String restants({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta convidar ${n} pessoa.',
 		other: 'Falta convidar ${n} pessoas.',
 	);
@@ -31897,7 +31897,7 @@ class _Traductions$candidatsFlux$file$reglage$pt extends Traductions$candidatsFl
 	@override String get libelle => 'Mensagens deste tipo por dia';
 	@override String get aide => 'De 1 a 2000. As mensagens ligadas a uma conta, uma turma, uma inscrição ou um pagamento saem sempre sem esperar.';
 	@override String get enregistrer => 'Guardar a definição';
-	@override String enregistre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String enregistre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Definição guardada: ${n} mensagem por dia.',
 		other: 'Definição guardada: ${n} mensagens por dia.',
 	);
@@ -33057,7 +33057,7 @@ class _Traductions$ge$classes$projection$pt extends Traductions$ge$classes$proje
 	@override String get marque => 'Rewayah Academy';
 	@override String get prochaine => 'Próxima sessão';
 	@override String get aucuneSeance => 'nenhuma sessão prevista';
-	@override String pied({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String pied({required num n, required Object heure}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} turma aberta · atualizado às ${heure}',
 		other: '${n} turmas abertas · atualizado às ${heure}',
 	);
@@ -33287,12 +33287,12 @@ class _Traductions$ge$inscriptions$selection$pt extends Traductions$ge$inscripti
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} pedido escolhido',
 		other: '${n} pedidos escolhidos',
 	);
 	@override String get relacher => 'Desmarcar tudo';
-	@override String placer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String placer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Colocar ${n} aluno',
 		other: 'Colocar ${n} alunos',
 	);
@@ -33353,7 +33353,7 @@ class _Traductions$ge$inscriptions$ecrire$pt extends Traductions$ge$inscriptions
 	@override String get sujet => 'Assunto do e-mail';
 	@override String get message => 'Texto do e-mail';
 	@override String get envoyer => 'Enviar o e-mail';
-	@override String groupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String groupe({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Um e-mail para ${n} pedido',
 		other: 'Um e-mail para ${n} pedidos',
 	);
@@ -33498,7 +33498,7 @@ class _Traductions$ge$eleves$relanceFamille$pt extends Traductions$ge$eleves$rel
 	@override String faitLe({required Object le}) => 'Lembrete enviado à família em ${le}.';
 	@override String get demain => 'Um lembrete por dia: o próximo será possível amanhã.';
 	@override String get injoignable => 'Ninguém na família tem conta ativa: não há quem avisar.';
-	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String fait({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Lembrete enviado. Pessoa avisada: ${n}.',
 		other: 'Lembrete enviado. Pessoas avisadas: ${n}.',
 	);
@@ -34247,7 +34247,7 @@ class _Traductions$fichePartage$feuille$presence$pt extends Traductions$fichePar
 
 	// Translations
 	@override String get titre => 'Presença';
-	@override String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(suivies,
+	@override String resume({required num suivies, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(suivies,
 		one: '${suivies} sessão seguida de ${total}',
 		other: '${suivies} sessões seguidas de ${total}',
 	);
@@ -35366,11 +35366,11 @@ class _Traductions$admin$candidatures$liste$synthese$pt extends Traductions$admi
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String informationsManquantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String informationsManquantes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Falta ${n} informação',
 		other: 'Faltam ${n} informações',
 	);
-	@override String confirmeesIndisponibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String confirmeesIndisponibles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} confirmada indisponível',
 		other: '${n} confirmadas indisponíveis',
 	);
@@ -35383,16 +35383,16 @@ class _Traductions$admin$candidatures$lot$feuille$pt extends Traductions$admin$c
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String sousTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String sousTitre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} candidatura selecionada',
 		other: '${n} candidaturas selecionadas',
 	);
 	@override String get lecture => 'A verificar a seleção.';
-	@override String seront({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seront({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A ação vai aplicar-se a ${n} candidatura',
 		other: 'A ação vai aplicar-se a ${n} candidaturas',
 	);
-	@override String neSeront({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String neSeront({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'A ação não se vai aplicar a ${n} candidatura',
 		other: 'A ação não se vai aplicar a ${n} candidaturas',
 	);
@@ -36164,7 +36164,7 @@ class _Traductions$admin$comptes$retrait$raison$pt extends Traductions$admin$com
 	@override String get dejaRetire => 'esta conta já está eliminada.';
 	@override String get soiMeme => 'é a sua própria conta.';
 	@override String get compteDirection => 'uma conta da direção não se elimina aqui.';
-	@override String seancesAVenir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String seancesAVenir({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'ainda há ${n} sessão prevista com este professor. Confie-a a outro professor e tente de novo.',
 		other: 'ainda há ${n} sessões previstas com este professor. Confie-as a outro professor e tente de novo.',
 	);
@@ -36332,7 +36332,7 @@ class _Traductions$admin$finance$seancesPaie$manque$pt extends Traductions$admin
 	@override String titre({required Object manque}) => 'Quantia a repor: ${manque}';
 	@override String titreRemise({required Object manque}) => 'Quantia reposta: ${manque}';
 	@override String get aRemettre => 'Quantia a repor.';
-	@override String resume({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String resume({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} quantia faltava num reembolso: é preciso repô-la.',
 		other: '${n} quantias faltavam em reembolsos: é preciso repô-las.',
 	);
@@ -37120,11 +37120,11 @@ class _Traductions$adulte$recharge$explication$synthese$pt extends Traductions$a
 
 	// Translations
 	@override String detteSeule({required Object montant, required Object mois}) => 'Paga ${montant}, o que está em dívida (${mois}).';
-	@override String detteEtAvance({required num n, required Object dette, required Object moisDus, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String detteEtAvance({required num n, required Object dette, required Object moisDus, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Paga primeiro ${dette} (${moisDus}) e depois ${n} meses adiantados (${moisCouverts}): ${montant} no total.',
 		other: 'Paga primeiro ${dette} (${moisDus}) e depois ${n} meses adiantados (${moisCouverts}): ${montant} no total.',
 	);
-	@override String avanceSeule({required num n, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String avanceSeule({required num n, required Object moisCouverts, required Object montant}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Paga ${n} meses adiantados (${moisCouverts}): ${montant}.',
 		other: 'Paga ${n} meses adiantados (${moisCouverts}): ${montant}.',
 	);
@@ -37175,7 +37175,7 @@ class _Traductions$adulte$recharge$explication$ligne$pt extends Traductions$adul
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String prix({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String prix({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Preço do mês',
 		other: 'Preço de ${n} meses',
 	);
@@ -37218,7 +37218,7 @@ class _Traductions$adulte$recharge$explication$dette$pt extends Traductions$adul
 	// Translations
 	@override String get titre => 'A pagar primeiro';
 	@override String moisApercu({required Object mois}) => '${mois}, ainda não faturado';
-	@override String prorata({required num restantes, required Object date, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(restantes,
+	@override String prorata({required num restantes, required Object date, required Object total}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(restantes,
 		one: 'Início em ${date}: ${restantes} sessão de ${total} este mês',
 		other: 'Início em ${date}: ${restantes} sessões de ${total} este mês',
 	);
@@ -37237,7 +37237,7 @@ class _Traductions$adulte$recharge$explication$avance$pt extends Traductions$adu
 	final TraductionsPt _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required num n, required Object moisCouverts}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String titre({required num n, required Object moisCouverts}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: 'Depois, ${n} meses adiantados (${moisCouverts})',
 		other: 'Depois, ${n} meses adiantados (${moisCouverts})',
 	);
@@ -38536,7 +38536,7 @@ class _Traductions$ge$eleves$dossier$placement$pt extends Traductions$ge$eleves$
 	@override String get bandePossible => 'Também possíveis';
 	@override String get bandeNeConvientPas => 'Não convêm';
 	@override String get conseille => 'Recomendada';
-	@override String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String places({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		zero: 'Nenhum lugar livre',
 		one: '${n} lugar livre',
 		other: '${n} lugares livres',
@@ -39201,15 +39201,15 @@ class _Traductions$admin$candidatures$lot$feuille$rapport$pt extends Traductions
 
 	// Translations
 	@override String get titre => 'Resultado';
-	@override String reussies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String reussies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} candidatura tratada',
 		other: '${n} candidaturas tratadas',
 	);
-	@override String exclues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String exclues({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} excluída',
 		other: '${n} excluídas',
 	);
-	@override String refusees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('pt'))(n,
+	@override String refusees({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
 		one: '${n} recusada',
 		other: '${n} recusadas',
 	);

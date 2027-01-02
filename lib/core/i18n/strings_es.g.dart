@@ -2063,7 +2063,7 @@ class _Traductions$reprisesAdmin$es extends Traductions$reprisesAdmin$fr {
 
 	// Translations
 	@override String get onglet => 'Cambios de titular';
-	@override String get titre => 'Cambios de titular de la familia';
+	@override String get titre => 'Cambios de titular';
 	@override String get sousTitre => 'Peticiones de un segundo adulto para ser titular de la familia. La administración decide.';
 	@override String get demandeur => 'Solicitante';
 	@override String get foyer => 'Familia';
@@ -6737,7 +6737,7 @@ class _Traductions$priere$enseignant$es extends Traductions$priere$enseignant$fr
 	@override String get titre => 'Mis horas de oración';
 	@override String get intro => 'Las horas del día, calculadas por Rewayah para su lugar. Puede ajustar cada oración hasta 30 minutos.';
 	@override String get ligne => 'Mis horas de oración';
-	@override String get ligneDetail => 'Ver sus horas del día y ajustarlas';
+	@override String get ligneDetail => 'Ver y ajustar sus horas del día';
 	@override String get vide => 'Su lugar de oración todavía no se conoce. Basta con un toque: Rewayah lee la posición de este dispositivo, la redondea a un kilómetro aproximadamente y calcula sus horas.';
 	@override String get utiliserPosition => 'Usar mi posición';
 	@override String get positionRefusee => 'Posición no compartida. Puede intentarlo de nuevo, o la dirección indicará su lugar.';
@@ -13360,7 +13360,7 @@ class _Traductions$argent$transparence$es extends Traductions$argent$transparenc
 	final TraductionsEs _root; // ignore: unused_field
 
 	// Translations
-	@override String get titre => 'Nuestros precios, con total transparencia';
+	@override String get titre => 'Precios con transparencia';
 	@override String get lien => 'Ver nuestros precios, con total transparencia';
 	@override String base({required Object total}) => 'Estos porcentajes están calculados para ${total} alumnos. Todavía no hemos llegado ahí: hoy la academia no es rentable.';
 	@override String get intro => 'Esto es lo que se hace con cada pago de un alumno, concepto por concepto, en porcentajes.';

@@ -18,6 +18,8 @@ supabase/.branches/
 
 # Flutter / Dart
 .dart_tool/
+# Ce que slang ecrit avant `tool/i18n/alleger_traductions.dart`.
+tool/i18n/brut/
 build/
 .flutter-plugins
 .flutter-plugins-dependencies

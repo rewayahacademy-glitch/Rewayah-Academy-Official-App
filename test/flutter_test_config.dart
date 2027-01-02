@@ -12,6 +12,7 @@
 
 import 'dart:async';
 
+import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/livres/catalogue_livres.dart';
 import 'package:rewayah_academy/core/livres/chargeur_livres.dart';
 import 'package:rewayah_academy/core/livres/polices_livres.dart';
@@ -32,6 +33,9 @@ import 'support/garde_ancres_execution.dart';
 import 'support/livres_du_site.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  // Chaque langue est un fichier charge a la demande, le francais compris :
+  // l'application charge la sienne avant le premier ecran, la suite le francais.
+  await AppLocale.fr.build();
   BindingGardeAncres.installer();
   // Scene d'attente de la salle : ses ondes tournent tant que l'attente dure ;
   // dans la suite, elles restent posees, sinon aucun `pumpAndSettle` d'un ecran

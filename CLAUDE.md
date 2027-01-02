@@ -175,6 +175,7 @@ passée nommément, et une règle archivée qui contredit `docs/current/` est ca
 
 ```
 dart run slang
+dart run tool/alleger_traductions.dart
 dart run tool/generer_textes_par_code.dart
 dart run build_runner build --delete-conflicting-outputs
 dart analyze --fatal-infos
@@ -186,6 +187,10 @@ dart run tool/trier_libelles_sources.dart --verifier
 ```
 
 `tool/libelles_sources.json` est trié par clé (#833) : après un ajout, `dart run tool/trier_libelles_sources.dart` ; en cas de conflit de fusion sur ce fichier, prendre la version de `main` puis `dart run tool/trier_libelles_sources.dart --union <version de la PR>`.
+
+Cinq langues (02/01/2027, `docs/current/A-FAIRE-LANGUES.md`) : tout texte neuf s'écrit dans fr, ar, en, **es et pt** ; slang écrit dans
+`tool/i18n/brut/` et `alleger_traductions.dart` (ou `build_runner`) en tire `lib/core/i18n/strings*.g.dart`, une langue par
+téléchargement, le français compris.
 
 Premier chargement (22/12/2026, `docs/current/PREMIER-CHARGEMENT-2026-12-22.md`) : une page secondaire s'importe avec
 `deferred as` et `PageDifferee` ; `flat_map` reste faux dans `slang.yaml` ; un texte lu par un code du serveur passe par

@@ -516,7 +516,7 @@ Future<AppLocale> _appliquerLangue(AppLocale? imposee) async {
     return appliquerLangueDeLAppareil();
   }
   try {
-    await LocaleSettings.setLocale(imposee);
+    await chargerLaLangue(imposee);
     return imposee;
   } on Object catch (erreur) {
     journalDev('Langue $imposee non chargee, langue de l appareil : $erreur');
