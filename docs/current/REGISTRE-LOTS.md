@@ -11,6 +11,9 @@ Chaque ligne a **un seul statut et sa preuve** :
   lit plus « sans être vu ». Banc : `tool/salle/cours_complet.mjs`, `renegociation.mjs --tardif`. Preuves :
   `docs/current/captures/E2E/ESSAIS-0101/`. **Reste** : la preuve sur un vrai Samsung ; la direction visible ne peut toujours pas
   parler (sujet de « entrer, donner le cours ») ; classe de six, réseau lent et vrais téléphones non mesurés ici.
+  **02/01, éclairs à l'écran** : la lumière de la parole attend une voix de 0,5 s et tient 0,9 s de silence ; un cadre qui
+  arrive attend que les autres soient rangés. Prouvé avant et après sur le banc (`halo_bruit.mjs`, `eclairs.mjs`). Ouvert :
+  image noire rare et traits verts, non reproduits à volonté.
 - **RETOUR-EN-SALLE** (directeur, 01/01/2027 : « plus jamais un problème ne survenir encore pendant une session ») : À LIVRER,
   branche `claude/project-thread-bv44ad`, aucune migration, écran seulement. Après un jeton refusé (401), l'application en
   demande un neuf, une fois, dès la première entrée (le serveur est corrigé par #1231), le garde même si la connexion échoue

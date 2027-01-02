@@ -8,3 +8,12 @@
 | :-- | :-- | :-- |
 | Secondes entre le refus du téléphone et la liaison neuve | 15,8 et 15,3 | 1,0 et 0,9 |
 | Lectures de l'écran où l'enseignant présent est dit parti | 16 | 0 |
+
+## Éclairs à l'écran (02/01/2027)
+
+- `eclair-bruit-avant.png` : l'enseignant ne parle pas, son micro capte un bruit d'un quart de seconde ; la lumière de la
+  parole apparaît et disparaît en 250 à 450 ms (4 fois sur 4). Après correction : 0 fois. Contre-épreuve : 4 phrases
+  avec des silences entre les mots, 4 allumages stables de 5,6 à 6,4 s.
+- `cadres-avant.png` puis `cadres-apres.png` : une caméra s'allume ; avant, « Vous » se pose sur l'enseignant.
+- **Non prouvé** : une image noire de 50 ms à la place de la vidéo, vue quatre fois, puis aucune en 225 s d'essais
+  comparés. Cause non établie, rien de corrigé. Les traits verts décrits par le directeur n'ont pas été reproduits.

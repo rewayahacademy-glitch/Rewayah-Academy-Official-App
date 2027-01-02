@@ -6,6 +6,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
+import 'package:rewayah_academy/core/theme/app_mouvement.dart';
 import 'package:rewayah_academy/core/theme/app_radius.dart';
 import 'package:rewayah_academy/core/widgets/avatar_nom.dart';
 import 'package:rewayah_academy/core/widgets/cadre_visage.dart';
@@ -19,7 +20,7 @@ Widget _image() => const ColoredBox(color: Color(0xFF3A3A3A));
 
 Future<void> _monter(
   WidgetTester tester,
-  CadreVisage cadre, {
+  Widget cadre, {
   double cote = 240,
   double rapport = 4 / 3,
   ThemeMode theme = ThemeMode.light,
@@ -175,6 +176,8 @@ void main() {
         tester.widget<AnimatedOpacity>(find.byKey(CadreVisage.cleAnneau));
     expect(anneau().opacity, 0);
     await _monter(tester, cadre(true));
+    await tester.pump(AppMouvement.voixTenue);
+    await tester.pumpAndSettle();
     expect(anneau().opacity, 1);
     expect(tester.getRect(find.byKey(CadreVisage.cleNom)), nomAvant);
     expect(
@@ -182,6 +185,50 @@ void main() {
       findsOneWidget,
     );
     h.dispose();
+  });
+
+  testWidgets('un bruit bref n allume pas l anneau, un silence entre deux mots '
+      'ne l eteint pas', (WidgetTester tester) async {
+    // Le cadre seul se refait : aucun temps ne passe en dehors des `pump`.
+    final ValueNotifier<bool> voix = ValueNotifier<bool>(false);
+    addTearDown(voix.dispose);
+    await _monter(
+      tester,
+      ValueListenableBuilder<bool>(
+        valueListenable: voix,
+        builder: (BuildContext _, bool parle, Widget? _) => CadreVisage(
+          nom: 'Omar',
+          prenom: 'Omar',
+          parle: parle,
+          image: _image(),
+        ),
+      ),
+    );
+    Future<void> dire({required bool parle, required Duration pendant}) async {
+      voix.value = parle;
+      await tester.pump();
+      await tester.pump(pendant);
+    }
+
+    double anneau() => tester
+        .widget<AnimatedOpacity>(find.byKey(CadreVisage.cleAnneau))
+        .opacity;
+    const Duration bref = Duration(milliseconds: 400);
+    // Une toux.
+    await dire(parle: true, pendant: bref);
+    expect(anneau(), 0);
+    await dire(parle: false, pendant: const Duration(seconds: 2));
+    expect(anneau(), 0);
+    // Une phrase, avec un silence entre deux mots.
+    await dire(parle: true, pendant: AppMouvement.voixTenue);
+    expect(anneau(), 1);
+    await dire(parle: false, pendant: bref);
+    expect(anneau(), 1);
+    await dire(parle: true, pendant: AppMouvement.voixSilence);
+    expect(anneau(), 1);
+    // Elle se tait.
+    await dire(parle: false, pendant: AppMouvement.voixSilence);
+    expect(anneau(), 0);
   });
 
   testWidgets('camera eteinte : la photo ou l initiale (TuileSansImage), '
