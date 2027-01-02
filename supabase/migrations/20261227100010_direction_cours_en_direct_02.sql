@@ -114,7 +114,8 @@ BEGIN
     ['ELSE rempl.first_name', 'WHEN rempl.role = ''admin'' THEN NULL::text ELSE rempl.first_name'],
     ['rempl.immutable_id AS remplacant_immutable_id',
      'CASE WHEN rempl.role = ''admin'' AND app_role() <> ''admin'' THEN NULL::text ELSE rempl.immutable_id END AS remplacant_immutable_id'],
-    ['COALESCE(remplt.titre,', 'COALESCE(CASE WHEN rempl.role = ''admin'' THEN ''direction''::text END, remplt.titre,']
+    ['COALESCE(remplt.titre,', 'CASE WHEN rempl.role = ''admin'' THEN ''direction''::text ELSE COALESCE(remplt.titre,'],
+    ['END) AS remplacant_titre', 'END) END AS remplacant_titre']
   ] LOOP
     IF (pg_catalog.length(v_def) - pg_catalog.length(pg_catalog.replace(v_def, v_paire[1], ''))) <> pg_catalog.length(v_paire[1]) THEN
       RAISE EXCEPTION 'cours en direct : mes_seances_v : passage absent ou repete : %', v_paire[1];
@@ -238,7 +239,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
      WHERE sp.session_id = p_session AND sp.profile_id = p_profil AND sp.role = 'admin_visible' AND sp.deleted_at IS NULL);
 $f$;
 REVOKE ALL ON FUNCTION private.direction_visible(uuid, uuid) FROM PUBLIC, anon, authenticated;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'da22ddf8fb28ed5fa1a894c797a73147' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '9ea595ce55d71f8a6496094a4875a1d1' THEN RAISE EXCEPTION 'morceau 2 : texte abime, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('private.snt_seance_tenue(uuid,timestamp with time zone)')) IS DISTINCT FROM '96e641a561a3935e60ba6b6b77cd974a' THEN
   RAISE EXCEPTION 'morceau 2 : le morceau 1 n''est pas installe, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('private.direction_visible(uuid,uuid)')) = '8ebfb7aa136e2cd93ae820f9178ba296' THEN
