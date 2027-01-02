@@ -1,0 +1,452 @@
+-- PLACER UN ELEVE CHEZ UN ENSEIGNANT (directeur, 02/01/2027 : « le moteur et le style d'assignation des élèves. Il faut en finir »).
+-- Un seul geste remplace « Nouvelle classe », « Placer ici », « Ajouter un élève » et « Accepter et placer » :
+--   . la direction propose un eleve a un enseignant, qui accepte ou dit pourquoi non ; ou elle le place tout de suite (accord deja
+--     donne de vive voix). A l'accord, la classe existe, ses seances sont creees, l'eleve est dedans : tout, ou rien.
+--   . la classe de groupe commence avec un eleve et garde ses places (reglages groupe.capacite_*), au prix normal ; un cours
+--     individuel reste possible, au prix lu par la famille. Aucun minimum d'eleves : groupe.minimum_lancement vaut pour les regroupements.
+--   . une proposition est verifiee par un essai complet, annule aussitot : ce qui est propose est possible a cet instant, puis
+--     tout est reverifie a l'accord.
+-- Paiement : regles inchangees ; l'affectation n'attend pas le paiement (directeur, 01/01/2027).
+-- Avis : ceux d'une classe creee, existants. Aucun nouveau message : la proposition se lit dans l'application.
+-- 0 effacement, rejouable.
+SET LOCAL lock_timeout = '5s';
+
+CREATE TABLE IF NOT EXISTS private.propositions_placement (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  eleve_id uuid NOT NULL REFERENCES public.profiles(id),
+  enseignant_id uuid NOT NULL REFERENCES public.profiles(id),
+  demande_id uuid REFERENCES public.demandes_horaires_famille(id),
+  -- Ce qui est propose, fige : format, public, langue, niveau, fuseau, creneaux, prix (individuel seulement).
+  voeu jsonb NOT NULL CHECK (pg_catalog.jsonb_typeof(voeu) = 'object'),
+  etat text NOT NULL DEFAULT 'en_attente' CHECK (etat IN ('en_attente', 'acceptee', 'refusee', 'annulee')),
+  proposee_par uuid NOT NULL REFERENCES public.profiles(id),
+  proposee_le timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
+  close_par uuid REFERENCES public.profiles(id),
+  close_le timestamptz,
+  raison text CHECK (raison IS NULL OR raison IN ('heure', 'charge', 'niveau', 'autre', 'perimee', 'direction')),
+  mot text CHECK (mot IS NULL OR pg_catalog.length(mot) BETWEEN 1 AND 500),
+  classe_id uuid REFERENCES public.groupes(id),
+  CHECK ((etat = 'en_attente') = (close_le IS NULL)),
+  CHECK ((etat = 'acceptee') = (classe_id IS NOT NULL))
+);
+ALTER TABLE private.propositions_placement ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON private.propositions_placement FROM PUBLIC, anon, authenticated;
+CREATE UNIQUE INDEX IF NOT EXISTS propositions_placement_une_par_eleve ON private.propositions_placement (eleve_id) WHERE etat = 'en_attente';
+CREATE INDEX IF NOT EXISTS propositions_placement_enseignant ON private.propositions_placement (enseignant_id, etat);
+CREATE INDEX IF NOT EXISTS propositions_placement_eleve ON private.propositions_placement (eleve_id, proposee_le DESC);
+CREATE INDEX IF NOT EXISTS propositions_placement_demande ON private.propositions_placement (demande_id);
+CREATE INDEX IF NOT EXISTS propositions_placement_classe ON private.propositions_placement (classe_id);
+
+INSERT INTO private.gestes_catalogue (nom, capacite, rubrique, description, parametres, lecture, agent, lot) VALUES
+  ('proposer_eleve', 'classes.placer', 'classes', 'Proposer un eleve a un enseignant, a des heures precises ; l''enseignant accepte ou dit pourquoi non',
+   '[{"nom":"p_eleve","type":"uuid"},{"nom":"p_enseignant","type":"uuid"},{"nom":"p_creneaux","type":"jsonb","sens":"[{jour,heure,minute,duree}], sinon ceux de la demande"},{"nom":"p_fuseau","type":"text"},{"nom":"p_motif","type":"text"},{"nom":"p_cle","type":"uuid"}]', false, 'jamais', 'PLACER-UN-ELEVE'),
+  ('placer_chez_enseignant', 'classes.placer', 'classes', 'Placer un eleve chez un enseignant tout de suite : la classe, ses seances et l''eleve dedans',
+   '[{"nom":"p_eleve","type":"uuid"},{"nom":"p_enseignant","type":"uuid"},{"nom":"p_creneaux","type":"jsonb","sens":"[{jour,heure,minute,duree}], sinon ceux de la demande"},{"nom":"p_fuseau","type":"text"},{"nom":"p_motif","type":"text"},{"nom":"p_cle","type":"uuid"}]', false, 'jamais', 'PLACER-UN-ELEVE'),
+  ('annuler_proposition_eleve', 'classes.placer', 'classes', 'Retirer une proposition d''eleve tant que l''enseignant n''a pas repondu',
+   '[{"nom":"p_proposition","type":"uuid"},{"nom":"p_motif","type":"text"},{"nom":"p_cle","type":"uuid"}]', false, 'jamais', 'PLACER-UN-ELEVE'),
+  ('annuler_placement_eleve', 'classes.placer', 'classes', 'Annuler un placement : l''eleve sort de la classe, qui ferme si elle est vide',
+   '[{"nom":"p_eleve","type":"uuid"},{"nom":"p_classe","type":"uuid"},{"nom":"p_motif","type":"text"},{"nom":"p_cle","type":"uuid"}]', false, 'jamais', 'PLACER-UN-ELEVE')
+ON CONFLICT (nom) DO NOTHING;
+
+-- Des creneaux bien formes : 1 a 7, un jour une seule fois, au quart d'heure.
+CREATE OR REPLACE FUNCTION private.pla_creneaux_valides(p_creneaux jsonb)
+RETURNS boolean LANGUAGE sql IMMUTABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT CASE WHEN pg_catalog.jsonb_typeof(p_creneaux) IS DISTINCT FROM 'array' THEN false
+    ELSE pg_catalog.jsonb_array_length(p_creneaux) BETWEEN 1 AND 7
+     AND NOT EXISTS (SELECT 1 FROM pg_catalog.jsonb_array_elements(p_creneaux) c
+           WHERE pg_catalog.jsonb_typeof(c) <> 'object'
+              OR coalesce(c ->> 'jour', '') !~ '^[1-7]$' OR coalesce(c ->> 'heure', '') !~ '^([0-9]|1[0-9]|2[0-3])$'
+              OR coalesce(c ->> 'minute', '0') !~ '^(0|15|30|45)$'
+              OR coalesce(c ->> 'duree', '60') !~ '^(15|30|45|60|75|90|105|120)$')
+     AND (SELECT pg_catalog.count(DISTINCT c ->> 'jour') = pg_catalog.count(*) FROM pg_catalog.jsonb_array_elements(p_creneaux) c) END
+$$;
+
+-- Ce que l'eleve demande, ou ce que la direction a convenu avec sa famille (p_creneaux). Rend toujours un objet ; « code » s'il
+-- manque quelque chose.
+CREATE OR REPLACE FUNCTION private.pla_voeu(p_eleve uuid, p_creneaux jsonb DEFAULT NULL, p_fuseau text DEFAULT NULL)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_d public.demandes_horaires_famille%ROWTYPE;
+  v_sp public.student_profiles%ROWTYPE;
+  v_fz text; v_type text; v_format text; v_duree integer; v_prix bigint; v_c jsonb; v_code text;
+BEGIN
+  SELECT s.* INTO v_sp FROM public.student_profiles s WHERE s.profile_id = p_eleve AND s.deleted_at IS NULL;
+  IF NOT FOUND THEN RETURN '{"code":"introuvable"}'::jsonb; END IF;
+  SELECT d.* INTO v_d FROM public.demandes_horaires_famille d WHERE d.eleve_id = p_eleve AND d.etat = 'envoyee'
+   ORDER BY d.created_at DESC LIMIT 1;
+  SELECT h.timezone INTO v_fz FROM public.profiles p JOIN public.households h ON h.id = p.household_id WHERE p.id = p_eleve;
+  v_fz := coalesce(v_d.fuseau_iana, v_fz, 'Europe/Paris');
+  v_type := CASE v_sp.student_type WHEN 'autonomous' THEN 'adulte' ELSE 'enfant' END;
+  v_format := CASE WHEN coalesce(v_d.format, v_sp.format_souhaite) = 'individuel' THEN 'individuel' ELSE 'groupe' END;
+  v_duree := CASE WHEN v_format = 'individuel' THEN coalesce(v_d.duree_minutes, public.app_config_int('individuel.duree_minutes', 45))
+                  ELSE app_private.duree_seance_minutes(v_d.offre_id, v_type) END;
+  IF v_format = 'individuel' THEN
+    v_prix := coalesce(v_d.prix_mineur, CASE WHEN v_type = 'adulte' THEN public.app_config_int('individuel.prix_mensuel_adulte_mineur', NULL) END,
+                       public.app_config_int('individuel.prix_mensuel_mineur', NULL));
+  END IF;
+  IF p_creneaux IS NOT NULL THEN
+    IF NOT private.pla_creneaux_valides(p_creneaux) OR (p_fuseau IS NOT NULL AND NOT app_private.fuseau_connu(p_fuseau)) THEN
+      v_code := 'creneaux_invalides';
+    ELSE
+      v_fz := coalesce(p_fuseau, v_fz);
+      SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', (c ->> 'jour')::integer, 'heure', (c ->> 'heure')::integer,
+               'minute', coalesce((c ->> 'minute')::integer, 0), 'duree', coalesce((c ->> 'duree')::integer, v_duree)) ORDER BY (c ->> 'jour')::integer)
+        INTO v_c FROM pg_catalog.jsonb_array_elements(p_creneaux) c;
+    END IF;
+  ELSIF v_d.id IS NOT NULL THEN
+    SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', v_d.jours[i]::integer, 'heure', v_d.heures_locales[i]::integer,
+             'minute', coalesce(v_d.minutes_locales[i], 0)::integer, 'duree', v_duree) ORDER BY v_d.jours[i])
+      INTO v_c FROM pg_catalog.generate_subscripts(v_d.jours, 1) i;
+  ELSE
+    v_code := 'creneau_manquant';
+  END IF;
+  IF v_code IS NULL AND v_d.contre_proposition IS NOT NULL AND v_d.contre_proposition_reponse IS NULL THEN
+    v_code := 'famille_reflechit';
+  END IF;
+  RETURN pg_catalog.jsonb_build_object('code', v_code, 'demande', v_d.id, 'format', v_format, 'type_public', v_type,
+    'langue', coalesce(v_d.langue_code, v_sp.langue_cours), 'niveau', coalesce(v_d.niveau_declare, v_sp.niveau_declare),
+    'fuseau', v_fz, 'creneaux', v_c, 'prix_mineur', v_prix,
+    'capacite', CASE WHEN v_format = 'individuel' THEN 1 ELSE private.cy_taille(v_type, coalesce(v_d.niveau_declare, v_sp.niveau_declare)) END);
+END $$;
+
+-- Le coeur, sans porte : la classe, son enseignant, ses seances, son eleve. Ses appelants ont deja dit qui a le droit.
+-- Les memes controles que la creation d'une classe et que tout placement ; une exception annule tout.
+CREATE OR REPLACE FUNCTION private.pla_creer(p_eleve uuid, p_enseignant uuid, p_v jsonb, p_acteur uuid, p_motif text)
+RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+  v_id uuid;
+  v_c1 jsonb := p_v -> 'creneaux' -> 0;
+  v_genre text;
+  v_r text[];
+BEGIN
+  SELECT CASE p.gender::text WHEN 'male' THEN 'hommes' WHEN 'female' THEN 'femmes' END INTO v_genre
+    FROM public.profiles p WHERE p.id = p_eleve;
+  IF v_genre IS NULL THEN
+    RAISE EXCEPTION 'pla:genre_eleve_inconnu';
+  END IF;
+  -- Une classe existante de l'eleve se dit avant tout le reste : c'est la raison la plus utile a lire.
+  IF EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = p_eleve AND m.left_at IS NULL) THEN
+    RAISE EXCEPTION 'pla:deja_en_classe';
+  END IF;
+  INSERT INTO public.groupes (teacher_id, etat, type_public, seuil_max, format, weekday, hour_local, minute_local, timezone_iana,
+                              genre_public, mixte, langue_code, niveau)
+  VALUES (NULL, 'en_attente_enseignant', p_v ->> 'type_public', (p_v ->> 'capacite')::smallint, p_v ->> 'format',
+          (v_c1 ->> 'jour')::smallint, (v_c1 ->> 'heure')::smallint, (v_c1 ->> 'minute')::smallint, p_v ->> 'fuseau',
+          v_genre, false, p_v ->> 'langue', p_v ->> 'niveau')
+  RETURNING id INTO v_id;
+  -- Le premier creneau est ecrit par le declencheur de la classe ; il recoit sa duree.
+  UPDATE public.groupe_creneaux gc SET duree_minutes = (v_c1 ->> 'duree')::smallint WHERE gc.groupe_id = v_id;
+  INSERT INTO public.groupe_creneaux (groupe_id, weekday, hour_local, minute_local, duree_minutes)
+  SELECT v_id, (x.c ->> 'jour')::smallint, (x.c ->> 'heure')::smallint, (x.c ->> 'minute')::smallint, (x.c ->> 'duree')::smallint
+    FROM pg_catalog.jsonb_array_elements(p_v -> 'creneaux') WITH ORDINALITY x(c, rang) WHERE x.rang > 1;
+  PERFORM app_private.verifier_horaire_contre_seances_planifiees(v_id);
+  IF p_v ->> 'format' = 'individuel' THEN
+    INSERT INTO private.prix_cours_individuel (groupe_id, effet_le, prix_mineur, pose_par)
+    VALUES (v_id, pg_catalog.date_trunc('month', pg_catalog.now())::date, (p_v ->> 'prix_mineur')::bigint, p_acteur);
+  END IF;
+  PERFORM app_private.verifier_affectation_enseignant(v_id, p_enseignant, false);
+  BEGIN
+    UPDATE public.groupes SET teacher_id = p_enseignant, etat = 'active' WHERE id = v_id;
+  EXCEPTION WHEN exclusion_violation THEN
+    -- Le refus nomme le cours et l'heure du conflit, comme a la creation d'une classe.
+    UPDATE public.groupes SET teacher_id = p_enseignant WHERE id = v_id;
+    PERFORM app_private.verifier_horaire_contre_seances_planifiees(v_id);
+    RAISE;
+  END;
+  PERFORM public.materialiser_seances_groupe(v_id);
+  v_r := private.ge_placement_refus(p_eleve, v_id);
+  IF pg_catalog.cardinality(v_r) > 0 THEN
+    RAISE EXCEPTION 'pla:%', v_r[1];
+  END IF;
+  INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES (v_id, p_eleve);
+  PERFORM public.log_sensitive_access('groupe_cree', 'groupes', v_id::text, pg_catalog.jsonb_build_object('teacher_id', p_enseignant,
+    'type_public', p_v ->> 'type_public', 'format', p_v ->> 'format', 'creneaux', pg_catalog.jsonb_array_length(p_v -> 'creneaux'), 'par', 'placer_un_eleve'));
+  PERFORM public.log_sensitive_access('eleve_ajoute_groupe', 'groupe_membres', v_id::text,
+    pg_catalog.jsonb_build_object('student_id', p_eleve, 'motif', p_motif));
+  RETURN v_id;
+END $$;
+
+-- Le refus de la base, en un code que l'ecran sait dire ; NULL : a relancer (droits, verrous, annulation).
+CREATE OR REPLACE FUNCTION private.pla_code_refus(p_etat text, p_msg text, p_detail text)
+RETURNS jsonb LANGUAGE plpgsql IMMUTABLE SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE v_c jsonb;
+BEGIN
+  IF p_etat IN ('42501', '40001', '40P01', '55P03', '57014') THEN RETURN NULL; END IF;
+  IF p_msg LIKE 'pla:%' THEN
+    RETURN pg_catalog.jsonb_build_object('code', pg_catalog.substr(p_msg, 5), 'params', '{}'::jsonb);
+  END IF;
+  IF p_msg LIKE 'chevauchement%' OR p_etat = '23P01' THEN
+    BEGIN
+      v_c := pg_catalog.substring(p_detail, '\{.*\}')::jsonb;
+    EXCEPTION WHEN OTHERS THEN
+      v_c := NULL;
+    END;
+    IF coalesce((v_c ->> 'creneaux_propres')::boolean, false) THEN
+      RETURN '{"code":"creneaux_invalides","params":{}}'::jsonb;
+    END IF;
+    RETURN pg_catalog.jsonb_build_object('code', 'enseignant_occupe', 'params', pg_catalog.jsonb_strip_nulls(pg_catalog.jsonb_build_object(
+      'classe', v_c ->> 'classe', 'jour', v_c -> 'jour', 'heure', v_c -> 'heure', 'minute', v_c -> 'minute', 'fuseau', v_c ->> 'fuseau')));
+  END IF;
+  RETURN CASE
+    WHEN p_msg LIKE 'plafond_classes_atteint%' THEN pg_catalog.jsonb_build_object('code', 'enseignant_classes_pleines', 'params',
+           pg_catalog.jsonb_build_object('maximum', (pg_catalog.regexp_match(coalesce(p_detail, ''), 'maximum : (\d+)'))[1]::integer))
+    WHEN p_msg LIKE 'plafond horaire%' THEN '{"code":"enseignant_heures_pleines","params":{}}'::jsonb
+    WHEN p_msg LIKE 'enseignant pas encore recrute%' THEN '{"code":"enseignant_non_recrute","params":{}}'::jsonb
+    WHEN p_msg LIKE 'enseignant indisponible%' OR p_msg LIKE 'enseignant incompatible%' THEN '{"code":"enseignant_incompatible","params":{}}'::jsonb
+    ELSE pg_catalog.jsonb_build_object('code', 'placement_impossible', 'params',
+           pg_catalog.jsonb_build_object('detail', pg_catalog.left(p_msg, 300), 'sqlstate', p_etat)) END;
+END $$;
+
+-- Cree pour de vrai (p_essai faux), ou essaie et annule tout (p_essai vrai). Rend {classe} ou {code, params}.
+CREATE OR REPLACE FUNCTION private.pla_tenter(p_eleve uuid, p_enseignant uuid, p_v jsonb, p_acteur uuid, p_motif text, p_essai boolean)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE v_id uuid; v_msg text; v_det text; v_r jsonb;
+BEGIN
+  BEGIN
+    v_id := private.pla_creer(p_eleve, p_enseignant, p_v, p_acteur, p_motif);
+    IF p_essai THEN RAISE EXCEPTION 'pla_essai_reussi'; END IF;
+    RETURN pg_catalog.jsonb_build_object('classe', v_id);
+  EXCEPTION WHEN OTHERS THEN
+    GET STACKED DIAGNOSTICS v_msg = MESSAGE_TEXT, v_det = PG_EXCEPTION_DETAIL;
+    IF v_msg = 'pla_essai_reussi' THEN RETURN '{}'::jsonb; END IF;
+    v_r := private.pla_code_refus(SQLSTATE, v_msg, v_det);
+    IF v_r IS NULL THEN RAISE; END IF;
+    RETURN v_r;
+  END;
+END $$;
+
+-- Apres la creation : la demande avance, la famille recoit l'avis existant « tout est pret », les propositions en attente se ferment.
+CREATE OR REPLACE FUNCTION private.pla_suites(p_eleve uuid, p_classe uuid, p_v jsonb, p_acteur uuid)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE v_d uuid := (p_v ->> 'demande')::uuid; v_foyer uuid := private.ge_foyer_de(p_eleve);
+BEGIN
+  UPDATE private.propositions_placement SET etat = 'acceptee', close_par = p_acteur, close_le = pg_catalog.clock_timestamp(), classe_id = p_classe
+   WHERE eleve_id = p_eleve AND etat = 'en_attente';
+  IF v_d IS NULL THEN RETURN; END IF;
+  UPDATE public.demandes_horaires_famille SET etat = 'classe_validee', groupe_id = p_classe, updated_at = pg_catalog.now()
+   WHERE id = v_d AND etat = 'envoyee';
+  UPDATE public.demandes_horaires_famille SET etat = 'enseignant_affecte', updated_at = pg_catalog.now()
+   WHERE id = v_d AND etat = 'classe_validee' AND groupe_id = p_classe;
+  IF private.suivi_attente_notifier_pret(p_classe) = 0 AND p_v ->> 'format' = 'individuel' THEN
+    -- Le meme repli que creer_cours_individuel_depuis_demande.
+    PERFORM private.ge_notifier_personne(h.primary_guardian_id, 'classe_validee',
+              pg_catalog.jsonb_build_object('groupe_id', p_classe, 'demande_id', v_d, 'format', 'individuel'),
+              CASE WHEN (SELECT r.role::text FROM public.profiles r WHERE r.id = h.primary_guardian_id) = 'student'
+                THEN '/eleve' ELSE '/tuteur/classes/' || p_classe::text END, 'cy_classe:' || v_d::text)
+       FROM public.households h WHERE h.id = v_foyer AND h.primary_guardian_id IS NOT NULL;
+  END IF;
+END $$;
+
+-- La porte commune de « proposer » et « placer » : droit, verrous, voeu. Rend {refus|rejoue} ou {o, v, foyer}.
+CREATE OR REPLACE FUNCTION private.pla_entrer(p_geste text, p_eleve uuid, p_enseignant uuid, p_creneaux jsonb, p_fuseau text, p_motif text, p_cle uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE v_o jsonb; v_v jsonb; v_foyer uuid;
+BEGIN
+  v_o := private.ge_ouvrir(p_geste, p_cle, pg_catalog.jsonb_build_object('eleve', p_eleve, 'enseignant', p_enseignant,
+           'creneaux', p_creneaux, 'fuseau', p_fuseau), p_motif, false);
+  IF v_o ? 'rejoue' OR v_o ? 'refus' THEN
+    RETURN pg_catalog.jsonb_build_object('fin', coalesce(v_o -> 'rejoue', v_o -> 'refus'));
+  END IF;
+  -- Une classe se cree ici.
+  PERFORM private.exiger_capacite('classes.gerer');
+  IF p_eleve IS NULL OR p_enseignant IS NULL THEN
+    RETURN pg_catalog.jsonb_build_object('fin', private.ge_refuser(p_geste, v_o, 'parametre_invalide', pg_catalog.jsonb_build_object('champ',
+      CASE WHEN p_eleve IS NULL THEN 'p_eleve' ELSE 'p_enseignant' END), 'eleve', p_eleve));
+  END IF;
+  v_foyer := private.ge_foyer_de(p_eleve);
+  PERFORM private.ge_verrouiller('foyer', coalesce(v_foyer, p_eleve));
+  PERFORM private.ge_verrouiller('eleve', p_eleve);
+  v_v := private.pla_voeu(p_eleve, p_creneaux, p_fuseau);
+  IF v_v ->> 'demande' IS NOT NULL THEN
+    PERFORM 1 FROM public.demandes_horaires_famille d WHERE d.id = (v_v ->> 'demande')::uuid FOR UPDATE;
+    v_v := private.pla_voeu(p_eleve, p_creneaux, p_fuseau);
+  END IF;
+  IF v_v ->> 'code' IS NOT NULL THEN
+    RETURN pg_catalog.jsonb_build_object('fin', private.ge_refuser(p_geste, v_o, v_v ->> 'code', '{}'::jsonb, 'eleve', p_eleve));
+  END IF;
+  -- Un prix se pose : la direction seule, comme creer_cours_individuel_depuis_demande.
+  IF v_v ->> 'format' = 'individuel' AND NOT private.ind_direction() THEN
+    RAISE EXCEPTION 'reserve a la direction' USING ERRCODE = '42501';
+  END IF;
+  RETURN pg_catalog.jsonb_build_object('o', v_o, 'v', v_v, 'foyer', v_foyer);
+END $$;
+
+CREATE OR REPLACE FUNCTION public.proposer_eleve(p_eleve uuid, p_enseignant uuid, p_creneaux jsonb, p_fuseau text, p_motif text, p_cle uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' SET jit = 'off'
+AS $$
+DECLARE v_g constant text := 'proposer_eleve'; e jsonb; r jsonb; v_p private.propositions_placement%ROWTYPE; v_id uuid;
+BEGIN
+  e := private.pla_entrer(v_g, p_eleve, p_enseignant, p_creneaux, p_fuseau, p_motif, p_cle);
+  IF e ? 'fin' THEN RETURN e -> 'fin'; END IF;
+  SELECT x.* INTO v_p FROM private.propositions_placement x WHERE x.eleve_id = p_eleve AND x.etat = 'en_attente' FOR UPDATE;
+  IF FOUND THEN
+    IF v_p.demande_id IS NOT DISTINCT FROM (e -> 'v' ->> 'demande')::uuid THEN
+      RETURN private.ge_refuser(v_g, e -> 'o', 'deja_propose', pg_catalog.jsonb_build_object('proposition', v_p.id, 'enseignant', v_p.enseignant_id), 'eleve', p_eleve);
+    END IF;
+    -- La famille a change sa demande depuis : l'ancienne proposition ne vaut plus.
+    UPDATE private.propositions_placement SET etat = 'annulee', raison = 'perimee', close_le = pg_catalog.clock_timestamp() WHERE id = v_p.id;
+  END IF;
+  r := private.pla_tenter(p_eleve, p_enseignant, e -> 'v', (e -> 'o' ->> 'acteur')::uuid, 'essai', true);
+  IF r ? 'code' THEN
+    RETURN private.ge_refuser(v_g, e -> 'o', r ->> 'code', r -> 'params', 'eleve', p_eleve);
+  END IF;
+  INSERT INTO private.propositions_placement (eleve_id, enseignant_id, demande_id, voeu, proposee_par)
+  VALUES (p_eleve, p_enseignant, (e -> 'v' ->> 'demande')::uuid, e -> 'v', (e -> 'o' ->> 'acteur')::uuid) RETURNING id INTO v_id;
+  RETURN private.ge_conclure(v_g, p_cle, e -> 'o', 'fait', '{}'::jsonb,
+    pg_catalog.jsonb_build_object('proposition', v_id, 'eleve', p_eleve, 'enseignant', p_enseignant, 'etat', 'en_attente'),
+    'eleve', p_eleve, (e ->> 'foyer')::uuid, e -> 'o' ->> 'motif', pg_catalog.jsonb_build_object('proposition', v_id, 'enseignant', p_enseignant));
+END $$;
+
+CREATE OR REPLACE FUNCTION public.placer_chez_enseignant(p_eleve uuid, p_enseignant uuid, p_creneaux jsonb, p_fuseau text, p_motif text, p_cle uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' SET jit = 'off'
+AS $$
+DECLARE v_g constant text := 'placer_chez_enseignant'; e jsonb; r jsonb; v_acteur uuid; v_autre uuid;
+BEGIN
+  e := private.pla_entrer(v_g, p_eleve, p_enseignant, p_creneaux, p_fuseau, p_motif, p_cle);
+  IF e ? 'fin' THEN RETURN e -> 'fin'; END IF;
+  v_acteur := (e -> 'o' ->> 'acteur')::uuid;
+  -- Un autre enseignant a cet eleve sous les yeux : on retire d'abord sa proposition, sinon il accepterait dans le vide.
+  SELECT x.enseignant_id INTO v_autre FROM private.propositions_placement x
+   WHERE x.eleve_id = p_eleve AND x.etat = 'en_attente' AND x.enseignant_id <> p_enseignant
+     AND x.demande_id IS NOT DISTINCT FROM (e -> 'v' ->> 'demande')::uuid;
+  IF v_autre IS NOT NULL THEN
+    RETURN private.ge_refuser(v_g, e -> 'o', 'deja_propose', pg_catalog.jsonb_build_object('enseignant', v_autre), 'eleve', p_eleve);
+  END IF;
+  UPDATE private.propositions_placement SET etat = 'annulee', raison = 'perimee', close_le = pg_catalog.clock_timestamp()
+   WHERE eleve_id = p_eleve AND etat = 'en_attente' AND enseignant_id <> p_enseignant;
+  r := private.pla_tenter(p_eleve, p_enseignant, e -> 'v', v_acteur, coalesce(e -> 'o' ->> 'motif', 'placement par la direction'), false);
+  IF r ? 'code' THEN
+    RETURN private.ge_refuser(v_g, e -> 'o', r ->> 'code', r -> 'params', 'eleve', p_eleve);
+  END IF;
+  PERFORM private.pla_suites(p_eleve, (r ->> 'classe')::uuid, e -> 'v', v_acteur);
+  RETURN private.ge_conclure(v_g, p_cle, e -> 'o', 'fait', '{}'::jsonb,
+    pg_catalog.jsonb_build_object('classe', private.ge_pl_classe_json((r ->> 'classe')::uuid), 'eleve', p_eleve, 'enseignant', p_enseignant),
+    'eleve', p_eleve, (e ->> 'foyer')::uuid, e -> 'o' ->> 'motif', pg_catalog.jsonb_build_object('classe', r ->> 'classe', 'enseignant', p_enseignant));
+END $$;
+
+-- L'enseignant repond. Deux fois la meme reponse : la meme chose, une seule classe.
+CREATE OR REPLACE FUNCTION public.repondre_proposition_eleve(p_proposition uuid, p_accepte boolean, p_raison text DEFAULT NULL, p_mot text DEFAULT NULL)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' SET jit = 'off'
+AS $$
+DECLARE v_moi uuid := auth.uid(); v_p private.propositions_placement%ROWTYPE; v_foyer uuid; r jsonb; v_code text; v_mot text := nullif(pg_catalog.btrim(p_mot), '');
+BEGIN
+  IF v_moi IS NULL OR NOT coalesce(public.app_role()::text = 'teacher' AND public.app_account_valid(), false) THEN
+    RAISE EXCEPTION 'reserve a l''enseignant' USING ERRCODE = '42501';
+  END IF;
+  SELECT x.* INTO v_p FROM private.propositions_placement x WHERE x.id = p_proposition AND x.enseignant_id = v_moi;
+  IF NOT FOUND OR p_accepte IS NULL THEN
+    RETURN private.ge_reponse(false, 'introuvable', '{}'::jsonb, '{}'::jsonb);
+  END IF;
+  IF NOT p_accepte AND (coalesce(p_raison, '') NOT IN ('heure', 'charge', 'niveau', 'autre') OR (p_raison = 'autre' AND v_mot IS NULL)
+                        OR pg_catalog.length(v_mot) > 500) THEN
+    RETURN private.ge_reponse(false, 'raison_requise', '{}'::jsonb, '{}'::jsonb);
+  END IF;
+  v_foyer := private.ge_foyer_de(v_p.eleve_id);
+  PERFORM private.ge_verrouiller('foyer', coalesce(v_foyer, v_p.eleve_id));
+  PERFORM private.ge_verrouiller('eleve', v_p.eleve_id);
+  SELECT x.* INTO v_p FROM private.propositions_placement x WHERE x.id = p_proposition FOR UPDATE;
+  IF v_p.etat <> 'en_attente' THEN
+    IF (p_accepte AND v_p.etat = 'acceptee') OR (NOT p_accepte AND v_p.etat = 'refusee') THEN
+      RETURN private.ge_reponse(true, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('proposition', v_p.id, 'classe', v_p.classe_id))
+             || '{"rejoue":true}'::jsonb;
+    END IF;
+    RETURN private.ge_reponse(false, 'proposition_fermee', pg_catalog.jsonb_build_object('etat', v_p.etat), '{}'::jsonb);
+  END IF;
+  IF NOT p_accepte THEN
+    UPDATE private.propositions_placement SET etat = 'refusee', raison = p_raison, mot = v_mot, close_par = v_moi, close_le = pg_catalog.clock_timestamp()
+     WHERE id = v_p.id;
+    INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, foyer_id, issue, code, motif, details)
+    VALUES ('repondre_proposition_eleve', v_moi, 'eleve', v_p.eleve_id, v_foyer, 'fait', 'refusee', v_mot,
+            pg_catalog.jsonb_build_object('proposition', v_p.id, 'raison', p_raison));
+    RETURN private.ge_reponse(true, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('proposition', v_p.id));
+  END IF;
+  -- La demande d'alors est-elle toujours ouverte ? Sinon ces heures ne sont plus celles de la famille.
+  IF v_p.demande_id IS NOT NULL THEN
+    PERFORM 1 FROM public.demandes_horaires_famille d WHERE d.id = v_p.demande_id AND d.etat = 'envoyee'
+       AND NOT (d.contre_proposition IS NOT NULL AND d.contre_proposition_reponse IS NULL) FOR UPDATE;
+    IF NOT FOUND THEN v_code := 'demande_changee'; END IF;
+  END IF;
+  IF v_code IS NULL THEN
+    r := private.pla_tenter(v_p.eleve_id, v_moi, v_p.voeu, v_p.proposee_par, 'accepte par l''enseignant', false);
+    v_code := r ->> 'code';
+  END IF;
+  INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, foyer_id, issue, code, details)
+  VALUES ('repondre_proposition_eleve', v_moi, 'eleve', v_p.eleve_id, v_foyer, CASE WHEN v_code IS NULL THEN 'fait' ELSE 'refuse' END,
+          coalesce(v_code, 'acceptee'), pg_catalog.jsonb_build_object('proposition', v_p.id, 'classe', r ->> 'classe', 'params', r -> 'params'));
+  IF v_code IS NOT NULL THEN
+    RETURN private.ge_reponse(false, v_code, coalesce(r -> 'params', '{}'::jsonb) - 'detail' - 'sqlstate', '{}'::jsonb);
+  END IF;
+  PERFORM private.pla_suites(v_p.eleve_id, (r ->> 'classe')::uuid, v_p.voeu, v_moi);
+  RETURN private.ge_reponse(true, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('proposition', v_p.id, 'classe', r ->> 'classe'));
+END $$;
+
+CREATE OR REPLACE FUNCTION public.annuler_proposition_eleve(p_proposition uuid, p_motif text, p_cle uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE v_g constant text := 'annuler_proposition_eleve'; v_o jsonb; v_p private.propositions_placement%ROWTYPE;
+BEGIN
+  v_o := private.ge_ouvrir(v_g, p_cle, pg_catalog.jsonb_build_object('proposition', p_proposition), p_motif, false);
+  IF v_o ? 'rejoue' OR v_o ? 'refus' THEN RETURN coalesce(v_o -> 'rejoue', v_o -> 'refus'); END IF;
+  SELECT x.* INTO v_p FROM private.propositions_placement x WHERE x.id = p_proposition;
+  IF NOT FOUND THEN
+    RETURN private.ge_refuser(v_g, v_o, 'introuvable', '{}'::jsonb, 'eleve', NULL);
+  END IF;
+  PERFORM private.ge_verrouiller('foyer', coalesce(private.ge_foyer_de(v_p.eleve_id), v_p.eleve_id));
+  PERFORM private.ge_verrouiller('eleve', v_p.eleve_id);
+  UPDATE private.propositions_placement SET etat = 'annulee', raison = 'direction', close_par = (v_o ->> 'acteur')::uuid, close_le = pg_catalog.clock_timestamp()
+   WHERE id = p_proposition AND etat = 'en_attente';
+  IF NOT FOUND THEN
+    SELECT x.* INTO v_p FROM private.propositions_placement x WHERE x.id = p_proposition;
+    RETURN private.ge_refuser(v_g, v_o, 'proposition_fermee', pg_catalog.jsonb_build_object('etat', v_p.etat), 'eleve', v_p.eleve_id);
+  END IF;
+  RETURN private.ge_conclure(v_g, p_cle, v_o, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('proposition', p_proposition, 'eleve', v_p.eleve_id),
+    'eleve', v_p.eleve_id, private.ge_foyer_de(v_p.eleve_id), v_o ->> 'motif', pg_catalog.jsonb_build_object('proposition', p_proposition));
+END $$;
+
+-- Defaire un placement : l'eleve sort (retirer_de_classe), la classe ferme si elle est vide (fermer_classe). Tout, ou rien.
+CREATE OR REPLACE FUNCTION public.annuler_placement_eleve(p_eleve uuid, p_classe uuid, p_motif text, p_cle uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE v_g constant text := 'annuler_placement_eleve'; v_o jsonb; r jsonb; v_fermee boolean := false; v_code text; v_params jsonb;
+BEGIN
+  v_o := private.ge_ouvrir(v_g, p_cle, pg_catalog.jsonb_build_object('eleve', p_eleve, 'classe', p_classe), p_motif);
+  IF v_o ? 'rejoue' OR v_o ? 'refus' THEN RETURN coalesce(v_o -> 'rejoue', v_o -> 'refus'); END IF;
+  PERFORM private.exiger_capacite('classes.gerer');
+  BEGIN
+    r := public.retirer_de_classe(p_eleve, p_classe, p_motif, pg_catalog.gen_random_uuid());
+    IF NOT (r ->> 'ok')::boolean THEN
+      v_code := r ->> 'code'; v_params := r -> 'params';
+      RAISE EXCEPTION 'pla_annuler';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.groupe_id = p_classe AND m.left_at IS NULL) THEN
+      r := public.fermer_classe(p_classe, 'erreur', p_motif, pg_catalog.gen_random_uuid());
+      IF NOT (r ->> 'ok')::boolean THEN
+        v_code := r ->> 'code'; v_params := r -> 'params';
+        RAISE EXCEPTION 'pla_annuler';
+      END IF;
+      v_fermee := true;
+    END IF;
+  EXCEPTION WHEN raise_exception THEN
+    IF v_code IS NULL THEN RAISE; END IF;
+    RETURN private.ge_refuser(v_g, v_o, v_code, v_params, 'eleve', p_eleve);
+  END;
+  RETURN private.ge_conclure(v_g, p_cle, v_o, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('eleve', p_eleve, 'classe', p_classe, 'classe_fermee', v_fermee),
+    'eleve', p_eleve, private.ge_foyer_de(p_eleve), v_o ->> 'motif', pg_catalog.jsonb_build_object('classe', p_classe, 'classe_fermee', v_fermee));
+END $$;
+
+REVOKE ALL ON FUNCTION private.pla_creneaux_valides(jsonb), private.pla_voeu(uuid, jsonb, text), private.pla_creer(uuid, uuid, jsonb, uuid, text),
+  private.pla_code_refus(text, text, text), private.pla_tenter(uuid, uuid, jsonb, uuid, text, boolean), private.pla_suites(uuid, uuid, jsonb, uuid),
+  private.pla_entrer(text, uuid, uuid, jsonb, text, text, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.proposer_eleve(uuid, uuid, jsonb, text, text, uuid), public.placer_chez_enseignant(uuid, uuid, jsonb, text, text, uuid),
+  public.repondre_proposition_eleve(uuid, boolean, text, text), public.annuler_proposition_eleve(uuid, text, uuid),
+  public.annuler_placement_eleve(uuid, uuid, text, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.proposer_eleve(uuid, uuid, jsonb, text, text, uuid), public.placer_chez_enseignant(uuid, uuid, jsonb, text, text, uuid),
+  public.repondre_proposition_eleve(uuid, boolean, text, text), public.annuler_proposition_eleve(uuid, text, uuid),
+  public.annuler_placement_eleve(uuid, uuid, text, uuid) TO authenticated;
