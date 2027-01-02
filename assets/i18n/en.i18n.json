@@ -2944,41 +2944,6 @@
       "other": "{nombre} times offered"
     }
   },
-  "creneaux": {
-    "titre": "Slots",
-    "ongletHeures": "My times",
-    "ongletEleves": "Waiting students",
-    "aucunEleve": "No student waiting on your times",
-    "aucunEleveDetail": "Offer other times to see more families.",
-    "attendUnJour": "Waiting for 1 day",
-    "attendAujourdhui": "Request submitted today",
-    "niveau": "Level {niveau}",
-    "prendre": "Take {jour} at {heure}:00",
-    "priseEnCours": "Saving",
-    "plafondDemander": "Ask to follow more students",
-    "demandeTitre": "How many students can you follow?",
-    "demandeMotif": "Why this change?",
-    "demandeMotifRequis": "A reason is needed: it is what lets us decide.",
-    "demandeEnvoyer": "Send the request",
-    "demandeEnvoyee": "Request sent. The management will decide.",
-    "erreur": "The operation did not go through: {message}",
-    "mesEleves(param=nombre)": {
-      "one": "You follow {nombre} student out of {plafond} possible.",
-      "other": "You follow {nombre} students out of {plafond} possible."
-    },
-    "attendDepuis(param=jours)": {
-      "one": "Waiting for {jours} day",
-      "other": "Waiting for {jours} days"
-    },
-    "plafondAtteint(param=nombre)": {
-      "one": "You already follow {nombre} student, your maximum. A student taken is a lasting commitment, not a booking.",
-      "other": "You already follow {nombre} students, your maximum. A student taken is a lasting commitment, not a booking."
-    },
-    "eleves(param=nombre)": {
-      "one": "{nombre} student",
-      "other": "{nombre} students"
-    }
-  },
   "priere": {
     "fajr": "Fajr",
     "dhuhr": "Dhuhr",
@@ -6963,33 +6928,6 @@
       "erreur": "The queue could not be read: the request may not have reached Rewayah. Try again in a moment."
     },
     "demandes": {
-      "titre": "Requests and rules",
-      "restanteUne": "1 request pending",
-      "restantes": {
-        "one": "{n} request pending",
-        "other": "{n} requests pending"
-      },
-      "aucune": "No request pending",
-      "aucuneDetail": "Requests from families, independent students and teachers arrive here, oldest first.",
-      "faitePar": "Requested on {date}, by {role}",
-      "roleGuardian": "a guardian",
-      "roleTeacher": "a teacher",
-      "roleStudent": "an independent student",
-      "roleAdmin": "the administration",
-      "roleController": "a reviewer",
-      "roleInconnu": "a party to the file",
-      "reclame": "What is requested",
-      "reclameReaffectation": "Change {dePrenom}'s teacher",
-      "reclameRegle": "Raise {regle} to {valeur} min",
-      "reclameRegleSansValeur": "Review {regle}",
-      "motifDemande": "Reason given",
-      "verdict": "Decision",
-      "accorder": "Grant",
-      "refuser": "Decline",
-      "motif": "What motivates this refusal, in one sentence",
-      "motifRequis": "A refusal must say why: it is the only sentence the party will receive.",
-      "effet": "Granting applies the effect in the database: the assignment closes, or the rule is set. This screen only gives the verdict.",
-      "journalisation": "Each decision and each rule set is written in the audit log, with your name.",
       "feuille": "{dePrenom}'s rules",
       "feuilleIntro": "The platform's value and the one that applies, side by side. A rule can be changed here without a request existing.",
       "regleDuree": "Session length",
@@ -7014,11 +6952,6 @@
       "manqueValeur": "The value is missing: choose one from the list, or tap \"Other\" and write it.",
       "poserEnvoyer": "Set the rule",
       "cloreEnvoyer": "Close the override",
-      "erreurFile": "The requests queue could not load. Try again in a moment.",
-      "reclamePlafond(param=valeur)": {
-        "one": "Raise the ceiling to {valeur} student",
-        "other": "Raise the ceiling to {valeur} students"
-      },
       "eleves(param=valeur)": {
         "one": "{valeur} student",
         "other": "{valeur} students"
@@ -7697,131 +7630,8 @@
       }
     },
     "regroupements": {
-      "titre": "Classes to open",
-      "sousTitre": "Requests from families that look alike are grouped: same days, same time, same time zone, same audience, same language.",
-      "tri": "Requests ready to open a class first, then the most numerous.",
-      "indisponibleTitre": "Not available yet",
-      "indisponiblePhrase": "Grouped requests are not available yet.",
-      "erreur": "The grouped requests could not be displayed: the read may not have reached Rewayah. Try again in a moment.",
-      "sansDonnees": "The grouped requests could not be loaded",
-      "vide": "No request pending",
-      "videDetail": "New family requests will appear here, grouped when they look alike.",
-      "sectionAFinir": "Teacher to confirm",
-      "sectionDemandes": "Grouped requests",
-      "cleJours": "Days",
-      "cleHeure": "Reference time",
-      "cleAilleurs": "Elsewhere",
-      "clePublic": "Audience",
-      "cleLangue": "Language",
-      "cleEleves": "Requests",
       "heure": "{heure}:00",
-      "heureMinutes": "{heure}:{minutes}",
-      "heureFuseau": "{heure}, {deVille} time",
-      "ailleursMemeJour": "{heure} in {ville}",
-      "ailleursVeille": "{heure} the day before in {ville}",
-      "ailleursLendemain": "{heure} the next day in {ville}",
-      "cleJoursHeures": "Days and times",
-      "cleFuseau": "Reference time zone",
-      "fuseauValeur": "{deVille} time",
-      "jourHeure": "{jour} {heure}",
-      "ailleursJour": "{jour}: {ailleurs}",
-      "demandes": {
-        "one": "{n} request",
-        "other": "{n} requests"
-      },
-      "classesPossibles": {
-        "zero": "no class possible",
-        "one": "{n} class possible",
-        "other": "{n} classes possible"
-      },
-      "demandesVersClasses": "{demandes} → {classes}",
-      "pret": "Ready",
-      "incomplete": "Incomplete",
-      "pretDetail": "The quota is reached: the class can open full.",
-      "manquent": {
-        "one": "{n} request is missing to reach the quota: the class can be created as soon as the grouping is ready.",
-        "other": "{n} requests are missing to reach the quota: the class can be created as soon as the grouping is ready."
-      },
-      "nonOuvert": "Creating this class is not open to you: a member of the management who has the right can do it.",
-      "affectationNonOuverte": "Confirming the teacher is not open to you: a member of the management who has the right can do it.",
-      "classeAttend": "Class {libelle} created: its teacher is still to be confirmed.",
-      "creer": "Create the class",
-      "choisirEnseignant": "Choose the teacher",
-      "voirClasse": "See the class",
-      "manquentCourt": {
-        "one": "{n} request is missing.",
-        "other": "{n} requests are missing."
-      },
-      "contexte": {
-        "one": "The student of these requests will be placed in the class as soon as it is created. You will then confirm the proposed teacher.",
-        "other": "The {n} students of these requests will be placed in the class as soon as it is created. You will then confirm the proposed teacher."
-      },
-      "nomDetail": "Deduced from the gender, audience, days and time.",
-      "dejaCreee": "Another member of the management has just created this class: nothing was created twice. Close this sheet to see the up-to-date list.",
-      "refusee": "The class was not created: {motif}. Check the requests, then press again.",
-      "fratrieMotif": "two children of the same household are in this group, and they never share a class",
-      "nonConfirmee": "The creation is not confirmed: the answer did not arrive. Press again: the same request will be resumed, with no duplicate class.",
-      "creee": {
-        "one": "Class {libelle} created: {n} student placed.",
-        "other": "Class {libelle} created: {n} students placed."
-      },
-      "enseignantTitre": "Proposed teacher",
-      "enseignantContexte": "The first choice takes into account the class's gender, their free slots on the same days and at the same time, then the number of their classes. These times are compared as they are, with no time zone conversion: if the teacher lives in another time zone, check with them before confirming. Confirm them or choose another person.",
-      "confirmerEnseignant": "Confirm the teacher",
-      "enseignantHorsLigne": "The teacher can be confirmed when the connection has returned. Your choice stays displayed.",
-      "affectationNonConfirmee": "The teacher is not confirmed: the answer did not arrive. Press again.",
-      "refusAffectation": {
-        "reservee": "The teacher is not confirmed: your account is not allowed to confirm a teacher.",
-        "classeIndisponible": "The teacher is not confirmed: this class no longer awaits a teacher. Close this sheet to see the up-to-date list.",
-        "enseignantIndisponible": "The teacher is not confirmed: their account, ID document, course language or gender filled in do not yet allow this class. Choose another person.",
-        "genreIncompatible": "The teacher is not confirmed: their gender does not match the class's audience. Choose another person.",
-        "plafond": "The teacher is not confirmed: this class would exceed their weekly hours ceiling. Choose another person.",
-        "nonDisponible": "The teacher is not confirmed: their availability does not cover all of the class's slots. Choose another person.",
-        "chevauchementClasse": "The teacher is not confirmed: this person already has a class or a student at the same time. Choose another person.",
-        "chevauchementSeance": "The teacher is not confirmed: this person already has a session planned at the same time. Choose another person.",
-        "plafondClasses(plural, param=n)": {
-          "one": "The teacher is not confirmed: they already hold {n} active class, for a maximum of {maximum}. Close one of their classes, or raise the maximum in the Rules. Otherwise, choose another person.",
-          "other": "The teacher is not confirmed: they already hold {n} active classes, for a maximum of {maximum}. Close one of their classes, or raise the maximum in the Rules. Otherwise, choose another person."
-        },
-        "plafondClassesSansNombre": "The teacher is not confirmed: they already hold the maximum number of active classes. Close one of their classes, or raise the maximum in the Rules. Otherwise, choose another person.",
-        "inconnu": "The teacher is not confirmed. Choose another."
-      },
-      "dejaAffecte": "Another member of the management has already confirmed this class's teacher: your choice does not replace theirs.",
-      "famillesPrevenues": "The families have been notified.",
-      "famillesClasseValidee": "The families have been notified that their class is validated.",
-      "termineDetail": "Class {libelle}: {enseignant} is its teacher.",
-      "decoupagePleines": {
-        "one": "{n} class of {taille}",
-        "other": "{n} classes of {taille}"
-      },
-      "decoupageAucuneClasse": "no class",
-      "decoupageDerniere": "a last class of {n}",
-      "decoupageAttente": {
-        "one": "{n} student waiting",
-        "other": "{n} students waiting"
-      },
-      "decoupage": "Planned split: {detail}.",
-      "contexteReparti": "The students of these requests will be distributed according to the split below. You will then confirm the proposed teacher.",
-      "classesExistantes": {
-        "one": "{n} class is already open on this slot: the new one is added, none is changed.",
-        "other": "{n} classes are already open on this slot: the new one is added, none is changed."
-      },
-      "liste": {
-        "rechercheLibelle": "Search for a request",
-        "rechercheAide": "Language, time zone or name of the class created",
-        "filtreToutes": "All",
-        "filtreAFinir": "Teacher to confirm",
-        "filtrePrets": "Ready",
-        "filtreIncompletes": "Incomplete",
-        "filtrePublic": "Audience",
-        "filtreTousPublics": "All audiences",
-        "aucunAvecCeFiltre": "No request with this filter",
-        "aucunAvecCeFiltreDetail": "Change the filter to see the other grouped requests.",
-        "positionSemantique": "Page {page} of {total} of the grouped requests list",
-        "precedente": "Previous page of grouped requests",
-        "suivante": "Next page of grouped requests",
-        "resume": "Grouped requests {debut} to {fin} of {total}"
-      }
+      "heureMinutes": "{heure}:{minutes}"
     },
     "diagnostics": {
       "titre": "Diagnostics",
@@ -10099,73 +9909,15 @@
       }
     },
     "pilotage": {
-      "titre": "Schedule steering",
-      "sousTitre": "For each timetable and each audience: classes, how full they are, pending requests, and teachers free or missing.",
-      "sansDonnees": "The steering board could not be loaded",
-      "erreur": "The steering board could not be read: the read may not have reached Rewayah. Try again in a moment.",
-      "indisponibleTitre": "Not available yet",
-      "indisponiblePhrase": "Steering by timetable is not available yet.",
-      "vide": "No timetable to steer",
-      "videDetail": "Timetables will appear here as soon as a class or a request exists.",
-      "aucunAvecCeFiltre": "No timetable with this filter",
-      "aucunAvecCeFiltreDetail": "Change the filter to see the other timetables.",
-      "vueEnsemble": "Overview",
       "cleClasses": "Classes",
-      "cleAttente": "Waiting for a teacher",
       "cleSousMinimum": "Below the minimum",
-      "cleDemandes": "Requests pending",
-      "cleLibres": "Free teachers",
-      "cleManquants": "Missing teachers",
-      "attenteTitre": "Classes waiting for a teacher",
-      "attenteDetail": "Confirm a teacher for each: the family is notified as soon as it is done.",
-      "attenteHoraire": "Timetable: {horaire}",
-      "voirToutes": "See all classes waiting",
-      "horairesTitre": "Timetables",
       "horaire": "{jour} · {heure} · {ville}",
-      "colonneHoraire": "Timetable",
-      "colonnePublic": "Audience",
-      "colonneClasses": "Classes",
-      "colonneRemplissage": "Fill level",
-      "colonneDemandes": "Requests pending",
-      "colonneLibres": "Free teachers",
-      "colonneManquants": "Missing teachers",
       "colonneEtat": "To flag",
-      "remplissage": "{taux}% ({effectif} of {capacite})",
-      "remplissageInconnu": "No place open",
-      "aucun": "None",
-      "nombreEtGenres": "{n} ({genres})",
-      "genreHommes": {
-        "one": "{n} male teacher",
-        "other": "{n} male teachers"
-      },
-      "genreFemmes": {
-        "one": "{n} female teacher",
-        "other": "{n} female teachers"
-      },
-      "genreIndetermine": {
-        "one": "{n} teacher, gender to confirm",
-        "other": "{n} teachers, gender to confirm"
-      },
       "etatPenurie": "Teacher shortage",
-      "etatSousMinimum": {
-        "one": "{n} class below the minimum",
-        "other": "{n} classes below the minimum"
-      },
-      "etatAttente": {
-        "one": "{n} class waiting for a teacher",
-        "other": "{n} classes waiting for a teacher"
-      },
-      "etatCouvert": "Covered",
       "filtreTous": "All timetables",
       "filtrePenurie": "Shortage",
       "filtreSousMinimum": "Below the minimum",
-      "filtreAttente": "Waiting for a teacher",
-      "filtrePublic": "Audience",
-      "filtreTousPublics": "All audiences",
-      "positionSemantique": "Page {page} of {total} of the steering board",
-      "precedente": "Previous page of the steering board",
-      "suivante": "Next page of the steering board",
-      "resume": "Timetables {debut} to {fin} of {total}"
+      "filtreAttente": "Waiting for a teacher"
     },
     "fusion": {
       "actionFusionner": "Merge with a parallel class",
@@ -12303,7 +12055,6 @@
         "retour": "Back to the list"
       }
     },
-    "planning": "Schedule",
     "travail": "Before the next class",
     "ressources": "Library",
     "progression": "Progress",
@@ -12358,14 +12109,6 @@
         "one": "{nombre} visit left for this session",
         "other": "{nombre} visits left for this session"
       }
-    },
-    "pagePlanning": {
-      "prochaines": "Upcoming sessions",
-      "ligne": "{heure} · {duree}",
-      "ligneFuseau": "{heure} ({fuseau}) · {duree}",
-      "aucune": "No upcoming session for now",
-      "aucuneDetail": "{dePrenom}'s next sessions will appear here as soon as they are scheduled.",
-      "indisponible": "The class schedule is not yet linked to this space."
     },
     "pageTravail": {
       "aucun": "Nothing to prepare for now",
@@ -12923,52 +12666,21 @@
       "heureLibelle": "{jour} {heure}:00",
       "aucuneHeure": "You have not offered any time. Without a slot, no class can be offered to you.",
       "heureEnregistree": "{heure} saved",
-      "heureRetiree": "{heure} removed",
-      "retraitEngage": "{heure} removed. The session already assigned at this time continues: request a reassignment to stop it.",
       "grilleErreur": "Your times could not be loaded",
       "grilleErreurDetail": "The times you have already set are not lost.",
       "horsLigneGrille": "Your times stay available to read. They can be changed when the connection is back.",
       "fuseauManquant": "Your time zone is not set. Without it, no availability can be set: first choose your city, it gives your time zone.",
       "reglerFuseau": "Choose my city",
       "plagesDansFuseau": "These slots are in the time of {villes}.",
-      "heureEngagee": "You already have a class on {heures}. Removing this time does not end the session: a reassignment is needed.",
-      "heuresEngagees": "You already have a class on {heures}. Removing these times does not end the sessions: a reassignment is needed.",
-      "feedErreur": "The waiting families could not be loaded",
-      "feedErreurDetail": "Nothing is lost: no one was taken, and your times stay set.",
-      "horsLignePrise": "You will be able to take a student when the connection is back. The requests below stay available to read.",
-      "horsLigneDemande": "This request can be sent when the connection is back.",
-      "refusDejaPris": "This student has just been taken by another teacher. The list below is up to date.",
-      "refusDejaSuivi": "This student already has a teacher. The list below is up to date.",
-      "refusCreneauRetire": "This family no longer offers this slot. The list below is up to date.",
-      "refusHorsMesHeures": "This slot is no longer in your times. Set it again in My times to be able to take it.",
-      "refusPlafond": "You have reached your maximum number of students. Ask for an increase to follow one more.",
       "mesDisponibilites": "My availability",
-      "ajouterCreneau": "Add a slot",
       "heure": "{heure}:00",
-      "classesDisponibles": "Available classes",
-      "etatDisponible": "Available",
-      "etatEnAttente": "Pending approval",
-      "etatLimite": "Load limit reached",
-      "limiteDetail": "Your current load does not allow booking an additional class.",
-      "aucuneClasse": "No compatible class for now",
-      "aucuneClasseDetail": "Change your availability if your schedule has changed.",
       "reserver": "Book this class",
-      "demandeTransmise": "Your request has been passed on.",
-      "demandeTransmiseDetail": "It will appear in your classes after confirmation.",
-      "confirmerTitre": "Confirm this class?",
       "confirmer": "Confirm this class",
-      "revenir": "Go back",
-      "cleNiveau": "Level",
-      "cleLangue": "Language",
-      "cleRecurrence": "Recurrence",
-      "cleFuseau": "Reference time zone",
       "cleHeureLocale": "Local time",
-      "cleDuree": "Duration",
       "plagesContexte": "One line per slot. Tap a slot to edit or delete it.",
       "plageDe": "from {heure}:00",
       "plageA": "to {heure}:00",
       "plageAMinuit": "to midnight",
-      "plageEngagee": "Class already committed on {heures}",
       "ajouterPlage": "Add a slot",
       "feuilleAjouterTitre": "New availability slot",
       "feuilleModifierTitre": "Edit the {jour} slot",
@@ -12990,16 +12702,10 @@
       "plageEnregistree": "Slot saved: {jours}, {de} {a}.",
       "plageInchangee": "Nothing to save: {jours}, {de} {a}, already in your availability.",
       "plageSupprimee": "Slot deleted: {jour}, {de} {a}.",
-      "seanceContinue": "The session already assigned on {heures} continues: request a reassignment to stop it.",
-      "confirmerRetraitQuestion": "Remove {heures} from your availability?",
-      "confirmerRetraitConsequence": "A class takes place on {heures}. Removing this availability does not end the session: it continues until a reassignment.",
-      "confirmerRetraitAction": "Remove these hours",
       "ajoutNonConfirme": "Addition not confirmed: {heures}.",
       "retraitNonConfirme": "Removal not confirmed: {heures}.",
       "echecCause": "The request may not have reached Rewayah.",
       "echecQuoiFaire": "Tap \"{action}\" to try again: only these hours will be sent again, after rereading your slots.",
-      "engagementsNonConfirmes": "Your already committed classes are not confirmed: the request may not have reached Rewayah. A conflict with a slot cannot therefore be reported; tap \"Try again\".",
-      "retraitSansEngagements": "Your already committed classes are not confirmed. If a class takes place on {heures}, removing this availability does not end the session: it continues until a reassignment.",
       "horsLigneFeuille": "This slot cannot be saved now. Your choices stay displayed: come back to save it when sending is possible again."
     },
     "ficheGroupe": {
@@ -25922,5 +25628,59 @@
       "familleCorrigeeQuand": "{quand}: there was no lesson, as the absence had been announced. There is no new date to wait for."
     },
     "viendra": "If the student comes anyway, we will let you know."
+  },
+  "semaine": {
+    "titre": "The week ahead",
+    "mienne": "My week",
+    "chezVous": "Your local time, {aVille}",
+    "cetteSemaine": "This week",
+    "suivante": "Next week",
+    "plusTard": "Later on",
+    "partielle": "Some of the details could not be loaded.",
+    "rienCetteSemaine": "No more lessons this week.",
+    "rienSuivante": "Nothing planned yet.",
+    "aujourdhui": "Today, {jour}",
+    "ailleurs": "{heure} {aVille}",
+    "ailleursJour": "{jour} {heure} {aVille}",
+    "chez": "{heure} for {prenom}",
+    "chezJour": "{jour} {heure} for {prenom}",
+    "avec": "With {nomme}",
+    "avecRemplacant": "With {nomme}, covering this lesson",
+    "premierCours": "First lesson",
+    "premierCoursDe": "First lesson for {prenoms}",
+    "remplaceLeVotre": "Covering for your teacher",
+    "remplacement": "You are covering this class",
+    "absents": "Away, told us ahead: {prenoms}",
+    "votreAbsence": "You are marked as away",
+    "remplacantConfirme": "You are away, a colleague is covering",
+    "annulee": "Lesson cancelled",
+    "reportee": "Lesson postponed. New date to come.",
+    "reporteeAu": "Lesson moved to {quand}",
+    "terminee": "Lesson finished",
+    "interrompue": "Lesson cut short",
+    "eleveAbsent": "The student did not come",
+    "libre": "Free {plages}",
+    "plage": "{de} to {a}",
+    "plagesEt": "{premieres} and {derniere}",
+    "minuit": "midnight",
+    "changerHeures": "Change my free hours",
+    "videTitre": "No lessons this week or next",
+    "videEnseignant": "Your lessons will be listed here, day by day. Make sure your free hours are up to date.",
+    "videFamille": "Your children's lessons will be listed here, day by day, as soon as they are set.",
+    "videAdulte": "Your lessons will be listed here, day by day, as soon as they are set.",
+    "erreur": "We could not load the week. Try again in a moment.",
+    "dansLaVille": "in {ville}",
+    "villes(map)": {
+      "africaAlgiers": "Algiers",
+      "africaCairo": "Cairo",
+      "asiaDubai": "Dubai",
+      "asiaKuwait": "Kuwait",
+      "asiaBeirut": "Beirut",
+      "asiaRiyadh": "Riyadh",
+      "europeLondon": "London",
+      "europeLisbon": "Lisbon",
+      "europeBrussels": "Brussels",
+      "americaMontreal": "Montreal"
+    }
   }
 }

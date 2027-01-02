@@ -24,7 +24,6 @@ import 'package:rewayah_academy/core/finance/finances_profil.dart';
 import 'package:rewayah_academy/core/finance/mouvements_profil.dart';
 import 'package:rewayah_academy/core/gestion_eleves/page_curseur.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/offres/service_offres.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart';
@@ -292,7 +291,6 @@ Future<GoRouter> monterEleveFi(
         serviceAppairageProvider.overrideWithValue(FauxServiceAppairage()),
         serviceAvatarProvider.overrideWithValue(FauxServiceAvatar()),
         serviceSuiviProvider.overrideWithValue(FauxServiceSuivi()),
-        serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
         serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
         servicePriereProvider.overrideWithValue(FauxServicePriere()),
         serviceEnseignantProvider.overrideWithValue(FauxServiceEnseignant()),

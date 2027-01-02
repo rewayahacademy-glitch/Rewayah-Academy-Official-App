@@ -25,7 +25,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/port_classes_admin.dart';
 import 'package:rewayah_academy/core/admin/service_groupes.dart';
-import 'package:rewayah_academy/core/capacites/port_creation_classe.dart';
 import 'package:rewayah_academy/core/capacites/port_enseignants_classe.dart';
 import 'package:rewayah_academy/core/formulaires/motifs_proposes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
@@ -128,7 +127,6 @@ List<Override> _surcharges({
     FauxEnseignantsClasse(_enseignants),
   ),
   portPlacementProvider.overrideWithValue(placement),
-  portCreationClasseProvider.overrideWithValue(FauxCreationClasse()),
   capacitesDirectionProvider.overrideWith(
     (Ref _) =>
         (capacites == null
@@ -611,7 +609,11 @@ void main() {
     testWidgets('mixite allumee : le geste de la mixite ; revenir a la valeur '
         'du serveur annule le changement', (WidgetTester tester) async {
       final FauxPlacement placement = FauxPlacement();
-      await _monterListe(tester, placement: placement);
+      await _monterListe(
+        tester,
+        capacites: _reglagesSeuls,
+        placement: placement,
+      );
       await _presser(tester, find.byKey(ClassesPage.cleReglages));
       final Finder mixite = find.byKey(
         FeuilleReglagesClasses.cleBascule(ReglageClasses.mixiteEnfants),
@@ -633,7 +635,11 @@ void main() {
 
     testWidgets('sans motif : rien ne part', (WidgetTester tester) async {
       final FauxPlacement placement = FauxPlacement();
-      await _monterListe(tester, placement: placement);
+      await _monterListe(
+        tester,
+        capacites: _reglagesSeuls,
+        placement: placement,
+      );
       await _presser(tester, find.byKey(ClassesPage.cleReglages));
       await _presser(
         tester,
@@ -653,7 +659,11 @@ void main() {
         'renvoi', (WidgetTester tester) async {
       final FauxPlacement placement = FauxPlacement()
         ..erreurGeste = const CapaciteManquante();
-      await _monterListe(tester, placement: placement);
+      await _monterListe(
+        tester,
+        capacites: _reglagesSeuls,
+        placement: placement,
+      );
       await _presser(tester, find.byKey(ClassesPage.cleReglages));
       await _presser(
         tester,
@@ -690,7 +700,11 @@ void main() {
     ) async {
       final FauxPlacement placement = FauxPlacement()
         ..erreurLecture = Exception('lecture');
-      await _monterListe(tester, placement: placement);
+      await _monterListe(
+        tester,
+        capacites: _reglagesSeuls,
+        placement: placement,
+      );
       await _presser(tester, find.byKey(ClassesPage.cleReglages));
       expect(find.text(k.erreur), findsOneWidget);
       expect(find.byType(EtatSysteme), findsOneWidget);
@@ -703,7 +717,12 @@ void main() {
         'relire', (WidgetTester tester) async {
       final FauxPlacement placement = FauxPlacement()
         ..erreurLecture = Exception('lecture');
-      await _monterListe(tester, placement: placement, horsLigne: true);
+      await _monterListe(
+        tester,
+        capacites: _reglagesSeuls,
+        placement: placement,
+        horsLigne: true,
+      );
       await _presser(tester, find.byKey(ClassesPage.cleReglages));
       expect(_dansReglages(find.byType(EtatSansDonnees)), findsOneWidget);
       expect(find.text(k.sansDonnees), findsOneWidget);

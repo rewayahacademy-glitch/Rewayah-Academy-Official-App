@@ -99,6 +99,7 @@ import '../cartes_eleve/ouvrir_coran.dart';
 import '../installer/installer_page.dart' show LienInstallerApplication;
 import '../parcours_offres/libelles_parcours.dart' show detailEtape, titreEtape;
 import '../point_seance/carte_lecon.dart' show CarteLecon;
+import '../semaine/lien_semaine.dart';
 import '../tc_espace_groupe/carte_session.dart'
     show
         EmplacementEntreeVue,
@@ -947,6 +948,8 @@ class _Sections extends ConsumerWidget {
       // Une seance que personne n'a donnee, et sa nouvelle date, sous la carte
       // de la seance ; rien sinon.
       const BlocSeancesReporteesFamille.lesMiennes(),
+      Ecart.vMd,
+      LienSemaine(libelle: t.semaine.mienne, chemin: Routes.eleveAdulteSemaine),
       // N2 (E1) : Ma classe, en lien sous la carte de la Classe.
       if (onVoirMaClasse != null) ...<Widget>[
         Ecart.vMd,

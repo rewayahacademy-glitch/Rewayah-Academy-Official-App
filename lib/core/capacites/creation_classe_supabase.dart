@@ -2,7 +2,7 @@
 // part par `creer_classe_creneaux_admin` (migration 20261030100000), qui
 // retient enfin le genre choisi et le fuseau, et pose tous les creneaux de la
 // semaine dans une seule transaction. Un refus du predicat arrive en
-// `CreationClasseRefusee`, comme pour `creer_groupe`.
+// `CreationClasseRefusee`.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 

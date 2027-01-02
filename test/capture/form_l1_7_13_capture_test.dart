@@ -7,7 +7,6 @@ import 'package:rewayah_academy/core/admin/service_configuration.dart';
 import 'package:rewayah_academy/core/appairage/service_appairage.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -51,7 +50,6 @@ Future<void> _ouvrir(
         ],
     ),
     servicePlanningProvider.overrideWithValue(FauxServicePlanning()),
-    serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
     serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
     serviceConfigurationProvider.overrideWithValue(_Configuration()),
   ];

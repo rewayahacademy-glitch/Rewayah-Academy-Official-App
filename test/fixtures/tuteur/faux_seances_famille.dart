@@ -125,13 +125,6 @@ class FauxSeancesFamille implements PortSeancesFamille {
   }
 
   @override
-  Future<List<SeanceFamille>> planning({
-    required String groupeId,
-    required String eleveId,
-    required DateTimeRange periode,
-  }) async => throw const CapaciteIndisponible('DB-CRS-03');
-
-  @override
   Future<DateTime> maintenantServeurUtc() async {
     final DateTime? instant = maintenant;
     if (instant == null) {

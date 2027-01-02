@@ -16,7 +16,6 @@ import 'package:rewayah_academy/core/gestion_eleves/port_demandes_creneaux.dart'
     show nombreDemandesCreneauxATraiterProvider;
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/journal/service_journal.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/router/routes_gestion_eleves.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
@@ -69,22 +68,6 @@ DossierAValider _dossier({
   nom: 'Barry',
   identifiantImmuable: 'TEACHER-MB-000001',
   role: role,
-);
-
-Demande _demande({
-  String id = 'req1',
-  String prenom = 'Aissatou',
-  SorteDemande sorte = SorteDemande.reaffectation,
-  DateTime? creee,
-}) => Demande(
-  id: id,
-  sorte: sorte,
-  sujetId: 'e1',
-  sujetPrenom: prenom,
-  sujetIdentifiant: 'STUDENT-AD-000001',
-  motif: 'Les horaires ne conviennent plus.',
-  roleDemandeur: AppRole.guardian,
-  creeeLe: creee ?? DateTime(2026, 9, 7, 9),
 );
 
 /// Les situations des eleves de la page Eleves (H10 : la case « Élèves à
@@ -399,9 +382,7 @@ void main() {
       // par son chiffre.
       await _monter(
         tester,
-        admin: FauxServiceAdmin()
-          ..file = <Demande>[_demande()]
-          ..indicateursRendus = _indicateurs(),
+        admin: FauxServiceAdmin()..indicateursRendus = _indicateurs(),
         demandes: 1,
       );
 

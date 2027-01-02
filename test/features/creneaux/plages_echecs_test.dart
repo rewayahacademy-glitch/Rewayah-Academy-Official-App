@@ -17,7 +17,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
@@ -91,7 +90,6 @@ Future<void> _monter(
     ProviderScope(
       overrides: <Override>[
         sourceSessionProvider.overrideWithValue(FausseSourceSession(_session)),
-        serviceMatchingProvider.overrideWithValue(FauxServiceMatching()),
         monHorlogeDeTest(),
         servicePlanningProvider.overrideWithValue(planning),
         serviceReglesProvider.overrideWithValue(FauxServiceRegles()),
