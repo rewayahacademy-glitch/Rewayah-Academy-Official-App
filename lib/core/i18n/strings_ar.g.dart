@@ -17214,6 +17214,7 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override String get heures_changees => 'تغيّرت المواعيد منذ ذلك الحين. يلزم الاطلاع عليها قبل القرار.';
 	@override String get langue_non_enseignee => 'لا يتحدث هذا المعلّم أيًّا من لغات الطالب.';
 	@override String get langue_changee => 'تغيّرت لغات الطالب منذ ذلك الحين، ولم تعد هذه الحصة بلغة يفهمها.';
 	@override String get meme_langue => 'هذه لغته الأولى، فيلزم اختيار لغة أخرى.';
@@ -17221,7 +17222,6 @@ class _Traductions$ge$codes$ar extends Traductions$ge$codes$fr {
 	@override String get deja_propose => 'عُرض هذا الطالب على معلّم من قبل: يلزم سحب العرض أولًا.';
 	@override String get famille_reflechit => 'تدرس الأسرة موعدًا آخر: يلزم انتظار ردّها.';
 	@override String get creneau_manquant => 'المواعيد ناقصة: يلزم اختيار الأيام والساعة.';
-	@override String get demande_changee => 'غيّرت الأسرة طلبها، فلم تعد هذه المواعيد صالحة.';
 	@override String get proposition_fermee => 'لم يعد هذا العرض قائمًا.';
 	@override String get raison_requise => 'يلزم ذكر السبب.';
 	@override String enseignant_classes_pleines({required Object maximum}) => 'بلغ هذا المعلّم الحد الأقصى من الفصول: ⁨${maximum}⁩. يُضبط هذا الحد في إعدادات الإدارة.';
@@ -20250,6 +20250,7 @@ class _Traductions$placer$moi$ar extends Traductions$placer$moi$fr {
 	@override String get voirClasse => 'فتح الفصل';
 	@override String get premier => 'الحصة الأولى';
 	@override late final _Traductions$placer$moi$raison$ar raison = _Traductions$placer$moi$raison$ar._(_root);
+	@override String get heuresChangees => 'تغيّرت المواعيد. سنعرض عليك الطالب من جديد.';
 }
 
 // Path: placer.raison
@@ -20288,6 +20289,7 @@ class _Traductions$placer$existante$ar extends Traductions$placer$existante$fr {
 	);
 	@override String avec({required Object nom}) => 'التدريس: ⁨${nom}⁩';
 	@override String get sans => 'بلا معلّم حاليًا';
+	@override String horsLangue({required Object langue}) => 'لغة الشرح: ⁨${langue}⁩، وهي ليست من لغات الطالب.';
 }
 
 // Path: placer.fait

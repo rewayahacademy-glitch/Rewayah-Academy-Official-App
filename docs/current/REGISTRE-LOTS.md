@@ -10,6 +10,8 @@ Chaque ligne a **un seul statut et sa preuve** :
   ou dit pourquoi non ; la famille lit son enseignant et les heures chez elle ; « Pas encore d'enseignant » garde les heures. Il remplace
   « Nouvelle classe », « Placer ici », « Ajouter un élève », « Accepter et placer » et « Demandes de créneaux », supprimés
   (`GESTION-CLASSES/UN-SEUL-CHEMIN-2027-01-02.md`). Réglages : « Classes et placement ». Images : `captures/E2E/PLACER-UN-ELEVE/`.
+  Ce qui est proposé est relu sous verrou à l'accord : heures, durée, fuseau, langue ; s'ils ont changé, l'enseignant le lit, la
+  proposition se ferme et l'élève revient devant la direction.
   **Reste** : réunir de petites classes et le placement sans la direction (second temps), « Changer l'heure » côté famille, l'emploi du
   temps à imprimer, les scénarios à ajouter à `ci.yml`, la preuve en production.
 - **LA SEMAINE** (directeur, 02/01/2027 : « D'accord pour les maquettes ») : À LIVRER, branche `claude/la-semaine`, aucune

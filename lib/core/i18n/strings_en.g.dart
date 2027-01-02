@@ -16622,6 +16622,7 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get heures_changees => 'The class times have changed since then. Check them before you decide.';
 	@override String get langue_non_enseignee => 'This teacher doesn’t speak any of this student’s languages.';
 	@override String get langue_changee => 'The student’s languages have changed since then: this class is no longer in a language they follow.';
 	@override String get meme_langue => 'This is already their first language: choose another one.';
@@ -16629,7 +16630,6 @@ class _Traductions$ge$codes$en extends Traductions$ge$codes$fr {
 	@override String get deja_propose => 'This student has already been offered to a teacher: withdraw that request first.';
 	@override String get famille_reflechit => 'The family is thinking about another time: wait for their answer.';
 	@override String get creneau_manquant => 'The class times are missing: choose the days and the time.';
-	@override String get demande_changee => 'The family has changed their request: these times no longer apply.';
 	@override String get proposition_fermee => 'This request is no longer open.';
 	@override String get raison_requise => 'Tell us why you can’t.';
 	@override String enseignant_classes_pleines({required Object maximum}) => 'This teacher already has the maximum number of classes: ${maximum}. The limit is set in the management settings.';
@@ -19561,6 +19561,7 @@ class _Traductions$placer$moi$en extends Traductions$placer$moi$fr {
 	@override String get voirClasse => 'Open the class';
 	@override String get premier => 'First class';
 	@override late final _Traductions$placer$moi$raison$en raison = _Traductions$placer$moi$raison$en._(_root);
+	@override String get heuresChangees => 'The class times have changed. We’ll offer you this student again.';
 }
 
 // Path: placer.raison
@@ -19595,6 +19596,7 @@ class _Traductions$placer$existante$en extends Traductions$placer$existante$fr {
 	);
 	@override String avec({required Object nom}) => 'Taught by ${nom}';
 	@override String get sans => 'No teacher yet';
+	@override String horsLangue({required Object langue}) => 'This class is taught in ${langue}, which isn’t one of their languages.';
 }
 
 // Path: placer.fait

@@ -1153,9 +1153,9 @@ declare
     -- PLACER UN ELEVE (20261226402700, 02/01) : proposer, placer, placer sans enseignant, retirer et annuler passent par
     -- private.ge_ouvrir (capacite classes.placer, compte valide, cle d'idempotence, journal) ; l'enseignant connecte ne
     -- repond qu'a SA proposition encore en attente. Predicat d'affectation avant toute ecriture. Aucun effacement.
-    'proposer_eleve(uuid,uuid,jsonb,text,text,uuid)',
-    'placer_chez_enseignant(uuid,uuid,jsonb,text,text,uuid)',
-    'placer_sans_enseignant(uuid,jsonb,text,text,uuid)',
+    'proposer_eleve(uuid,uuid,jsonb,text,text,uuid,jsonb)',
+    'placer_chez_enseignant(uuid,uuid,jsonb,text,text,uuid,jsonb)',
+    'placer_sans_enseignant(uuid,jsonb,text,text,uuid,jsonb)',
     'annuler_proposition_eleve(uuid,text,uuid)',
     'annuler_placement_eleve(uuid,uuid,text,uuid)',
     'repondre_proposition_eleve(uuid,boolean,text,text)',

@@ -360,6 +360,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                     c.eleve,
                     creneaux: _heures,
                     fuseau: _heures == null ? null : c.voeu.fuseau,
+                    vu: c.voeu.base,
                   ),
                 )
               : null,
@@ -411,6 +412,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                         classeEnAttente: c.classe != null,
                         creneaux: c.classe != null ? null : p.voeu.creneaux,
                         fuseau: c.classe != null ? null : p.voeu.fuseau,
+                        vu: p.voeu.base,
                       ),
                     )
                   : null,
@@ -538,6 +540,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                         e,
                         creneaux: _heures,
                         fuseau: _heures == null ? null : c.voeu.fuseau,
+                        vu: c.voeu.base,
                       ),
                     )
                   : null,
@@ -587,6 +590,7 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                         classeEnAttente: c.classe != null,
                         creneaux: _heures,
                         fuseau: _heures == null ? null : c.voeu.fuseau,
+                        vu: c.voeu.base,
                       ),
                     )
                   : null,

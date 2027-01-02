@@ -25,7 +25,12 @@ import 'feuille_refus_eleve.dart';
 import 'phrases_placer.dart';
 
 /// Un eleve que l'enseignant vient d'accepter.
-typedef _Accepte = ({PersonnePlacer eleve, String? classe, DateTime? premier});
+typedef _Accepte = ({
+  String id,
+  PersonnePlacer eleve,
+  String? classe,
+  DateTime? premier,
+});
 
 /// Les eleves proposes, en tete d'« Aujourd'hui ». Rien quand il n'y en a pas,
 /// ni tant que la lecture n'a pas repondu : la direction, elle, voit qu'elle
@@ -62,6 +67,7 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
       setState(() {
         if (accepte) {
           _acceptes.add((
+            id: e.id,
             eleve: e.eleve,
             classe: r.donnees['classe'] as String?,
             premier: premier is String ? DateTime.tryParse(premier) : null,
@@ -79,7 +85,12 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
     } on Object catch (x) {
       if (mounted) {
         setState(
-          () => _retour = (message: echecPlacer(x), nature: NatureAvis.echec),
+          () => _retour = (
+            message: x is GesteRefuse && x.code == 'heures_changees'
+                ? t.placer.moi.heuresChangees
+                : echecPlacer(x),
+            nature: NatureAvis.echec,
+          ),
         );
         if (x is GesteRefuse) ref.invalidate(mesElevesProposesProvider);
       }
@@ -167,7 +178,7 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
     final List<Widget> cartes = <Widget>[
       for (final _Accepte a in _acceptes) _CarteAccepte(accepte: a),
       for (final EleveRecu e in recus)
-        if (!_acceptes.any((_Accepte a) => a.eleve.id == e.eleve.id)) _carte(e),
+        if (!_acceptes.any((_Accepte a) => a.id == e.id)) _carte(e),
     ];
     if (cartes.isEmpty && _retour == null) return const SizedBox.shrink();
     return Column(
@@ -277,7 +288,7 @@ class _CarteAccepte extends StatelessWidget {
     final DateTime? premier = accepte.premier;
     final String? classe = accepte.classe;
     return AppCard(
-      key: ValueKey<String>('placer-accepte-${accepte.eleve.id}'),
+      key: ValueKey<String>('placer-accepte-${accepte.id}'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,

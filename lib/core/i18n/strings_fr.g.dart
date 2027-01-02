@@ -34378,6 +34378,9 @@ class Traductions$ge$codes$fr {
 
 	// Translations
 
+	/// fr: 'Les heures ont changé depuis. Relisez-les avant de décider.'
+	String get heures_changees => 'Les heures ont changé depuis. Relisez-les avant de décider.';
+
 	/// fr: 'Cet enseignant ne parle aucune des langues de cet élève.'
 	String get langue_non_enseignee => 'Cet enseignant ne parle aucune des langues de cet élève.';
 
@@ -34398,9 +34401,6 @@ class Traductions$ge$codes$fr {
 
 	/// fr: 'Les heures de l'élève manquent : choisissez ses jours et son heure.'
 	String get creneau_manquant => 'Les heures de l\'élève manquent : choisissez ses jours et son heure.';
-
-	/// fr: 'La famille a changé sa demande : ces heures ne sont plus les bonnes.'
-	String get demande_changee => 'La famille a changé sa demande : ces heures ne sont plus les bonnes.';
 
 	/// fr: 'Cette proposition n'est plus ouverte.'
 	String get proposition_fermee => 'Cette proposition n\'est plus ouverte.';
@@ -40102,6 +40102,9 @@ class Traductions$placer$moi$fr {
 	String get premier => 'Premier cours';
 
 	late final Traductions$placer$moi$raison$fr raison = Traductions$placer$moi$raison$fr.internal(_root);
+
+	/// fr: 'Les heures ont changé. Nous vous le proposerons à nouveau.'
+	String get heuresChangees => 'Les heures ont changé. Nous vous le proposerons à nouveau.';
 }
 
 // Path: placer.raison
@@ -40162,6 +40165,9 @@ class Traductions$placer$existante$fr {
 
 	/// fr: 'Sans enseignant pour l'instant'
 	String get sans => 'Sans enseignant pour l\'instant';
+
+	/// fr: 'Ce cours est en {langue}. Ce n'est pas une de ses langues.'
+	String horsLangue({required Object langue}) => 'Ce cours est en ${langue}. Ce n\'est pas une de ses langues.';
 }
 
 // Path: placer.fait

@@ -11,10 +11,10 @@ Cette décision remplace, pour la deuxième langue, l'arbitrage M3 du 29/11 (« 
 3. La classe prend **la langue qui relie vraiment** l'élève et l'enseignant. Une classe déjà créée peut recevoir un enseignant d'une autre langue si **tous** ses élèves la comprennent ; sa langue change avec le geste.
 4. Une classe dans la deuxième langue est **conseillée exactement quand la même classe dans la première le serait**. Elle passe après, à qualité égale.
 5. Deux élèves se réunissent s'ils ont une langue commune parmi leurs deux.
-6. Jamais un cours dans une langue que l'élève n'a pas.
+6. Jamais un enseignant, ni une classe conseillée, dans une langue que l'élève n'a pas. La direction peut vouloir une classe existante malgré cela : elle est montrée en dernier, et l'écran le dit avant le geste (« Ce cours est en anglais. Ce n'est pas une de ses langues. »).
 7. C'est **dit partout** : « Cours en français, sa deuxième langue », à la direction, à l'enseignant avant qu'il accepte, à la famille.
 8. Personne ne parle ses langues et la deuxième n'est pas connue : l'écran le dit (« Aucune enseignante ne parle peul. Sa deuxième langue n'est pas connue. ») et porte le geste pour la noter. « Aucune autre langue » est une réponse.
-9. **L'arabe** est une langue de cours (directeur, 06/11/2026, qui remplace le 22/10), mais il ne sert au placement que si la famille l'a demandé à l'inscription, ou si la direction l'a noté. Un vieux dossier qui porte « arabe » sans cela est lu comme « langue pas connue ».
+9. **L'arabe** est une langue de cours (directeur, 06/11/2026, qui remplace le 22/10), mais il ne sert au placement que si la famille l'a demandé à l'inscription, ou si la direction l'a noté. Un vieux dossier qui porte « arabe » sans cela est lu comme « langue pas connue » ; si sa famille a choisi un créneau dans une autre langue, c'est cette langue qui compte.
 10. La famille voit aussi les classes et les heures de sa deuxième langue, après celles de la première, marquées (`moteur.classes.langue_secours_famille`, vrai).
 
 Où : `20261226402705_placer_les_deux_langues.sql`. Essais : `supabase/tests/scenarios_langues_placement.sql`, chaque cas pour une fille et pour un garçon.

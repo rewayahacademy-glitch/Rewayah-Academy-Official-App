@@ -338,7 +338,9 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
                   : NiveauAction.secondaire,
               enCours: enCours == 'proposer-${e.eleve.id}-${c.personne.id}',
               onPress: enCours == null
-                  ? () => unawaited(proposer(e.eleve, c.personne))
+                  ? () => unawaited(
+                      proposer(e.eleve, c.personne, vu: e.voeu.base),
+                    )
                   : null,
             ),
             Ecart.vXs,

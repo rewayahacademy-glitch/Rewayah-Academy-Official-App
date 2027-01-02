@@ -43,6 +43,7 @@ Map<String, Object?> voeu(
   'langue': 'poular',
   'langues': <String>['poular', 'francais'],
   'a_demander': const <String>[],
+  'base': <String, Object?>{'fuseau': 'Europe/Paris', 'heure': h},
 };
 
 Map<String, Object?> enseignant(
@@ -277,6 +278,18 @@ Map<String, Object?> choixEnseignant({
       'enseignant': enseignant('Idris'),
       'academie': heures(<int>[3, 5, 7], 21, 30),
     },
+    <String, Object?>{
+      'id': 'g2',
+      'libelle': 'Anas',
+      'places': 2,
+      'langue': 'english',
+      'hors_langue': true,
+      'reserves': const <Object?>[],
+      'eleves': <Object?>[
+        <String, Object?>{...yacine(), 'id': 'bilal', 'prenom': 'Bilal'},
+      ],
+      'academie': heures(<int>[3, 5, 7], 22, 15),
+    },
   ],
 };
 
@@ -301,6 +314,9 @@ class FauxPlacer implements PortPlacer {
 
   /// Les gestes recus, en clair.
   final List<String> gestes = <String>[];
+
+  /// Les heures vues a l'ecran, rendues avec chaque geste de la direction.
+  final List<Object?> vus = <Object?>[];
 
   /// Les cles recues, dans l'ordre.
   final List<String> cles = <String>[];
@@ -398,7 +414,11 @@ class FauxPlacer implements PortPlacer {
     required String cle,
     List<HeureCours>? creneaux,
     String? fuseau,
-  }) => _geste('proposer $eleve $enseignant ${_h(creneaux)}', cle);
+    Object? vu,
+  }) {
+    vus.add(vu);
+    return _geste('proposer $eleve $enseignant ${_h(creneaux)}', cle);
+  }
 
   @override
   Future<ReponseGeste> placerChez(
@@ -408,7 +428,11 @@ class FauxPlacer implements PortPlacer {
     required String motif,
     List<HeureCours>? creneaux,
     String? fuseau,
-  }) => _geste('placer $eleve $enseignant ${_h(creneaux)}', cle);
+    Object? vu,
+  }) {
+    vus.add(vu);
+    return _geste('placer $eleve $enseignant ${_h(creneaux)}', cle);
+  }
 
   @override
   Future<ReponseGeste> placerSansEnseignant(
@@ -416,7 +440,11 @@ class FauxPlacer implements PortPlacer {
     required String cle,
     List<HeureCours>? creneaux,
     String? fuseau,
-  }) => _geste('sans enseignant $eleve ${_h(creneaux)}', cle);
+    Object? vu,
+  }) {
+    vus.add(vu);
+    return _geste('sans enseignant $eleve ${_h(creneaux)}', cle);
+  }
 
   @override
   Future<ReponseGeste> retirerProposition(String id, {required String cle}) =>

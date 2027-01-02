@@ -113,7 +113,9 @@ class ClasseExistante extends StatelessWidget {
           ),
         Ecart.vMd,
         PhrasePlacer('${joursEtHeures(c.academie)}. ${villeEnTete(fuseau)}.'),
-        if (phraseLangue(c.langue, seconde: c.seconde) case final String l)
+        if (c.horsLangue)
+          PhrasePlacer(phraseHorsLangue(c.langue), encre: palette.inkAlert)
+        else if (phraseLangue(c.langue, seconde: c.seconde) case final String l)
           PhrasePlacer(l, forte: c.seconde),
         PhrasePlacer(t.placer.existante.places(n: c.places)),
         if (c.choisie) PhrasePlacer(t.placer.existante.choisie, forte: true),

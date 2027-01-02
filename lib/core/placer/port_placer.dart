@@ -35,13 +35,15 @@ abstract interface class PortPlacer {
     String? fuseau,
   });
 
-  /// Direction : propose l'eleve ; l'enseignant repond.
+  /// Direction : propose l'eleve ; l'enseignant repond. [vu] : les heures lues
+  /// a l'ecran (`VoeuPlacer.base`), pour ne rien decider sur une heure changee.
   Future<ReponseGeste> proposer(
     String eleve,
     String enseignant, {
     required String cle,
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   });
 
   /// Direction : place l'eleve tout de suite (accord deja donne).
@@ -52,6 +54,7 @@ abstract interface class PortPlacer {
     required String motif,
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   });
 
   /// Direction : cree la classe de l'eleve, qui attend son enseignant.
@@ -60,6 +63,7 @@ abstract interface class PortPlacer {
     required String cle,
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   });
 
   /// Direction : retire une proposition sans reponse.
@@ -189,6 +193,7 @@ class PlacerSupabase implements PortPlacer {
     required String cle,
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   }) => appelerGeste(_client, 'proposer_eleve', <String, Object?>{
     'p_eleve': eleve,
     'p_enseignant': enseignant,
@@ -196,6 +201,7 @@ class PlacerSupabase implements PortPlacer {
     'p_fuseau': fuseau,
     'p_motif': null,
     'p_cle': cle,
+    'p_vu': vu,
   });
 
   @override
@@ -206,6 +212,7 @@ class PlacerSupabase implements PortPlacer {
     required String motif,
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   }) => appelerGeste(_client, 'placer_chez_enseignant', <String, Object?>{
     'p_eleve': eleve,
     'p_enseignant': enseignant,
@@ -213,6 +220,7 @@ class PlacerSupabase implements PortPlacer {
     'p_fuseau': fuseau,
     'p_motif': motif,
     'p_cle': cle,
+    'p_vu': vu,
   });
 
   @override
@@ -221,12 +229,14 @@ class PlacerSupabase implements PortPlacer {
     required String cle,
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   }) => appelerGeste(_client, 'placer_sans_enseignant', <String, Object?>{
     'p_eleve': eleve,
     'p_creneaux': _json(creneaux),
     'p_fuseau': fuseau,
     'p_motif': null,
     'p_cle': cle,
+    'p_vu': vu,
   });
 
   @override

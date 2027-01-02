@@ -123,7 +123,7 @@ DO $cas$ DECLARE s text; a uuid; t uuid; x record; y record; l jsonb; c uuid; m 
   SELECT q INTO m FROM jsonb_array_elements(private.moteur_classer(y.e, NULL, 'placement', '{}') -> 'ordre') q WHERE q ->> 'classe_id' = c::text;
   PERFORM pg_temp.verifier((m ->> '_eligible')::boolean, s || ' 7 cas pauvre, note ' || (m ->> 'score') || ' : ' || (m ->> 'reserves'));
   PERFORM public.noter_langue_secours(y.e, 'english', NULL, gen_random_uuid());
-  PERFORM pg_temp.verifier(NOT EXISTS (SELECT 1 FROM jsonb_array_elements(public.enseignants_pour_eleve(y.e) -> 'classes') q WHERE q ->> 'id' = c::text), s || ' 7 jamais une langue qu''il n''a pas');
+  PERFORM pg_temp.verifier((SELECT (q ->> 'hors_langue')::boolean AND NOT (q ->> 'conseillee')::boolean FROM jsonb_array_elements(public.enseignants_pour_eleve(y.e) -> 'classes') q WHERE q ->> 'id' = c::text), s || ' 7 jamais conseillee dans une langue qu''il n''a pas, et l''ecran le dit');
  END LOOP;
  RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('7', SQLERRM); END $cas$;
@@ -187,6 +187,19 @@ DO $cas$ DECLARE a uuid; x record; BEGIN
   PERFORM pg_temp.verifier(NOT has_column_privilege('authenticated', 'public.student_profiles', 'langue_secours', 'UPDATE'), '12 pas d''ecriture directe');
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('12', SQLERRM); END $cas$;
+
+-- ===== 13 : l'arabe que personne n'a demande, et un creneau choisi en francais ; 14 : une classe dans une langue qu'il n'a pas se dit
+DO $cas$ DECLARE s text; a uuid; x record; l jsonb; c uuid; BEGIN
+ FOREACH s IN ARRAY ARRAY['female', 'male'] LOOP
+  a := pg_temp.seul(); SELECT * INTO x FROM pg_temp.enfant(s, 'ar'); UPDATE demandes_horaires_famille SET langue_code = 'francais' WHERE id = x.d;
+  l := public.enseignants_pour_eleve(x.e); PERFORM pg_temp.verifier(l ->> 'code' IS NULL AND l #> '{voeu,langues}' = '["francais"]'::jsonb, s || ' 13 la langue du creneau choisi : ' || (l -> 'voeu')::text);
+  a := pg_temp.seul(); SELECT * INTO x FROM pg_temp.enfant(s, 'poular', 'aucune');
+  c := pg_temp.mk_classe('Classe', 'enfant', CASE s WHEN 'female' THEN 'femmes' ELSE 'hommes' END, 'english', 'lecture_lente', ARRAY[1,3,5], ARRAY[18,18,18], 'Europe/Paris', 6, NULL);
+  l := public.enseignants_pour_eleve(x.e) -> 'classes';
+  PERFORM pg_temp.verifier(l #>> '{0,id}' = c::text AND (l #>> '{0,hors_langue}')::boolean AND NOT (l #>> '{0,conseillee}')::boolean AND pg_temp.ligne(x.e) -> 'classe_proposee' = 'null'::jsonb, s || ' 14 possible, jamais conseillee, et dit : ' || l::text);
+ END LOOP;
+ RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('13-14', SQLERRM); END $cas$;
 
 DO $$ DECLARE v text; BEGIN
   SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;

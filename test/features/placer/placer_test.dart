@@ -134,7 +134,8 @@ Future<void> _monter(
 Map<String, Object?> _recu({int trou = 15, bool classe = false}) =>
     <String, Object?>{
       'id': 'p1',
-      'eleve': yacine(complet: false),
+      // Le serveur ne donne pas son identifiant avant l'accord.
+      'eleve': yacine(complet: false)..remove('id'),
       'eleves': classe ? classeQuiAttend()['eleves'] : null,
       'format': 'groupe',
       'fuseau_eleve': 'Europe/Paris',
@@ -644,6 +645,59 @@ void main() {
     await tester.tap(_cle('placer-voir-classe'));
     await tester.pumpAndSettle();
     expect(_dit('classe g1'), findsOneWidget);
+  });
+
+  testWidgets('les heures ont change pendant qu\'il reflechissait', (
+    WidgetTester tester,
+  ) async {
+    final FauxPlacer port = FauxPlacer(recus: <Object?>[_recu()])
+      ..echec = const GesteRefuse('heures_changees');
+    await _monter(tester, port, _accueil(), taille: const Size(390, 1400));
+    await tester.tap(_cle('placer-accepter-p1'));
+    await tester.pumpAndSettle();
+    expect(
+      _dit('Les heures ont changé. Nous vous le proposerons à nouveau.'),
+      findsOneWidget,
+    );
+    expect(_cle('placer-accepte-p1'), findsNothing);
+  });
+
+  testWidgets('la direction rend les heures qu\'elle a lues, et lit qu\'elles '
+      'ont change', (WidgetTester tester) async {
+    final FauxPlacer port = FauxPlacer(choix: choixEnseignant())
+      ..echec = const GesteRefuse('heures_changees');
+    await _monter(
+      tester,
+      port,
+      const PlacerElevePage(eleveId: 'yacine'),
+      taille: const Size(390, 4200),
+    );
+    await tester.tap(_cle('placer-proposer-idris'));
+    await tester.pumpAndSettle();
+    expect(port.vus.single, <String, Object?>{
+      'fuseau': 'Europe/Paris',
+      'heure': 20,
+    });
+    expect(
+      _dit('Les heures ont changé depuis. Relisez-les avant de décider.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('une classe dans une langue qu\'il n\'a pas le dit avant', (
+    WidgetTester tester,
+  ) async {
+    await _monter(
+      tester,
+      FauxPlacer(choix: choixEnseignant()),
+      const PlacerElevePage(eleveId: 'yacine'),
+      taille: const Size(390, 4200),
+    );
+    expect(
+      _dit("Ce cours est en anglais. Ce n'est pas une de ses langues."),
+      findsOneWidget,
+    );
+    expect(_cle('placer-mettre-g2'), findsOneWidget);
   });
 
   testWidgets('l\'enseignant dit pourquoi non', (WidgetTester tester) async {

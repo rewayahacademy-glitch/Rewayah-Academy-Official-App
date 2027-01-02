@@ -36,10 +36,12 @@ CREATE OR REPLACE FUNCTION private.pla_langues(p_eleve uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
   WITH lu AS (
-    SELECT private.eleve_langue_cours(p_eleve) AS l1, private.eleve_langue_secours(p_eleve) AS l2, private.pla_arabe_demande(p_eleve) AS arabe,
-           (SELECT d.langue_code FROM public.demandes_horaires_famille d WHERE d.eleve_id = p_eleve AND d.etat = 'envoyee' ORDER BY d.created_at DESC LIMIT 1) AS dem
+    SELECT nullif(private.eleve_langue_cours(p_eleve), r.sans) AS l1, private.eleve_langue_secours(p_eleve) AS l2,
+           nullif((SELECT d.langue_code FROM public.demandes_horaires_famille d WHERE d.eleve_id = p_eleve AND d.etat = 'envoyee' ORDER BY d.created_at DESC LIMIT 1), r.sans) AS dem
+      -- L'arabe que personne n'a demande ne compte pas : la langue du creneau choisi dit alors la premiere.
+      FROM (SELECT CASE WHEN NOT private.pla_arabe_demande(p_eleve) THEN 'ar' END AS sans) r
   ), sur AS (
-    SELECT (SELECT c.code FROM public.langues_cours c WHERE c.actif AND c.code = coalesce(lu.l1, lu.dem) AND (c.code <> 'ar' OR lu.arabe)) AS un,
+    SELECT (SELECT c.code FROM public.langues_cours c WHERE c.actif AND c.code = coalesce(lu.l1, lu.dem)) AS un,
            (SELECT c.code FROM public.langues_cours c WHERE c.actif AND c.code = lu.l2 AND c.code IS DISTINCT FROM coalesce(lu.l1, lu.dem)) AS deux, lu.l2, lu.dem FROM lu
   )
   SELECT pg_catalog.jsonb_build_object('premiere', s.un, 'deuxieme', s.deux, 'deuxieme_connue', s.l2 IS NOT NULL,
@@ -118,9 +120,6 @@ END $$;
 REVOKE ALL ON FUNCTION public.noter_langue_secours(uuid, text, text, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.noter_langue_secours(uuid, text, text, uuid) TO authenticated;
 
-INSERT INTO public.app_config (key, value) VALUES ('moteur.classes.langue_secours_famille', 'true'::jsonb)
-  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
-
 CREATE OR REPLACE FUNCTION pg_temp.ancrer(p_def text, p_avant text, p_apres text, p_nom text)
 RETURNS text LANGUAGE plpgsql AS $f$
 DECLARE v_n integer := (pg_catalog.length(p_def) - pg_catalog.length(pg_catalog.replace(p_def, p_avant, ''))) / pg_catalog.length(p_avant);
@@ -187,6 +186,8 @@ BEGIN
   IF pg_catalog.strpos(d, '"moteur.classes.langue_secours_famille": true') = 0 THEN
     d := pg_temp.ancrer(d, '"moteur.classes.langue_secours_famille": false', '"moteur.classes.langue_secours_famille": true', 'defauts');
     EXECUTE d;
+    -- Une seule fois, avec la valeur de depart : rejouer ce fichier ne rallume pas ce que la direction aurait eteint.
+    INSERT INTO public.app_config (key, value) VALUES ('moteur.classes.langue_secours_famille', 'true'::jsonb) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
   END IF;
 
   -- Une autre heure proposee dans une classe de la deuxieme langue.

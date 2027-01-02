@@ -54,8 +54,12 @@ class PersonnePlacer {
     );
   }
 
+  /// Vide pour un eleve propose, pas encore celui de l'enseignant qui lit.
   final String id;
   final String prenom;
+
+  /// De quoi garder la meme couleur a son visage, meme sans identifiant.
+  String get cleTeinte => id.isEmpty ? prenom : id;
 
   /// Le nom de famille, rendu a la direction seule.
   final String? nom;
@@ -114,6 +118,7 @@ class VoeuPlacer {
     this.langues = const <String>[],
     this.aDemander = const <String>[],
     this.langueAutre,
+    this.base,
   });
 
   factory VoeuPlacer.depuisJson(Object? json) {
@@ -131,6 +136,7 @@ class VoeuPlacer {
       langues: _textes(j['langues']),
       aDemander: _textes(j['a_demander']),
       langueAutre: j['langue_autre'] as String?,
+      base: j['base'],
     );
   }
 
@@ -150,6 +156,10 @@ class VoeuPlacer {
 
   /// La langue que la famille a ecrite elle-meme, absente de la liste.
   final String? langueAutre;
+
+  /// Les heures de la demande ou de la classe, telles que l'ecran les a lues :
+  /// rendues au serveur avec le geste, qui refuse si elles ont change.
+  final Object? base;
   final bool individuel;
   final String fuseau;
   final String fuseauAcademie;
@@ -407,6 +417,7 @@ class ClassePlacer {
     this.conseillee = false,
     this.langue,
     this.seconde = false,
+    this.horsLangue = false,
   });
 
   factory ClassePlacer.depuisJson(Object? json) {
@@ -429,6 +440,7 @@ class ClassePlacer {
       conseillee: c['conseillee'] == true,
       langue: c['langue'] as String?,
       seconde: c['seconde'] == true,
+      horsLangue: c['hors_langue'] == true,
     );
   }
 
@@ -453,6 +465,9 @@ class ClassePlacer {
   /// La langue du cours ; vrai si c'est la deuxieme de l'eleve.
   final String? langue;
   final bool seconde;
+
+  /// Vrai si le cours est dans une langue que l'eleve n'a pas.
+  final bool horsLangue;
 }
 
 /// Un eleve et tous ceux qui pourraient lui enseigner.

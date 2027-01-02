@@ -81,6 +81,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     PersonnePlacer enseignant, {
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   }) => faire(
     'proposer-${eleve.id}-${enseignant.id}',
     (String cle) => _port.proposer(
@@ -89,6 +90,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       cle: cle,
       creneaux: creneaux,
       fuseau: fuseau,
+      vu: vu,
     ),
     fait: (_) => t.placer.fait.propose(nom: enseignant.prenom),
   );
@@ -100,6 +102,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     bool classeEnAttente = false,
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   }) => faire(
     'placer-${eleve.id}-${enseignant.id}',
     (String cle) => _port.placerChez(
@@ -109,6 +112,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       motif: t.placer.fait.motifPlacer,
       creneaux: creneaux,
       fuseau: fuseau,
+      vu: vu,
     ),
     fait: (_) => t.placer.fait.place(
       prenom: eleve.prenom,
@@ -153,6 +157,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     PersonnePlacer eleve, {
     List<HeureCours>? creneaux,
     String? fuseau,
+    Object? vu,
   }) => faire(
     'sans-${eleve.id}',
     (String cle) => _port.placerSansEnseignant(
@@ -160,6 +165,7 @@ mixin GestesPlacer<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       cle: cle,
       creneaux: creneaux,
       fuseau: fuseau,
+      vu: vu,
     ),
     fait: (_) => t.placer.fait.sansEnseignant(prenom: eleve.prenom),
     defaire: (ReponseGeste r) => _defaire(eleve, r),

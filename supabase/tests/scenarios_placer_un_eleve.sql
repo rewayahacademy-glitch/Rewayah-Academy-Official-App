@@ -155,7 +155,7 @@ DO $cas$ DECLARE a uuid; t uuid; t2 uuid; x record; r jsonb; v uuid; BEGIN
   UPDATE demandes_horaires_famille SET etat = 'retiree' WHERE id = x.d;
   PERFORM pg_temp.agir(t, 'teacher');
   r := public.repondre_proposition_eleve(v, true);
-  PERFORM pg_temp.verifier(r ->> 'code' = 'demande_changee' AND NOT EXISTS (SELECT 1 FROM groupes WHERE teacher_id = t), '5 la demande a change : ' || r::text);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'heures_changees' AND NOT EXISTS (SELECT 1 FROM groupes WHERE teacher_id = t), '5 la demande a change : ' || r::text);
   PERFORM pg_temp.mk_demande(x.e, ARRAY[1,3,5], ARRAY[18,18,18], 'Europe/Paris', 'enfant', 'francais', 'lecture_lente');
   PERFORM pg_temp.agir(a, 'admin');
   r := public.proposer_eleve(x.e, t2, NULL, NULL, NULL, gen_random_uuid());
@@ -366,6 +366,62 @@ DO $cas$ DECLARE a uuid; t uuid; x record; n integer; BEGIN
   EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.verifier(SQLERRM LIKE 'reglage du placement hors bornes%', '10 les bornes : ' || SQLERRM); END;
   RAISE EXCEPTION 'CAS_OK';
 EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('10', SQLERRM); END $cas$;
+
+-- ===== Les heures promises sont-elles encore vraies ? (relecture du 02/01/2027)
+DO $cas$ DECLARE a uuid; t uuid; x record; y record; r jsonb; v uuid; c uuid; b jsonb; l jsonb; BEGIN
+  SET CONSTRAINTS ALL IMMEDIATE;
+  -- A : la direction deplace une heure de la classe qui attend pendant que l'enseignant reflechit.
+  a := pg_temp.admin(); SELECT * INTO x FROM pg_temp.famille(); t := pg_temp.ens_dispo('female');
+  r := public.placer_sans_enseignant(x.e, NULL, NULL, NULL, gen_random_uuid()); c := (r #>> '{donnees,classe,id}')::uuid;
+  IF c IS NULL THEN SELECT groupe_id INTO c FROM groupe_membres WHERE student_id = x.e AND left_at IS NULL; END IF;
+  b := public.enseignants_pour_eleve(x.e) #> '{voeu,base}';
+  PERFORM public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid(), b); SELECT id INTO v FROM private.propositions_placement WHERE eleve_id = x.e AND etat = 'en_attente';
+  PERFORM pg_temp.verifier(v IS NOT NULL, 'A une proposition pour la classe');
+  PERFORM public.modifier_creneau_classe_admin(c, 1, 18, 2, 9, NULL, 'demande de la famille');
+  PERFORM pg_temp.verifier((SELECT etat = 'annulee' AND raison = 'perimee' FROM private.propositions_placement WHERE id = v), 'A la proposition se ferme seule');
+  PERFORM pg_temp.verifier((SELECT count(*) = 0 FROM notifications n WHERE n.destinataire = t AND n.evenement = 'eleve_propose' AND n.ecartee_le IS NULL), 'A son avis aussi');
+  l := (SELECT q FROM jsonb_array_elements(public.eleves_a_placer(0, 30) -> 'eleves') q WHERE q #>> '{eleve,id}' = x.e::text);
+  PERFORM pg_temp.verifier(l -> 'proposition' = 'null'::jsonb, 'A l''eleve revient devant la direction : ' || coalesce(l ->> 'proposition', 'absent'));
+  r := public.placer_chez_enseignant(x.e, t, NULL, NULL, NULL, gen_random_uuid(), b);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'heures_changees', 'A la direction non plus ne place pas sur un ecran perime : ' || r::text);
+  PERFORM pg_temp.agir(t, 'teacher');
+  PERFORM pg_temp.verifier(public.mes_eleves_proposes() = '[]'::jsonb, 'A elle ne le lit plus');
+  r := public.repondre_proposition_eleve(v, true);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'heures_changees' AND (SELECT teacher_id IS NULL FROM groupes WHERE id = c), 'A elle n''herite pas de mardi 9 h : ' || r::text);
+  PERFORM pg_temp.agir(a, 'admin');
+  r := public.placer_chez_enseignant(x.e, pg_temp.ens_dispo('female'), NULL, NULL, NULL, gen_random_uuid(), public.enseignants_pour_eleve(x.e) #> '{voeu,base}');
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'A relue, la direction place : ' || r::text);
+  -- B : la famille accepte une autre heure pendant ce temps.
+  SELECT * INTO y FROM pg_temp.famille(); t := pg_temp.ens_dispo('female'); PERFORM pg_temp.mk_dispo(t, ARRAY[1,3,5], ARRAY[17,17,17]);
+  b := public.enseignants_pour_eleve(y.e) #> '{voeu,base}'; PERFORM public.proposer_eleve(y.e, t, NULL, NULL, NULL, gen_random_uuid(), b); SELECT id INTO v FROM private.propositions_placement WHERE eleve_id = y.e AND etat = 'en_attente';
+  r := public.contre_proposer(y.d, '{"jours":[1,3,5],"heure":17}', 'une heure plus tot', gen_random_uuid()); PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'B contre-proposition : ' || r::text);
+  PERFORM pg_temp.verifier((SELECT etat = 'annulee' FROM private.propositions_placement WHERE id = v), 'B une contre-proposition ferme la proposition');
+  PERFORM pg_temp.etre_tuteur(y.g, y.f); r := public.repondre_contre_proposition(y.d, true, gen_random_uuid()); PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'B la famille accepte : ' || r::text);
+  PERFORM pg_temp.agir(t, 'teacher'); r := public.repondre_proposition_eleve(v, true);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'heures_changees' AND NOT EXISTS (SELECT 1 FROM groupe_membres WHERE student_id = y.e AND left_at IS NULL), 'B aucune classe a l''ancienne heure : ' || r::text);
+  PERFORM pg_temp.agir(a, 'admin'); r := public.placer_chez_enseignant(y.e, t, NULL, NULL, NULL, gen_random_uuid(), b);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'heures_changees', 'B la direction relit : ' || r::text);
+  r := public.proposer_eleve(y.e, t, NULL, NULL, NULL, gen_random_uuid(), public.enseignants_pour_eleve(y.e) #> '{voeu,base}'); PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'B proposee a nouveau : ' || r::text);
+  PERFORM pg_temp.agir(t, 'teacher'); l := public.mes_eleves_proposes();
+  PERFORM pg_temp.verifier(jsonb_array_length(l) = 1 AND l #>> '{0,chez_lui,0,heure}' = '17' AND NOT (l #> '{0,eleve}') ? 'id', 'B la nouvelle heure, sans identifiant d''eleve : ' || l::text);
+  SELECT id INTO v FROM private.propositions_placement WHERE eleve_id = y.e AND etat = 'en_attente'; r := public.repondre_proposition_eleve(v, true);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (SELECT count(*) = 3 FROM groupes g CROSS JOIN LATERAL app_private.creneaux_de_classe_minutes(g.id) k WHERE g.teacher_id = t AND k.heure = 17), 'B a 17 h : ' || r::text);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('A et B', SQLERRM); END $cas$;
+
+-- ===== Place autrement : l'avis de l'enseignant se referme, et il ne peut plus accepter.
+DO $cas$ DECLARE a uuid; t uuid; u uuid; x record; r jsonb; v uuid; c uuid; BEGIN
+  SET CONSTRAINTS ALL IMMEDIATE;
+  a := pg_temp.admin(); SELECT * INTO x FROM pg_temp.famille(); t := pg_temp.ens_dispo('female');
+  PERFORM public.proposer_eleve(x.e, t, NULL, NULL, NULL, gen_random_uuid()); SELECT id INTO v FROM private.propositions_placement WHERE eleve_id = x.e AND etat = 'en_attente';
+  PERFORM pg_temp.verifier((SELECT count(*) = 1 FROM notifications n WHERE n.destinataire = t AND n.evenement = 'eleve_propose' AND n.ecartee_le IS NULL), 'autrement : un avis pose');
+  c := pg_temp.mk_classe('Classe', 'enfant', 'femmes', 'francais', 'lecture_lente', ARRAY[2], ARRAY[10], 'Europe/Paris', 6, NULL);
+  r := public.placer_eleve(x.e, c, 'par l''ancien geste', gen_random_uuid()); PERFORM pg_temp.verifier((r ->> 'ok')::boolean, 'autrement : ' || r::text);
+  PERFORM pg_temp.verifier((SELECT etat = 'annulee' FROM private.propositions_placement WHERE id = v) AND (SELECT count(*) = 0 FROM notifications n WHERE n.destinataire = t AND n.evenement = 'eleve_propose' AND n.ecartee_le IS NULL), 'autrement : la proposition et son avis se ferment');
+  PERFORM pg_temp.agir(t, 'teacher'); r := public.repondre_proposition_eleve(v, true);
+  PERFORM pg_temp.verifier(r ->> 'code' = 'proposition_fermee', 'autrement : rien ne se promet a nouveau : ' || r::text);
+  RAISE EXCEPTION 'CAS_OK';
+EXCEPTION WHEN OTHERS THEN PERFORM pg_temp.fin('place autrement', SQLERRM); END $cas$;
 
 DO $$ DECLARE v text; BEGIN
   SELECT string_agg(cas || ' : ' || coalesce(detail, ''), E'\n') INTO v FROM pg_temp.resultats WHERE NOT ok;

@@ -21250,6 +21250,7 @@
       }
     },
     "codes": {
+      "heures_changees": "Les heures ont changé depuis. Relisez-les avant de décider.",
       "langue_non_enseignee": "Cet enseignant ne parle aucune des langues de cet élève.",
       "langue_changee": "Les langues de l'élève ont changé depuis : ce cours n'est plus dans une langue qu'il comprend.",
       "meme_langue": "C'est déjà sa première langue : choisissez une autre langue.",
@@ -21257,7 +21258,6 @@
       "deja_propose": "Cet élève est déjà proposé à un enseignant : retirez d'abord cette proposition.",
       "famille_reflechit": "Une autre heure est proposée à sa famille : attendez sa réponse.",
       "creneau_manquant": "Les heures de l'élève manquent : choisissez ses jours et son heure.",
-      "demande_changee": "La famille a changé sa demande : ces heures ne sont plus les bonnes.",
       "proposition_fermee": "Cette proposition n'est plus ouverte.",
       "raison_requise": "Dites pourquoi vous ne pouvez pas.",
       "enseignant_classes_pleines": "Cet enseignant a déjà le nombre maximum de classes : {maximum}. Ce maximum se règle dans les réglages de la direction.",
@@ -25177,7 +25177,8 @@
         "charge": "J'ai assez d'élèves",
         "niveau": "Ce niveau ne me convient pas",
         "autre": "Autre raison"
-      }
+      },
+      "heuresChangees": "Les heures ont changé. Nous vous le proposerons à nouveau."
     },
     "raison": {
       "heure": "cette heure ne lui va pas",
@@ -25197,7 +25198,8 @@
         "other": "{n} places libres"
       },
       "avec": "{nom} enseigne",
-      "sans": "Sans enseignant pour l'instant"
+      "sans": "Sans enseignant pour l'instant",
+      "horsLangue": "Ce cours est en {langue}. Ce n'est pas une de ses langues."
     },
     "fait": {
       "propose": "C'est proposé. {nom} le lit sur son accueil.",

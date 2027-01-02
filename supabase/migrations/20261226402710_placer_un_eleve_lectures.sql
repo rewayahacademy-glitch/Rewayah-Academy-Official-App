@@ -192,7 +192,7 @@ AS $$
               SELECT c.debut, pg_catalog.jsonb_build_object('debut', c.debut, 'fin', c.debut + c.duree, 'classe', c.libelle, 'eleves', coalesce(c.eleves, '[]'::jsonb), 'nouveau', false) AS j
                 FROM cours c WHERE c.jour = v.jour
               UNION ALL
-              SELECT v.debut, pg_catalog.jsonb_build_object('debut', v.debut, 'fin', v.debut + v.duree, 'eleves', pg_catalog.jsonb_build_array(private.pla_eleve_json(p_eleve, false)), 'nouveau', true)) y),
+              SELECT v.debut, pg_catalog.jsonb_build_object('debut', v.debut, 'fin', v.debut + v.duree, 'eleves', pg_catalog.jsonb_build_array(private.pla_eleve_json(p_eleve, false) - 'id'), 'nouveau', true)) y),
            -- La derniere heure declaree d'affilee apres l'eleve ; rien si elle finit avec lui, ou si un cours suit.
            'libre_jusqua', CASE WHEN NOT EXISTS (SELECT 1 FROM cours c WHERE c.jour = v.jour AND c.debut > v.debut) THEN (
               SELECT nullif(pg_catalog.min(f.debut + 60), NULL) FROM libre f WHERE f.jour = v.jour AND f.debut + 60 > v.debut + v.duree
@@ -241,7 +241,7 @@ AS $$ SELECT p_v || pg_catalog.jsonb_build_object('academie', CASE WHEN p_v -> '
 CREATE OR REPLACE FUNCTION private.pla_proposition_json(p_id uuid)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$ SELECT pg_catalog.jsonb_build_object('id', x.id, 'enseignant', private.pla_enseignant_json(x.enseignant_id), 'etat', x.etat, 'le', x.proposee_le, 'automatique', x.proposee_par IS NULL, 'raison', x.raison, 'mot', x.mot,
-        'voeu', private.pla_voeu_json(x.voeu), 'perimee', (x.demande_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.demandes_horaires_famille d WHERE d.id = x.demande_id AND d.etat = 'envoyee')))
+        'voeu', private.pla_voeu_json(x.voeu), 'perimee', NOT private.pla_vraie(x))
    FROM private.propositions_placement x WHERE x.id = p_id $$;
 
 -- Les classes ouvertes ou l'eleve peut entrer, meme encore sans enseignant : celle que sa famille a choisie, puis l'ordre du moteur
@@ -254,24 +254,24 @@ BEGIN
   IF p_v ->> 'format' = 'individuel' OR p_v ->> 'classe' IS NOT NULL THEN RETURN '[]'::jsonb; END IF;
   RETURN (WITH l AS MATERIALIZED (
     SELECT (o.l ->> 'classe_id')::uuid AS id, o.l, o.n,
-           EXISTS (SELECT 1 FROM public.demandes_horaires_famille d WHERE d.id = (p_v ->> 'demande')::uuid AND d.groupe_souhaite_id = (o.l ->> 'classe_id')::uuid) AS choisie
+           EXISTS (SELECT 1 FROM public.demandes_horaires_famille d WHERE d.id = (p_v ->> 'demande')::uuid AND d.groupe_souhaite_id = (o.l ->> 'classe_id')::uuid) AS choisie,
+           -- Une langue qu'il n'a pas : la direction peut le vouloir, mais elle le lit avant ; ces classes viennent en dernier.
+           NOT (o.l -> 'classe' ->> 'langue_code' IS NULL OR (p_v -> 'langues') ? (o.l -> 'classe' ->> 'langue_code')) AS hors_langue
       FROM pg_catalog.jsonb_array_elements(private.moteur_classer(p_eleve, NULL, 'placement', CASE WHEN p_v -> 'creneaux' = 'null'::jsonb THEN '{}'::jsonb
              ELSE pg_catalog.jsonb_build_object('voeu', pg_catalog.jsonb_build_object('creneaux', p_v -> 'creneaux', 'fuseau', p_v ->> 'fuseau')) END) -> 'ordre') WITH ORDINALITY o(l, n)
      WHERE o.l ->> '_sorte' = 'classe' AND pg_catalog.jsonb_array_length(o.l -> 'blocages') = 0
-       -- Dans l'une de ses langues ; jamais dans une langue qu'il n'a pas.
-       AND (o.l -> 'classe' ->> 'langue_code' IS NULL OR (p_v -> 'langues') ? (o.l -> 'classe' ->> 'langue_code'))
   ), ok AS (
-    SELECT q.* FROM (SELECT l.* FROM l JOIN public.groupes g ON g.id = l.id AND g.format = 'groupe' ORDER BY l.choisie DESC, l.n LIMIT 40) q
-     WHERE pg_catalog.cardinality(private.ge_placement_refus(p_eleve, q.id)) = 0 ORDER BY q.choisie DESC, q.n LIMIT p_taille
+    SELECT q.* FROM (SELECT l.* FROM l JOIN public.groupes g ON g.id = l.id AND g.format = 'groupe' ORDER BY l.hors_langue, l.choisie DESC, l.n LIMIT 40) q
+     WHERE pg_catalog.cardinality(private.ge_placement_refus(p_eleve, q.id)) = 0 ORDER BY q.hors_langue, q.choisie DESC, q.n LIMIT p_taille
   )
   SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', g.id, 'libelle', g.libelle, 'places', o.l -> 'classe' -> 'places', 'choisie', o.choisie,
-           'conseillee', coalesce((o.l ->> '_eligible')::boolean, false),
-           'reserves', (SELECT coalesce(pg_catalog.jsonb_agg(r.x -> 'code'), '[]'::jsonb) FROM pg_catalog.jsonb_array_elements(o.l -> 'reserves') r(x) WHERE r.x ->> 'code' <> 'LANGUE_DE_SECOURS'),
+           'conseillee', coalesce((o.l ->> '_eligible')::boolean, false) AND NOT o.hors_langue, 'hors_langue', o.hors_langue,
+           'reserves', (SELECT coalesce(pg_catalog.jsonb_agg(r.x -> 'code'), '[]'::jsonb) FROM pg_catalog.jsonb_array_elements(o.l -> 'reserves') r(x) WHERE r.x ->> 'code' NOT IN ('LANGUE_DE_SECOURS', 'LANGUE_DIFFERENTE')),
            'langue', g.langue_code, 'seconde', g.langue_code IS NOT NULL AND private.pla_est_seconde(p_eleve, NULL, g.langue_code),
            'enseignant', CASE WHEN g.teacher_id IS NOT NULL THEN private.pla_enseignant_json(g.teacher_id) END,
            'eleves', (SELECT coalesce(pg_catalog.jsonb_agg(private.pla_eleve_json(m.student_id, true) ORDER BY m.joined_at), '[]'::jsonb) FROM public.groupe_membres m WHERE m.groupe_id = g.id AND m.left_at IS NULL),
            'academie', (SELECT private.pla_ailleurs(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', c.jour, 'heure', c.heure, 'minute', c.minute, 'duree', c.duree)
-                          ORDER BY c.jour, c.heure), g.timezone_iana, private.fuseau_academie()) FROM app_private.creneaux_de_classe_minutes(g.id) c)) ORDER BY o.choisie DESC, o.n), '[]'::jsonb)
+                          ORDER BY c.jour, c.heure), g.timezone_iana, private.fuseau_academie()) FROM app_private.creneaux_de_classe_minutes(g.id) c)) ORDER BY o.hors_langue, o.choisie DESC, o.n), '[]'::jsonb)
     FROM ok o JOIN public.groupes g ON g.id = o.id);
 END $$;
 
@@ -298,7 +298,7 @@ BEGIN
     SELECT a.eleve_id, a.le, a.classe, pr.id AS proposition, pg_catalog.count(*) OVER () AS total,
            pg_catalog.row_number() OVER (ORDER BY (pr.id IS NOT NULL), a.sans_heure, a.le, a.eleve_id) AS n
       FROM attend a
-      LEFT JOIN private.propositions_placement pr ON pr.etat = 'en_attente' AND CASE WHEN a.classe IS NULL THEN pr.eleve_id = a.eleve_id ELSE pr.voeu ->> 'classe' = a.classe::text END
+      LEFT JOIN private.propositions_placement pr ON pr.etat = 'en_attente' AND private.pla_vraie(pr) AND CASE WHEN a.classe IS NULL THEN pr.eleve_id = a.eleve_id ELSE pr.voeu ->> 'classe' = a.classe::text END
   ), page AS MATERIALIZED (
     SELECT x.*, private.pla_voeu(x.eleve_id) AS v FROM file x WHERE x.n > v_depuis ORDER BY x.n LIMIT v_taille
   )
@@ -312,7 +312,7 @@ BEGIN
       -- D'abord une classe qui existe et qui lui convient : celle que sa famille a choisie, ou celle que le moteur conseille.
       'classe_proposee', CASE WHEN p_enseignants AND p.proposition IS NULL AND p.classe IS NULL AND p.v -> 'creneaux' <> 'null'::jsonb THEN (
          SELECT c.x FROM pg_catalog.jsonb_array_elements(private.pla_classes(p.eleve_id, p.v)) WITH ORDINALITY c(x, n)
-          WHERE (c.x ->> 'choisie')::boolean OR (c.x ->> 'conseillee')::boolean ORDER BY c.n LIMIT 1) END,
+          WHERE ((c.x ->> 'choisie')::boolean OR (c.x ->> 'conseillee')::boolean) AND NOT (c.x ->> 'hors_langue')::boolean ORDER BY c.n LIMIT 1) END,
       'enseignant', CASE WHEN p_enseignants AND p.proposition IS NULL AND p.v -> 'creneaux' <> 'null'::jsonb THEN (
          SELECT private.pla_candidat_json(c, p.eleve_id, p.v) FROM private.pla_candidats(p.eleve_id, p.v) c
           WHERE c.etat IN ('libre', 'non_declare') AND NOT EXISTS (SELECT 1 FROM private.propositions_placement r WHERE r.eleve_id = p.eleve_id
@@ -336,7 +336,7 @@ BEGIN
               WHEN v ->> 'classe' IS NULL AND EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = p_eleve AND m.left_at IS NULL) THEN 'deja_en_classe' END INTO v_phase;
   RETURN pg_catalog.jsonb_build_object('code', coalesce(v_phase, v ->> 'code'), 'eleve', private.pla_eleve_json(p_eleve, true), 'voeu', private.pla_voeu_json(v), 'empechement', private.pla_empechement(p_eleve),
     'proposition', (SELECT private.pla_proposition_json(x.id) FROM private.propositions_placement x
-       WHERE x.etat = 'en_attente' AND (x.eleve_id = p_eleve OR x.voeu ->> 'classe' = v ->> 'classe') LIMIT 1),
+       WHERE x.etat = 'en_attente' AND private.pla_vraie(x) AND (x.eleve_id = p_eleve OR x.voeu ->> 'classe' = v ->> 'classe') LIMIT 1),
     'classe', private.pla_classe_json(v), 'plafond', app_private.classes_max_par_enseignant(),
     'classes', CASE WHEN v_phase IS NULL AND v ->> 'classe' IS NULL THEN private.pla_classes(p_eleve, v) ELSE '[]'::jsonb END,
     'total', CASE WHEN v -> 'creneaux' <> 'null'::jsonb THEN (SELECT pg_catalog.count(*) FROM private.pla_candidats(p_eleve, v)) ELSE 0 END,
@@ -378,17 +378,15 @@ BEGIN
   END IF;
   SELECT coalesce(t.timezone_iana, private.fuseau_academie()) INTO v_fz FROM public.teacher_profiles t WHERE t.profile_id = v_moi;
   RETURN coalesce((SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', x.id, 'le', x.proposee_le,
-      'eleve', private.pla_eleve_json(x.eleve_id, false) || pg_catalog.jsonb_build_object('niveau', x.voeu ->> 'niveau'),
-      'eleves', CASE WHEN x.voeu ->> 'classe' IS NULL THEN '[]'::jsonb ELSE (SELECT pg_catalog.jsonb_agg(private.pla_eleve_json(m.student_id, false) ORDER BY m.joined_at)
+      -- Aucun identifiant d'un eleve qui n'est pas encore le sien : la reponse porte celui de la proposition.
+      'eleve', (private.pla_eleve_json(x.eleve_id, false) - 'id') || pg_catalog.jsonb_build_object('niveau', x.voeu ->> 'niveau'),
+      'eleves', CASE WHEN x.voeu ->> 'classe' IS NULL THEN '[]'::jsonb ELSE (SELECT pg_catalog.jsonb_agg(private.pla_eleve_json(m.student_id, false) - 'id' ORDER BY m.joined_at)
         FROM public.groupe_membres m WHERE m.groupe_id = (x.voeu ->> 'classe')::uuid AND m.left_at IS NULL) END, 'format', x.voeu ->> 'format',
       'langue', x.voeu ->> 'langue', 'seconde', coalesce((x.voeu ->> 'seconde')::boolean, false),
       'fuseau_eleve', x.voeu ->> 'fuseau', 'chez_lui', x.voeu -> 'creneaux', 'fuseau', v_fz, 'chez_vous', private.pla_ailleurs(x.voeu -> 'creneaux', x.voeu ->> 'fuseau', v_fz),
       'jours', private.pla_journee(v_moi, x.voeu, x.eleve_id, v_fz)) ORDER BY x.proposee_le)
     FROM private.propositions_placement x
-   WHERE x.enseignant_id = v_moi AND x.etat = 'en_attente'
-     AND (x.demande_id IS NULL OR EXISTS (SELECT 1 FROM public.demandes_horaires_famille d WHERE d.id = x.demande_id AND d.etat = 'envoyee'))
-     AND CASE WHEN x.voeu ->> 'classe' IS NULL THEN NOT EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = x.eleve_id AND m.left_at IS NULL)
-              ELSE EXISTS (SELECT 1 FROM public.groupes g WHERE g.id = (x.voeu ->> 'classe')::uuid AND g.ended_at IS NULL AND g.teacher_id IS NULL) END), '[]'::jsonb);
+   WHERE x.enseignant_id = v_moi AND x.etat = 'en_attente' AND private.pla_vraie(x)), '[]'::jsonb);
 END $$;
 
 -- 5. La famille (ou l'eleve lui-meme) : son enseignant, le premier cours, la semaine chez elle et chez lui. Aucun montant ici.

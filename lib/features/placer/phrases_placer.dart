@@ -103,6 +103,11 @@ String? phraseLangue(
       : t.placer.langue.seconde(langue: nom);
 }
 
+/// « Ce cours est en anglais. Ce n'est pas une de ses langues. »
+String phraseHorsLangue(String? code) => t.placer.existante.horsLangue(
+  langue: nomLangueVitrine(code, const <LangueCours>[]) ?? code ?? '',
+);
+
 /// « Aucune enseignante ne parle peul. Sa deuxième langue n'est pas connue. »
 String phraseSansLangue(
   VoeuPlacer v, {

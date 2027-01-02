@@ -47,7 +47,7 @@ class TetePersonne extends StatelessWidget {
             cleAvatar: null,
             personneId: personne.id.isEmpty ? null : personne.id,
             diametre: diametre,
-            teinte: palette.teintePersonne(personne.id),
+            teinte: palette.teintePersonne(personne.cleTeinte),
           ),
         ),
         Ecart.hMd,
@@ -124,9 +124,9 @@ class TetePersonnes extends StatelessWidget {
                 PhotoEleve(
                   prenom: p.prenom,
                   cleAvatar: null,
-                  personneId: p.id,
+                  personneId: p.id.isEmpty ? null : p.id,
                   diametre: AppAvatar.moyen,
-                  teinte: palette.teintePersonne(p.id),
+                  teinte: palette.teintePersonne(p.cleTeinte),
                 ),
             ],
           ),
@@ -417,9 +417,13 @@ class _Cours extends StatelessWidget {
                   child: PhotoEleve(
                     prenom: cours.eleves.first.prenom,
                     cleAvatar: null,
-                    personneId: cours.eleves.first.id,
+                    personneId: cours.eleves.first.id.isEmpty
+                        ? null
+                        : cours.eleves.first.id,
                     diametre: AppAvatar.moyen,
-                    teinte: palette.teintePersonne(cours.eleves.first.id),
+                    teinte: palette.teintePersonne(
+                      cours.eleves.first.cleTeinte,
+                    ),
                   ),
                 ),
                 Ecart.hMd,
