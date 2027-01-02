@@ -27,7 +27,7 @@ def pages(l):
     T = lis(f"{ICI}/../langues/{l}.json")["dites"]; R = {}
     for s in SUPPORTS:
         h = open(f"{RACINE}/web/supports/{s}.html", encoding="utf-8").read(); i = h.index("window.__LECON=") + 15; D = json.loads(h[i:h.index(";\n", i)])
-        for ton, L in D["repliques"].items(): R[s, ton] = {k: (r["qui"], T[r["texte"]]) for k, r in L.items() if not muette(r["texte"]) and not INTERDIT.search(T[r["texte"]])}
+        for ton, L in D["repliques"].items(): R[s, ton] = {k: (r["qui"], T[r["texte"]]) for k, r in L.items() if not r.get("ar") and not muette(r["texte"]) and not INTERDIT.search(T[r["texte"]])}
     return R
 
 
@@ -56,7 +56,8 @@ def dire(W, l, n="2", quoi="jeux"):
 def choisir(W, l, quoi="jeux"):
     import soundfile as sf, scipy.signal as ss
     from faster_whisper import WhisperModel
-    M = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=2); os.makedirs(f"{W}/{l}/choix", exist_ok=True); mauvaises = []
+    # Une écoute rapide d'abord ; l'écoute fine seulement quand la première doute.
+    E = [WhisperModel(k, device="cpu", compute_type="int8", cpu_threads=2) for k in ("base", "small")]; os.makedirs(f"{W}/{l}/choix", exist_ok=True); mauvaises = []
     for x in phrases(l, quoi):
         s = f"{W}/{l}/choix/{x['id']}"; L = []
         if os.path.exists(s + ".json") and lis(s + ".json")["texte"] == x["texte"] and (quoi == "jeux" or lis(s + ".json")["faute"] <= 0.12 or lis(s + ".json").get("prises") == sum(os.path.exists(f"{W}/{l}/{x['id']}.{n}.wav") for n in range(8))): continue
@@ -65,8 +66,12 @@ def choisir(W, l, quoi="jeux"):
             if not os.path.exists(f): continue
             y, sr = sf.read(f, dtype="float32"); h = sr // 100; e = np.sqrt(np.convolve(y ** 2, np.ones(h) / h, "same")); on = np.nonzero(e > max(0.012, e.max() * 0.05))[0]
             if not len(on): continue
-            a, b = max(0, on[0] - int(0.06 * sr)), min(len(y), on[-1] + int(0.16 * sr)); z = np.zeros(sr // 3, "float32"); S, _ = M.transcribe(ss.resample_poly(np.concatenate([z, y[a:b], z]), 2, 3).astype("float32"), language=l, beam_size=3, temperature=0, condition_on_previous_text=False, word_timestamps=quoi == "lecons"); S = list(S); dit = " ".join(q.text for q in S); c, d = "".join(nu(x["texte"])), "".join(nu(dit)); L.append((round(distance(c, d) / max(1, len(c)), 3), abs((b - a) / sr - 0.062 * len(x["texte"]) - 0.3), n, a, b, dit.strip(), [[float(w.start - 1 / 3), float(w.end - 1 / 3)] for q in S for w in q.words or []]))
-            if L[-1][0] == 0: break
+            a, b = max(0, on[0] - int(0.06 * sr)), min(len(y), on[-1] + int(0.16 * sr)); z = np.zeros(sr // 3, "float32"); seize = ss.resample_poly(np.concatenate([z, y[a:b], z]), 2, 3).astype("float32"); c = "".join(nu(x["texte"]))
+            for M in E:
+                S, _ = M.transcribe(seize, language=l, beam_size=3, temperature=0, condition_on_previous_text=False, word_timestamps=quoi == "lecons"); S = list(S); dit = " ".join(q.text for q in S); faute = round(distance(c, "".join(nu(dit))) / max(1, len(c)), 3)
+                if faute <= 0.05: break
+            L.append((faute, abs((b - a) / sr - 0.062 * len(x["texte"]) - 0.3), n, a, b, dit.strip(), [[float(w.start - 1 / 3), float(w.end - 1 / 3)] for q in S for w in q.words or []]))
+            if L[-1][0] <= 0.05: break
         if not L: print("SANS PRISE", x["id"]); continue
         prises = len(L); faute, _, n, a, b, dit, mots = min(L); y, sr = sf.read(f"{W}/{l}/{x['id']}.{n}.wav", dtype="float32"); sf.write(s + ".brut.wav", y[a:b], sr); subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", s + ".brut.wav", "-af", CHAINE, "-ac", "1", s + ".wav"], check=True); os.remove(s + ".brut.wav")
         y, sr = sf.read(s + ".wav", dtype="float32"); p = sr // 50; e = np.array([np.mean(y[i:i + p] ** 2) for i in range(0, len(y) - p, p)]) + 1e-12; y = y * 10 ** ((-17 - 10 * np.log10(np.mean(e[e > e.max() * 0.02]))) / 20); q = 0.708; y = np.where(np.abs(y) > q, np.sign(y) * (q + (1 - q) * np.tanh((np.abs(y) - q) / (1 - q))), y); k = int(0.012 * sr); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); sf.write(s + ".wav", y.astype("float32"), sr)

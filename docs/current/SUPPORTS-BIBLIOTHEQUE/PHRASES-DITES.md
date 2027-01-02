@@ -83,6 +83,32 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Khadija : Trop tard, Bilal. On a compris sans toi.
 - Bilal : D'accord, d'accord… je me tais.
 - Khadija : Vas-y, continue ! On te regarde.
+- Khadija : Où est l'intention ? Touche-la sur Bilal.
+- Khadija : Une deuxième fois !
+- Khadija : Et la troisième !
+- Khadija : Frotte les deux mains avec ton doigt.
+- Khadija : Ferme un peu le robinet : touche-le.
+- Khadija : Compte dans ta tête, et arrête-toi à trois.
+- Khadija : Apporte l'eau à sa bouche.
+- Khadija : Fais tourner l'eau : va d'une joue à l'autre.
+- Khadija : Encore : touche sa bouche.
+- Khadija : Maintenant, l'eau au nez.
+- Khadija : L'eau au nez : la main droite pour aspirer, la gauche pour rejeter.
+- Khadija : Encore : touche son nez.
+- Khadija : Retire-lui ses lunettes.
+- Khadija : Lave tout le visage : du front au menton, d'une oreille à l'autre.
+- Khadija : Il reste un endroit sec, sur le côté.
+- Khadija : Lave le bras droit, de la main au coude.
+- Khadija : Le bras gauche, maintenant.
+- Khadija : Il manque un endroit. Lequel ?
+- Khadija : Bilal passe l'eau sur sa tête. Arrête-le au bon moment !
+- Khadija : Pars du front, va jusqu'au bas des cheveux.
+- Khadija : Et on revient au front.
+- Khadija : L'oreille : dedans, puis derrière.
+- Khadija : Lave le pied droit, cheville comprise.
+- Khadija : Le pied gauche, cheville comprise.
+- Khadija : Il reste un endroit sec. Trouve-le !
+- Khadija : Touche les gestes dans l'ordre.
 
 ## Ablutions, adolescent
 
@@ -136,6 +162,32 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Khadija : On avait compris, Bilal.
 - Bilal : J'allais le dire !
 - Khadija : Bien sûr. Bien sûr.
+- Khadija : Où est l'intention ? Touche-la sur Bilal.
+- Khadija : Une deuxième fois !
+- Khadija : Et la troisième !
+- Khadija : Frotte les deux mains avec ton doigt.
+- Khadija : Ferme un peu le robinet : touche-le.
+- Khadija : Compte dans ta tête, et arrête-toi à trois.
+- Khadija : Apporte l'eau à sa bouche.
+- Khadija : Fais tourner l'eau : va d'une joue à l'autre.
+- Khadija : Encore : touche sa bouche.
+- Khadija : Maintenant, l'eau au nez.
+- Khadija : L'eau au nez : la main droite pour aspirer, la gauche pour rejeter.
+- Khadija : Encore : touche son nez.
+- Khadija : Retire-lui ses lunettes.
+- Khadija : Lave tout le visage : du front au menton, d'une oreille à l'autre.
+- Khadija : Il reste un endroit sec, sur le côté.
+- Khadija : Lave le bras droit, de la main au coude.
+- Khadija : Le bras gauche, maintenant.
+- Khadija : Il manque un endroit. Lequel ?
+- Khadija : Bilal passe l'eau sur sa tête. Arrête-le au bon moment !
+- Khadija : Pars du front, va jusqu'au bas des cheveux.
+- Khadija : Et on revient au front.
+- Khadija : L'oreille : dedans, puis derrière.
+- Khadija : Lave le pied droit, cheville comprise.
+- Khadija : Le pied gauche, cheville comprise.
+- Khadija : Il reste un endroit sec. Trouve-le !
+- Khadija : Touche les gestes dans l'ordre.
 
 ## Ablutions, adulte
 
@@ -178,6 +230,27 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Bilal : J'allais justement vous le dire !
 - Khadija : Vous avez un temps d'avance sur lui.
 - Bilal : Je vous laisse faire, c'est plus sûr.
+- Khadija : Où se trouve l'intention ? Touchez-la.
+- Khadija : Une deuxième fois.
+- Khadija : Et la troisième.
+- Khadija : Frottez les deux mains du doigt.
+- Khadija : Portez l'eau à la bouche.
+- Khadija : Encore : touchez la bouche.
+- Khadija : L'eau au nez : la main droite pour aspirer, la gauche pour rejeter.
+- Khadija : Encore : touchez le nez.
+- Khadija : Retirez les lunettes.
+- Khadija : Lavez tout le visage : du front au menton, d'une oreille à l'autre.
+- Khadija : Il reste un endroit sec, sur le côté.
+- Khadija : Lavez le bras droit, de la main au coude.
+- Khadija : Le bras gauche, maintenant.
+- Khadija : Il manque un endroit. Lequel ?
+- Khadija : Du front jusqu'au bas des cheveux.
+- Khadija : Et retour au front.
+- Khadija : L'oreille : dedans, puis derrière.
+- Khadija : Lavez le pied droit, cheville comprise.
+- Khadija : Le pied gauche, cheville comprise.
+- Khadija : Il reste un endroit sec. Le voyez-vous ?
+- Khadija : Touchez les gestes dans l'ordre.
 
 ## Priere, enfant
 
@@ -224,6 +297,27 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Khadija : Trop tard, Bilal. On a compris sans toi.
 - Bilal : D'accord, d'accord… je me tais.
 - Khadija : Vas-y, continue ! On te regarde.
+- Khadija : Une fois incliné, on dit cette parole trois fois.
+- Khadija : Une fois debout, on dit encore une parole.
+- Khadija : Le front au sol, on dit cette parole trois fois.
+- Khadija : Tout à la fin de la prière, on tourne la tête à droite, puis à gauche. C'est le salut.
+- Khadija : Lève ses mains.
+- Khadija : Pose ses mains sur la poitrine.
+- Khadija : Glisse, et incline-le jusqu'au bout.
+- Khadija : Relève-le jusqu'en haut.
+- Khadija : Accompagne-le jusqu'au sol.
+- Khadija : Trouve les sept appuis : touche-les.
+- Khadija : Fais-le asseoir.
+- Khadija : Et une deuxième prosternation.
+- Khadija : Tourne sa tête à droite.
+- Khadija : Et maintenant, à gauche.
+- Khadija : Touche les gestes dans l'ordre.
+- Khadija : Debout. Et après ?
+- Khadija : On s'incline. Et après ?
+- Khadija : On se redresse. Et après ?
+- Khadija : On se prosterne. Et après ?
+- Khadija : On s'assoit. Et après ?
+- Khadija : On se prosterne encore. Et tout à la fin de la prière ?
 
 ## Priere, adolescent
 
@@ -261,6 +355,24 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Khadija : On avait compris, Bilal.
 - Bilal : J'allais le dire !
 - Khadija : Bien sûr. Bien sûr.
+- Khadija : Et tout à la fin de la prière, le salut : à droite, puis à gauche.
+- Khadija : Lève ses mains.
+- Khadija : Pose ses mains sur la poitrine.
+- Khadija : Glisse, et incline-le jusqu'au bout.
+- Khadija : Relève-le jusqu'en haut.
+- Khadija : Accompagne-le jusqu'au sol.
+- Khadija : Trouve les sept appuis : touche-les.
+- Khadija : Fais-le asseoir.
+- Khadija : Et une deuxième prosternation.
+- Khadija : Tourne sa tête à droite.
+- Khadija : Et maintenant, à gauche.
+- Khadija : Touche les gestes dans l'ordre.
+- Khadija : Debout. Et après ?
+- Khadija : On s'incline. Et après ?
+- Khadija : On se redresse. Et après ?
+- Khadija : On se prosterne. Et après ?
+- Khadija : On s'assoit. Et après ?
+- Khadija : On se prosterne encore. Et tout à la fin de la prière ?
 
 ## Priere, adulte
 
@@ -292,6 +404,25 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Bilal : J'allais justement vous le dire !
 - Khadija : Vous avez un temps d'avance sur lui.
 - Bilal : Je vous laisse faire, c'est plus sûr.
+- Khadija : Et tout à la fin de la prière, le salut : à droite, puis à gauche.
+- Khadija : C'est exact. La suite est dans le livre, jusqu'à la dernière assise.
+- Khadija : Levez ses mains.
+- Khadija : Posez les mains sur la poitrine.
+- Khadija : Glissez, et inclinez-le jusqu'au bout.
+- Khadija : Relevez-le jusqu'en haut.
+- Khadija : Accompagnez-le jusqu'au sol.
+- Khadija : Touchez les sept appuis.
+- Khadija : Faites-le asseoir.
+- Khadija : Et une seconde prosternation.
+- Khadija : Tournez la tête à droite.
+- Khadija : Et maintenant, à gauche.
+- Khadija : Touchez les gestes dans l'ordre.
+- Khadija : Debout. Et après ?
+- Khadija : On s'incline. Et après ?
+- Khadija : On se redresse. Et après ?
+- Khadija : On se prosterne. Et après ?
+- Khadija : On s'assoit. Et après ?
+- Khadija : On se prosterne encore. Et tout à la fin de la prière ?
 
 ## Lettres, enfant
 
@@ -438,6 +569,35 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Bilal : Les mots se cachent. Essaie de la dire sans regarder.
 - Khadija : Elle est longue. On l'apprend en deux morceaux.
 - Khadija : Voilà. Celle-là, tu la sais.
+- Khadija : Touche la lettre qui fait ce son.
+- Khadija : Mets l'image sur la lettre qui commence son mot.
+- Khadija : Mets les points de cette lettre.
+- Khadija : Touche la lettre qui fait b.
+- Khadija : Mets un point dessous.
+- Khadija : Mets deux points dessus.
+- Khadija : Mets trois points dessus.
+- Khadija : Remets les points, sans aide.
+- Khadija : Ferme les deux lèvres : touche-les.
+- Khadija : Pousse le bout de la langue derrière les dents du haut.
+- Khadija : Pousse-la encore, entre les dents.
+- Khadija : Montre d'où sort cette lettre.
+- Khadija : Il a juste, ou il s'est trompé ?
+- Khadija : Déplace ses deux points au bon endroit.
+- Khadija : Et elle ?
+- Khadija : Corrige-le : déplace son point.
+- Khadija : Deux noms sont faux. Trouve-les.
+- Khadija : Chaque lettre dans sa maison.
+- Khadija : Écoute, puis touche la lettre.
+- Khadija : Suis la lettre du doigt, en partant de la droite.
+- Khadija : Fais celle aux trois points.
+- Khadija : Fais celle aux deux points.
+- Khadija : Fais celle qui n'a qu'un point.
+- Khadija : Dessine la lettre de mémoire, sans ses points.
+- Khadija : Trouve la lettre aux trois points.
+- Khadija : Trouve celle qui a un point dessous.
+- Khadija : Trouve celle qui a deux points dessus.
+- Khadija : Trouve les trois lettres dans ce mot.
+- Khadija : Fouille la Fatiha : quelle lettre n'y est jamais ?
 
 ## Lettres, adolescent
 
@@ -554,6 +714,35 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Bilal : Les mots se cachent. Essaie de la dire sans regarder.
 - Khadija : Elle est longue. On l'apprend en deux morceaux.
 - Khadija : Voilà. Celle-là, tu la sais.
+- Khadija : Touche la lettre qui fait ce son.
+- Khadija : Mets l'image sur la lettre qui commence son mot.
+- Khadija : Mets les points de cette lettre.
+- Khadija : Touche la lettre qui fait b.
+- Khadija : Mets un point dessous.
+- Khadija : Mets deux points dessus.
+- Khadija : Mets trois points dessus.
+- Khadija : Remets les points, sans aide.
+- Khadija : Ferme les deux lèvres : touche-les.
+- Khadija : Pousse le bout de la langue derrière les dents du haut.
+- Khadija : Pousse-la encore, entre les dents.
+- Khadija : Montre d'où sort cette lettre.
+- Khadija : Il a juste, ou il s'est trompé ?
+- Khadija : Déplace ses deux points au bon endroit.
+- Khadija : Et elle ?
+- Khadija : Corrige-le : déplace son point.
+- Khadija : Deux noms sont faux. Trouve-les.
+- Khadija : Chaque lettre dans sa maison.
+- Khadija : Écoute, puis touche la lettre.
+- Khadija : Suis la lettre du doigt, en partant de la droite.
+- Khadija : Fais celle aux trois points.
+- Khadija : Fais celle aux deux points.
+- Khadija : Fais celle qui n'a qu'un point.
+- Khadija : Dessine la lettre de mémoire, sans ses points.
+- Khadija : Trouve la lettre aux trois points.
+- Khadija : Trouve celle qui a un point dessous.
+- Khadija : Trouve celle qui a deux points dessus.
+- Khadija : Trouve les trois lettres dans ce mot.
+- Khadija : Fouille la Fatiha : quelle lettre n'y est jamais ?
 
 ## Lettres, adulte
 
@@ -660,6 +849,29 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Bilal : Les mots se cachent. Essayez de mémoire.
 - Khadija : Elle est longue. Apprenons-la en deux morceaux.
 - Khadija : Voilà. Celle-là, vous la savez.
+- Khadija : Touchez la lettre qui fait ce son.
+- Khadija : Associez ce mot à sa première lettre.
+- Khadija : Placez les points de cette lettre.
+- Khadija : Touchez la lettre qui se lit b.
+- Khadija : Touchez ce qui ne change pas.
+- Khadija : Mets un point dessous.
+- Khadija : Mets deux points dessus.
+- Khadija : Mets trois points dessus.
+- Khadija : Remettez les points, sans aide.
+- Khadija : Poussez le bout de la langue derrière les dents du haut.
+- Khadija : Poussez-la encore, entre les dents.
+- Khadija : Montrez d'où sort cette lettre.
+- Khadija : Deux noms sont faux. Lesquels ?
+- Khadija : Chaque lettre à sa place.
+- Khadija : Écoutez, puis touchez la lettre.
+- Khadija : Associez chaque mot à sa première lettre.
+- Khadija : Suivez la lettre du doigt, en partant de la droite.
+- Khadija : Faites celle aux trois points.
+- Khadija : Faites celle aux deux points.
+- Khadija : Faites celle qui n'a qu'un point.
+- Khadija : Dessinez la lettre de mémoire, sans ses points.
+- Khadija : Retrouvez les trois lettres dans ce mot.
+- Khadija : Quelle lettre n'y est jamais ? Touchez les mots, puis votre réponse.
 
 ## Jeux des lettres
 
@@ -748,6 +960,65 @@ Voix : Kyutai TTS 1.6B, par Kyutai (https://kyutai.org), licence CC-BY 4.0, sur 
 - Bilal : Une manche sans aide. Rejouez pour les deux autres.
 - Bilal : Pas encore sans aide. Rejouez : ça viendra.
 - Bilal : Ce mot n'est pas dans cette phrase.
+- Bilal : Dans un mot, elle change de forme.
+- Bilal : Elle ne donne pas la main à la lettre d'après.
+- Khadija : Combien de points a-t-elle ?
+- Khadija : Au-dessus, ou au-dessous ?
+- Khadija : Comment s'écrit-elle au début d'un mot ?
+- Khadija : Comment s'écrit-elle au milieu d'un mot ?
+- Khadija : Comment s'écrit-elle à la fin d'un mot ?
+- Khadija : Comment s'écrit-elle toute seule ?
+- Khadija : Comment s'écrit-elle attachée à la lettre d'avant ?
+- Khadija : La bouche est ouverte, rien ne touche. Le son est long.
+- Khadija : Elle sort du fond de la gorge, tout en bas.
+- Khadija : Elle sort du milieu de la gorge.
+- Khadija : Elle sort du haut de la gorge, près de la bouche.
+- Khadija : Le fond de la langue monte et touche le palais, tout au fond.
+- Khadija : Le fond de la langue touche le palais, un peu plus en avant.
+- Khadija : Le milieu de la langue monte vers le palais.
+- Khadija : Le côté de la langue touche les dents du fond, en haut.
+- Khadija : Le bout de la langue touche la gencive, derrière les dents du haut.
+- Khadija : Le bout de la langue touche la gencive, et le son passe par le nez.
+- Khadija : Le bout de la langue touche à peine la gencive, et il roule.
+- Khadija : Le bout de la langue touche le pied des dents du haut.
+- Khadija : La langue est tout près des dents, et l'air siffle.
+- Khadija : Le bout de la langue passe entre les dents.
+- Khadija : Les dents du haut touchent la lèvre du bas.
+- Khadija : Les deux lèvres se ferment.
+- Khadija : Les lèvres s'arrondissent, sans se fermer.
+- Khadija : Regarde bien cette lettre. A-t-elle des points ?
+- Khadija : Écoute bien. Est-ce elle ?
+- Khadija : Trouve-la trois fois.
+- Khadija : Trouve-la trois fois, au milieu d'un mot.
+- Khadija : Trouve-la trois fois, attachée.
+- Khadija : Regarde comment on l'écrit.
+- Khadija : Suis le trait avec ton doigt.
+- Khadija : Encore un trait. Suis-le avec ton doigt.
+- Khadija : Et maintenant, ses points. Touche leur place.
+- Khadija : Où est-elle dans ce mot ? Touche-la.
+- Bilal : Pas tout à fait. Regarde encore.
+- Khadija : Tu connais cette lettre, seule et dans un mot.
+- Khadija : Regardez bien cette lettre. A-t-elle des points ?
+- Khadija : Écoutez bien. Est-ce elle ?
+- Khadija : Trouvez-la trois fois.
+- Khadija : Trouvez-la trois fois, au milieu d'un mot.
+- Khadija : Trouvez-la trois fois, attachée.
+- Khadija : Regardez comment on l'écrit.
+- Khadija : Suivez le trait avec votre doigt.
+- Khadija : Encore un trait. Suivez-le avec votre doigt.
+- Khadija : Et maintenant, ses points. Touchez leur place.
+- Khadija : Où est-elle dans ce mot ? Touchez-la.
+- Bilal : Pas tout à fait. Regardez encore.
+- Khadija : Vous la connaissez, seule et dans un mot.
+- Khadija : Lis bien.
+- Khadija : Touche la lettre que tu entends.
+- Khadija : Touche les lettres dans l'ordre.
+- Khadija : Touche les mots dans l'ordre.
+- Khadija : Lisez bien.
+- Khadija : Touchez la lettre que vous entendez.
+- Khadija : Touchez les lettres dans l'ordre.
+- Khadija : Touchez les mots dans l'ordre.
+- Bilal : Celle-ci n'a pas de point.
 
 ## Écrites, jamais dites par une voix fabriquée
 

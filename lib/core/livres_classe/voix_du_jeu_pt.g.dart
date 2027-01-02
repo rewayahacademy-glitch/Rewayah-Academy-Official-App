@@ -155,7 +155,7 @@ const Map<String, String> phrases = <String, String>{
   "k|Mais um traço. Segue-o com o dedo.": 'jeux/pt/k-j118.m4a',
   "k|E agora, os pontos. Toca no lugar deles.": 'jeux/pt/k-j119.m4a',
   "k|Onde está nesta palavra? Toca nela.": 'jeux/pt/k-j120.m4a',
-  "k|Quase. Olha outra vez.": 'jeux/pt/k-j121.m4a',
+  "b|Ainda não é isso. Olha outra vez.": 'jeux/pt/b-j121.m4a',
   "k|Já conheces esta letra, sozinha e dentro de uma palavra.":
       'jeux/pt/k-j122.m4a',
   "k|Olhe bem para esta letra. Tem pontos?": 'jeux/pt/k-j123.m4a',
@@ -168,7 +168,16 @@ const Map<String, String> phrases = <String, String>{
   "k|Mais um traço. Siga-o com o dedo.": 'jeux/pt/k-j130.m4a',
   "k|E agora, os pontos. Toque no lugar deles.": 'jeux/pt/k-j131.m4a',
   "k|Onde está nesta palavra? Toque nela.": 'jeux/pt/k-j132.m4a',
-  "k|Quase. Olhe outra vez.": 'jeux/pt/k-j133.m4a',
+  "b|Ainda não é isso. Olhe outra vez.": 'jeux/pt/b-j133.m4a',
   "k|Já conhece esta letra, sozinha e dentro de uma palavra.":
       'jeux/pt/k-j134.m4a',
+  "k|Lê bem.": 'jeux/pt/k-j135.m4a',
+  "k|Toca na letra que ouves.": 'jeux/pt/k-j136.m4a',
+  "k|Toca nas letras por ordem.": 'jeux/pt/k-j137.m4a',
+  "k|Toca nas palavras por ordem.": 'jeux/pt/k-j138.m4a',
+  "k|Leia bem.": 'jeux/pt/k-j139.m4a',
+  "k|Toque na letra que ouve.": 'jeux/pt/k-j140.m4a',
+  "k|Toque nas letras por ordem.": 'jeux/pt/k-j141.m4a',
+  "k|Toque nas palavras por ordem.": 'jeux/pt/k-j142.m4a',
+  "b|Esta não tem pontos.": 'jeux/pt/b-j143.m4a',
 };

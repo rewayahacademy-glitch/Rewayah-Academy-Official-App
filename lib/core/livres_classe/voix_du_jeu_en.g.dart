@@ -143,6 +143,11 @@ const Map<String, String> phrases = <String, String>{
   "k|One more stroke. Follow it with your finger.": 'jeux/en/k-j108.m4a',
   "k|Now its dots. Tap where they go.": 'jeux/en/k-j109.m4a',
   "k|Where is it in this word? Tap it.": 'jeux/en/k-j110.m4a',
-  "k|Not quite. Look again.": 'jeux/en/k-j111.m4a',
+  "b|Not quite. Look again.": 'jeux/en/b-j111.m4a',
   "k|You know this letter, alone and inside a word.": 'jeux/en/k-j112.m4a',
+  "k|Read carefully.": 'jeux/en/k-j113.m4a',
+  "k|Tap the letter you hear.": 'jeux/en/k-j114.m4a',
+  "k|Tap the letters in order.": 'jeux/en/k-j115.m4a',
+  "k|Tap the words in order.": 'jeux/en/k-j116.m4a',
+  "b|This one has no dot.": 'jeux/en/b-j117.m4a',
 };

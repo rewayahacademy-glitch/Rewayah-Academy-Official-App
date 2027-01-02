@@ -54,7 +54,9 @@ def jeux(langue="fr"):
     a("b", l["etranger"])  # à la fin : les numéros des phrases déjà enregistrées ne bougent pas
     u = P["uneLettre"]; U, W = u["tu"], u["vous"]  # le jeu d'une lettre (jeu_une_lettre.dart), à la suite
     a("b", u["change"], u["sansSuite"]); a("k", u["combien"], u["ou"], *(u[x] for x in ("auDebut", "auMilieu", "aLaFin", "touteSeule", "estAttachee")), *u["lieux(map)"].values())
-    for X in (U, W): a("k", *(X[x] for x in ("regarde", "estCe", "trouve", "trouveMilieu", "trouveAttachee", "voirTrait", "trace", "traceDEncore", "poserPoints", "dansLeMot", "pasCa", "fini")))
+    for X in (U, W): a("k", *(X[x] for x in ("regarde", "estCe", "trouve", "trouveMilieu", "trouveAttachee", "voirTrait", "trace", "traceDEncore", "poserPoints", "dansLeMot"))); a("b", X["pasCa"]); a("k", X["fini"])
+    for X in (T, V): a("k", *(X[x] for x in ("consigneLire", "consigneEcouter", "consigneMot", "consignePhrase")))  # redites à qui ne touche rien
+    a("b", E["sansPoint"])
     L = [{"id": f"j{i:03d}", "qui": q, "texte": t} for i, (q, t) in enumerate(dict.fromkeys(S))]
     for x in L:
         assert not muette(x["texte"]), x
@@ -85,12 +87,12 @@ def distance(a, b):
 def choisir(W):
     import soundfile as sf
     from faster_whisper import WhisperModel
-    M = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=3); os.makedirs(f"{W}/choix", exist_ok=True); mauvaises = []
+    M = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=4); os.makedirs(f"{W}/choix", exist_ok=True); mauvaises = []
     for lot, dossier in (("neuves.json", "prises"), ("jeux.json", "prises-jeux")):
         for x in lis(f"{W}/{lot}"):
             if os.path.exists(f"{W}/choix/{x['id']}.json"): continue
             L = []
-            for n in range(6):
+            for n in range(12):
                 f = f"{W}/{dossier}/{x['id']}.{n}.wav"
                 if not os.path.exists(f): continue
                 y, sr = sf.read(f, dtype="float32"); h = sr // 100; e = np.sqrt(np.convolve(y ** 2, np.ones(h) / h, "same")); on = np.nonzero(e > max(0.012, e.max() * 0.05))[0]
@@ -101,6 +103,7 @@ def choisir(W):
                 S, _ = M.transcribe(seize, language="fr", beam_size=3, temperature=0, word_timestamps=True, condition_on_previous_text=False); S = list(S); dit = " ".join(q.text for q in S)
                 c, d = "".join(nu(x["texte"])), "".join(nu(dit)); faute = distance(c, d) / max(1, len(c)); mots = [(w.start - 1 / 3, w.end - 1 / 3) for q in S for w in q.words]
                 L.append((round(faute, 3), abs((b - a) / sr - 0.062 * len(x["texte"]) - 0.3), f, a, b, dit.strip(), mots))
+                if L[-1][0] == 0: break
             if not L: print("SANS PRISE", x["id"]); continue
             faute, _, f, a, b, dit, mots = min(L, key=lambda q: (q[0], q[1])); ecris(f"{W}/choix/{x['id']}.json", {"prise": os.path.basename(f), "faute": faute, "dit": dit, "a": int(a), "b": int(b), "mots": [[float(u), float(v)] for u, v in mots], "texte": x["texte"], "qui": x["qui"]})
             y, sr = sf.read(f, dtype="float32"); brut = f"{W}/choix/{x['id']}.brut.wav"; sf.write(brut, y[a:b], sr); subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", brut, "-af", CHAINE, "-ac", "1", f"{W}/choix/{x['id']}.wav"], check=True); os.remove(brut)
@@ -197,7 +200,7 @@ def ajouter(W, neuf):
     for s in SUPPORTS:
         h = open(f"{neuf}/web/supports/{s}.html", encoding="utf-8").read(); i = h.index("window.__LECON=") + 15; D = json.loads(h[i:h.index(";\n", i)])
         for ton, L in D["repliques"].items():
-            X = tout[s][ton]; P = X["piste"]; f = f"{WEB}/{s}-{ton}.m4a"; N = {k: r for k, r in L.items() if k not in P["repliques"] and not muette(r["texte"]) and os.path.exists(f"{W}/choix/{k}.wav") and lis(f"{W}/choix/{k}.json")["texte"] == r["texte"]}
+            X = tout[s][ton]; P = X["piste"]; f = f"{WEB}/{s}-{ton}.m4a"; N = {k: r for k, r in L.items() if k not in P["repliques"] and not r.get("ar") and not muette(r["texte"]) and os.path.exists(f"{W}/choix/{k}.wav") and lis(f"{W}/choix/{k}.json")["texte"] == r["texte"]}
             if not N: continue
             # La suite se colle au bout du fichier, image par image : ce qui est déjà dit ne change ni de son, ni de place.
             duree = lambda x: float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "packet=pts_time,duration_time", "-of", "csv=p=0", x], capture_output=True, text=True, check=True).stdout.strip().split("\n")[-1].split(",")[0])
@@ -206,10 +209,13 @@ def ajouter(W, neuf):
             bout = f"{W}/{s}-{ton}-suite.m4a"; m4a(np.concatenate(suite), bout, "40k"); debut = duree(f) + 1024 / 32000; liste = f"{W}/colle.txt"; open(liste, "w").write(f"file '{f}'\nfile '{bout}'\n"); colle = f"{W}/{s}-{ton}.m4a"
             subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0", "-i", liste, "-c", "copy", "-movflags", "+faststart", "-map_metadata", "-1", colle], check=True)
             son = lambda x: np.frombuffer(subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", x, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, "float32")
-            A, B, C = son(f), son(colle), son(bout); ecart = float(np.abs(A[3200:len(A) - 4000] - B[3200:len(A) - 4000]).max()); assert ecart < 0.02, (s, ton, "l'ancien son a bougé", ecart)
+            A, B, C = son(f), son(colle), son(bout); q = 16000 * 3; import scipy.signal as ss
+            # Certains outils gardent, au début, une image de silence de l'encodeur (32 ms) : tout glisse d'autant, et les places aussi.
+            glisse = int(np.argmax(ss.fftconvolve(B[q:q + 48000 + 1600], A[q:q + 48000][::-1], "valid"))); ecart = float(np.abs(A[3200:len(A) - 4000] - B[3200 + glisse:len(A) - 4000 + glisse]).max()); assert ecart < 0.02, (s, ton, "l'ancien son a bougé", ecart)
             # Où commence vraiment la suite : on la cherche dans le fichier collé.
             import scipy.signal as ss
             m = C[:16000 * 6]; z = max(0, int(debut * 16000) - 8000); q = B[z:z + len(m) + 16000]; debut = (z + int(np.argmax(ss.fftconvolve(q, m[::-1], "valid")))) / 16000
+            for r in P["repliques"].values(): r["a"] = round(r["a"] + glisse / 16000, 3)
             for k, (a, x) in M.items(): P["repliques"][k] = {"a": round(debut + a, 3), **x}
             os.replace(colle, f); X["poids"] = os.path.getsize(f); print(f"{s}-{ton} : {len(N)} phrases de plus, {X['poids'] // 1024} Ko, écart de l'ancien {ecart:.4f}, suite à {debut:.3f} s")
     ecris(f"{ICI}/../application/voix.json", tout, separators=(",", ":")); g = f"{RACINE}/lib/core/livres_classe/voix_du_jeu.g.dart"; t = open(g, encoding="utf-8").read(); G = []

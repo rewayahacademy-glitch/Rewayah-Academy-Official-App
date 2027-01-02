@@ -36,7 +36,7 @@ Même décor, mêmes personnages, même début (« C'est parti »), même fin : 
 - **Toutes les phrases dites, et celles qui se taisent** : `PHRASES-DITES.md`.
 - **Le micro passe toujours devant** : sur iPhone et iPad, un jeu s'entend même en mode silencieux, mais Safari refuse alors le micro. L'application rend le son avant toute demande de micro, et ni un jeu ni une leçon ne le reprend tant que la salle est ouverte (`lib/core/son_du_jeu/session_son.dart`). Toute nouvelle demande de micro passe par là.
 - **Jamais deux voix ensemble** ; « Couper le son » coupe tout, en haut à droite, et le reste d'un jeu à l'autre.
-- **Rien ne se télécharge avant de servir** : un fichier par âge pour une leçon ; une phrase à la fois dans les jeux. Le poids : 10,4 Mo en tout pour les neuf fichiers des leçons et les cent treize petits sons des jeux ; une leçon d'enfant, 0,6 à 2,2 Mo, une seule fois ; une phrase de jeu, une douzaine de Ko.
+- **Rien ne se télécharge avant de servir** : un fichier par âge pour une leçon ; une phrase à la fois dans les jeux. Le poids : 13,5 Mo en tout pour les neuf fichiers des leçons et les 172 petits sons des jeux en français, et environ 2 Mo par autre langue pour les jeux ; une leçon d’enfant, 0,9 à 2,4 Mo, une seule fois ; une phrase de jeu, une douzaine de Ko.
 
 ## Les fichiers
 
