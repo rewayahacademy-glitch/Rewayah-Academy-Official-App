@@ -46,7 +46,7 @@ DO $cas$ DECLARE a uuid; t uuid; x record; r jsonb; k uuid := gen_random_uuid();
   v := pg_temp.attente(x.e);
   PERFORM pg_temp.agir(t, 'teacher');
   r := public.repondre_proposition_eleve(v, true);
-  PERFORM pg_temp.verifier((r ->> 'ok')::boolean, '1 accepter : ' || r::text);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (r -> 'donnees' ->> 'premier')::timestamptz > now(), '1 accepter : ' || r::text);
   v := (r -> 'donnees' ->> 'classe')::uuid;
   PERFORM pg_temp.verifier((SELECT g.teacher_id = t AND g.etat = 'active' AND g.format = 'groupe' AND g.seuil_max = 5 AND g.genre_public = 'femmes'
     AND nullif(g.libelle, '') IS NOT NULL AND g.langue_code = 'francais' FROM groupes g WHERE g.id = v), '1 la classe garde ses places : ' || (SELECT row_to_json(g)::text FROM groupes g WHERE id = v));
@@ -128,6 +128,9 @@ DO $cas$ DECLARE a uuid; t uuid; x record; r jsonb; v uuid; k uuid := gen_random
   v := (r -> 'donnees' -> 'classe' ->> 'id')::uuid;
   PERFORM pg_temp.verifier((SELECT bool_and(minute_local = 30 AND duree_minutes = 30 AND hour_local = 18) FROM groupe_creneaux WHERE groupe_id = v), '4 heures et duree');
   PERFORM pg_temp.verifier((SELECT bool_and(ended_at - started_at = interval '30 minutes') FROM sessions WHERE groupe_id = v), '4 seances de 30 minutes');
+  SET CONSTRAINTS ALL IMMEDIATE;
+  PERFORM pg_temp.verifier(EXISTS (SELECT 1 FROM notifications WHERE destinataire = x.g), '4 sans demande, la famille est prevenue aussi');
+  SET CONSTRAINTS ALL DEFERRED;
   PERFORM pg_temp.verifier((public.placer_chez_enseignant(x.e, t, pg_temp.cr(18, 30), 'Europe/Paris', 'convenu de vive voix', k) ->> 'rejoue')::boolean, '4 rejoue');
   e2 := pg_temp.fillette();
   PERFORM pg_temp.verifier((public.placer_eleve(e2, v, 'rejoint la classe', gen_random_uuid()) ->> 'ok')::boolean, '4 un second eleve rejoint la classe');
@@ -229,6 +232,10 @@ DO $cas$ DECLARE a uuid; t uuid; t2 uuid; h uuid; x record; y record; z record; 
   r := public.enseignants_pour_eleve(x.e);
   PERFORM pg_temp.verifier((SELECT string_agg((l ->> 'prenom') || '=' || (l ->> 'etat'), ' ' ORDER BY o) FROM jsonb_array_elements(r -> 'enseignants') WITH ORDINALITY e(l, o) WHERE l ->> 'id' IN (t::text, t2::text, h::text))
     = 'Salma=libre Noura=libre Hiba=non_declare', '8 le rang : ' || r::text);
+  -- La classe de l'autre eleve a encore des places ; un eleve sans heure dite peut la rejoindre aussi.
+  PERFORM pg_temp.verifier(jsonb_array_length(r -> 'classes') >= 1 AND (r -> 'classes' -> 0 ->> 'places')::integer = 4 AND r -> 'classes' -> 0 -> 'academie' -> 0 ->> 'minute' = '15'
+    AND r -> 'classes' -> 0 -> 'enseignant' ->> 'prenom' = 'Salma', '8 une classe qui existe : ' || (r -> 'classes')::text);
+  PERFORM pg_temp.verifier(jsonb_array_length(public.enseignants_pour_eleve(w.e) -> 'classes') >= 1, '8 sans heure dite aussi');
   -- 20 h 15 laisse une heure et demie ; 18 h 45 (ou 19 h) l'evite.
   r := public.enseignants_pour_eleve(x.e, pg_temp.cr(20, 15), 'Europe/Paris');
   SELECT l INTO q FROM jsonb_array_elements(r -> 'enseignants') l WHERE l ->> 'id' = t::text;
@@ -262,13 +269,13 @@ DO $cas$ DECLARE a uuid; t uuid; t2 uuid; h uuid; x record; y record; z record; 
   PERFORM pg_temp.verifier(q -> 'enseignant' ->> 'prenom' = 'Noura', '8 apres un refus, la suivante : ' || q::text);
   r := public.enseignants_pour_eleve(x.e);
   PERFORM pg_temp.verifier((SELECT l -> 'refus' ->> 'raison' = 'charge' FROM jsonb_array_elements(r -> 'enseignants') l WHERE l ->> 'id' = t::text), '8 et sa raison reste lisible');
-  -- La famille : rien avant, puis son enseignante, aux deux heures, sans identifiant.
+  -- La famille : rien avant, puis son enseignante, aux deux heures.
   PERFORM pg_temp.etre_tuteur(x.g, x.f);
   PERFORM pg_temp.verifier(public.enseignant_de_mon_eleve(x.e) IS NULL, '8 la famille attend');
   PERFORM pg_temp.agir(a, 'admin'); PERFORM public.placer_chez_enseignant(x.e, t2, NULL, NULL, NULL, gen_random_uuid());
   PERFORM pg_temp.etre_tuteur(x.g, x.f);
   r := public.enseignant_de_mon_eleve(x.e);
-  PERFORM pg_temp.verifier(r -> 'enseignant' ->> 'prenom' = 'Noura' AND NOT r -> 'enseignant' ? 'id' AND NOT r -> 'enseignant' ? 'nom' AND r -> 'chez_vous' -> 0 ->> 'heure' = '19'
+  PERFORM pg_temp.verifier(r -> 'enseignant' ->> 'prenom' = 'Noura' AND NOT r -> 'enseignant' ? 'nom' AND r -> 'chez_vous' -> 0 ->> 'heure' = '19'
     AND (r ->> 'premier')::timestamptz > now() AND NOT (r ->> 'deja_commence')::boolean AND r::text NOT LIKE '%prix%', '8 ce que lit la famille : ' || r::text);
   PERFORM pg_temp.etre_tuteur(z.g, z.f);
   PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT public.enseignant_de_mon_eleve(%L)', x.e)) = '42501', '8 une autre famille : 42501');

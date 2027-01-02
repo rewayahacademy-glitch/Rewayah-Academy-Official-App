@@ -42,6 +42,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/pile_cartes.dart';
 import '../../core/widgets/skeleton.dart';
 import '../nos_enseignants/ligne_nos_enseignants.dart';
+import '../placer/enseignant_trouve.dart';
 import '../suivi_demandes/autre_creneau_propose.dart';
 import '../suivi_demandes/libelles_suivi_demandes.dart'
     show deFuseau, joursEtHeuresDemande;
@@ -60,6 +61,7 @@ class CheminsAttente {
     required this.accueil,
     this.choisir,
     this.choisirPour,
+    this.classe,
     this.espaceEnfant = false,
   });
 
@@ -77,6 +79,9 @@ class CheminsAttente {
   /// n'existe pour ce profil.
   final String Function(String eleveId)? choisirPour;
 
+  /// La page de la classe, pour ce lecteur ; nul sans page.
+  final String Function(String classeId)? classe;
+
   /// Vrai dans l'espace de l'enfant : l'ecran lui parle avec ses mots (6 a 9
   /// ans : sans date ni duree ; 10 a 17 ans : tutoiement). Faux pour le tuteur
   /// et pour l'eleve adulte, qui lisent avec les mots des adultes.
@@ -88,13 +93,19 @@ class CheminsAttente {
     accueil: Routes.tuteurAccueil,
     choisir: Routes.tuteurAccueil,
     choisirPour: Routes.parcoursPour,
+    classe: _classeTuteur,
   );
 
   /// L'eleve adulte autonome.
   static const CheminsAttente adulte = CheminsAttente(
     detail: Routes.eleveAdulteAttenteDemande,
     accueil: Routes.eleveAdulte,
+    classe: _classeAdulte,
   );
+
+  static String _classeTuteur(String id) => Routes.classePour(id);
+
+  static String _classeAdulte(String _) => Routes.eleveAdulteClasse;
 
   /// L'eleve de moins de 10 ans, dans son espace.
   static const CheminsAttente enfant = CheminsAttente(
@@ -231,6 +242,17 @@ class _Suivi extends StatelessWidget {
   final SuiviAttente suivi;
   final CheminsAttente chemins;
 
+  Widget _frise(CarteEnseignantAttente? enseignant) => FriseAttente(
+    suivi: suivi,
+    apres: (int numero) => numero == 4 && enseignant != null
+        ? CarteEnseignantAttenteVue(
+            enseignant: enseignant,
+            simple: estTu(suivi),
+            peutSePresenter: !estTu(suivi),
+          )
+        : null,
+  );
+
   @override
   Widget build(BuildContext context) {
     final AppPalette palette = AppPalette.of(context);
@@ -285,16 +307,14 @@ class _Suivi extends StatelessWidget {
         if (!suivi.close && !chemins.espaceEnfant)
           AutreCreneauPropose(demandeId: suivi.demandeId),
         if (!suivi.close) AutreCreneauRepondu(demandeId: suivi.demandeId),
-        FriseAttente(
-          suivi: suivi,
-          apres: (int numero) => numero == 4 && enseignant != null
-              ? CarteEnseignantAttenteVue(
-                  enseignant: enseignant,
-                  simple: estTu(suivi),
-                  peutSePresenter: !estTu(suivi),
-                )
-              : null,
-        ),
+        if (enseignant != null && !suivi.close && !chemins.espaceEnfant)
+          EnseignantTrouve(
+            eleveId: suivi.eleveId,
+            attente: _frise(enseignant),
+            adresseClasse: chemins.classe,
+          )
+        else
+          _frise(enseignant),
         if (creneau != null && !estSimple(suivi)) ...<Widget>[
           Ecart.vLg,
           Text(t.suiviDemandes.creneauxChoisis, style: detail),

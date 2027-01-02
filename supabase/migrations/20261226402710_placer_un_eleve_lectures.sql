@@ -211,6 +211,31 @@ AS $$ SELECT pg_catalog.jsonb_build_object('id', x.id, 'enseignant', private.pla
         'voeu', private.pla_voeu_json(x.voeu), 'perimee', x.demande_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.demandes_horaires_famille d WHERE d.id = x.demande_id AND d.etat = 'envoyee'))
    FROM private.propositions_placement x WHERE x.id = p_id $$;
 
+-- Les classes ouvertes ou l'eleve peut entrer, les plus proches de ses heures d'abord ; la porte est celle de tout placement.
+CREATE OR REPLACE FUNCTION private.pla_classes(p_eleve uuid, p_v jsonb)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' SET jit = 'off'
+AS $$
+  WITH voulu AS (
+    SELECT private.pla_minute((c ->> 'jour')::integer, (c ->> 'heure')::integer, (c ->> 'minute')::integer, private.pla_ecart(p_v ->> 'fuseau', pg_catalog.now())) AS m
+      FROM pg_catalog.jsonb_array_elements(CASE WHEN p_v -> 'creneaux' = 'null'::jsonb THEN '[]'::jsonb ELSE p_v -> 'creneaux' END) c
+  ), cl AS MATERIALIZED (
+    SELECT g.id, g.libelle, g.teacher_id, g.timezone_iana, g.seuil_max - (SELECT pg_catalog.count(*) FROM public.groupe_membres m WHERE m.groupe_id = g.id AND m.left_at IS NULL) AS places,
+           -- La somme des ecarts entre chaque heure voulue et le cours le plus proche.
+           coalesce((SELECT pg_catalog.sum(e.x) FROM (SELECT pg_catalog.min(least((v.m - k.m + 10080) % 10080, (k.m - v.m + 10080) % 10080)) AS x
+             FROM voulu v CROSS JOIN (SELECT private.pla_minute(c.weekday, c.hour_local, c.minute_local, private.pla_ecart(g.timezone_iana, pg_catalog.now())) AS m
+                                        FROM public.groupe_creneaux c WHERE c.groupe_id = g.id) k GROUP BY v.m) e), 0) AS loin
+      FROM public.groupes g
+     WHERE g.ended_at IS NULL AND g.format = 'groupe' AND g.type_public = p_v ->> 'type_public'
+       AND (g.langue_code IS NULL OR p_v ->> 'langue' IS NULL OR g.langue_code = p_v ->> 'langue')
+  ), ok AS (
+    SELECT q.* FROM (SELECT * FROM cl WHERE places > 0 ORDER BY loin, id LIMIT 40) q
+     WHERE pg_catalog.cardinality(private.ge_placement_refus(p_eleve, q.id)) = 0 ORDER BY q.loin, q.id LIMIT 6
+  )
+  SELECT coalesce(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', o.id, 'libelle', o.libelle, 'places', o.places,
+           'enseignant', CASE WHEN o.teacher_id IS NOT NULL THEN private.pla_enseignant_json(o.teacher_id) END,
+           'academie', (SELECT private.pla_ailleurs(pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', c.jour, 'heure', c.heure, 'minute', c.minute, 'duree', c.duree)
+                          ORDER BY c.jour, c.heure), o.timezone_iana, private.fuseau_academie()) FROM app_private.creneaux_de_classe_minutes(o.id) c)) ORDER BY o.loin, o.id), '[]'::jsonb) FROM ok o $$;
+
 -- 1. Qui attend : les eleves acceptes, sans classe ; ceux qui ont dit leurs heures d'abord, du plus ancien au plus recent.
 CREATE OR REPLACE FUNCTION public.eleves_a_placer(p_depuis integer DEFAULT 0, p_taille integer DEFAULT 12)
 RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' SET jit = 'off'
@@ -252,6 +277,7 @@ BEGIN
               WHEN EXISTS (SELECT 1 FROM public.groupe_membres m WHERE m.student_id = p_eleve AND m.left_at IS NULL) THEN 'deja_en_classe' END INTO v_phase;
   RETURN pg_catalog.jsonb_build_object('code', coalesce(v_phase, v ->> 'code'), 'eleve', private.pla_eleve_json(p_eleve, true), 'voeu', private.pla_voeu_json(v),
     'proposition', (SELECT private.pla_proposition_json(x.id) FROM private.propositions_placement x WHERE x.eleve_id = p_eleve AND x.etat = 'en_attente'),
+    'classes', CASE WHEN v_phase IS NULL THEN private.pla_classes(p_eleve, v) ELSE '[]'::jsonb END,
     'total', CASE WHEN v -> 'creneaux' <> 'null'::jsonb THEN (SELECT pg_catalog.count(*) FROM private.pla_candidats(p_eleve, v)) ELSE 0 END,
     'enseignants', CASE WHEN v -> 'creneaux' <> 'null'::jsonb THEN coalesce((
       SELECT pg_catalog.jsonb_agg(private.pla_candidat_json(c, p_eleve, v) || pg_catalog.jsonb_build_object('autre_heure', h.a) ORDER BY c.rang)
@@ -318,7 +344,7 @@ BEGIN
   SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', c.jour, 'heure', c.heure, 'minute', c.minute, 'duree', c.duree) ORDER BY c.jour, c.heure)
     INTO v_c FROM app_private.creneaux_de_classe_minutes(v_g.id) c;
   RETURN pg_catalog.jsonb_build_object('classe', v_g.id, 'format', v_g.format,
-    'eleve', (SELECT p.first_name FROM public.profiles p WHERE p.id = p_eleve), 'enseignant', v_e - 'id' - 'nom', 'fuseau', v_fz,
+    'eleve', (SELECT p.first_name FROM public.profiles p WHERE p.id = p_eleve), 'enseignant', v_e - 'nom' - 'photo', 'fuseau', v_fz,
     'premier', (SELECT pg_catalog.min(s.started_at) FROM public.sessions s WHERE s.groupe_id = v_g.id AND s.deleted_at IS NULL AND s.status NOT IN ('canceled', 'canceled_late') AND s.started_at > pg_catalog.now()),
     'deja_commence', EXISTS (SELECT 1 FROM public.sessions s JOIN public.session_participants q ON q.session_id = s.id AND q.profile_id = p_eleve WHERE s.groupe_id = v_g.id AND s.deleted_at IS NULL AND s.status = 'ended'),
     'chez_vous', private.pla_ailleurs(v_c, v_g.timezone_iana, v_fz), 'chez_enseignant', private.pla_ailleurs(v_c, v_g.timezone_iana, v_e ->> 'fuseau'));
@@ -326,7 +352,7 @@ END $$;
 
 REVOKE ALL ON FUNCTION private.pla_ecart(text, timestamptz), private.pla_minute(integer, integer, integer, integer), private.pla_ailleurs(jsonb, text, text), private.pla_occupe(uuid[]),
   private.pla_candidats(uuid, jsonb), private.pla_autre_heure(uuid, jsonb, integer), private.pla_eleve_json(uuid, boolean), private.pla_enseignant_json(uuid),
-  private.pla_journee(uuid, jsonb, uuid, text), private.pla_candidat_json(record, uuid, jsonb), private.pla_voeu_json(jsonb), private.pla_proposition_json(uuid) FROM PUBLIC, anon, authenticated;
+  private.pla_journee(uuid, jsonb, uuid, text), private.pla_candidat_json(record, uuid, jsonb), private.pla_voeu_json(jsonb), private.pla_proposition_json(uuid), private.pla_classes(uuid, jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.eleves_a_placer(integer, integer), public.enseignants_pour_eleve(uuid, jsonb, text, integer),
   public.journee_enseignant_avec_eleve(uuid, uuid, jsonb, text), public.mes_eleves_proposes(), public.enseignant_de_mon_eleve(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.eleves_a_placer(integer, integer), public.enseignants_pour_eleve(uuid, jsonb, text, integer),

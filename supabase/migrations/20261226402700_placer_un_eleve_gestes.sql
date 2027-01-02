@@ -384,7 +384,8 @@ BEGIN
     RETURN private.ge_reponse(false, v_code, coalesce(r -> 'params', '{}'::jsonb) - 'detail' - 'sqlstate', '{}'::jsonb);
   END IF;
   PERFORM private.pla_suites(v_p.eleve_id, (r ->> 'classe')::uuid, v_p.voeu, v_moi);
-  RETURN private.ge_reponse(true, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('proposition', v_p.id, 'classe', r ->> 'classe'));
+  RETURN private.ge_reponse(true, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('proposition', v_p.id, 'classe', r ->> 'classe',
+    'premier', (SELECT pg_catalog.min(s.started_at) FROM public.sessions s WHERE s.groupe_id = (r ->> 'classe')::uuid AND s.deleted_at IS NULL AND s.started_at > pg_catalog.now())));
 END $$;
 
 CREATE OR REPLACE FUNCTION public.annuler_proposition_eleve(p_proposition uuid, p_motif text, p_cle uuid)

@@ -292,6 +292,10 @@ import '../../features/parcours_offres/parcours_offres_page.dart'
 import '../../features/partage_offre/partage_offre_page.dart'
     deferred as d_partage_offre_page;
 import '../../features/pause_famille/pause_page.dart';
+import '../../features/placer/eleves_a_placer_page.dart'
+    deferred as d_eleves_a_placer_page;
+import '../../features/placer/placer_eleve_page.dart'
+    deferred as d_placer_eleve_page;
 import '../../features/point_seance/point_seance_page.dart'
     deferred as d_point_seance_page;
 import '../../features/presentation_tuteur/demandes_presentation_page.dart';
@@ -550,6 +554,8 @@ final List<MorceauDiffere> morceauxDifferesRouteur = <MorceauDiffere>[
   ('d_fiche_eleve_direction_page', d_fiche_eleve_direction_page.loadLibrary),
   ('d_fiche_partage_page', d_fiche_partage_page.loadLibrary),
   ('d_eleves_page', d_eleves_page.loadLibrary),
+  ('d_eleves_a_placer_page', d_eleves_a_placer_page.loadLibrary),
+  ('d_placer_eleve_page', d_placer_eleve_page.loadLibrary),
   ('d_familles_page', d_familles_page.loadLibrary),
   ('d_famille_page', d_famille_page.loadLibrary),
   ('d_catalogue_page', d_catalogue_page.loadLibrary),
@@ -3018,6 +3024,38 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
         path: Routes.adminPersonnesEleve,
         redirect: (BuildContext _, GoRouterState etat) =>
             RoutesGestionEleves.elevePour(etat.pathParameters['eleveId'] ?? ''),
+      ),
+      // Placer un eleve : ceux qui attendent, puis l'eleve et ses enseignants
+      // possibles. Avant `:eleveId`, dont la premiere a la forme.
+      GoRouteSure(
+        path: RoutesGestionEleves.aPlacer,
+        builder: (BuildContext _, GoRouterState _) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.classesPlacer,
+            child: PageDifferee(
+              cle: 'd_eleves_a_placer_page',
+              charger: d_eleves_a_placer_page.loadLibrary,
+              construire: () => d_eleves_a_placer_page.ElevesAPlacerPage(),
+            ),
+          ),
+        ),
+      ),
+      GoRouteSure(
+        path: RoutesGestionEleves.placerEleve,
+        builder: (BuildContext _, GoRouterState etat) => _CoquilleAdmin(
+          domaine: AdminDomaine.elevesFamilles,
+          child: GardeCapacite(
+            capacite: CapaciteDirection.classesPlacer,
+            child: PageDifferee(
+              cle: 'd_placer_eleve_page',
+              charger: d_placer_eleve_page.loadLibrary,
+              construire: () => d_placer_eleve_page.PlacerElevePage(
+                eleveId: etat.pathParameters['eleveId'] ?? '',
+              ),
+            ),
+          ),
+        ),
       ),
       // Le dossier d'un eleve, lu par la direction : la page existante.
       GoRouteSure(

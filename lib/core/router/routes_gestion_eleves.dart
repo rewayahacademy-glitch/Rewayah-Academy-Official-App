@@ -21,6 +21,13 @@ abstract final class RoutesGestionEleves {
   /// Le motif du dossier d'un eleve. Capacite : `eleves.voir`.
   static const String eleve = '/admin/eleves/:eleveId';
 
+  /// « Eleves a placer » : ceux qui attendent un enseignant. Capacite :
+  /// `classes.placer`. Declaree avant [eleve], dont elle a la forme.
+  static const String aPlacer = '/admin/eleves/placer';
+
+  /// Placer un eleve : ses enseignants possibles, ou une classe qui existe.
+  static const String placerEleve = '/admin/eleves/:eleveId/placer';
+
   /// La fiche d'un eleve a imprimer ou a partager. Capacite : `eleves.voir`.
   static const String ficheEleve = '/admin/eleves/:eleveId/fiche';
 
@@ -105,6 +112,10 @@ abstract final class RoutesGestionEleves {
   /// L'adresse du dossier d'un eleve.
   static String elevePour(String eleveId) =>
       '$eleves/${Uri.encodeComponent(eleveId)}';
+
+  /// L'adresse ou l'on place [eleveId].
+  static String placerPour(String eleveId) =>
+      '$eleves/${Uri.encodeComponent(eleveId)}/placer';
 
   /// L'adresse de la fiche a imprimer ou a partager d'un eleve.
   static String fichePour(String eleveId) =>

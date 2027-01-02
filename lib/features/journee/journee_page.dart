@@ -131,6 +131,7 @@ import '../com_communaute/entree_communaute.dart';
 import '../fiche_groupe/preparation_seance.dart'
     show PreparationSeance, preparationSeanceProvider;
 import '../installer/installer_page.dart' show LienInstallerApplication;
+import '../placer/eleves_proposes.dart';
 import '../remplacements/remplacements_page.dart'
     show titreRemplacementPreparation, titreRemplacementUrgent;
 import '../revenus_enseignant/entree_revenus.dart';
@@ -862,6 +863,14 @@ class _Composition extends StatelessWidget {
       ?reportees,
       ?cahiers,
     ];
+    // Un eleve propose, juste apres un remplacement urgent. Il porte son
+    // propre espace : sans proposition, la page ne bouge pas.
+    final int rang = urgent == null ? 0 : 1;
+    pile[rang] = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[const ElevesProposes(), pile[rang]],
+    );
     final List<Widget> volet = <Widget>[maJournee, ?signaux];
     Widget empiler(List<Widget> blocs, double ecart) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
