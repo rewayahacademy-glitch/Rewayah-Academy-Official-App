@@ -41016,9 +41016,6 @@ class Traductions$salle$etagere$coranCouverture$fr {
 
 	/// fr: 'القرآن الكريم'
 	String get titre => 'القرآن الكريم';
-
-	/// fr: 'مصحف المدينة'
-	String get edition => 'مصحف المدينة';
 }
 
 // Path: salle.etagere.demo

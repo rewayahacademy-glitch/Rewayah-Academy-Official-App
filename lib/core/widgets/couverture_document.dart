@@ -106,8 +106,12 @@ class CouvertureDocument extends StatelessWidget {
       builder: (BuildContext context, BoxConstraints c) {
         final double largeur = c.maxWidth;
         final double hauteur = c.maxHeight;
-        // Une petite couverture n'ecrit rien : la couleur et le signe.
-        final bool nue = aSonImage || largeur < ImageLivre.largeurMinimaleDuNom;
+        // Une petite couverture n'ecrit rien : la couleur et le signe. Le Coran
+        // ecrit toujours son titre, deux mots en grand : sans reseau aussi, on
+        // sait ce que c'est.
+        final bool coran = type == TypeRessource.quran;
+        final bool nue =
+            !coran && (aSonImage || largeur < ImageLivre.largeurMinimaleDuNom);
         return DecoratedBox(
           decoration: couleur.decoration(borderRadius: AppRadius.arrondiXs),
           child: Stack(
@@ -155,6 +159,7 @@ class CouvertureDocument extends StatelessWidget {
                     mention: mention,
                     couleur: couleur,
                     carte: largeur,
+                    coran: coran,
                   ),
                 ),
             ],
@@ -173,6 +178,7 @@ class _Mots extends StatelessWidget {
     required this.mention,
     required this.couleur,
     required this.carte,
+    this.coran = false,
   });
 
   final String titre;
@@ -182,6 +188,11 @@ class _Mots extends StatelessWidget {
 
   /// La largeur de la couverture.
   final double carte;
+
+  /// Le titre du Coran : dans sa police (directeur, 13/11/2026), et aussi grand
+  /// que dans son image.
+  final bool coran;
+  static const double _grandeDuCoran = 0.24;
 
   /// Les tailles d'un titre, en parts de la carte : celle d'un titre court, et
   /// celle sous laquelle il s'abrege plutot que de rapetisser encore (la taille
@@ -197,7 +208,9 @@ class _Mots extends StatelessWidget {
     final TextStyle nu = textes.titleMedium ?? const TextStyle();
     // Le Naskh n'a qu'une graisse : seul un titre latin s'epaissit.
     final TextStyle style = couleur.applyTo(
-      arabe
+      coran
+          ? AppTypography.arabeContenu(nu).copyWith(height: 1.4)
+          : arabe
           ? AppTypography.communication(nu, arabe: true)
           : AppTypography.graisse(nu, FontWeight.w700).copyWith(height: 1.15),
     );
@@ -233,7 +246,7 @@ class _Mots extends StatelessWidget {
                   sens: sens,
                   largeur: c.maxWidth,
                   hauteur: c.maxHeight,
-                  grande: carte * _grande,
+                  grande: carte * (coran ? _grandeDuCoran : _grande),
                   petite: carte * _petite,
                 );
                 // Un `RichText` ne se choisit pas a la souris : copier la page

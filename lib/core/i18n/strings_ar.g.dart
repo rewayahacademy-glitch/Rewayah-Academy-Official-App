@@ -21027,7 +21027,6 @@ class _Traductions$salle$etagere$coranCouverture$ar extends Traductions$salle$et
 
 	// Translations
 	@override String get titre => 'القرآن الكريم';
-	@override String get edition => 'مصحف المدينة';
 }
 
 // Path: salle.etagere.demo

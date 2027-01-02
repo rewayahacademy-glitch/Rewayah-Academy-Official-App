@@ -322,7 +322,6 @@ const Set<String> _latins = <String>{
   // La couverture du Coran est toujours en arabe, quelle que soit la langue de
   // l'interface.
   'salle.etagere.coranCouverture.titre',
-  'salle.etagere.coranCouverture.edition',
   // Raison sociale et adresse du siege : noms propres, gardes en latin.
   'juridique.coord.societe',
   'juridique.coord.adresse',

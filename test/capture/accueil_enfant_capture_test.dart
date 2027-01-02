@@ -39,6 +39,7 @@ import 'package:rewayah_academy/core/tc_outils/learning_assignment.dart';
 import 'package:rewayah_academy/core/tc_parcours/port_travail_a_venir.dart';
 import 'package:rewayah_academy/core/widgets/avatar_compte.dart'
     show prenomDuCompteProvider;
+import 'package:rewayah_academy/core/widgets/image_livre.dart' show ImageDuSite;
 import 'package:rewayah_academy/features/acces_finance/acces_finance.dart'
     show accesAppelantProvider;
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart'
@@ -157,6 +158,7 @@ void main() {
           (AppLocale.fr, ThemeMode.light, 390, 'attente'),
           (AppLocale.fr, ThemeMode.light, 390, 'panne'),
           (AppLocale.fr, ThemeMode.light, 390, 'un-livre'),
+          (AppLocale.fr, ThemeMode.light, 390, 'image-absente'),
           (AppLocale.fr, ThemeMode.light, 1280, 'heure'),
           (AppLocale.fr, ThemeMode.light, 1440, 'heure'),
           (AppLocale.fr, ThemeMode.light, 390, 'nouveau'),
@@ -195,6 +197,12 @@ void main() {
                 maintenant.day + 2,
                 18,
               );
+        if (cas == 'image-absente') {
+          final ImageProvider Function(String)? avant =
+              ImageDuSite.imageDesTests;
+          ImageDuSite.imageDesTests = null;
+          addTearDown(() => ImageDuSite.imageDesTests = avant);
+        }
         // Les vraies couvertures, decodees avant l'ecran : le disque ne se lit
         // pas dans le temps simule.
         await tester.runAsync(() async {
