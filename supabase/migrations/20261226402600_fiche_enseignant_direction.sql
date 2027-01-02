@@ -43,6 +43,7 @@ BEGIN
                   ELSE nullif(pg_catalog.btrim(p.last_name), '') END,
       'genre', coalesce(p.gender, v_c.genre)::text,
       'fuseau', tp.timezone_iana,
+      'mot', nullif(pg_catalog.btrim(coalesce(tp.mot_presentation, '')), ''),
       'paysOrigine', tp.pays_origine,
       'paysResidence', coalesce(tp.pays_residence, v_c.pays_residence),
       'langues', pg_catalog.to_jsonb(coalesce(tp.languages, '{}'::text[])),

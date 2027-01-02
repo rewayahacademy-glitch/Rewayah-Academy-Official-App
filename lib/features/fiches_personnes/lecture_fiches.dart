@@ -10,6 +10,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/admin/fiche_eleve_direction.dart';
+import '../../core/capacites/port_partage_pedagogique.dart';
 import '../../core/documents/service_papier.dart';
 import '../../core/fiche_partage/fiche_partage.dart';
 import '../../core/fiches_personnes/port_fiche_enseignant.dart';
@@ -164,6 +165,26 @@ DateTime? _murale({
 
 String _ville(String iana) => villeDuFuseauLibelle(iana);
 
+/// Le compte rendu le plus recent que la famille de l'eleve peut lire.
+Future<CompteRenduFamille?> _dernierCompteRendu(
+  WidgetRef ref,
+  String classeId,
+  String eleveId,
+) => _sansEchec<CompteRenduFamille>(() async {
+  final PortPartagePedagogique port = ref.read(portPartagePedagogiqueProvider);
+  final List<LigneCompteRendu> lignes = <LigneCompteRendu>[
+    ...await port.comptesRendusEleve(classeId: classeId, eleveId: eleveId),
+  ]..sort((a, b) => b.seanceLe.compareTo(a.seanceLe));
+  for (final LigneCompteRendu l in lignes.take(3)) {
+    final CompteRenduFamille c = await port.compteRenduFamille(
+      seanceId: l.seanceId,
+      eleveId: eleveId,
+    );
+    if (c.etat == EtatCompteRendu.partage && c.aDuContenu) return c;
+  }
+  return null;
+});
+
 /// La fiche d'un eleve.
 Future<FichePersonne> lireFicheEleve(
   WidgetRef ref,
@@ -265,6 +286,10 @@ Future<FichePersonne> lireFicheEleve(
     );
   }
 
+  // Le dernier compte rendu, tel que la famille le lit.
+  final CompteRenduFamille? rendu = classe == null
+      ? null
+      : await _dernierCompteRendu(ref, classe.id, f.id);
   final AdmissionFiche? a = f.admission;
   final NiveauDeclare? niveau = a == null
       ? null
@@ -286,18 +311,24 @@ Future<FichePersonne> lireFicheEleve(
       ? libellePaiement(p.paiement!)
       : null;
 
+  final ui.Image? photo = await _photo(ref, f.id);
   return FichePersonne(
     service: ServicePapier.planification,
     nom: nom,
     etiquette: p.feminin ?? false ? k.eleveFille : k.eleve,
-    photo: await _photo(ref, f.id),
-    ouverture: classe?.libelle,
-    sousOuverture: libelleSituation(p.situation),
+    photo: photo,
+    ouverture: photo == null ? null : classe?.libelle,
+    sousOuverture: photo == null ? null : libelleSituation(p.situation),
     blocs: <BlocFaits>[
       BlocFaits.sansVides(prenom, <(String, String?)>[
         (k.matricule, f.matricule),
         (k.age, p.age == null ? null : k.ans(n: p.age!)),
-        (k.langue, libelleLangueDemandee(a?.langue)),
+        (k.ville, fuseauFamille == null ? null : _ville(fuseauFamille)),
+        (
+          k.langue,
+          libelleLangueDemandee(a?.langue) ??
+              libelleLangueDemandee(dossier?.langue),
+        ),
         (k.lecture, libelleLectureReponse(a?.riwaya, a?.riwayaAutre)),
         (k.niveau, niveau == null ? null : libelleNiveau(niveau)),
         (k.objectif, objectif == null ? null : libelleObjectif(objectif)),
@@ -308,6 +339,10 @@ Future<FichePersonne> lireFicheEleve(
         (k.etape, p.niveau),
         (k.coursSemaine, cours.isEmpty ? null : '${cours.length}'),
         (k.duree, duree ? k.minutes(n: durees.first) : null),
+        (
+          k.depuis,
+          classe?.depuis == null ? null : dateDuPapier(classe!.depuis!),
+        ),
         (
           k.presence,
           p.seancesTotal == 0
@@ -323,6 +358,11 @@ Future<FichePersonne> lireFicheEleve(
     titreCours: cours.isEmpty ? null : k.coursDe(dePrenom: deDevant(prenom)),
     cours: cours,
     sansCours: classe == null ? k.sansClasse : null,
+    suivi: BlocFaits.sansVides(k.reprise, <(String, String?)>[
+      (k.travaille, rendu?.travaille),
+      (k.aReviser, rendu?.aRenforcer.join(', ')),
+      (k.aPreparer, rendu?.aPreparer.join(', ')),
+    ]),
     liste: BlocFaits(k.dernieres, <(String, String)>[
       for (final SeanceFichePartage s in p.dernieresSeances.take(4))
         (dateSeance(s.debut), libelleSeance(s, feminin: p.feminin)),
@@ -394,19 +434,24 @@ Future<FichePersonne> lireFicheEnseignant(
       .map((LigneRiwaya r) => r.riwaya)
       .join(', ');
 
+  final String? mot = d.mot == null ? null : '« ${d.mot} »';
   return FichePersonne(
     service: ServicePapier.enseignants,
     nom: nom,
     etiquette: d.genre == 'female' ? k.enseignante : k.enseignant,
     photo: await _photo(ref, d.profilId),
-    ouverture: d.classes.isEmpty
-        ? null
-        : d.classes.map((ClasseEnseignant c) => c.libelle).join(', '),
-    sousOuverture: d.reference,
+    ouverture: mot,
+    sousOuverture: mot == null ? null : d.prenom,
     blocs: <BlocFaits>[
       BlocFaits.sansVides(d.prenom!, <(String, String?)>[
         (k.origine, d.paysOrigine == null ? null : nomDuPays(d.paysOrigine!)),
-        (k.pays, d.paysResidence == null ? null : nomDuPays(d.paysResidence!)),
+        // Le meme pays ne s'ecrit pas deux fois.
+        (
+          k.pays,
+          d.paysResidence == null || d.paysResidence == d.paysOrigine
+              ? null
+              : nomDuPays(d.paysResidence!),
+        ),
         (k.langues, langues),
         (k.memorisation, memorisationEnLigne(d.memorisation)),
         (k.lecture, lectures),

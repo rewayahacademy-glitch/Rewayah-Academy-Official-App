@@ -40800,6 +40800,24 @@ class Traductions$papiers$fiche$fr {
 	/// fr: 'Sa semaine de cours'
 	String get semaine => 'Sa semaine de cours';
 
+	/// fr: 'Ville'
+	String get ville => 'Ville';
+
+	/// fr: 'Dans la classe depuis le'
+	String get depuis => 'Dans la classe depuis le';
+
+	/// fr: 'Où reprendre'
+	String get reprise => 'Où reprendre';
+
+	/// fr: 'Dernier cours'
+	String get travaille => 'Dernier cours';
+
+	/// fr: 'À réviser'
+	String get aReviser => 'À réviser';
+
+	/// fr: 'À préparer'
+	String get aPreparer => 'À préparer';
+
 	/// fr: 'Âge'
 	String get age => 'Âge';
 

@@ -31,6 +31,7 @@ class DonneesEnseignant {
     this.nom,
     this.genre,
     this.fuseau,
+    this.mot,
     this.paysOrigine,
     this.paysResidence,
     this.langues = const <String>[],
@@ -58,6 +59,7 @@ class DonneesEnseignant {
       nom: s(json['nom']),
       genre: s(json['genre']),
       fuseau: s(json['fuseau']),
+      mot: s(json['mot']),
       paysOrigine: s(json['paysOrigine']),
       paysResidence: s(json['paysResidence']),
       langues: mots(json['langues']),
@@ -107,6 +109,9 @@ class DonneesEnseignant {
 
   /// Le fuseau IANA de l'enseignant.
   final String? fuseau;
+
+  /// Son mot de presentation aux familles.
+  final String? mot;
 
   /// Code ISO du pays d'origine.
   final String? paysOrigine;

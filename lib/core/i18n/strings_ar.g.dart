@@ -20690,6 +20690,12 @@ class _Traductions$papiers$fiche$ar extends Traductions$papiers$fiche$fr {
 	@override String get sesClasses => 'الحلقات';
 	@override String coursDe({required Object dePrenom}) => 'مواعيد دروس ⁨${dePrenom}⁩';
 	@override String get semaine => 'مواعيد التدريس الأسبوعية';
+	@override String get ville => 'المدينة';
+	@override String get depuis => 'في الحلقة منذ';
+	@override String get reprise => 'من أين نستأنف';
+	@override String get travaille => 'الدرس الأخير';
+	@override String get aReviser => 'للمراجعة';
+	@override String get aPreparer => 'للتحضير';
 	@override String get age => 'العمر';
 	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
 		zero: '⁨${n}⁩ سنة',

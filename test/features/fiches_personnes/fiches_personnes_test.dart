@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/admin/fiche_eleve_direction.dart';
+import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/documents/ecrivain_pdf.dart';
 import 'package:rewayah_academy/core/documents/habillage_papier.dart';
 import 'package:rewayah_academy/core/documents/rendu_hors_ecran.dart';
@@ -49,6 +50,31 @@ class _Eleves extends Fake implements PortEleves {
     journal: <LigneJournal>[],
     anneeNaissance: 2018,
     fuseau: 'Europe/Paris',
+  );
+}
+
+class _Cahiers extends Fake implements PortPartagePedagogique {
+  @override
+  Future<List<LigneCompteRendu>> comptesRendusEleve({
+    required String classeId,
+    required String eleveId,
+  }) async => <LigneCompteRendu>[
+    LigneCompteRendu(
+      seanceId: 's1',
+      seanceLe: DateTime.utc(2026, 12, 10),
+      etat: EtatDiffusion.values.first,
+    ),
+  ];
+
+  @override
+  Future<CompteRenduFamille> compteRenduFamille({
+    required String seanceId,
+    required String eleveId,
+  }) async => const CompteRenduFamille(
+    etat: EtatCompteRendu.partage,
+    travaille: 'Sourate An-Naba, versets 1 à 16',
+    aRenforcer: <String>['La lettre Qaf'],
+    aPreparer: <String>['Versets 17 à 20'],
   );
 }
 
@@ -99,6 +125,7 @@ class _Enseignants implements PortFicheEnseignant {
           nom: nom,
           genre: 'female',
           fuseau: 'Africa/Conakry',
+          mot: 'J’aime voir un enfant lire sa première ligne tout seul.',
           paysOrigine: 'GN',
           paysResidence: 'GN',
           langues: const <String>['francais', 'ar'],
@@ -128,6 +155,7 @@ List<Override> _surcharges({
     _Fiches(fiche ?? direction()),
   ),
   portElevesProvider.overrideWithValue(_Eleves()),
+  portPartagePedagogiqueProvider.overrideWithValue(_Cahiers()),
   portFuseauVuProvider.overrideWithValue(_Fuseaux()),
   portInterlocuteursProvider.overrideWithValue(_Interlocuteurs()),
   portFicheEnseignantProvider.overrideWithValue(enseignants ?? _Enseignants()),
@@ -318,6 +346,7 @@ void main() {
               ouverture: p.ouverture,
               sousOuverture: p.sousOuverture,
               blocs: p.blocs,
+              suivi: p.suivi,
               titreCours: p.titreCours,
               cours: p.cours,
             ),

@@ -19866,6 +19866,12 @@ class _Traductions$papiers$fiche$en extends Traductions$papiers$fiche$fr {
 	@override String get sesClasses => 'Groups taught';
 	@override String coursDe({required Object dePrenom}) => 'Class times for ${dePrenom}';
 	@override String get semaine => 'Weekly teaching times';
+	@override String get ville => 'City';
+	@override String get depuis => 'In the group since';
+	@override String get reprise => 'Where to pick up';
+	@override String get travaille => 'Last lesson';
+	@override String get aReviser => 'To revise';
+	@override String get aPreparer => 'To prepare';
 	@override String get age => 'Age';
 	@override String ans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n}',

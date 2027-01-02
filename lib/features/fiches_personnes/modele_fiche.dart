@@ -87,6 +87,7 @@ class FichePersonne {
     this.titreCours,
     this.cours = const <CarteCours>[],
     this.sansCours,
+    this.suivi,
     this.liste,
   });
 
@@ -119,6 +120,9 @@ class FichePersonne {
 
   /// La phrase quand il n'y a pas de cours.
   final String? sansCours;
+
+  /// Ou reprendre et quoi reviser, en pleine largeur.
+  final BlocFaits? suivi;
 
   /// Un dernier bloc de lignes (les dernieres seances).
   final BlocFaits? liste;

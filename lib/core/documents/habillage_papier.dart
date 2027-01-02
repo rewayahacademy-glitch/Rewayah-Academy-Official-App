@@ -19,6 +19,7 @@ import '../theme/app_palette.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_typography.dart';
 import '../widgets/brand_logo.dart';
+import '../../features/fiche_partage/decor_papier.dart' show TexteMele;
 import 'format_page.dart';
 
 /// Le format des papiers : l'A4, une unite pour un pixel du modele.
@@ -179,8 +180,8 @@ class PagePapier extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(e.service, maxLines: 1, style: s.signatureForte),
-                    Text(e.signature, maxLines: 1, style: s.signature),
+                    TexteMele(e.service, maxLines: 1, style: s.signatureForte),
+                    TexteMele(e.signature, maxLines: 1, style: s.signature),
                   ],
                 ),
               ),
@@ -200,7 +201,7 @@ class PagePapier extends StatelessWidget {
                         style: s.site,
                       ),
                       const SizedBox(width: MesuresPapier.ecartSite),
-                      Text(e.mention, style: s.mention),
+                      TexteMele(e.mention, style: s.mention),
                     ],
                   ),
                 ),

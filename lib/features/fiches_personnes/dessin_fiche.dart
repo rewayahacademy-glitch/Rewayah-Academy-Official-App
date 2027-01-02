@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../core/documents/habillage_papier.dart';
 import '../../core/theme/app_palette.dart';
 import '../documents_attestes/briques_attestes.dart' show TientDansLaPage;
+import '../fiche_partage/decor_papier.dart' show TexteMele;
 import 'modele_fiche.dart';
 
 /// Le corps de [fiche].
@@ -41,8 +42,9 @@ class CorpsFiche extends StatelessWidget {
         if (b.lignes.isNotEmpty) b,
     ];
     final BlocFaits? liste = fiche.liste;
+    final BlocFaits? suivi = fiche.suivi;
     final List<Widget> parties = <Widget>[
-      if (fiche.photo != null) _ouverture(),
+      if (fiche.photo != null || fiche.ouverture != null) _ouverture(),
       if (blocs.isNotEmpty)
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +61,8 @@ class CorpsFiche extends StatelessWidget {
       if (fiche.cours.isNotEmpty)
         _cours()
       else if (fiche.sansCours case final String phrase)
-        Text(phrase, style: s.ouverture),
+        TexteMele(phrase, style: s.ouverture),
+      if (suivi != null && suivi.lignes.isNotEmpty) _bloc(suivi),
       if (liste != null && liste.lignes.isNotEmpty) _bloc(liste),
     ];
     return TientDansLaPage(
@@ -93,10 +96,10 @@ class CorpsFiche extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             if (fiche.ouverture case final String o)
-              Text(o, style: styles.ouverture),
+              TexteMele(o, style: styles.ouverture),
             if (fiche.sousOuverture case final String o) ...<Widget>[
               const SizedBox(height: 12),
-              Text(o, style: styles.intitule),
+              TexteMele(o, style: styles.intitule),
             ],
           ],
         ),
@@ -108,7 +111,7 @@ class CorpsFiche extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     mainAxisSize: MainAxisSize.min,
     children: <Widget>[
-      Text(b.titre, style: styles.titreBloc),
+      TexteMele(b.titre, style: styles.titreBloc),
       const SizedBox(height: 16),
       for (final (String k, String v) in b.lignes)
         Padding(
@@ -116,10 +119,13 @@ class CorpsFiche extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(k, style: styles.intitule),
+              TexteMele(k, style: styles.intitule),
               const SizedBox(width: 16),
               Expanded(
-                child: Text(v, textAlign: TextAlign.end, style: styles.valeur),
+                child: Text.rich(
+                  TexteMele.morceaux(v, styles.valeur),
+                  textAlign: TextAlign.end,
+                ),
               ),
             ],
           ),
@@ -135,7 +141,7 @@ class CorpsFiche extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (titre != null) ...<Widget>[
-          Text(titre, style: s.titreBloc),
+          TexteMele(titre, style: s.titreBloc),
           const SizedBox(height: 16),
         ],
         // Trois par rangee, sans `LayoutBuilder` : la page se mesure pour
@@ -171,18 +177,18 @@ class CorpsFiche extends StatelessWidget {
           child: const SizedBox(height: _filet, width: double.infinity),
         ),
         const SizedBox(height: 16),
-        Text(k.jour, style: s.valeur),
-        Text(k.heure, style: s.heure),
-        Text(k.lieu, style: s.intitule.copyWith(fontSize: 21)),
+        TexteMele(k.jour, style: s.valeur),
+        TexteMele(k.heure, style: s.heure),
+        TexteMele(k.lieu, style: s.intitule.copyWith(fontSize: 21)),
         if (k.autreHeure case final String h) ...<Widget>[
           const SizedBox(height: _sousHeure),
           Text.rich(
             TextSpan(
               children: <InlineSpan>[
-                TextSpan(text: h, style: s.valeur.copyWith(fontSize: 22)),
-                TextSpan(
-                  text: ' ${k.autreLieu ?? ''}',
-                  style: s.signature.copyWith(fontSize: 22),
+                TexteMele.morceaux(h, s.valeur.copyWith(fontSize: 22)),
+                TexteMele.morceaux(
+                  ' ${k.autreLieu ?? ''}',
+                  s.signature.copyWith(fontSize: 22),
                 ),
               ],
             ),
