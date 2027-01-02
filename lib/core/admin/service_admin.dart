@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../matching/service_matching.dart';
 import 'personnes_modifiees.dart';
 
 /// Une donnee, une seule definition : chaque nombre est celui de la page que sa
@@ -54,22 +53,10 @@ class IndicateursAdmin {
   final int comptesEchus;
 }
 
-/// Le centre de commande et la file des demandes.
+/// Le centre de commande.
 abstract interface class ServiceAdmin {
   /// Les compteurs de la grille, en une seule lecture.
   Future<IndicateursAdmin> indicateurs();
-
-  Future<List<Demande>> demandesEnAttente();
-
-  /// Tranche une demande. Un refus exige un motif, comme pour un dossier.
-  ///
-  /// L'effet metier est applique **en base** : l'affectation se clot, la regle
-  /// se pose, le plafond change. L'ecran ne fait que rendre le verdict.
-  Future<void> decider({
-    required String demandeId,
-    required bool accepte,
-    String? motif,
-  });
 }
 
 /// L'implementation reelle.
@@ -95,32 +82,6 @@ class ServiceAdminSupabase implements ServiceAdmin {
     }
     return IndicateursAdmin.depuisJson(reponse.first as Map<String, dynamic>);
   }
-
-  @override
-  Future<List<Demande>> demandesEnAttente() async {
-    final List<dynamic> reponse = await _client.rpc<List<dynamic>>(
-      'demandes_en_attente',
-    );
-    return reponse
-        .map(
-          (dynamic ligne) => Demande.depuisJson(ligne as Map<String, dynamic>),
-        )
-        .toList();
-  }
-
-  @override
-  Future<void> decider({
-    required String demandeId,
-    required bool accepte,
-    String? motif,
-  }) => _client.rpc<void>(
-    'decider_demande',
-    params: <String, dynamic>{
-      'p_request_id': demandeId,
-      'p_accepte': accepte,
-      'p_motif': motif,
-    },
-  );
 }
 
 /// Le service d'administration employe par l'application.
@@ -133,8 +94,3 @@ final FutureProvider<IndicateursAdmin> indicateursProvider =
       ref.watch(personnesModifieesProvider);
       return ref.watch(serviceAdminProvider).indicateurs();
     });
-
-final FutureProvider<List<Demande>> demandesProvider =
-    FutureProvider<List<Demande>>(
-      (Ref ref) => ref.watch(serviceAdminProvider).demandesEnAttente(),
-    );

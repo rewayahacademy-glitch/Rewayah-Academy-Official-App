@@ -53,12 +53,13 @@ class _PortOrdonne implements PortCapaciteEleve {
   }
 }
 
-/// Monte l'application sur `/eleve/adulte` avec une session encore en
+/// Monte l'application sur [adresse] avec une session encore en
 /// chargement, comme un navigateur qui recharge cette adresse.
 Future<(GoRouter, SourcePilotee)> _recharger(
   WidgetTester tester,
-  PortCapaciteEleve port,
-) async {
+  PortCapaciteEleve port, {
+  String adresse = Routes.eleveAdulte,
+}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -92,9 +93,9 @@ Future<(GoRouter, SourcePilotee)> _recharger(
   );
   await stabiliser(tester);
   // L'adresse rechargee, pendant que la session se resout.
-  routeur.go(Routes.eleveAdulte);
+  routeur.go(adresse);
   await stabiliser(tester);
-  expect(lieu(routeur), Routes.eleveAdulte);
+  expect(lieu(routeur), adresse);
   // La session arrive : compte actif, capacite pas encore lue.
   source.emettre(sessionActive(AppRole.guardian));
   await stabiliser(tester);
@@ -260,5 +261,30 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(c.read(sessionProvider).eleveAutonome, isTrue);
     expect(c.read(sessionProvider).capaciteEleveEnLecture, isFalse);
+  });
+
+  // La route de ces pages renvoyait a `/eleve` avant que la session soit lue,
+  // puis la page quittee gelait l'onglet (02/01/2027).
+  for (final String adresse in <String>[
+    Routes.eleveAdulteSemaine,
+    Routes.eleveFinances,
+  ]) {
+    testWidgets('recharger $adresse y reste', (WidgetTester tester) async {
+      final _PortLent port = _PortLent();
+      final (GoRouter routeur, _) = await _recharger(
+        tester,
+        port,
+        adresse: adresse,
+      );
+      expect(lieu(routeur), adresse);
+      port.reponse.complete(const EleveAutonome());
+      await stabiliser(tester);
+      expect(lieu(routeur), adresse);
+    });
+  }
+
+  test('session pas encore lue : on ne sait pas s il est eleve adulte', () {
+    expect(const SessionState.chargement().eleveAdulteInconnu, isTrue);
+    expect(sessionActive(AppRole.student).eleveAdulteInconnu, isFalse);
   });
 }

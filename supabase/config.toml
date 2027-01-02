@@ -595,9 +595,6 @@ enabled = true
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
 
-[functions.regroupements-pages]
-verify_jwt = true
-
 # Salle en groupe (30/10/2026) : gestes de l'enseignant sur un eleve ;
 # l'appelant est lu dans son jeton Supabase.
 [functions.salle-gestes]

@@ -281,6 +281,7 @@ void main() {
     expect(find.textContaining("L'académie est fermée du"), findsOneWidget);
     await tester.tap(ligne);
     await stabiliser(tester);
-    expect(lieu(routeur), Routes.classeSousPage(_classe, 'planning'));
+    // L'adresse deja ecrite dans la notification mene a « La semaine ».
+    expect(lieu(routeur), Routes.tuteurSemaine);
   });
 }

@@ -23,7 +23,6 @@ import 'core/admin/fiche_eleve_direction_supabase.dart';
 import 'core/admin/fondateurs_supabase.dart';
 import 'core/admin/fusion_classes_supabase.dart';
 import 'core/admin/incidents_seances_supabase.dart';
-import 'core/admin/pilotage_supabase.dart';
 import 'core/admin/planning_direction_supabase.dart';
 import 'core/admin/port_bibliotheque_admin.dart';
 import 'core/admin/port_chiffres_academie.dart';
@@ -31,7 +30,6 @@ import 'core/admin/port_classes_admin.dart';
 import 'core/admin/port_fondateurs.dart';
 import 'core/admin/port_fusion_classes.dart';
 import 'core/admin/port_incidents_seances.dart';
-import 'core/admin/port_pilotage.dart';
 import 'core/admin/port_planning_direction.dart';
 import 'core/admin/port_remplacements_direction.dart';
 import 'core/admin/port_seances_reportees.dart';
@@ -235,15 +233,11 @@ import 'core/offres/format_cours_supabase.dart';
 import 'core/offres/frise_demandes_supabase.dart';
 import 'core/offres/garantie_demande_supabase.dart';
 import 'core/offres/offres_admin_supabase.dart';
-import 'core/offres/page_regroupements.dart';
 import 'core/offres/port_frise_demande.dart';
 import 'core/offres/port_garantie_demande.dart';
 import 'core/offres/port_offres_admin.dart';
-import 'core/offres/port_regroupements_admin.dart';
 import 'core/offres/port_suivi_demandes.dart';
 import 'core/offres/port_vitrine.dart';
-import 'core/offres/regroupements_c11bis_supabase.dart';
-import 'core/offres/regroupements_pages_supabase.dart';
 import 'core/offres/vitrine_supabase.dart';
 import 'core/partage_offre/genre_partageur_supabase.dart';
 import 'core/partage_offre/port_genre_partageur.dart';
@@ -648,16 +642,9 @@ List<Override> _surchargesAppReelle() => <Override>[
   portInvitationsPersonnellesProvider.overrideWithValue(
     InvitationsPersonnellesSupabase(Supabase.instance.client),
   ),
-  portRegroupementsAdminProvider.overrideWithValue(
-    RegroupementsC11bisSupabase(Supabase.instance.client),
-  ),
   // Les offres vitrine (creer, publier, retirer) par les RPC de 0043.
   portOffresAdminProvider.overrideWithValue(
     OffresAdminSupabase(Supabase.instance.client),
-  ),
-  // Liste paginee des regroupements (fonction Edge `regroupements-pages`).
-  portRegroupementsPagesProvider.overrideWithValue(
-    RegroupementsPagesSupabase(Supabase.instance.client),
   ),
   // Bibliotheque d'administration : lectures, revue des droits, depot R2 et
   // ecritures (brouillon, mise a jour de la fiche, controle, publication,
@@ -738,16 +725,12 @@ List<Override> _surchargesAppReelle() => <Override>[
     AccordPublicationSupabase(Supabase.instance.client),
   ),
   // Classes de la direction : liste paginee et numerotee (R16, R17), fusion et
-  // transfert (R9, R10), pilotage par horaire (R19), enseignants proposables a
-  // la creation.
+  // transfert (R9, R10), enseignants proposables a la creation.
   portClassesAdminProvider.overrideWithValue(
     ClassesAdminSupabase(Supabase.instance.client),
   ),
   portFusionClassesProvider.overrideWithValue(
     FusionClassesSupabase(Supabase.instance.client),
-  ),
-  portPilotageProvider.overrideWithValue(
-    PilotageSupabase(Supabase.instance.client),
   ),
   // L'entonnoir de l'inscription, ecrit sans donnee personnelle (visite au
   // hasard gardee sur l'appareil) et lu par la direction.

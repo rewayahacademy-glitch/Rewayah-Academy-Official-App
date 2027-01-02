@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rewayah_academy/core/admin/service_admin.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
-import 'package:rewayah_academy/core/matching/service_matching.dart';
 import 'package:rewayah_academy/core/regles/service_regles.dart';
 import 'package:rewayah_academy/core/tc_groupe/libelles_tc_groupe.dart';
 import 'package:rewayah_academy/core/widgets/action_principale.dart';
@@ -23,26 +21,6 @@ void _fenetreHaute(WidgetTester tester) {
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 }
-
-Demande _demande({
-  String id = 'req1',
-  SorteDemande sorte = SorteDemande.regle,
-  String prenom = 'Aissatou',
-  CleRegle? cle = CleRegle.dureeSeance,
-  int? valeur = 30,
-  DateTime? creee,
-}) => Demande(
-  id: id,
-  sorte: sorte,
-  sujetId: 'e1',
-  sujetPrenom: prenom,
-  sujetIdentifiant: 'STUDENT-AD-000001',
-  motif: 'Elle decroche apres quarante minutes.',
-  roleDemandeur: AppRole.guardian,
-  cleRegle: cle,
-  valeurDemandee: valeur,
-  creeeLe: creee ?? DateTime(2026, 9, 6, 9),
-);
 
 /// Les regles d'un eleve : deux au defaut de la plateforme, une surchargee.
 FauxServiceRegles _regles() =>
@@ -68,25 +46,17 @@ FauxServiceRegles _regles() =>
         ),
       ];
 
-Future<void> _monter(
-  WidgetTester tester, {
-  required FauxServiceAdmin admin,
-  FauxServiceRegles? regles,
-}) async {
-  // CY-E1 : la feuille de regles s'ouvre depuis le dossier de l'eleve ; elle
-  // se monte seule, pour le sujet de la premiere demande de la file.
+Future<void> _monter(WidgetTester tester, {FauxServiceRegles? regles}) async {
+  // La feuille de regles s'ouvre depuis le dossier de l'eleve ; elle se monte
+  // seule.
   await tester.pumpWidget(
     hote(
-      Scaffold(
+      const Scaffold(
         body: SingleChildScrollView(
-          child: FeuilleRegles(
-            profilId: admin.file.first.sujetId,
-            prenom: admin.file.first.sujetPrenom,
-          ),
+          child: FeuilleRegles(profilId: 'e1', prenom: 'Aissatou'),
         ),
       ),
       surcharges: <Override>[
-        serviceAdminProvider.overrideWithValue(admin),
         serviceReglesProvider.overrideWithValue(regles ?? _regles()),
       ],
     ),
@@ -100,10 +70,7 @@ void main() {
       WidgetTester tester,
     ) async {
       _fenetreHaute(tester);
-      await _monter(
-        tester,
-        admin: FauxServiceAdmin()..file = <Demande>[_demande()],
-      );
+      await _monter(tester);
 
       // 60 minutes pour la plateforme, 45 pour cette eleve : l'ecart se voit,
       // il ne se deduit pas.
@@ -166,10 +133,7 @@ void main() {
       WidgetTester tester,
     ) async {
       _fenetreHaute(tester);
-      await _monter(
-        tester,
-        admin: FauxServiceAdmin()..file = <Demande>[_demande()],
-      );
+      await _monter(tester);
 
       // Deux regles affichees, une seule surchargee : un bouton de cloture sur
       // l'autre echouerait apres le geste, et un bouton qui echoue apres le
@@ -187,7 +151,6 @@ void main() {
       _fenetreHaute(tester);
       await _monter(
         tester,
-        admin: FauxServiceAdmin()..file = <Demande>[_demande()],
         regles: FauxServiceRegles()
           ..parProfil['e1'] = const <RegleProfil>[
             RegleProfil(
@@ -208,7 +171,6 @@ void main() {
       _fenetreHaute(tester);
       await _monter(
         tester,
-        admin: FauxServiceAdmin()..file = <Demande>[_demande()],
         regles: _regles()
           ..historiqueParProfil['e1'] = <SurchargeClose>[
             SurchargeClose(
