@@ -36,6 +36,7 @@ MaProgression progressionFactice({
   int rang = 3,
   int? page = 602,
   bool nomsBruts = false,
+  String? cohorte = 'enfant_6_9',
 }) => MaProgression.depuisJson(<String, Object?>{
   'etape': <String, Object?>{
     'code': 'BASES-${rang + 1}',
@@ -44,6 +45,7 @@ MaProgression progressionFactice({
     'objectifs': <String>[],
     'page_reprise': page,
   },
+  'niveau': <String, Object?>{'nom': 'Les bases', 'cohorte': cohorte},
   'eleve_voit_dates': true,
   'etapes_du_cycle': <Object?>[
     for (final (int i, String nom) in _etapes.indexed)

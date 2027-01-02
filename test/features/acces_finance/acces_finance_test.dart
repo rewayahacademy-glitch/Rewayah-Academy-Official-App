@@ -326,9 +326,10 @@ void _verifierSansCauseFinanciere(WidgetTester tester) {
     caseSensitive: false,
   );
   for (final String texte in _textes(tester)) {
-    // Les chiffres de l'horloge et du compte a rebours ne sont pas sur
-    // l'ecran d'un cours en direct : tout chiffre serait un montant.
-    expect(interdit.hasMatch(texte), isFalse, reason: texte);
+    // L'heure du cours est dite (« 18:00 ») ; tout autre chiffre serait un
+    // montant.
+    final String sansHeure = texte.replaceAll(RegExp(r'\b\d{2}:\d{2}\b'), '');
+    expect(interdit.hasMatch(sansHeure), isFalse, reason: texte);
   }
 }
 

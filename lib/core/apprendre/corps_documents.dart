@@ -38,10 +38,12 @@ import '../theme/app_typography.dart';
 import '../widgets/app_card.dart';
 import '../widgets/bouton_icone.dart';
 import '../widgets/controle_segmente.dart';
+import '../widgets/couverture_support.dart' show CouvertureSupport;
 import '../widgets/filter_pill.dart';
 import '../widgets/pile_cartes.dart';
 import '../widgets/pressable.dart';
 import '../widgets/rangee_filtres.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/status_pill.dart';
 import 'affichage_planche.dart';
 import 'document_planche.dart';
@@ -249,7 +251,24 @@ class CorpsDocuments extends ConsumerWidget {
     required this.gestes,
     super.key,
     this.premierRang = 0,
-  }) : enSliver = false;
+  }) : enSliver = false,
+       apercu = false,
+       attente = false,
+       sousLeTitre = null;
+
+  /// Une seule rangee de couvertures et leurs titres, autant qu'il en tient : un
+  /// apercu de la Bibliotheque, pose dans une carte de l'accueil. Toujours en
+  /// couvertures, quel que soit le choix grille ou liste.
+  const CorpsDocuments.apercu({
+    required this.documents,
+    required this.rayon,
+    required this.gestes,
+    super.key,
+    this.attente = false,
+    this.sousLeTitre,
+  }) : premierRang = 0,
+       enSliver = false,
+       apercu = true;
 
   /// Le meme corps dans une page en `slivers` : seules les rangees qui se voient
   /// montent a l'ecran, et le defilement n'en recalcule aucune (un catalogue peut
@@ -260,7 +279,10 @@ class CorpsDocuments extends ConsumerWidget {
     required this.gestes,
     super.key,
     this.premierRang = 0,
-  }) : enSliver = true;
+  }) : enSliver = true,
+       apercu = false,
+       attente = false,
+       sousLeTitre = null;
 
   /// Les documents du rayon.
   final List<DocumentPlanche> documents;
@@ -278,6 +300,25 @@ class CorpsDocuments extends ConsumerWidget {
   /// Vrai dans une page en `slivers`.
   final bool enSliver;
 
+  /// Vrai pour une seule rangee de couvertures ([CorpsDocuments.apercu]).
+  final bool apercu;
+
+  /// Vrai pendant la lecture : la forme des couvertures qui arrivent finit la
+  /// rangee.
+  final bool attente;
+
+  /// Ce qui suit le titre d'un document de l'apercu (le haut-parleur du Coran).
+  final Widget? Function(DocumentPlanche)? sousLeTitre;
+
+  /// La largeur minimale d'une couverture d'un apercu : trois au telephone.
+  static const double largeurMiniApercu = 88;
+
+  /// La meme dans l'Interface guidee, ou les cibles sont plus grandes.
+  static const double largeurMiniApercuGuide = 136;
+
+  /// Les couvertures d'un apercu, au plus.
+  static const int colonnesMaxApercu = 5;
+
   /// La largeur minimale d'une couverture au telephone : a 320, deux tiennent.
   static const double largeurMiniTuile = 128;
 
@@ -287,6 +328,7 @@ class CorpsDocuments extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (apercu) return _Apercu(this);
     final AffichagePlanche affichage = ref.watch(affichagePlancheProvider);
     final TextScaler texte = MediaQuery.textScalerOf(context);
     final bool telephone = AppGabarit.de(context) == Gabarit.mobile;
@@ -396,6 +438,94 @@ class CorpsDocuments extends ConsumerWidget {
         suitTexte: false,
       ),
     ];
+  }
+}
+
+/// La rangee de [CorpsDocuments.apercu].
+class _Apercu extends StatelessWidget {
+  const _Apercu(this.corps);
+
+  final CorpsDocuments corps;
+
+  @override
+  Widget build(BuildContext context) {
+    final double minimum = AppMetriques.of(context).estEnfant
+        ? CorpsDocuments.largeurMiniApercuGuide
+        : CorpsDocuments.largeurMiniApercu;
+    return LayoutBuilder(
+      builder: (BuildContext _, BoxConstraints c) {
+        final int colonnes = AppGabarit.colonnes(
+          c.maxWidth,
+          TextScaler.noScaling,
+          minimum: minimum,
+          maximum: CorpsDocuments.colonnesMaxApercu,
+        );
+        final List<DocumentPlanche> vus = corps.documents
+            .take(colonnes)
+            .toList();
+        return GrilleCartes(
+          largeurMinimale: minimum,
+          colonnesMax: CorpsDocuments.colonnesMaxApercu,
+          suitTexte: false,
+          children: <Widget>[
+            for (final DocumentPlanche d in vus)
+              _TuileApercu(
+                key: ClesDocuments.document(d.id),
+                document: d,
+                gestes: corps.gestes,
+                dessous: corps.sousLeTitre?.call(d),
+              ),
+            if (corps.attente)
+              for (int i = vus.length; i < colonnes; i++)
+                // La rangee est aussi haute que le Coran et son titre : la forme
+                // reste celle d'une couverture.
+                Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: 1,
+                  child: AspectRatio(
+                    aspectRatio: CouvertureSupport.rapport,
+                    child: LayoutBuilder(
+                      builder: (BuildContext _, BoxConstraints c) =>
+                          Skeleton(hauteur: c.maxHeight),
+                    ),
+                  ),
+                ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Une couverture de l'apercu et son titre, sans la description ni la page du
+/// document : elles sont dans la Bibliotheque.
+class _TuileApercu extends StatelessWidget {
+  const _TuileApercu({
+    required this.document,
+    required this.gestes,
+    super.key,
+    this.dessous,
+  });
+
+  final DocumentPlanche document;
+  final GestesDocuments gestes;
+  final Widget? dessous;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget tuile = _TuileDocument(
+      document,
+      couverture: VignetteDocument(document: document),
+      ouvrir: gestes.ouvrir,
+      courte: true,
+    );
+    final Widget? dessous = this.dessous;
+    if (dessous == null) return tuile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[tuile, dessous],
+    );
   }
 }
 
@@ -584,11 +714,15 @@ class _TuileDocument extends StatelessWidget {
     this.document, {
     required this.couverture,
     required this.ouvrir,
+    this.courte = false,
   });
 
   final DocumentPlanche document;
   final Widget couverture;
   final Future<void> Function(DocumentPlanche) ouvrir;
+
+  /// La couverture et le titre, rien d'autre ([CorpsDocuments.apercu]).
+  final bool courte;
 
   @override
   Widget build(BuildContext context) {
@@ -607,17 +741,19 @@ class _TuileDocument extends StatelessWidget {
             textes.titleSmall ?? const TextStyle(),
           ),
         ),
-        if (document.description case final String description) ...<Widget>[
-          Ecart.vXs,
-          TexteContenu(
-            description,
-            deLApplication: document.motsDeLApplication,
-            style: palette.inkMuted.applyTo(
-              textes.bodySmall ?? const TextStyle(),
+        if (!courte) ...<Widget>[
+          if (document.description case final String description) ...<Widget>[
+            Ecart.vXs,
+            TexteContenu(
+              description,
+              deLApplication: document.motsDeLApplication,
+              style: palette.inkMuted.applyTo(
+                textes.bodySmall ?? const TextStyle(),
+              ),
             ),
-          ),
+          ],
+          _EnPlus(document),
         ],
-        _EnPlus(document),
       ],
     );
     return document.raisonIndisponible == null
