@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/documents/habillage_papier.dart';
+import '../../core/documents/service_papier.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/lien_offre.dart' show sitePublicParDefaut;
 import '../carte_membre/dessin_carte.dart' show StylesCarte;
@@ -35,9 +36,12 @@ Future<void> imprimerFiches(
   ids: ids,
 );
 
-/// L'habillage d'une fiche : son service, la signature, le site au QR.
-EnveloppePapier enveloppeFiche(
-  FichePersonne f, {
+/// L'habillage d'un papier dans la langue du moment : son service, la
+/// signature, le site au QR.
+(EnveloppePapier, StylesPapier) habillagePapier({
+  required ServicePapier service,
+  required String titre,
+  required String etiquette,
   required DateTime date,
   required String? signataire,
 }) {
@@ -46,18 +50,27 @@ EnveloppePapier enveloppeFiche(
   final String delivre = signataire == null
       ? p.leDate(date: jour)
       : p.responsableLe(nom: signataire, date: jour);
-  return EnveloppePapier(
-    service: f.service.nom(t),
-    titre: f.nom,
-    etiquette: f.etiquette,
-    signature: '${p.directionGenerale} · $delivre',
+  final EnveloppePapier e = EnveloppePapier(
+    service: service.nom(t),
+    titre: titre,
+    etiquette: etiquette,
+    signature: service == ServicePapier.direction
+        ? delivre
+        : '${p.directionGenerale} · $delivre',
     mention: mentionCarte(t),
     site: Uri.parse(sitePublicParDefaut).host,
-    // Une fiche n'a pas de code de verification : le QR mene au site et le
-    // dit.
+    // Ces papiers n'ont pas de code de verification : le QR mene au site et
+    // le dit.
     lien: Uri.parse(sitePublicParDefaut),
     legendeQr: p.qrSite,
     arabe: t.$meta.locale == AppLocale.ar,
+  );
+  return (
+    e,
+    StylesPapier(
+      arabe: e.arabe,
+      base: StylesCarte(arabe: e.arabe),
+    ),
   );
 }
 
@@ -67,14 +80,12 @@ Widget pageFiche(
   required DateTime date,
   required String? signataire,
 }) {
-  final EnveloppePapier e = enveloppeFiche(
-    f,
+  final (EnveloppePapier e, StylesPapier s) = habillagePapier(
+    service: f.service,
+    titre: f.nom,
+    etiquette: f.etiquette,
     date: date,
     signataire: signataire,
-  );
-  final StylesPapier s = StylesPapier(
-    arabe: e.arabe,
-    base: StylesCarte(arabe: e.arabe),
   );
   return PagePapier(
     enveloppe: e,

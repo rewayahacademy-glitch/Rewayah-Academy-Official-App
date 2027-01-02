@@ -296,3 +296,6 @@ lib/features/fiches_personnes/lecture_fiches.dart | PAPIERS (02/01/2027), modele
 lib/features/fiches_personnes/imprimer_fiches.dart | PAPIERS (02/01/2027), modele final choisi par le directeur : un PDF pour plusieurs personnes cochees : aucune fonction ne le faisait ; reutilise sortie_papier
 lib/features/exporter/catalogue.dart | PAPIERS (02/01/2027) : LE catalogue des papiers demande par EXPORTABLES-2027-01-02
 lib/features/exporter/exporter.dart | PAPIERS (02/01/2027) : la feuille Exporter unique ; reutilise sortie_papier, la feuille des listes et le partage existant
+lib/features/exporter/papiers_prets.dart | PAPIERS (02/01/2027) : la forme commune d un papier pret a sortir (pages composees dans la langue choisie)
+lib/features/exporter/dessin_semaine.dart | PAPIERS (02/01/2027) : l emploi du temps sur papier, a partir du modele Semaine de l ecran : aucun papier ne le portait
+lib/features/exporter/exporter_mes_papiers.dart | PAPIERS (02/01/2027) : le bouton Exporter de la page des documents de chacun

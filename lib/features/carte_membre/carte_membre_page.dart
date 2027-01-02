@@ -47,6 +47,7 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../admin_personnes/dossier/feuille_confirmation.dart';
 import '../documents_attestes/section_attestes.dart';
+import '../exporter/exporter_mes_papiers.dart';
 import 'dessin_carte.dart';
 import 'feuille_carte.dart';
 import 'image_partage_carte.dart';
@@ -153,6 +154,13 @@ class CarteMembrePage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
                         children: <Widget>[
+                          // Sa page a soi : « Exporter » en haut.
+                          if (personneId == null)
+                            ExporterMesPapiers(
+                              espaces: <EspaceCarte>{
+                                for (final PlaceCarte p in d.places) p.espace,
+                              },
+                            ),
                           SectionHeader(titre: k.titreRepli),
                           Ecart.vMd,
                           _Cartes(dossier: d, demandee: personneId),

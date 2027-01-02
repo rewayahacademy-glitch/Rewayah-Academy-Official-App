@@ -12,13 +12,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/contrats/contrats.dart';
+import '../../core/documents/ecrivain_pdf.dart';
 import '../../core/documents/habillage_papier.dart';
 import '../../core/documents/impression.dart';
 import '../../core/documents/liste_imprimee.dart';
 import '../../core/documents/rendu_hors_ecran.dart';
-import '../../core/documents/sortie_papier.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/partage_offre/port_partage_offre.dart';
+import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
@@ -27,18 +28,22 @@ import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/rangee_filtres.dart';
 import '../fiches_personnes/imprimer_fiches.dart';
 import '../fiches_personnes/lecture_fiches.dart';
-import '../fiches_personnes/modele_fiche.dart';
 import '../listes_imprimees/feuille_liste.dart' show ouvrirFeuilleListe;
 import 'catalogue.dart';
+import 'papiers_prets.dart';
 
 export 'catalogue.dart' show PapierExport, SujetExport;
+export 'papiers_prets.dart';
 
 /// Une personne cochee dont on sait deja que rien ne sortira.
 typedef ExclueExport = ({String nom, String raison});
 
 /// Ouvre la feuille « Exporter » de [sujet] pour [ids] (vide : toute la liste
 /// filtree, portee par [liste]). [exclues] : les personnes cochees que
-/// l'ecran sait deja sans papier, nommees avec leur raison.
+/// l'ecran sait deja sans papier, nommees avec leur raison. Une page qui n'est
+/// pas de la direction donne ses propres [papiers], composes de ce qu'elle
+/// montre, et ses [liens] vers les papiers qui ont leur page. [langue] : celle
+/// du destinataire.
 Future<void> ouvrirExporter(
   BuildContext context,
   WidgetRef ref, {
@@ -46,6 +51,9 @@ Future<void> ouvrirExporter(
   required List<String> ids,
   SourceListe? liste,
   List<ExclueExport> exclues = const <ExclueExport>[],
+  List<PapierPret> papiers = const <PapierPret>[],
+  List<LienPapier> liens = const <LienPapier>[],
+  AppLocale? langue,
 }) => AppBottomSheet.ouvrir<void>(
   context,
   titre: t.exporter.titre,
@@ -55,19 +63,38 @@ Future<void> ouvrirExporter(
     ids: ids.take(plafondListe).toList(),
     liste: liste,
     exclues: exclues,
+    papiers: papiers,
+    liens: liens,
+    langue: langue,
   ),
 );
 
 /// Le bouton « Exporter » en haut de la page d'un sujet.
 class BoutonExporter extends ConsumerWidget {
-  /// Cree le bouton.
-  const BoutonExporter({required this.sujet, required this.id, super.key});
+  /// Le bouton d'une page de la direction : les papiers du catalogue.
+  const BoutonExporter({required this.sujet, required this.id, super.key})
+    : papiers = const <PapierPret>[],
+      liens = const <LienPapier>[];
+
+  /// Le bouton d'une page qui donne ses propres papiers.
+  const BoutonExporter.papiers({
+    required this.papiers,
+    this.liens = const <LienPapier>[],
+    super.key,
+  }) : sujet = SujetExport.eleve,
+       id = null;
 
   /// Le sujet de la page.
   final SujetExport sujet;
 
   /// Son identifiant.
-  final String id;
+  final String? id;
+
+  /// Les papiers de la page.
+  final List<PapierPret> papiers;
+
+  /// Les liens de la page.
+  final List<LienPapier> liens;
 
   /// La cle du bouton.
   static const Key cle = ValueKey<String>('exporter');
@@ -77,7 +104,14 @@ class BoutonExporter extends ConsumerWidget {
     key: cle,
     libelle: t.exporter.titre,
     onPress: () => unawaited(
-      ouvrirExporter(context, ref, sujet: sujet, ids: <String>[id]),
+      ouvrirExporter(
+        context,
+        ref,
+        sujet: sujet,
+        ids: <String>[?id],
+        papiers: papiers,
+        liens: liens,
+      ),
     ),
   );
 }
@@ -92,6 +126,9 @@ class FeuilleExporter extends ConsumerStatefulWidget {
     required this.ids,
     this.liste,
     this.exclues = const <ExclueExport>[],
+    this.papiers = const <PapierPret>[],
+    this.liens = const <LienPapier>[],
+    this.langue,
     this.horloge = DateTime.now,
     super.key,
   });
@@ -108,6 +145,15 @@ class FeuilleExporter extends ConsumerStatefulWidget {
   /// Les exclues.
   final List<ExclueExport> exclues;
 
+  /// Les papiers de la page.
+  final List<PapierPret> papiers;
+
+  /// Les liens de la page.
+  final List<LienPapier> liens;
+
+  /// La langue proposee d'abord.
+  final AppLocale? langue;
+
   /// L'instant courant.
   final DateTime Function() horloge;
 
@@ -116,42 +162,81 @@ class FeuilleExporter extends ConsumerStatefulWidget {
 }
 
 class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
-  late PapierExport? _papier = widget.ids.isEmpty
-      ? null
-      : PapierExport.pour(widget.sujet).firstOrNull;
+  late final List<PapierPret> _papiers = widget.papiers.isNotEmpty
+      ? widget.papiers
+      : widget.ids.isEmpty
+      ? const <PapierPret>[]
+      : <PapierPret>[
+          for (final PapierExport p in PapierExport.pour(widget.sujet))
+            PapierPret(
+              cle: p.name,
+              nom: p.nom,
+              service: p.service,
+              preparer: () => _preparer(p),
+            ),
+        ];
+  late PapierPret? _papier = _papiers.firstOrNull;
+  late AppLocale _langue = widget.langue ?? LocaleSettings.currentLocale;
   _Geste? _enCours;
   int _fait = 0;
   String? _phrase;
-  bool _envoi = false;
   final List<(String, String)> _manquees = <(String, String)>[];
   final List<Uint8List> _apercus = <Uint8List>[];
 
-  Future<FichePersonne> _lire(PapierExport p, String id) async {
+  Future<FicheLue> _lire(PapierExport p, String id) async {
     final DateTime m = widget.horloge();
-    return switch (p) {
-      PapierExport.ficheEleve => await lireFicheEleve(ref, id, maintenant: m),
-      PapierExport.emploiEleve => emploiDuTemps(
-        await lireFicheEleve(ref, id, maintenant: m),
-      ),
-      PapierExport.votreEnseignant => await lireVotreEnseignant(
-        ref,
-        id,
-        maintenant: m,
-      ),
-      PapierExport.nouvelEleve => await lireNouvelEleve(ref, id, maintenant: m),
-      PapierExport.ficheEnseignant => await lireFicheEnseignant(
-        ref,
-        id,
-        maintenant: m,
-      ),
-      PapierExport.emploiEnseignant => emploiDuTemps(
-        await lireFicheEnseignant(ref, id, maintenant: m),
-      ),
-    };
+    switch (p) {
+      case PapierExport.ficheEleve:
+        return lireFicheEleve(ref, id, maintenant: m);
+      case PapierExport.emploiEleve:
+        final FicheLue f = await lireFicheEleve(ref, id, maintenant: m);
+        emploiDuTemps(f());
+        return () => emploiDuTemps(f());
+      case PapierExport.votreEnseignant:
+        return lireVotreEnseignant(ref, id, maintenant: m);
+      case PapierExport.nouvelEleve:
+        return lireNouvelEleve(ref, id, maintenant: m);
+      case PapierExport.ficheEnseignant:
+        return lireFicheEnseignant(ref, id, maintenant: m);
+      case PapierExport.emploiEnseignant:
+        final FicheLue f = await lireFicheEnseignant(ref, id, maintenant: m);
+        emploiDuTemps(f());
+        return () => emploiDuTemps(f());
+    }
+  }
+
+  /// Les fiches de la direction, une page par personne ; les manquees sont
+  /// nommees.
+  Future<PagesPapier> _preparer(PapierExport p) async {
+    final List<FicheLue> fiches = <FicheLue>[];
+    for (final (int i, String id) in widget.ids.indexed) {
+      if (!mounted) break;
+      try {
+        fiches.add(await _lire(p, id));
+      } on RefusImpression catch (r) {
+        _manquees.add((
+          r.nom ?? t.papiers.impression.rang(rang: i + 1),
+          _raison(r.raison),
+        ));
+      } on Object {
+        _manquees.add((
+          t.papiers.impression.rang(rang: i + 1),
+          _raison(RaisonRefus.lecture),
+        ));
+      }
+      if (mounted) setState(() => _fait = i + 1);
+    }
+    final String? signataire = await _signataire();
+    final DateTime date = widget.horloge();
+    return <Widget Function()>[
+      for (final FicheLue f in fiches)
+        () => pageFiche(f(), date: date, signataire: signataire),
+    ];
   }
 
   /// Note au journal du serveur, comme les listes.
   Future<void> _noter() async {
+    if (widget.papiers.isNotEmpty) return;
     final TypeListe? type = switch (widget.sujet) {
       SujetExport.eleve => TypeListe.eleves,
       SujetExport.enseignant => TypeListe.enseignants,
@@ -181,49 +266,48 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
     };
   }
 
-  Future<List<FichePersonne>> _preparer(PapierExport p) async {
-    final List<FichePersonne> fiches = <FichePersonne>[];
-    _manquees.clear();
-    for (final (int i, String id) in widget.ids.indexed) {
-      if (!mounted) break;
-      try {
-        fiches.add(await _lire(p, id));
-      } on RefusImpression catch (r) {
-        _manquees.add((
-          r.nom ?? t.papiers.impression.rang(rang: i + 1),
-          _raison(r.raison),
-        ));
-      } on Object {
-        _manquees.add((
-          t.papiers.impression.rang(rang: i + 1),
-          _raison(RaisonRefus.lecture),
-        ));
-      }
-      if (mounted) setState(() => _fait = i + 1);
+  /// Peint [page] dans la langue choisie. La page se compose et se met en page
+  /// sans rendre la main : la langue de l'ecran est remise aussitot, il ne
+  /// change pas.
+  Future<PagePeinte> _peindre(Widget Function() page, double ppp) async {
+    final PeindrePage peindre = ref.read(peindrePageProvider);
+    await WidgetsBinding.instance.endOfFrame;
+    final AppLocale ecran = LocaleSettings.currentLocale;
+    final Future<PagePeinte> fin;
+    LocaleSettings.setLocaleSync(_langue);
+    try {
+      fin = peindre(
+        page(),
+        taille: formatPapier.taille,
+        echelle: formatPapier.echellePour(ppp),
+        sens: TextDirection.ltr,
+      );
+    } finally {
+      LocaleSettings.setLocaleSync(ecran);
     }
-    return fiches;
+    return fin;
   }
 
   Future<void> _faire(_Geste geste) async {
-    final PapierExport? p = _papier;
+    final PapierPret? p = _papier;
     if (p == null || _enCours != null) return;
     setState(() {
       _enCours = geste;
       _fait = 0;
       _phrase = null;
-      _envoi = false;
       _apercus.clear();
+      _manquees.clear();
     });
     String? phrase;
     try {
       if (geste != _Geste.voir) await _noter();
-      final List<FichePersonne> fiches = await _preparer(p);
+      // La langue choisie est chargee avant la composition.
+      await _langue.build();
+      final PagesPapier pages = await p.preparer();
       if (!mounted) return;
-      if (fiches.isEmpty) {
-        phrase = t.papiers.impression.aucune;
-      } else {
-        phrase = await _sortir(geste, p, fiches);
-      }
+      phrase = pages.isEmpty
+          ? t.papiers.impression.aucune
+          : await _sortir(geste, p, pages);
     } on Object {
       phrase = t.papiers.impression.echec;
     }
@@ -234,61 +318,67 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
     });
   }
 
-  Future<String?> _sortir(
-    _Geste geste,
-    PapierExport p,
-    List<FichePersonne> fiches,
-  ) async {
-    final String? signataire = await _signataire();
-    if (!mounted) return null;
-    final DateTime date = widget.horloge();
-    final PapierASortir papier = PapierASortir(
-      pages: fiches.length,
-      page: (int i) => pageFiche(fiches[i], date: date, signataire: signataire),
-      format: formatPapier,
-      titre: p.nom(t),
-      langue: t.$meta.locale.languageCode,
-      creeLe: date,
-    );
+  Future<String?> _sortir(_Geste geste, PapierPret p, PagesPapier pages) async {
+    final String titre = p.nom(t);
     switch (geste) {
       case _Geste.telecharger:
-        final bool parti = await enregistrerEnPdf(
-          ref,
-          papier,
-          nom: 'rewayah-${p.name}.pdf',
+        final Uint8List pdf = await ecrirePdfPageParPage(
+          nombre: pages.length,
+          page: (int i) async {
+            final PagePeinte peinte = await _peindre(pages[i], 200);
+            final PagePdf page = PagePdf(
+              largeurMm: formatPapier.largeurMm,
+              hauteurMm: formatPapier.hauteurMm,
+              largeur: peinte.largeur,
+              hauteur: peinte.hauteur,
+              rvb: await peinte.enRvb(),
+            );
+            peinte.fermer();
+            return page;
+          },
+          titre: titre,
+          langue: _langue.languageCode,
+          creeLe: widget.horloge(),
         );
-        return parti ? t.papiers.impression.pret(n: fiches.length) : null;
+        final String? place = await ref
+            .read(portEnregistrementFichierProvider)
+            .enregistrerCopie(
+              octets: pdf,
+              nomFichierPropose: 'rewayah-${p.cle}.pdf',
+              typeMime: 'application/pdf',
+            );
+        return place != null || kIsWeb
+            ? t.papiers.impression.pret(n: pages.length)
+            : null;
       case _Geste.imprimer:
-        await imprimerPapier(ref, papier);
+        final List<PageImprimee> feuilles = <PageImprimee>[];
+        for (final Widget Function() page in pages) {
+          final PagePeinte peinte = await _peindre(page, 200);
+          feuilles.add(
+            PageImprimee(png: await peinte.enPng(), format: formatPapier),
+          );
+          peinte.fermer();
+        }
+        await ref.read(imprimerPagesProvider)!(feuilles, titre);
         return t.exporter.impressionOuverte;
       case _Geste.voir:
+        for (final Widget Function() page in pages) {
+          final PagePeinte peinte = await _peindre(page, 100);
+          _apercus.add(await peinte.enPng());
+          peinte.fermer();
+        }
+        return null;
       case _Geste.partager:
-        final int combien = geste == _Geste.partager ? 1 : fiches.length;
-        final PeindrePage peindre = ref.read(peindrePageProvider);
-        final List<Uint8List> images = <Uint8List>[];
-        for (int i = 0; i < combien; i++) {
-          await WidgetsBinding.instance.endOfFrame;
-          final PagePeinte page = await peindre(
-            papier.page(i),
-            taille: formatPapier.taille,
-            echelle: formatPapier.echellePour(geste == _Geste.voir ? 100 : 200),
-            sens: TextDirection.ltr,
-          );
-          images.add(await page.enPng());
-          page.fermer();
-        }
-        if (!mounted) return null;
-        if (geste == _Geste.voir) {
-          _apercus.addAll(images);
-          return null;
-        }
+        final PagePeinte peinte = await _peindre(pages.first, 200);
+        final Uint8List png = await peinte.enPng();
+        peinte.fermer();
         final IssuePartage issue = await ref
             .read(portPartageOffreProvider)
             .partager(
-              png: images.first,
-              nomFichier: 'rewayah-${p.name}.png',
-              titre: p.nom(t),
-              texte: p.nom(t),
+              png: png,
+              nomFichier: 'rewayah-${p.cle}.png',
+              titre: titre,
+              texte: titre,
               lien: null,
             );
         return issue == IssuePartage.partage ? t.exporter.partage : null;
@@ -318,16 +408,14 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
   Widget build(BuildContext context) {
     final TextTheme textes = Theme.of(context).textTheme;
     final k = t.exporter;
-    final List<PapierExport> papiers = widget.ids.isEmpty
-        ? const <PapierExport>[]
-        : PapierExport.pour(widget.sujet);
-    final PapierExport? papier = _papier;
+    final PapierPret? papier = _papier;
     final SourceListe? liste = widget.liste;
     final bool imprimable = ref.watch(imprimerPagesProvider) != null;
     final bool partageable =
-        widget.ids.length == 1 &&
+        widget.ids.length <= 1 &&
         ref.watch(portPartageOffreProvider).niveau == NiveauPartage.image;
     final _Geste? enCours = _enCours;
+    final int total = widget.ids.isEmpty ? 1 : widget.ids.length;
 
     Widget bouton(_Geste g, String libelle, {bool principal = false}) =>
         ActionPrincipale(
@@ -339,32 +427,52 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
           onPress: () => unawaited(_faire(g)),
         );
 
+    void changer(VoidCallback c) => setState(() {
+      c();
+      _phrase = null;
+      _manquees.clear();
+      _apercus.clear();
+    });
+
     return Column(
       key: const ValueKey<String>('feuille-exporter'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (papiers.isNotEmpty)
+        if (_papiers.isNotEmpty)
           RangeeFiltres(
             replier: false,
             filtres: <Widget>[
-              for (final PapierExport p in papiers)
+              for (final PapierPret p in _papiers)
                 FilterPill(
-                  key: ValueKey<String>('exporter-papier-${p.name}'),
+                  key: ValueKey<String>('exporter-papier-${p.cle}'),
                   libelle: p.nom(t),
-                  retenue: p == papier,
-                  onPress: () => setState(() {
-                    _papier = p;
-                    _phrase = null;
-                    _manquees.clear();
-                    _apercus.clear();
-                  }),
+                  retenue: p.cle == papier?.cle,
+                  onPress: () => changer(() => _papier = p),
                 ),
             ],
           ),
         if (papier != null) ...<Widget>[
           Ecart.vSm,
           Text(papier.service.nom(t), style: textes.bodyMedium),
+          Ecart.vSm,
+          // La langue du papier, celle du destinataire d'abord.
+          RangeeFiltres(
+            replier: false,
+            filtres: <Widget>[
+              for (final (AppLocale l, String nom) in <(AppLocale, String)>[
+                (AppLocale.fr, t.commun.langue.francais),
+                (AppLocale.ar, t.commun.langue.arabe),
+                (AppLocale.en, t.commun.langue.anglais),
+              ])
+                FilterPill(
+                  key: ValueKey<String>('exporter-langue-${l.languageCode}'),
+                  libelle: nom,
+                  retenue: l == _langue,
+                  onPress: () => changer(() => _langue = l),
+                ),
+            ],
+          ),
           Ecart.vMd,
           Wrap(
             spacing: AppSpacing.md,
@@ -374,19 +482,8 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
               bouton(_Geste.voir, k.voir),
               if (imprimable) bouton(_Geste.imprimer, k.imprimer),
               if (partageable) bouton(_Geste.partager, k.partager),
-              ActionPrincipale(
-                key: const ValueKey<String>('exporter-envoyer'),
-                libelle: k.envoyer,
-                niveau: NiveauAction.tertiaire,
-                onPress: () => setState(() => _envoi = true),
-              ),
             ],
           ),
-        ],
-        if (_envoi) ...<Widget>[
-          Ecart.vSm,
-          // Aucun envoi n'est branche : la feuille le dit, rien ne part.
-          Text(k.envoiPasBranche, style: textes.bodyMedium),
         ],
         if (liste != null) ...<Widget>[
           Ecart.vMd,
@@ -396,18 +493,29 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
             onPress: () => unawaited(ouvrirFeuilleListe(context, liste)),
           ),
         ],
+        for (final LienPapier l in widget.liens) ...<Widget>[
+          Ecart.vSm,
+          LienFleche(
+            key: ValueKey<String>('exporter-lien-${l.cle}'),
+            libelle: l.libelle,
+            onPress: () {
+              Navigator.of(context).pop();
+              l.ouvrir();
+            },
+          ),
+        ],
         if (enCours != null) ...<Widget>[
           Ecart.vMd,
           Text(
             t.papiers.impression.preparation(
-              fait: (_fait + 1).clamp(1, widget.ids.length),
-              total: widget.ids.length,
+              fait: (_fait + 1).clamp(1, total),
+              total: total,
             ),
             style: textes.bodyMedium,
           ),
           Ecart.vXs,
           LinearProgressIndicator(
-            value: widget.ids.isEmpty ? null : _fait / widget.ids.length,
+            value: widget.ids.length > 1 ? _fait / total : null,
           ),
         ],
         if (_phrase case final String p) ...<Widget>[
@@ -427,11 +535,13 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
           Ecart.vMd,
           Image.memory(image),
         ],
-        Ecart.vLg,
-        Text(
-          k.pasEncore(liste: papiersAVenir(t, widget.sujet).join(', ')),
-          style: textes.bodySmall,
-        ),
+        if (widget.papiers.isEmpty) ...<Widget>[
+          Ecart.vLg,
+          Text(
+            k.pasEncore(liste: papiersAVenir(t, widget.sujet).join(', ')),
+            style: textes.bodySmall,
+          ),
+        ],
       ],
     );
   }

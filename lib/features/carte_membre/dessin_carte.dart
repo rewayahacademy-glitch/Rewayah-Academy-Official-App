@@ -15,6 +15,7 @@ library;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
 import '../../core/documents/carte_membre.dart';
 import '../../core/documents/format_page.dart';
 import '../../core/documents/habillage_papier.dart' show StylesDeBase;
@@ -498,9 +499,8 @@ class _ContourPorte extends StatelessWidget {
     foregroundPainter: PeintreTexteDePorte(
       texte: texte,
       ecart: AppSpacing.sm,
-      style: AppTypography.microDePorte(
-        StylesCarte.latin(MesuresCarte.micro),
-      ).copyWith(color: robe.bande.background),
+      style: AppTypography.microDePorte(StylesCarte.latin(MesuresCarte.micro))
+          .copyWith(color: robe.bande.background),
     ),
     child: child,
   );

@@ -189,8 +189,12 @@ Future<CompteRenduFamille?> _dernierCompteRendu(
   return null;
 });
 
+/// Une fiche lue : la composer ne relit rien, et la dit dans la langue du
+/// moment (celle du destinataire).
+typedef FicheLue = FichePersonne Function();
+
 /// La fiche d'un eleve.
-Future<FichePersonne> lireFicheEleve(
+Future<FicheLue> lireFicheEleve(
   WidgetRef ref,
   String eleveId, {
   required DateTime maintenant,
@@ -224,7 +228,6 @@ Future<FichePersonne> lireFicheEleve(
     }, nom.isEmpty ? null : nom);
   }
 
-  final k = t.papiers.fiche;
   final ClasseFiche? classe =
       p.situation == SituationFiche.sansClasse || f.classes.isEmpty
       ? null
@@ -245,238 +248,249 @@ Future<FichePersonne> lireFicheEleve(
   final FuseauVu? zClasse = await _fuseau(ref, classe?.fuseau);
   final FuseauVu? zFamille = await _fuseau(ref, fuseauFamille);
   final FuseauVu? zEns = inter?.enseignant?.fuseau;
-  final String enseignant = <String>[
-    (classe?.enseignantPrenom ?? '').trim(),
-    (classe?.enseignantNom ?? '').trim(),
-  ].where((String s) => s.isNotEmpty).join(' ');
-  final String? prenomEns =
-      inter?.enseignant?.prenom ?? classe?.enseignantPrenom;
-  final String prenom = p.prenom;
-
-  final List<CarteCours> cours = <CarteCours>[];
-  for (final CreneauFiche c in classe?.creneaux ?? const <CreneauFiche>[]) {
-    final int jour = c.jour.clamp(1, 7);
-    DateTime? lire(FuseauVu? chez) => _murale(
-      jour: jour,
-      heure: c.heure,
-      minute: c.minute,
-      classe: zClasse,
-      chez: chez,
-      maintenant: maintenant,
-    );
-    final DateTime? chezEleve = lire(zFamille);
-    final DateTime? chezEns = lire(zEns);
-    // Sans fuseau sur de la famille : l'heure de la classe, sans dire
-    // « chez » personne.
-    final String grandLieu = chezEleve != null
-        ? k.chezPersonne(nom: prenom, ville: _ville(fuseauFamille!))
-        : _ville(classe!.fuseau);
-    final String heure = chezEleve != null
-        ? _hm(chezEleve.hour, chezEleve.minute)
-        : _hm(c.heure, c.minute);
-    final String? autre = chezEns == null || prenomEns == null
-        ? null
-        : _hm(chezEns.hour, chezEns.minute);
-    cours.add(
-      CarteCours(
-        jour: _jour(chezEleve?.weekday ?? jour),
-        heure: heure,
-        lieu: grandLieu,
-        autreHeure: autre,
-        autreLieu: autre == null
-            ? null
-            : k.chezPersonne(nom: prenomEns!, ville: _ville(zEns!.fuseau)),
-      ),
-    );
-  }
-
   // Le dernier compte rendu, tel que la famille le lit.
   final CompteRenduFamille? rendu = classe == null
       ? null
       : await _dernierCompteRendu(ref, classe.id, f.id);
-  final AdmissionFiche? a = f.admission;
-  final NiveauDeclare? niveau = a == null
-      ? null
-      : NiveauDeclare.depuisSql(a.niveau);
-  final ObjectifApprentissage? objectif = a == null
-      ? null
-      : ObjectifApprentissage.depuisSql(a.objectif);
-  final List<int> durees = <int>[
-    for (final CreneauFiche c in classe?.creneaux ?? const <CreneauFiche>[])
-      ?c.dureeMinutes,
-  ];
-  final bool duree =
-      durees.isNotEmpty &&
-      durees.length == classe!.creneaux.length &&
-      durees.toSet().length == 1;
-  // Un enfant ne voit jamais d'argent : le paiement ne s'ecrit que sur la
-  // fiche d'une personne sans tuteur.
-  final String? paiement = f.tuteur == null && p.paiement != null
-      ? libellePaiement(p.paiement!)
-      : null;
-
   final ui.Image? photo = await _photo(ref, f.id);
-  return FichePersonne(
-    service: ServicePapier.planification,
-    nom: nom,
-    etiquette: p.feminin ?? false ? k.eleveFille : k.eleve,
-    photo: photo,
-    ouverture: photo == null ? null : classe?.libelle,
-    sousOuverture: photo == null ? null : libelleSituation(p.situation),
-    blocs: <BlocFaits>[
-      BlocFaits.sansVides(prenom, <(String, String?)>[
-        (k.matricule, f.matricule),
-        (k.age, p.age == null ? null : k.ans(n: p.age!)),
-        (k.ville, fuseauFamille == null ? null : _ville(fuseauFamille)),
-        (
-          k.langue,
-          libelleLangueDemandee(a?.langue) ??
-              libelleLangueDemandee(dossier?.langue),
-        ),
-        (k.lecture, libelleLectureReponse(a?.riwaya, a?.riwayaAutre)),
-        (k.niveau, niveau == null ? null : libelleNiveau(niveau)),
-        (k.objectif, objectif == null ? null : libelleObjectif(objectif)),
-      ]),
-      BlocFaits.sansVides(k.sesCours, <(String, String?)>[
-        (k.classe, classe?.libelle),
-        (k.enseignantDe, enseignant.isEmpty ? null : enseignant),
-        (k.etape, p.niveau),
-        (k.coursSemaine, cours.isEmpty ? null : '${cours.length}'),
-        (k.duree, duree ? k.minutes(n: durees.first) : null),
-        (
-          k.depuis,
-          classe?.depuis == null ? null : dateDuPapier(classe!.depuis!),
-        ),
-        (
-          k.presence,
-          p.seancesTotal == 0
-              ? null
-              : k.presenceValeur(
-                  suivies: p.seancesSuivies,
-                  total: p.seancesTotal,
-                ),
-        ),
-        (k.paiement, paiement),
-      ]),
-    ],
-    titreCours: cours.isEmpty ? null : k.coursDe(dePrenom: deDevant(prenom)),
-    cours: cours,
-    sansCours: classe == null ? k.sansClasse : null,
-    suivi: BlocFaits.sansVides(k.reprise, <(String, String?)>[
-      (k.travaille, rendu?.travaille),
-      (k.aReviser, rendu?.aRenforcer.join(', ')),
-      (k.aPreparer, rendu?.aPreparer.join(', ')),
-    ]),
-    liste: BlocFaits(k.dernieres, <(String, String)>[
-      for (final SeanceFichePartage s in p.dernieresSeances.take(4))
-        (dateSeance(s.debut), libelleSeance(s, feminin: p.feminin)),
-    ]),
-  );
-}
+  return () {
+    final k = t.papiers.fiche;
+    final String enseignant = <String>[
+      (classe?.enseignantPrenom ?? '').trim(),
+      (classe?.enseignantNom ?? '').trim(),
+    ].where((String s) => s.isNotEmpty).join(' ');
+    final String? prenomEns =
+        inter?.enseignant?.prenom ?? classe?.enseignantPrenom;
+    final String prenom = p.prenom;
 
-/// La fiche d'un enseignant, designe par sa candidature.
-Future<FichePersonne> lireFicheEnseignant(
-  WidgetRef ref,
-  String candidatureId, {
-  required DateTime maintenant,
-}) async {
-  final DonneesEnseignant? d;
-  try {
-    d = await ref.read(portFicheEnseignantProvider).lire(candidatureId);
-  } on FicheEnseignantPasInstallee {
-    throw const RefusImpression(RaisonRefus.serveur);
-  }
-  if (d == null) throw const RefusImpression(RaisonRefus.sansCompte);
-  final String nom = <String?>[d.prenom, d.nom].nonNulls.join(' ');
-  if (d.prenom == null) throw const RefusImpression(RaisonRefus.masque);
-  final k = t.papiers.fiche;
-  final FuseauVu? chez = await _fuseau(ref, d.fuseau);
-
-  final List<({int ordre, CarteCours carte})> cours =
-      <({int ordre, CarteCours carte})>[];
-  for (final ClasseEnseignant c in d.classes) {
-    final FuseauVu? zClasse = await _fuseau(ref, c.fuseau);
-    for (final CreneauEnseignant s in c.creneaux) {
-      final int jour = s.jour.clamp(1, 7);
-      final DateTime? m = _murale(
+    final List<CarteCours> cours = <CarteCours>[];
+    for (final CreneauFiche c in classe?.creneaux ?? const <CreneauFiche>[]) {
+      final int jour = c.jour.clamp(1, 7);
+      DateTime? lire(FuseauVu? chez) => _murale(
         jour: jour,
-        heure: s.heure,
-        minute: s.minute,
+        heure: c.heure,
+        minute: c.minute,
         classe: zClasse,
         chez: chez,
         maintenant: maintenant,
       );
-      final int j = m?.weekday ?? jour;
-      final int h = m?.hour ?? s.heure;
-      final int min = m?.minute ?? s.minute;
-      cours.add((
-        ordre: j * 1440 + h * 60 + min,
-        carte: CarteCours(
-          jour: _jour(j),
-          heure: _hm(h, min),
-          lieu: m != null
-              ? k.chezPersonne(nom: d.prenom!, ville: _ville(d.fuseau!))
-              : _ville(c.fuseau),
-          autreHeure: c.libelle.isEmpty ? null : c.libelle,
-          autreLieu: '',
+      final DateTime? chezEleve = lire(zFamille);
+      final DateTime? chezEns = lire(zEns);
+      // Sans fuseau sur de la famille : l'heure de la classe, sans dire
+      // « chez » personne.
+      final String grandLieu = chezEleve != null
+          ? k.chezPersonne(nom: prenom, ville: _ville(fuseauFamille!))
+          : _ville(classe!.fuseau);
+      final String heure = chezEleve != null
+          ? _hm(chezEleve.hour, chezEleve.minute)
+          : _hm(c.heure, c.minute);
+      final String? autre = chezEns == null || prenomEns == null
+          ? null
+          : _hm(chezEns.hour, chezEns.minute);
+      cours.add(
+        CarteCours(
+          jour: _jour(chezEleve?.weekday ?? jour),
+          heure: heure,
+          lieu: grandLieu,
+          autreHeure: autre,
+          autreLieu: autre == null
+              ? null
+              : k.chezPersonne(nom: prenomEns!, ville: _ville(zEns!.fuseau)),
         ),
-      ));
+      );
     }
+
+    final AdmissionFiche? a = f.admission;
+    final NiveauDeclare? niveau = a == null
+        ? null
+        : NiveauDeclare.depuisSql(a.niveau);
+    final ObjectifApprentissage? objectif = a == null
+        ? null
+        : ObjectifApprentissage.depuisSql(a.objectif);
+    final List<int> durees = <int>[
+      for (final CreneauFiche c in classe?.creneaux ?? const <CreneauFiche>[])
+        ?c.dureeMinutes,
+    ];
+    final bool duree =
+        durees.isNotEmpty &&
+        durees.length == classe!.creneaux.length &&
+        durees.toSet().length == 1;
+    // Un enfant ne voit jamais d'argent : le paiement ne s'ecrit que sur la
+    // fiche d'une personne sans tuteur.
+    final String? paiement = f.tuteur == null && p.paiement != null
+        ? libellePaiement(p.paiement!)
+        : null;
+
+    return FichePersonne(
+      service: ServicePapier.planification,
+      nom: nom,
+      etiquette: p.feminin ?? false ? k.eleveFille : k.eleve,
+      photo: photo,
+      ouverture: photo == null ? null : classe?.libelle,
+      sousOuverture: photo == null ? null : libelleSituation(p.situation),
+      blocs: <BlocFaits>[
+        BlocFaits.sansVides(prenom, <(String, String?)>[
+          (k.matricule, f.matricule),
+          (k.age, p.age == null ? null : k.ans(n: p.age!)),
+          (k.ville, fuseauFamille == null ? null : _ville(fuseauFamille)),
+          (
+            k.langue,
+            libelleLangueDemandee(a?.langue) ??
+                libelleLangueDemandee(dossier?.langue),
+          ),
+          (k.lecture, libelleLectureReponse(a?.riwaya, a?.riwayaAutre)),
+          (k.niveau, niveau == null ? null : libelleNiveau(niveau)),
+          (k.objectif, objectif == null ? null : libelleObjectif(objectif)),
+        ]),
+        BlocFaits.sansVides(k.sesCours, <(String, String?)>[
+          (k.classe, classe?.libelle),
+          (k.enseignantDe, enseignant.isEmpty ? null : enseignant),
+          (k.etape, p.niveau),
+          (k.coursSemaine, cours.isEmpty ? null : '${cours.length}'),
+          (k.duree, duree ? k.minutes(n: durees.first) : null),
+          (
+            k.depuis,
+            classe?.depuis == null ? null : dateDuPapier(classe!.depuis!),
+          ),
+          (
+            k.presence,
+            p.seancesTotal == 0
+                ? null
+                : k.presenceValeur(
+                    suivies: p.seancesSuivies,
+                    total: p.seancesTotal,
+                  ),
+          ),
+          (k.paiement, paiement),
+        ]),
+      ],
+      titreCours: cours.isEmpty ? null : k.coursDe(dePrenom: deDevant(prenom)),
+      cours: cours,
+      sansCours: classe == null ? k.sansClasse : null,
+      suivi: BlocFaits.sansVides(k.reprise, <(String, String?)>[
+        (k.travaille, rendu?.travaille),
+        (k.aReviser, rendu?.aRenforcer.join(', ')),
+        (k.aPreparer, rendu?.aPreparer.join(', ')),
+      ]),
+      liste: BlocFaits(k.dernieres, <(String, String)>[
+        for (final SeanceFichePartage s in p.dernieresSeances.take(4))
+          (dateSeance(s.debut), libelleSeance(s, feminin: p.feminin)),
+      ]),
+    );
+  };
+}
+
+/// La fiche d'un enseignant, designe par sa candidature.
+Future<FicheLue> lireFicheEnseignant(
+  WidgetRef ref,
+  String candidatureId, {
+  required DateTime maintenant,
+}) async {
+  final DonneesEnseignant? lu;
+  try {
+    lu = await ref.read(portFicheEnseignantProvider).lire(candidatureId);
+  } on FicheEnseignantPasInstallee {
+    throw const RefusImpression(RaisonRefus.serveur);
   }
-  cours.sort((a, b) => a.ordre.compareTo(b.ordre));
+  if (lu == null) throw const RefusImpression(RaisonRefus.sansCompte);
+  final DonneesEnseignant d = lu;
+  final String nom = <String?>[d.prenom, d.nom].nonNulls.join(' ');
+  if (d.prenom == null) throw const RefusImpression(RaisonRefus.masque);
+  final FuseauVu? chez = await _fuseau(ref, d.fuseau);
 
-  final List<int?> durees = <int?>[
+  final Map<String, FuseauVu?> zones = <String, FuseauVu?>{
     for (final ClasseEnseignant c in d.classes)
-      for (final CreneauEnseignant s in c.creneaux) s.duree,
-  ];
-  // Les heures ne se disent que si chaque creneau porte sa duree.
-  final String? heures = durees.isEmpty || durees.contains(null)
-      ? null
-      : _heures(durees.nonNulls.fold<int>(0, (int a, int b) => a + b));
-  final String langues = d.langues.map(nomDeLangue).nonNulls.join(', ');
-  final String lectures = riwayatEnTable(d.riwayat)
-      .map((LigneRiwaya r) => r.riwaya)
-      .join(', ');
+      c.id: await _fuseau(ref, c.fuseau),
+  };
+  final ui.Image? photo = await _photo(ref, d.profilId);
+  return () {
+    final k = t.papiers.fiche;
+    final List<({int ordre, CarteCours carte})> cours =
+        <({int ordre, CarteCours carte})>[];
+    for (final ClasseEnseignant c in d.classes) {
+      final FuseauVu? zClasse = zones[c.id];
+      for (final CreneauEnseignant s in c.creneaux) {
+        final int jour = s.jour.clamp(1, 7);
+        final DateTime? m = _murale(
+          jour: jour,
+          heure: s.heure,
+          minute: s.minute,
+          classe: zClasse,
+          chez: chez,
+          maintenant: maintenant,
+        );
+        final int j = m?.weekday ?? jour;
+        final int h = m?.hour ?? s.heure;
+        final int min = m?.minute ?? s.minute;
+        cours.add((
+          ordre: j * 1440 + h * 60 + min,
+          carte: CarteCours(
+            jour: _jour(j),
+            heure: _hm(h, min),
+            lieu: m != null
+                ? k.chezPersonne(nom: d.prenom!, ville: _ville(d.fuseau!))
+                : _ville(c.fuseau),
+            autreHeure: c.libelle.isEmpty ? null : c.libelle,
+            autreLieu: '',
+          ),
+        ));
+      }
+    }
+    cours.sort((a, b) => a.ordre.compareTo(b.ordre));
 
-  final String? mot = d.mot == null ? null : '« ${d.mot} »';
-  return FichePersonne(
-    service: ServicePapier.enseignants,
-    nom: nom,
-    etiquette: d.genre == 'female' ? k.enseignante : k.enseignant,
-    photo: await _photo(ref, d.profilId),
-    ouverture: mot,
-    sousOuverture: mot == null ? null : d.prenom,
-    blocs: <BlocFaits>[
-      BlocFaits.sansVides(d.prenom!, <(String, String?)>[
-        (k.origine, d.paysOrigine == null ? null : nomDuPays(d.paysOrigine!)),
-        // Le meme pays ne s'ecrit pas deux fois.
-        (
-          k.pays,
-          d.paysResidence == null || d.paysResidence == d.paysOrigine
-              ? null
-              : nomDuPays(d.paysResidence!),
-        ),
-        (k.langues, langues),
-        (k.memorisation, memorisationEnLigne(d.memorisation)),
-        (k.lecture, lectures),
-        (k.reference, d.reference),
-      ]),
-      BlocFaits.sansVides(k.sesClasses, <(String, String?)>[
-        (k.classes, d.classes.isEmpty ? null : '${d.classes.length}'),
-        (
-          k.eleves,
-          d.classes.isEmpty
-              ? null
-              : '${d.classes.fold<int>(0, (int a, ClasseEnseignant c) => a + c.eleves)}',
-        ),
-        (k.coursSemaine, cours.isEmpty ? null : '${cours.length}'),
-        (k.heures, heures),
-      ]),
-    ],
-    titreCours: cours.isEmpty ? null : k.semaine,
-    cours: <CarteCours>[for (final c in cours) c.carte],
-    sansCours: d.classes.isEmpty ? k.sansClasse : null,
-  );
+    final List<int?> durees = <int?>[
+      for (final ClasseEnseignant c in d.classes)
+        for (final CreneauEnseignant s in c.creneaux) s.duree,
+    ];
+    // Les heures ne se disent que si chaque creneau porte sa duree.
+    final String? heures = durees.isEmpty || durees.contains(null)
+        ? null
+        : _heures(durees.nonNulls.fold<int>(0, (int a, int b) => a + b));
+    final String langues = d.langues.map(nomDeLangue).nonNulls.join(', ');
+    final String lectures = riwayatEnTable(d.riwayat)
+        .map((LigneRiwaya r) => r.riwaya)
+        .join(', ');
+
+    final String? mot = d.mot == null ? null : '« ${d.mot} »';
+    return FichePersonne(
+      service: ServicePapier.enseignants,
+      nom: nom,
+      etiquette: d.genre == 'female' ? k.enseignante : k.enseignant,
+      photo: photo,
+      ouverture: mot,
+      sousOuverture: mot == null ? null : d.prenom,
+      blocs: <BlocFaits>[
+        BlocFaits.sansVides(d.prenom!, <(String, String?)>[
+          (k.origine, d.paysOrigine == null ? null : nomDuPays(d.paysOrigine!)),
+          // Le meme pays ne s'ecrit pas deux fois.
+          (
+            k.pays,
+            d.paysResidence == null || d.paysResidence == d.paysOrigine
+                ? null
+                : nomDuPays(d.paysResidence!),
+          ),
+          (k.langues, langues),
+          (k.memorisation, memorisationEnLigne(d.memorisation)),
+          (k.lecture, lectures),
+          (k.reference, d.reference),
+        ]),
+        BlocFaits.sansVides(k.sesClasses, <(String, String?)>[
+          (k.classes, d.classes.isEmpty ? null : '${d.classes.length}'),
+          (
+            k.eleves,
+            d.classes.isEmpty
+                ? null
+                : '${d.classes.fold<int>(0, (int a, ClasseEnseignant c) => a + c.eleves)}',
+          ),
+          (k.coursSemaine, cours.isEmpty ? null : '${cours.length}'),
+          (k.heures, heures),
+        ]),
+      ],
+      titreCours: cours.isEmpty ? null : k.semaine,
+      cours: <CarteCours>[for (final c in cours) c.carte],
+      sansCours: d.classes.isEmpty ? k.sansClasse : null,
+    );
+  };
 }
 
 String _heures(int minutes) =>
@@ -499,120 +513,138 @@ FichePersonne emploiDuTemps(FichePersonne f) {
 
 /// « Votre nouvel eleve », pour l'enseignant : le prenom seul, aucun contact,
 /// aucun argent, son heure a lui en grand.
-Future<FichePersonne> lireNouvelEleve(
+Future<FicheLue> lireNouvelEleve(
   WidgetRef ref,
   String eleveId, {
   required DateTime maintenant,
 }) async {
-  final FichePersonne f = await lireFicheEleve(
+  final FicheLue lue = await lireFicheEleve(
     ref,
     eleveId,
     maintenant: maintenant,
   );
-  final String prenom = f.blocs.first.titre;
-  if (f.cours.isEmpty) throw RefusImpression(RaisonRefus.sansCours, prenom);
-  final k = t.papiers.fiche;
-  // Ce qui regarde l'enseignant : ni matricule, ni presence, ni paiement.
-  final Set<String> tus = <String>{
-    k.matricule,
-    k.presence,
-    k.paiement,
-    k.enseignantDe,
-    k.depuis,
+  // Refus des maintenant, composition ensuite.
+  final String nomLu = lue().blocs.first.titre;
+  if (lue().cours.isEmpty) {
+    throw RefusImpression(RaisonRefus.sansCours, nomLu);
+  }
+  return () {
+    final FichePersonne f = lue();
+    final String prenom = f.blocs.first.titre;
+    final k = t.papiers.fiche;
+    // Ce qui regarde l'enseignant : ni matricule, ni presence, ni paiement.
+    final Set<String> tus = <String>{
+      k.matricule,
+      k.presence,
+      k.paiement,
+      k.enseignantDe,
+      k.depuis,
+    };
+    BlocFaits garde(BlocFaits b) => BlocFaits(b.titre, <(String, String)>[
+      for (final (String cle, String v) in b.lignes)
+        if (!tus.contains(cle)) (cle, v),
+    ]);
+    return FichePersonne(
+      service: ServicePapier.planification,
+      nom: prenom,
+      etiquette: k.nouvelEleve,
+      photo: f.photo,
+      ouverture: f.photo == null ? null : f.ouverture,
+      blocs: <BlocFaits>[for (final BlocFaits b in f.blocs) garde(b)],
+      titreCours: k.vosCours(prenom: prenom),
+      cours: <CarteCours>[
+        for (final CarteCours c in f.cours)
+          c.autreHeure == null
+              ? c
+              : CarteCours(
+                  jour: c.jour,
+                  heure: c.autreHeure!,
+                  lieu: c.autreLieu ?? '',
+                  autreHeure: c.heure,
+                  autreLieu: c.lieu,
+                ),
+      ],
+      suivi: f.suivi,
+    );
   };
-  BlocFaits garde(BlocFaits b) => BlocFaits(b.titre, <(String, String)>[
-    for (final (String cle, String v) in b.lignes)
-      if (!tus.contains(cle)) (cle, v),
-  ]);
-  return FichePersonne(
-    service: ServicePapier.planification,
-    nom: prenom,
-    etiquette: k.nouvelEleve,
-    photo: f.photo,
-    ouverture: f.photo == null ? null : f.ouverture,
-    blocs: <BlocFaits>[for (final BlocFaits b in f.blocs) garde(b)],
-    titreCours: k.vosCours(prenom: prenom),
-    cours: <CarteCours>[
-      for (final CarteCours c in f.cours)
-        c.autreHeure == null
-            ? c
-            : CarteCours(
-                jour: c.jour,
-                heure: c.autreHeure!,
-                lieu: c.autreLieu ?? '',
-                autreHeure: c.heure,
-                autreLieu: c.lieu,
-              ),
-    ],
-    suivi: f.suivi,
-  );
 }
 
 /// « Votre enseignant », pour la famille : ce que « Nos enseignants » montre
 /// deja (avec l'accord de la personne), et les cours de l'eleve. Sans accord,
 /// ni photo ni parcours.
-Future<FichePersonne> lireVotreEnseignant(
+Future<FicheLue> lireVotreEnseignant(
   WidgetRef ref,
   String eleveId, {
   required DateTime maintenant,
 }) async {
-  final FichePersonne f = await lireFicheEleve(
+  final FicheLue lue = await lireFicheEleve(
     ref,
     eleveId,
     maintenant: maintenant,
   );
-  final String prenom = f.blocs.first.titre;
+  final String prenom = lue().blocs.first.titre;
+  final bool sansCours = lue().cours.isEmpty;
   final ClasseFiche? classe =
       (await ref.read(portFicheEleveDirectionProvider)?.lire(eleveId))
           ?.classes
           .firstOrNull;
   final String? id = classe?.enseignantId;
-  if (id == null || f.cours.isEmpty) {
+  if (id == null || sansCours) {
     throw RefusImpression(RaisonRefus.sansCours, prenom);
   }
+  // Non nul ici : `id` vient de la classe.
+  final ClasseFiche c = classe!;
   final FicheEnseignantVitrine? v = await _sansEchec<FicheEnseignantVitrine>(
     () => ref.read(portNosEnseignantsProvider).fiche(id),
   );
-  final String ens = v?.personne.prenom ?? classe!.enseignantPrenom ?? '';
+  final String ens = v?.personne.prenom ?? c.enseignantPrenom ?? '';
   if (ens.isEmpty) throw RefusImpression(RaisonRefus.masque, prenom);
-  final k = t.papiers.fiche;
-  final String? mot = v?.bio;
-  final String? riwayat = v == null
+  final ui.Image? photo = v == null || !v.personne.aPhoto
       ? null
-      : riwayatEnTable(v.parcours.riwayat)
-            .map((LigneRiwaya r) => r.riwaya)
-            .join(', ');
-  final BlocFaits eleve = f.blocs.first;
-  final BlocFaits cours = f.blocs.length > 1
-      ? f.blocs[1]
-      : BlocFaits(k.sesCours, const <(String, String)>[]);
-  final Set<String> duCours = <String>{k.coursSemaine, k.duree};
-  return FichePersonne(
-    service: ServicePapier.planification,
-    nom: ens,
-    etiquette: v?.personne.genre == 'female'
-        ? k.enseignanteDe(dePrenom: deDevant(prenom))
-        : k.enseignantDeEleve(dePrenom: deDevant(prenom)),
-    photo: v == null || !v.personne.aPhoto ? null : await _photo(ref, id),
-    ouverture: mot == null ? null : '« $mot »',
-    sousOuverture: mot == null ? null : k.aLaFamille(nom: ens, prenom: prenom),
-    blocs: <BlocFaits>[
-      BlocFaits.sansVides(ens, <(String, String?)>[
-        (k.langues, v?.personne.langues.map(nomDeLangue).nonNulls.join(', ')),
-        (
-          k.memorisation,
-          v == null ? null : memorisationEnLigne(v.parcours.memorisation),
-        ),
-        (k.lecture, riwayat),
-      ]),
-      BlocFaits(prenom, <(String, String)>[
-        for (final (String cle, String valeur) in eleve.lignes)
-          if (cle == k.age || cle == k.niveau) (cle, valeur),
-        for (final (String cle, String valeur) in cours.lignes)
-          if (duCours.contains(cle)) (cle, valeur),
-      ]),
-    ],
-    titreCours: f.titreCours,
-    cours: f.cours,
-  );
+      : await _photo(ref, id);
+  return () {
+    final FichePersonne f = lue();
+    final k = t.papiers.fiche;
+    final String? mot = v?.bio;
+    final String? riwayat = v == null
+        ? null
+        : riwayatEnTable(v.parcours.riwayat)
+              .map((LigneRiwaya r) => r.riwaya)
+              .join(', ');
+    final BlocFaits eleve = f.blocs.first;
+    final BlocFaits cours = f.blocs.length > 1
+        ? f.blocs[1]
+        : BlocFaits(k.sesCours, const <(String, String)>[]);
+    final Set<String> duCours = <String>{k.coursSemaine, k.duree};
+    return FichePersonne(
+      service: ServicePapier.planification,
+      nom: ens,
+      etiquette: v?.personne.genre == 'female'
+          ? k.enseignanteDe(dePrenom: deDevant(prenom))
+          : k.enseignantDeEleve(dePrenom: deDevant(prenom)),
+      photo: photo,
+      ouverture: mot == null ? null : '« $mot »',
+      sousOuverture: mot == null
+          ? null
+          : k.aLaFamille(nom: ens, prenom: prenom),
+      blocs: <BlocFaits>[
+        BlocFaits.sansVides(ens, <(String, String?)>[
+          (k.langues, v?.personne.langues.map(nomDeLangue).nonNulls.join(', ')),
+          (
+            k.memorisation,
+            v == null ? null : memorisationEnLigne(v.parcours.memorisation),
+          ),
+          (k.lecture, riwayat),
+        ]),
+        BlocFaits(prenom, <(String, String)>[
+          for (final (String cle, String valeur) in eleve.lignes)
+            if (cle == k.age || cle == k.niveau) (cle, valeur),
+          for (final (String cle, String valeur) in cours.lignes)
+            if (duCours.contains(cle)) (cle, valeur),
+        ]),
+      ],
+      titreCours: f.titreCours,
+      cours: f.cours,
+    );
+  };
 }

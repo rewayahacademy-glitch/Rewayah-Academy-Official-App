@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/port_seances_reportees.dart';
+import '../../core/documents/service_papier.dart';
 import '../../core/domain/enums.dart';
 import '../../core/enseignant/absence_remplacement.dart'
     show etatsAbsenceProvider;
@@ -43,6 +44,8 @@ import '../../core/widgets/pastille_etat_seance.dart';
 import '../../core/widgets/pressable.dart';
 import '../../core/widgets/skeleton.dart';
 import '../accueil_famille/seances_reportees_famille.dart';
+import '../exporter/dessin_semaine.dart';
+import '../exporter/exporter.dart';
 import '../foyer/photo_eleve.dart';
 import '../journee/journee_page.dart' show heureEnseignantProvider;
 import 'lignes_semaine.dart';
@@ -202,8 +205,10 @@ class _CorpsEnseignant extends ConsumerWidget {
       ...interlocuteurs.values,
       ...aSavoir.values,
     ];
+    final declarees = ref.watch(etatsAbsenceProvider);
     return _Lecture(
       valeur: lues,
+      pour: PourQui.enseignant,
       autres: autres,
       onReessayer: () {
         ref
@@ -227,7 +232,7 @@ class _CorpsEnseignant extends ConsumerWidget {
           aSavoir: _valeurs(aSavoir),
           interlocuteurs: _valeurs(interlocuteurs),
           reportees: reportees,
-          declarees: ref.watch(etatsAbsenceProvider),
+          declarees: declarees,
         );
         return composerSemaine(
           titre: titre,
@@ -327,6 +332,7 @@ class _CorpsFamille extends ConsumerWidget {
     final GoRouter routeur = GoRouter.of(context);
     return _Lecture(
       valeur: lues,
+      pour: pourSoi ? PourQui.soi : PourQui.famille,
       // L'echec des reports se dit deja dans leur bloc, en tete.
       attendre: <AsyncValue<Object?>>[mesReports],
       autres: <AsyncValue<Object?>>[
@@ -382,6 +388,7 @@ class _CorpsFamille extends ConsumerWidget {
 class _Lecture extends StatelessWidget {
   const _Lecture({
     required this.valeur,
+    required this.pour,
     required this.autres,
     required this.onReessayer,
     required this.lire,
@@ -396,6 +403,9 @@ class _Lecture extends StatelessWidget {
 
   final AsyncValue<List<Object>> valeur;
 
+  /// Qui lit : le service et le titre du papier en decoulent.
+  final PourQui pour;
+
   /// Les lectures secondaires.
   final List<AsyncValue<Object?>> autres;
 
@@ -409,6 +419,28 @@ class _Lecture extends StatelessWidget {
   final void Function(LigneSemaine ligne) onOuvrir;
   final Widget? tete;
   final Widget? pied;
+
+  /// L'emploi du temps de cette page, sur papier.
+  PapierPret _papier(
+    Semaine Function(DateTime) composer,
+    DateTime Function() lire,
+  ) {
+    final ServicePapier service = pour == PourQui.enseignant
+        ? ServicePapier.enseignants
+        : ServicePapier.planification;
+    return PapierPret(
+      cle: 'emploi-du-temps',
+      nom: (Traductions l) => l.exporter.papier.emploi,
+      service: service,
+      preparer: () async => pagesSemaine(
+        () => composer(lire()),
+        titre: () =>
+            pour == PourQui.famille ? t.semaine.titre : t.semaine.mienne,
+        service: service,
+        date: lire(),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +488,21 @@ class _Lecture extends StatelessWidget {
                       icone: AppIcons.journee,
                       registre: RegistreVide.subi,
                     )
-                  : _Contenu(semaine: s, onOuvrir: onOuvrir);
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        // « Exporter » la semaine que l'ecran montre.
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: BoutonExporter.papiers(
+                            papiers: <PapierPret>[_papier(construire, lire)],
+                          ),
+                        ),
+                        Ecart.vMd,
+                        _Contenu(semaine: s, onOuvrir: onOuvrir),
+                      ],
+                    );
             },
           ),
         ),

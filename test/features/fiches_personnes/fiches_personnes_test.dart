@@ -246,11 +246,11 @@ void main() {
     WidgetTester tester,
   ) async {
     final WidgetRef ref = await _ref(tester, _surcharges());
-    final FichePersonne f = await lireFicheEleve(
+    final FichePersonne f = (await lireFicheEleve(
       ref,
       'e1',
       maintenant: _maintenant,
-    );
+    ))();
     expect(f.nom, 'Maryam Fictivenom');
     // 18:30 a La Mecque : 16:30 a Paris, 15:30 a Conakry.
     expect(f.cours.first.heure, '16\u00A0h\u00A030');
@@ -318,20 +318,22 @@ void main() {
       find.textContaining(t.papiers.impression.raison.sansCompte),
       findsOneWidget,
     );
-    await tester.tap(find.byKey(const ValueKey<String>('exporter-envoyer')));
-    await tester.pumpAndSettle();
-    expect(find.text(t.exporter.envoiPasBranche), findsOneWidget);
+    // Un geste qui ne marche pas n'est pas montre.
+    expect(
+      find.byKey(const ValueKey<String>('exporter-envoyer')),
+      findsNothing,
+    );
   });
 
   testWidgets('votre enseignant et votre nouvel eleve : aucun contact', (
     WidgetTester tester,
   ) async {
     final WidgetRef ref = await _ref(tester, _surcharges());
-    final FichePersonne n = await lireNouvelEleve(
+    final FichePersonne n = (await lireNouvelEleve(
       ref,
       'e1',
       maintenant: _maintenant,
-    );
+    ))();
     expect(n.nom, 'Maryam');
     // L'heure de l'enseignant en grand.
     expect(n.cours.first.heure, '15\u00A0h\u00A030');
@@ -341,11 +343,11 @@ void main() {
     ].join(' ');
     expect(tout, isNot(contains('RA-26')));
     expect(tout, isNot(contains('Fictivenom')));
-    final FichePersonne v = await lireVotreEnseignant(
+    final FichePersonne v = (await lireVotreEnseignant(
       ref,
       'e1',
       maintenant: _maintenant,
-    );
+    ))();
     expect(v.nom, 'Enseignantprenom');
     expect(v.cours.first.heure, '16\u00A0h\u00A030');
   });
@@ -359,16 +361,16 @@ void main() {
       ) async {
         await tester.runAsync(() => LocaleSettings.setLocale(langue));
         final WidgetRef ref = await _ref(tester, _surcharges());
-        final FichePersonne e = await lireFicheEleve(
+        final FichePersonne e = (await lireFicheEleve(
           ref,
           'e1',
           maintenant: _maintenant,
-        );
-        final FichePersonne p = await lireFicheEnseignant(
+        ))();
+        final FichePersonne p = (await lireFicheEnseignant(
           ref,
           'a',
           maintenant: _maintenant,
-        );
+        ))();
         final ui.Image photo = await _photo(tester);
         await _capturer(
           tester,
@@ -410,8 +412,8 @@ void main() {
         ),
       );
       await _capturer(tester, 'extremes', <FichePersonne>[
-        await lireFicheEleve(ref, 'e1', maintenant: _maintenant),
-        await lireFicheEnseignant(ref, 'a', maintenant: _maintenant),
+        (await lireFicheEleve(ref, 'e1', maintenant: _maintenant))(),
+        (await lireFicheEnseignant(ref, 'a', maintenant: _maintenant))(),
       ], signataire: 'Signataire Fictif');
     });
   });
