@@ -68,9 +68,14 @@ String cheminApprendre({String? groupe}) {
 /// disque retour ramene ici, jamais a l'ancienne liste). Ecrit ici pour ne pas
 /// importer `features/` depuis le core ; le chemin doit rester egal a
 /// `RoutesTcB.versRessource` (un test le verifie).
-String cheminFicheDocument(String resourceId) => Uri(
+///
+/// [retour] : un autre ecran ou revenir (l'accueil de l'eleve).
+String cheminFicheDocument(
+  String resourceId, {
+  String retour = Routes.eleveApprendre,
+}) => Uri(
   path: '${Routes.tcBibliotheque}/${Uri.encodeComponent(resourceId)}',
-  queryParameters: <String, String>{'retour': Routes.eleveApprendre},
+  queryParameters: <String, String>{'retour': retour},
 ).toString();
 
 /// Les documents de l'espace Apprendre, tels que la planche les montre.

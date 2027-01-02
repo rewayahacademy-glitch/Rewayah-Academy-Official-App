@@ -12,6 +12,8 @@ import 'package:flutter/material.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/tc_bibliotheque/couverture_ressource.dart';
+import '../../core/tc_bibliotheque/couvertures_livres.dart'
+    show CouvertureLivre;
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
@@ -315,6 +317,7 @@ class _LigneSupport extends StatelessWidget {
               compacte: true,
               titre: support.titre,
               couverture: CouvertureRessource(type: support.type),
+              livre: CouvertureLivre.de(id: support.id, type: support.type),
             ),
     );
     final Widget corps = Padding(

@@ -497,8 +497,7 @@
     "etagere": {
       "etape": "Stage {numero}",
       "coranCouverture": {
-        "titre": "القرآن الكريم",
-        "edition": "مصحف المدينة"
+        "titre": "القرآن الكريم"
       },
       "intro": "Tap a document: it opens and the class sees it.",
       "reprise": "The class had stopped at page {page}.",
@@ -11850,34 +11849,19 @@
     "accueil": {
       "rejoindre": "Join",
       "coran": "The Quran",
-      "coranDetail": "To read whenever you want",
       "coranEcouter": "Listen: The Quran",
       "prochainCours": "Next class",
       "coursEnDirect": "It's time for your class",
       "avec": "With {prenom}",
-      "dansMinutes": "In {minutes} min",
-      "dansHeures": "In {heures} h {minutes}",
-      "demainA": "Tomorrow at {heure}",
-      "dansJours(param=jours)": {
-        "one": "In {jours} day",
-        "other": "In {jours} days"
-      },
-      "imminent": "It is almost time",
       "aucunCours": "No class today",
       "aucunCoursDetail": "Your teacher is preparing the next one.",
       "erreurCours": "Your classes could not be loaded. Try again in a moment.",
       "erreurCoursHorsLigneTitre": "Your classes are not available",
-      "prochainAujourdhui": "Your next class is later today.",
-      "prochainDemain": "Your next class is tomorrow.",
       "annulee": "This class will not take place",
       "horsLigne": "Entry pending",
       "horsLigneDetail": "You will be able to enter as soon as the network is back.",
       "pausePriere": "Prayer break",
       "pausePriereDetail": "At {heure}",
-      "prochainDansJours(param=jours)": {
-        "one": "Your next class is in {jours} day.",
-        "other": "Your next class is in {jours} days."
-      },
       "entreeSePrepare": "Your entry is getting ready. Try again in a moment."
     },
     "coran": {
@@ -24341,9 +24325,15 @@
     "reviser": "Review",
     "derniereFois": "Last time, {jour}",
     "aSuivi": "{prenom} followed the lesson",
+    "tuAsSuivi": "You followed your lesson",
+    "relisVu": "Read again what you saw",
     "revoirVu": "Go over what was covered",
     "voir": "View",
     "voirLecteur": "View the last session",
+    "tesProchainsCours": "Your next classes",
+    "separateur": ", ",
+    "tonLivre": "Your book",
+    "jeuAvec": "With Bilal and Khadija",
     "premierCours": "Your first class",
     "premiereEtape": "You start with the stage “{etape}”.",
     "votreChemin": "Your journey",
