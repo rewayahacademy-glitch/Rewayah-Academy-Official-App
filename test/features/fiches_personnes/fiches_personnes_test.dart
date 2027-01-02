@@ -15,6 +15,7 @@ import 'package:rewayah_academy/core/capacites/port_partage_pedagogique.dart';
 import 'package:rewayah_academy/core/documents/ecrivain_pdf.dart';
 import 'package:rewayah_academy/core/documents/habillage_papier.dart';
 import 'package:rewayah_academy/core/documents/rendu_hors_ecran.dart';
+import 'package:rewayah_academy/core/documents/service_papier.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
 import 'package:rewayah_academy/core/fiches_personnes/port_fiche_enseignant.dart';
 import 'package:rewayah_academy/core/gestion_eleves/modeles_eleves_familles.dart';
@@ -25,10 +26,12 @@ import 'package:rewayah_academy/core/tc_horloge/creneau_chez_moi.dart';
 import 'package:rewayah_academy/core/tc_horloge/fuseaux_interlocuteurs.dart';
 import 'package:rewayah_academy/core/tc_horloge/port_interlocuteurs.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/features/exporter/dessin_semaine.dart';
 import 'package:rewayah_academy/features/exporter/exporter.dart';
 import 'package:rewayah_academy/features/fiches_personnes/imprimer_fiches.dart';
 import 'package:rewayah_academy/features/fiches_personnes/lecture_fiches.dart';
 import 'package:rewayah_academy/features/fiches_personnes/modele_fiche.dart';
+import 'package:rewayah_academy/features/semaine/modele_semaine.dart';
 
 import '../../capture/outil_capture.dart';
 import '../fiche_partage/fiche_partage_test.dart' show direction;
@@ -352,6 +355,66 @@ void main() {
     expect(v.cours.first.heure, '16\u00A0h\u00A030');
   });
 
+  testWidgets(
+    'la feuille peint dans la langue choisie, l\'ecran garde la sienne',
+    (WidgetTester tester) async {
+      final List<AppLocale> peintes = <AppLocale>[];
+      await tester.runAsync(() => AppLocale.ar.build());
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: <Override>[
+            peindrePageProvider.overrideWithValue((
+              Widget page, {
+              required Size taille,
+              required double echelle,
+              required TextDirection sens,
+            }) async {
+              peintes.add(LocaleSettings.currentLocale);
+              throw StateError('pas de rendu en essai');
+            }),
+          ],
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: AppTheme.pour(
+                InterfaceMode.values.first,
+                Brightness.light,
+              ),
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: FeuilleExporter(
+                    sujet: SujetExport.eleve,
+                    ids: const <String>[],
+                    papiers: <PapierPret>[
+                      PapierPret(
+                        cle: 'essai',
+                        nom: (Traductions l) => l.exporter.papier.emploi,
+                        service: ServicePapier.planification,
+                        preparer: () async => <Widget Function()>[
+                          () => const SizedBox.shrink(),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(
+        find.byKey(const ValueKey<String>('exporter-langue-ar')),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('exporter-voir')));
+      for (int n = 0; n < 5; n++) {
+        await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(peintes, <AppLocale>[AppLocale.ar]);
+      expect(LocaleSettings.currentLocale, AppLocale.fr);
+    },
+  );
+
   group('captures', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
 
@@ -391,6 +454,48 @@ void main() {
             ),
           ],
         );
+      });
+    }
+
+    for (final AppLocale langue in <AppLocale>[AppLocale.fr, AppLocale.ar]) {
+      testWidgets('emploi du temps ${langue.languageCode}', (
+        WidgetTester tester,
+      ) async {
+        await tester.runAsync(() => LocaleSettings.setLocale(langue));
+        Semaine semaine() => composerSemaine(
+          titre: t.semaine.titre,
+          maintenant: _maintenant,
+          lignes: <LigneSemaine>[
+            for (int j = 0; j < 5; j++)
+              LigneSemaine(
+                id: '$j',
+                debut: _maintenant.add(Duration(days: j, hours: 7)),
+                fin: _maintenant.add(Duration(days: j, hours: 8)),
+                titre: j.isEven ? 'Maryam' : 'Adam',
+                detail: 'Sayyida Salma',
+                ailleurs: const <String>['18 h chez Salma'],
+              ),
+          ],
+        );
+        final List<Widget Function()> pages = pagesSemaine(
+          semaine,
+          titre: () => t.semaine.titre,
+          service: ServicePapier.planification,
+          date: _maintenant,
+        );
+        await tester.runAsync(() async {
+          for (final (int i, Widget Function() page) in pages.indexed) {
+            final PagePeinte p = await peindrePageHorsEcran(
+              page(),
+              taille: formatPapier.taille,
+              echelle: formatPapier.echellePour(100),
+              sens: TextDirection.ltr,
+            );
+            File('$dossierCapture/emploi-${langue.languageCode}-${i + 1}.png')
+                .writeAsBytesSync(await p.enPng());
+            p.fermer();
+          }
+        });
       });
     }
 

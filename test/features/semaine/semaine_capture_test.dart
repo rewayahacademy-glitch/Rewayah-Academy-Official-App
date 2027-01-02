@@ -129,6 +129,34 @@ void main() {
         ),
       );
     }
+    // La feuille « Exporter » ouverte, par role, au telephone et au bureau.
+    for (final String qui in <String>['enseignant', 'famille', 'adulte']) {
+      for (final (String l, Size t) in <(String, Size)>[
+        ('390', const Size(390, 844)),
+        ('1280', const Size(1280, 900)),
+      ]) {
+        testWidgets('exporter $qui $l', (WidgetTester tester) async {
+          await prendre(
+            tester,
+            'avant-exporter-$qui-$l',
+            enseignant: qui == 'enseignant',
+            adulte: qui == 'adulte',
+            taille: t,
+            surcharges: switch (qui) {
+              'enseignant' => surchargesEnseignante(),
+              'famille' => surchargesFoyer(),
+              _ => surchargesAdulte(autonome: true),
+            },
+          );
+          await tester.tap(find.byKey(const ValueKey<String>('exporter')));
+          await stabiliser(tester);
+          expect(tester.takeException(), isNull);
+          debugPrint(
+            await capturerVue(tester, 'exporter-$qui-$l', finesse: 2),
+          );
+        });
+      }
+    }
     testWidgets(
       'adulte',
       (WidgetTester tester) => prendre(
