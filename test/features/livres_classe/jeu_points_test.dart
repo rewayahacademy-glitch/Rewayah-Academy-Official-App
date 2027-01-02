@@ -40,6 +40,7 @@ import 'package:rewayah_academy/features/livres_classe/personnages_points.dart';
 import 'package:rewayah_academy/features/livres_classe/phare_points.dart';
 import 'package:rewayah_academy/features/livres_classe/plan_points.dart';
 import 'package:rewayah_academy/features/livres_classe/scene_points.dart';
+import 'package:rewayah_academy/features/livres_classe/voix_du_jeu.dart';
 
 import '../../capture/outil_capture.dart';
 import '../../support/faux_lecteur_du_jeu.dart';
@@ -259,6 +260,14 @@ Future<void> _photo(WidgetTester tester, String nom) async {
 
 void main() {
   setUpAll(chargerPolicesDuDepot);
+  setUp(VoixDuJeu.sansVoix.clear);
+  tearDown(
+    () => expect(
+      VoixDuJeu.sansVoix,
+      isEmpty,
+      reason: 'une phrase affichee que personne ne dit',
+    ),
+  );
   setUp(() {
     _serveur = () => true;
     _appareil = StockagePreferencesMemoire();

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../core/i18n/strings.g.dart' show AppLocale, LocaleSettings;
 import '../../core/livres_classe/partie_en_salle.dart';
 import '../../core/livres_classe/voix_du_jeu.g.dart';
 import '../../core/son_du_jeu/lecteur_du_jeu.dart';
@@ -89,8 +90,23 @@ class VoixDuJeu extends ChangeNotifier {
   /// [qui] dit [texte]. Se termine quand il a fini, ou quand une autre phrase a
   /// pris sa place ; sans voix pour cette phrase, quand la precedente est finie.
   /// Pendant que l'enseignant parle, elle ne se dit pas : elle se lit.
-  Future<void> dire(QuiPoints qui, String texte) =>
-      _jouer(phrasesDuJeu['${qui.name[0]}|$texte']);
+  Future<void> dire(QuiPoints qui, String texte) {
+    final String phrase = '${qui.name[0]}|$texte';
+    final String? son = phrasesDuJeu[phrase];
+    assert(() {
+      if (son == null && LocaleSettings.currentLocale == AppLocale.fr) {
+        sansVoix.add(phrase);
+      }
+      return true;
+    }(), 'jamais faux');
+    return _jouer(son);
+  }
+
+  /// Pour les essais : les phrases dites jusqu'ici qui n'ont pas de voix. En
+  /// francais, il n'y en a aucune (directeur, 02/01/2027 : « on n'entend pas ce
+  /// qu'ils disent »).
+  @visibleForTesting
+  static final Set<String> sansVoix = <String>{};
 
   /// Le nom de [lettre], dit par Rima Bitar ; il attend que l'enseignant ait
   /// fini. [toutDeSuite] : ce qui se disait s'arrete (« Reecouter »).

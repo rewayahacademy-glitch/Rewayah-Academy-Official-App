@@ -154,6 +154,14 @@ Future<void> _jouer(
 
 void main() {
   setUpAll(chargerPolicesDuDepot);
+  setUp(VoixDuJeu.sansVoix.clear);
+  tearDown(
+    () => expect(
+      VoixDuJeu.sansVoix,
+      isEmpty,
+      reason: 'une phrase affichee que personne ne dit',
+    ),
+  );
   setUp(() {
     _son = FauxLecteurDuJeu();
     _memoire = MemoireLivresClasse(StockagePreferencesMemoire(), 'moi');
