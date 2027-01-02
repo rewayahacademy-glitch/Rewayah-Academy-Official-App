@@ -25,6 +25,7 @@ import 'package:rewayah_academy/core/router/fil_ariane.dart' show planFilPour;
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/suivi/ma_progression.dart';
+import 'package:rewayah_academy/core/suivi/service_suivi.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_position.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/content_range.dart';
 import 'package:rewayah_academy/core/tc_bibliotheque/couvertures_livres.dart';
@@ -170,6 +171,13 @@ void main() {
           (AppLocale.fr, ThemeMode.dark, 390, 'ferme'),
           (AppLocale.ar, ThemeMode.light, 390, 'ferme'),
           (AppLocale.fr, ThemeMode.light, 1280, 'ferme'),
+          (AppLocale.fr, ThemeMode.light, 390, '7-premier'),
+          (AppLocale.fr, ThemeMode.light, 390, '7-habitue'),
+          (AppLocale.fr, ThemeMode.light, 390, '11-habitue'),
+          (AppLocale.fr, ThemeMode.light, 390, '15-premier'),
+          (AppLocale.fr, ThemeMode.light, 390, 'hors-ligne'),
+          (AppLocale.ar, ThemeMode.light, 390, 'hors-ligne'),
+          (AppLocale.fr, ThemeMode.light, 390, 'ferme-heure'),
         ]) {
       final Size taille = Size(
         largeur,
@@ -180,7 +188,10 @@ void main() {
             : 1400,
       );
       // Aucun cours encore donne ; et, « ferme », l'entree attend la famille.
-      final bool debute = cas == 'nouveau' || cas == 'ferme';
+      final bool ferme = cas.startsWith('ferme');
+      final bool debute = cas == 'nouveau' || ferme || cas.endsWith('premier');
+      // De 6 a 9 ans, le serveur refuse l'historique et laisse lire le mois.
+      final bool petit = cas.startsWith('7-');
       final String nom =
           '$nomLot-$cas-${taille.width.toInt()}-${langue.languageCode}-'
           '${theme.name}';
@@ -189,7 +200,9 @@ void main() {
         addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
         final SessionState session = sessionActive(AppRole.student);
         final DateTime maintenant = DateTime.now();
-        final DateTime debut = cas != 'demain' && cas != 'nouveau'
+        final DateTime debut = cas == 'ferme-heure'
+            ? maintenant.subtract(const Duration(minutes: 3))
+            : cas != 'demain' && cas != 'nouveau'
             ? maintenant.add(const Duration(minutes: 4, seconds: 30))
             : DateTime(
                 maintenant.year,
@@ -257,21 +270,38 @@ void main() {
             prenomDuCompteProvider.overrideWith((Ref _) async => 'Amina'),
             maProgressionProvider.overrideWith(
               (Ref _, String _) async => debute
-                  ? progressionFactice(validees: 0, rang: 0, page: null)
+                  ? progressionFactice(
+                      validees: 0,
+                      rang: 0,
+                      page: null,
+                      cohorte: cas.startsWith('15-')
+                          ? 'ado_14_17'
+                          : 'enfant_6_9',
+                    )
                   : _progression(),
             ),
             historiqueSeancesProvider.overrideWith(
-              (Ref _, String _) async => HistoriqueSeances(
-                seances: debute
-                    ? const <SeancePassee>[]
-                    : <SeancePassee>[
-                        SeancePassee(
-                          seanceId: 's0',
-                          debut: maintenant.subtract(const Duration(days: 3)),
-                          presence: PresencePoint.presente,
-                          reponse: ReponsePoint.aRenforcer,
-                        ),
-                      ],
+              (Ref _, String _) async => petit
+                  ? null
+                  : HistoriqueSeances(
+                      seances: debute
+                          ? const <SeancePassee>[]
+                          : <SeancePassee>[
+                              SeancePassee(
+                                seanceId: 's0',
+                                debut: maintenant.subtract(
+                                  const Duration(days: 3),
+                                ),
+                                presence: PresencePoint.presente,
+                                reponse: ReponsePoint.aRenforcer,
+                              ),
+                            ],
+                    ),
+            ),
+            moisDeCoursProvider.overrideWith(
+              (Ref _, CleMoisDeCours _) async => MoisDeCours(
+                cours: const <CoursFini>[],
+                premier: debute ? null : DateTime(2026, 9),
               ),
             ),
             travailAVenirProvider.overrideWith(
@@ -317,12 +347,12 @@ void main() {
                   eleveId: 'p-student',
                   prenom: 'Amina',
                   etatAffiche: EtatAccesAffiche.sansEcheance,
-                  seancesPayantesOuvertes: cas != 'ferme',
+                  seancesPayantesOuvertes: !ferme,
                 ),
               ),
             ),
             horsLigneProvider.overrideWith(
-              (Ref _) => Stream<bool>.value(false),
+              (Ref _) => Stream<bool>.value(cas == 'hors-ligne'),
             ),
           ],
         );

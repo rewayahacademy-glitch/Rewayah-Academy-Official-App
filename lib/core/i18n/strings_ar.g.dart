@@ -3755,9 +3755,9 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String ensemble({required Object intention}) => '⁨${intention}⁩ معًا قبل الحصة';
 	@override String get reviser => 'مراجعة';
 	@override String derniereFois({required Object jour}) => 'آخر حصة، ⁨${jour}⁩';
-	@override String aSuivi({required Object prenom}) => '⁨${prenom}⁩: تمّت متابعة الدرس';
-	@override String get tuAsSuivi => 'تابعت درسك';
-	@override String get relisVu => 'للمراجعة: ما تعلّمته في الدرس';
+	@override String aSuivi({required Object prenom}) => '⁨${prenom}⁩: تمّت متابعة الحصة';
+	@override String get tuAsSuivi => 'تابعت حصتك';
+	@override String get relisVu => 'للمراجعة: ما تعلّمته في الحصة';
 	@override String get revoirVu => 'إعادة قراءة ما دُرس';
 	@override String get voir => 'عرض';
 	@override String get voirLecteur => 'عرض آخر حصة';
@@ -5127,7 +5127,7 @@ class _Traductions$etat$motifs$ar extends Traductions$etat$motifs$fr {
 	// Translations
 	@override String get accesSuspenduEnseignant => 'لم يكن بوسع أي طالب الدخول (الدخول معلّق): لا بديل ولا تأجيل.';
 	@override String get accesSuspenduFamille => 'كان الدخول إلى الدروس معلّقًا: لا بديل ولا تأجيل.';
-	@override String get accesSuspenduEnfant => 'كان الدخول إلى دروسك مغلقًا: لم يكن هناك درس. يستطيع وليّ أمرك إدارة الدخول.';
+	@override String get accesSuspenduEnfant => 'كان الدخول إلى حصصك مغلقًا، فلم تُعقد الحصة. يستطيع وليّ أمرك إدارة الدخول.';
 	@override String get aucunEleve => 'لم يكن أي طالب مسجّلًا: لا بديل ولا تأجيل.';
 	@override String get classeFermee => 'الفصل مغلق.';
 	@override String classeFermeeAvec({required Object motif}) => 'الفصل مغلق: ⁨${motif}⁩';
@@ -6303,19 +6303,19 @@ class _Traductions$eleve$accueil$ar extends Traductions$eleve$accueil$fr {
 	@override String get rejoindre => 'انضمام';
 	@override String get coran => 'القرآن';
 	@override String get coranEcouter => 'استمع: القرآن';
-	@override String get prochainCours => 'الدرس القادم';
-	@override String get coursEnDirect => 'حان وقت درسك';
+	@override String get prochainCours => 'الحصة القادمة';
+	@override String get coursEnDirect => 'حان وقت حصتك';
 	@override String avec({required Object prenom}) => 'مع ⁨${prenom}⁩';
-	@override String get aucunCours => 'لا دروس اليوم';
-	@override String get aucunCoursDetail => 'معلمك يحضّر الدرس القادم.';
-	@override String get erreurCours => 'تعذّرت قراءة دروسك. أعد المحاولة بعد لحظة.';
-	@override String get annulee => 'لن يُعقد هذا الدرس';
-	@override String get horsLigne => 'لا شبكة';
+	@override String get aucunCours => 'لا حصص اليوم';
+	@override String get aucunCoursDetail => 'معلمك يحضّر الحصة القادمة.';
+	@override String get erreurCours => 'تعذّر عرض حصصك. أعد المحاولة بعد لحظة.';
+	@override String get annulee => 'لن تُعقد هذه الحصة';
+	@override String get horsLigne => 'دخولك في الانتظار';
 	@override String get horsLigneDetail => 'يمكنك الدخول بمجرد عودة الشبكة.';
 	@override String get pausePriere => 'استراحة الصلاة';
 	@override String pausePriereDetail({required Object heure}) => 'الساعة ⁨${heure}⁩';
 	@override String get entreeSePrepare => 'دخولك قيد التحضير. أعد المحاولة بعد لحظة.';
-	@override String get erreurCoursHorsLigneTitre => 'دروسك غير متاحة';
+	@override String get erreurCoursHorsLigneTitre => 'حصصك غير متاحة';
 }
 
 // Path: eleve.coran

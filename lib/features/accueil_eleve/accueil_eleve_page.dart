@@ -20,7 +20,8 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart';
-import '../../core/livres_classe/lettres_du_jeu.dart' show leconOuverture;
+import '../../core/livres_classe/lettres_du_jeu.dart'
+    show leconOuverture, leconPoints;
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/planning/cours_du_moment.dart';
 import '../../core/planning/journee.dart';
@@ -37,6 +38,7 @@ import '../../core/router/routes.dart';
 import '../../core/salle_attente/ligne_enseignant_en_classe.dart';
 import '../../core/seance_annulee/motif_annulation.dart';
 import '../../core/suivi/ma_progression.dart';
+import '../../core/suivi/service_suivi.dart' show moisDeCoursProvider;
 import '../../core/tc_groupe/group_home_vm.dart' show SlotAction;
 import '../../core/tc_groupe/group_summary_vm.dart' show EnseignantVM;
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
@@ -93,7 +95,8 @@ enum EtatAccueilEleve {
   /// Le cours commence dans moins de [seuilImminence].
   coursImminent,
 
-  /// Le cours a commence : c'est le seul etat qui porte « Rejoindre ».
+  /// Le cours a commence. « Rejoindre » est la des que la salle s'ouvre
+  /// ([salleOuverteAvantDebut]), donc avant cet etat.
   coursEnDirect,
 
   /// Rien aujourd'hui. Le prochain cours s'exprime en jours, jamais en date.
@@ -102,11 +105,8 @@ enum EtatAccueilEleve {
   /// Le cours attendu n'aura pas lieu. Aucune explication technique.
   seanceAnnulee,
 
-  /// Un cours en direct, sans reseau pour y entrer.
-  ///
-  /// L'ecran reste identique : le bloc « Rejoindre » dit l'attente de
-  /// l'entree a l'appui (jamais grise, BOUTONS-GRISES-1) et gagne le
-  /// pictogramme d'attente.
+  /// Un cours commence, sans reseau pour y entrer. L'attente se lit sous
+  /// « Rejoindre », comme avant l'heure.
   horsLigne,
 }
 
@@ -330,17 +330,29 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                 )
                 .value,
           );
-    final HistoriqueSeances? historique = soi == null
+    final AsyncValue<HistoriqueSeances?>? passe = soi == null
         ? null
-        : ref.watch(historiqueSeancesProvider(soi)).value;
+        : ref.watch(historiqueSeancesProvider(soi));
+    final HistoriqueSeances? historique = passe?.value;
     // Aucun cours encore donne : ce qui l'attend, jamais une carte vide. Tant
-    // que l'historique n'est pas lu, rien ne dit « premier cours ».
+    // que rien n'est lu, rien ne dit « premier cours ».
     final bool debute =
         soi != null &&
         classe != null &&
         reprise == null &&
         travail == null &&
-        (historique?.seances.isEmpty ?? false);
+        switch (passe) {
+          AsyncData<HistoriqueSeances?>(value: final HistoriqueSeances h) =>
+            h.seances.isEmpty,
+          // L'historique et ses points sont refuses a l'enfant de 6 a 9 ans ; le
+          // mois, sans les points, lui est permis et dit le premier cours.
+          AsyncData<HistoriqueSeances?>() => _aucunCoursDonne(
+            ref,
+            soi,
+            maintenant,
+          ),
+          _ => false,
+        };
     final List<LigneRendezVous> lignes = <LigneRendezVous>[
       ?reprise,
       ?_derniereFois(historique, maintenant: maintenant, onVoir: maClasse),
@@ -583,6 +595,8 @@ class _CarteCours extends ConsumerWidget {
         cours != null &&
         !accesFerme &&
         (enDirect || salleOuverteAvantDebut(cours, maintenant));
+    // « C'est l'heure » invite a entrer : jamais quand l'entree est fermee.
+    final bool cestLHeure = enDirect && !accesFerme;
     final bool essai = entree && !enDirect && seuleAvantSalleOuverte(reste);
 
     return BentoTile(
@@ -623,17 +637,14 @@ class _CarteCours extends ConsumerWidget {
                 invitation: t.eleve.accueil.aucunCoursDetail,
               ),
           ] else ...<Widget>[
-            if (enDirect) ...<Widget>[
+            if (cestLHeure) ...<Widget>[
               // La pastille verte et son mot, jamais la couleur seule.
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: PastilleEtatSeance(
                   etat: EtatPastilleSeance.enDirect,
                   libelle:
-                      enseignantLuEnClasse(
-                        ref,
-                        cours.aCreer || accesFerme ? null : cours.id,
-                      )
+                      enseignantLuEnClasse(ref, cours.aCreer ? null : cours.id)
                       ? null
                       : t.etat.cestLHeure,
                 ),
@@ -642,13 +653,17 @@ class _CarteCours extends ConsumerWidget {
             ],
             // Le haut-parleur lit la phrase : un enfant de six ans comprend cet
             // ecran sans savoir lire.
-            AudioLabel(
-              cle: enDirect
-                  ? ClesAudio.eleveAccueilCoursEnDirect
-                  : ClesAudio.eleveAccueilProchainCours,
-              surface: paire,
-            ),
-            Ecart.vSm,
+            // Cours commence, entree fermee : ni « c'est l'heure », ni
+            // « prochain » ; le bandeau a dit pourquoi, la carte dit quel cours.
+            if (!enDirect || cestLHeure) ...<Widget>[
+              AudioLabel(
+                cle: enDirect
+                    ? ClesAudio.eleveAccueilCoursEnDirect
+                    : ClesAudio.eleveAccueilProchainCours,
+                surface: paire,
+              ),
+              Ecart.vSm,
+            ],
             EnTeteRendezVous(
               surtitre: LibellesGroupe.joindre(
                 cours.classeNom ?? '',
@@ -676,7 +691,8 @@ class _CarteCours extends ConsumerWidget {
             if (entree) ...<Widget>[
               Ecart.vLg,
               // Hors ligne, le bouton reste present : une panne passagere, pas
-              // une limite. L'appui dit pourquoi.
+              // une limite. La phrase dessous le dit, avant l'heure comme
+              // pendant le cours.
               _Rejoindre(
                 joignable: !horsLigne && !accesEnLecture,
                 accesEnLecture: accesEnLecture,
@@ -687,8 +703,7 @@ class _CarteCours extends ConsumerWidget {
                 onRejoindre: () =>
                     unawaited(entrerEnSalleEleve(context, cours)),
               ),
-              if (enDirect && horsLigne && !accesEnLecture)
-                _EntreeEnAttente(paire: paire),
+              if (horsLigne && !accesEnLecture) _EntreeEnAttente(paire: paire),
             ],
           ],
           LignesRendezVous(lignes: lignes),
@@ -698,7 +713,7 @@ class _CarteCours extends ConsumerWidget {
   }
 }
 
-/// Hors ligne pendant le cours : l'attente de l'entree, dite sous le bouton.
+/// Hors ligne : l'attente de l'entree, dite sous le bouton des qu'il est la.
 class _EntreeEnAttente extends StatelessWidget {
   const _EntreeEnAttente({required this.paire});
 
@@ -769,9 +784,27 @@ LigneRendezVous? _derniereFois(
   );
 }
 
+/// Le premier cours de l'eleve [eleveId] reste a venir, d'apres le mois de
+/// [maintenant] ; faux tant qu'il n'est pas lu.
+bool _aucunCoursDonne(WidgetRef ref, String eleveId, DateTime maintenant) {
+  final DateTime ici = chezMoi(maintenant);
+  return ref
+          .watch(
+            moisDeCoursProvider((
+              eleveId: eleveId,
+              annee: ici.year,
+              mois: ici.month,
+            )),
+          )
+          .value
+          ?.aucunCoursDonne ??
+      false;
+}
+
 /// L'eleve qui n'a encore eu aucun cours : ses cours de la semaine, son livre et
-/// le jeu de sa premiere lecon ; son etape se lit sur son chemin. Rien que le
-/// serveur ne dise : une etape inconnue, un livre ferme n'ont pas de ligne.
+/// un premier jeu, de son age ; son etape se lit sur son chemin. Rien que le
+/// serveur ne dise : une etape ou un age inconnus, un livre ferme n'ont pas de
+/// ligne.
 List<LigneRendezVous> _premiersPas(
   WidgetRef ref, {
   required MaProgression? progression,
@@ -787,6 +820,10 @@ List<LigneRendezVous> _premiersPas(
   final bool bases = etape?.code?.startsWith('BASES-') ?? false;
   final bool ouvert =
       bases && (ref.watch(accesLivreClasseProvider(livre)).value ?? false);
+  // Le premier jeu des lettres : la lecon avec Bilal et Khadija pour un enfant,
+  // le jeu des points, qui parle a chaque age, au-dela.
+  final AgeLivre? age = AgeLivre.deCohorte(progression?.suivi?.cohorte);
+  final bool enfant = age == AgeLivre.enfants;
   return <LigneRendezVous>[
     if (suivants.isNotEmpty)
       LigneRendezVous(
@@ -811,17 +848,17 @@ List<LigneRendezVous> _premiersPas(
         libelleLecteur: t.livresClasse.ouvrirLivre,
         onLien: () => onLivre(RoutesTcB.versRessource(livre.ressourceId)),
       ),
-    if (ouvert && etape?.code == 'BASES-1')
+    if (ouvert && etape?.code == 'BASES-1' && age != null)
       LigneRendezVous(
         cle: 'jeu',
         titre: t.livresClasse.jeu,
-        valeur: c.jeuAvec,
+        valeur: enfant ? c.jeuAvec : t.livresClasse.jeuPoints.titre,
         lien: t.livresClasse.jouer,
         onLien: () => onLivre(
           RoutesTcB.versJeu(
             livre.ressourceId,
-            lecon: leconOuverture,
-            age: AgeLivre.enfants,
+            lecon: enfant ? leconOuverture : leconPoints,
+            age: age,
           ),
         ),
       ),
@@ -884,7 +921,7 @@ String _avecEnseignant(WidgetRef ref, Seance seance) {
   );
 }
 
-/// « Rejoindre » du cours en direct, jamais grise.
+/// « Rejoindre », des que la salle s'ouvre, jamais grise.
 ///
 /// Joignable, l'appui entre dans la salle. Sinon, il dit pourquoi : l'acces se
 /// lit encore (phrase sous le bouton, annoncee), ou l'entree attend le reseau

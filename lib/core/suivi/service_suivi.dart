@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/enums.dart' show StatutSeance;
 import '../observabilite/journal_dev.dart';
 import '../planning/service_planning.dart';
 import '../point_seance/port_point_seance.dart';
@@ -89,6 +90,24 @@ class MoisDeCours {
 
   /// Le debut de son dernier cours fini, quel que soit le mois lu.
   final DateTime? dernier;
+
+  /// Vrai quand aucun cours n'a encore ete donne a l'eleve : aucun n'est fini,
+  /// ou ceux de ce mois, son tout premier compris, n'ont pas eu lieu. Un premier
+  /// cours d'un autre mois compte comme donne.
+  bool get aucunCoursDonne {
+    final DateTime? p = premier;
+    if (p == null) return true;
+    return cours.isNotEmpty &&
+        cours.first.seance.debut.isAtSameMomentAs(p) &&
+        cours.every(
+          (CoursFini c) => switch (c.seance.statut) {
+            // La regle du serveur (`point_seance_tenue`) ; un statut illisible
+            // ne dit jamais « pas donne ».
+            StatutSeance.terminee || StatutSeance.enCours || null => false,
+            _ => true,
+          },
+        );
+  }
 }
 
 /// Ce que le suivi lit, et il ne fait que lire. Le serveur decide de ce que
