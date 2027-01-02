@@ -35,7 +35,7 @@ enum RoleSalle {
   /// L'administration qui rejoint visiblement (`admin_visible`, D-15).
   ///
   /// Micro et camera permis, annonce faite sous un nom institutionnel clair
-  /// ("Administration Rewayah").
+  /// (« Direction »).
   administrateurVisible,
 
   /// Le candidat enseignant, dans SA seance d'entretien (`candidat`, V1). Voix
@@ -86,6 +86,10 @@ bool estStaff(String? role) => switch (RoleSalle.depuis(role)) {
   RoleSalle.administrateurVisible || RoleSalle.intervieweur => true,
   _ => false,
 };
+
+/// Vrai pour la direction dans un cours : entree visible, ou qui le donne.
+bool estDirection(ParticipantSalle p) =>
+    p.direction || RoleSalle.depuis(p.role) == RoleSalle.administrateurVisible;
 
 /// Pourquoi la salle n'ouvre pas.
 ///
@@ -240,6 +244,7 @@ class VueSalle {
     required this.autres,
     required this.qualite,
     this.peutModerer = false,
+    this.peutIntervenir = false,
     this.microEnAttente = false,
   });
 
@@ -299,6 +304,7 @@ class VueSalle {
       peutMontrer: capacites?.peutPublierVideo ?? false,
       peutPresenter: capacites?.peutPublierDonnees ?? false,
       peutModerer: capacites?.peutModerer ?? false,
+      peutIntervenir: capacites?.peutIntervenir ?? false,
       microEnAttente: acces?.publicationDifferee ?? false,
       invisible: invisible,
       moi: moi,
@@ -381,9 +387,12 @@ class VueSalle {
   /// jeton signe -- a toutes les features.
   final bool peutPresenter;
 
-  /// Salle en groupe : couper le micro ou la camera d'un eleve, le faire
-  /// sortir, le readmettre (`can_moderate` du jeton).
+  /// Conduire la seance (`can_moderate` du jeton).
   final bool peutModerer;
+
+  /// Salle en groupe : couper le micro ou la camera d'un eleve, le faire
+  /// sortir, le readmettre (`can_intervene` du jeton).
+  final bool peutIntervenir;
 
   /// Personne ne voit ce participant, et il ne se voit pas lui-meme.
   final bool invisible;
@@ -433,6 +442,7 @@ class VueSalle {
   bool get voitLesParticipants =>
       role == RoleSalle.enseignant ||
       role == RoleSalle.controleur ||
+      role == RoleSalle.administrateurVisible ||
       // Qui mene l'entretien voit qui est la.
       role == RoleSalle.intervieweur;
 
@@ -442,7 +452,9 @@ class VueSalle {
   /// d'ecriture, de page ou de rangement ne leur est rendue : leurs
   /// commandes et leurs notices restent celles de leur role.
   bool get suitLaPresentationEnLecture =>
-      role == RoleSalle.tuteurObservateur || role == RoleSalle.controleur;
+      role == RoleSalle.tuteurObservateur ||
+      role == RoleSalle.controleur ||
+      role == RoleSalle.administrateurVisible;
 
   /// La liste des participants, dans l'ordre ou elle se lit.
   ///

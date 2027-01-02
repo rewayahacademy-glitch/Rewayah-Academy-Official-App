@@ -129,6 +129,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('page qui s en va et lit son adresse pour la premiere fois : '
+      'aucun gel', (WidgetTester tester) async {
+    final ValueNotifier<bool> chargee = ValueNotifier<bool>(false);
+    addTearDown(chargee.dispose);
+    final GoRouter routeur = GoRouter(
+      initialLocation: '/liste/detail',
+      routes: <RouteBase>[
+        ShellRoute(
+          builder: (BuildContext _, GoRouterState _, Widget page) =>
+              Scaffold(body: page),
+          routes: <RouteBase>[
+            GoRoute(
+              path: '/liste',
+              builder: (BuildContext _, GoRouterState _) => const Text('liste'),
+              routes: <RouteBase>[
+                GoRoute(
+                  path: 'detail',
+                  pageBuilder: (BuildContext _, GoRouterState etat) =>
+                      CustomTransitionPage<void>(
+                        key: etat.pageKey,
+                        reverseTransitionDuration: const Duration(seconds: 1),
+                        transitionsBuilder: (
+                          BuildContext _,
+                          Animation<double> a,
+                          Animation<double> _,
+                          Widget enfant,
+                        ) => FadeTransition(opacity: a, child: enfant),
+                        child: ValueListenableBuilder<bool>(
+                          valueListenable: chargee,
+                          builder: (BuildContext _, bool oui, Widget? _) =>
+                              oui ? const _Sonde() : const Text('chargement'),
+                        ),
+                      ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(routeur.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: routeur));
+    await tester.pumpAndSettle();
+    routeur.go('/liste');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('chargement'), findsOneWidget);
+    chargee.value = true;
+    await tester.pump();
+    expect(find.text('sonde /liste'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(_Sonde), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('sans routeur : null', (WidgetTester tester) async {
     late BuildContext contexte;
     await tester.pumpWidget(

@@ -61,7 +61,14 @@ void main() {
       expect(_libelles[TitreEnseignant.sayyida]?.$1, 'Sayyida');
       expect(_libelles[TitreEnseignant.sayyid]?.$2, 'السيد');
       expect(_libelles[TitreEnseignant.sayyida]?.$2, 'السيدة');
-      expect(TitreEnseignant.values, hasLength(2));
+      // « Direction » n'est pas un titre de personne : c'est la direction qui
+      // donne elle-meme le cours (01/01/2027).
+      expect(
+        TitreEnseignant.values.where(
+          (TitreEnseignant x) => x != TitreEnseignant.direction,
+        ),
+        hasLength(2),
+      );
     });
 
     test('la lecture d une valeur SQL inconnue rend null, sans repli', () {

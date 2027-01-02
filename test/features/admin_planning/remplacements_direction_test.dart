@@ -4,20 +4,12 @@
 // - l'adaptateur lit le bilan et les refus du serveur sans rien calculer ;
 // - le planning dit l'etat de remplacement d'une seance et le bilan de la
 // semaine par titulaire et par classe ;
-// - le menu d'une seance prevue a venir ouvre la feuille ; une seance deja
-// remplacee n'a pas de menu ;
-// - R12 : un enseignant du genre de la classe part sans choix hors genre ; un
-// enseignant de l'autre genre est dit avant le bouton, et part avec le choix
-// explicite ;
-// - un refus du serveur (occupe) se dit en phrase, la liste est relue ;
+// - le menu d'une seance prevue a venir, ou qui se tient, et une ligne du
+// bilan ouvrent la feuille « Remplacer l'enseignant » ; une seance deja
+// remplacee n'a pas de menu (la feuille : `../cours_direct/`) ;
 // - sans port, ni menu ni bilan ;
 // - H18-BIS : une seance annulee faute d'eleve qui peut entrer garde sa ligne,
-// avec la phrase du serveur, sans menu ;
-// - un seul bouton plein dans la feuille ; 320 px et texte a 200 %.
-// - H28 : pendant la seance, remplacee ou non, le menu ouvre la feuille ; elle
-// le dit avant la liste, la designation le dit, et les refus propres (un
-// enseignant est dans la salle, deja retenu) et l'absence de tout enseignant
-// possible se disent en phrase.
+// avec la phrase du serveur, sans menu.
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,15 +19,14 @@ import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
 import 'package:rewayah_academy/core/admin/port_remplacements_direction.dart';
 import 'package:rewayah_academy/core/admin/remplacements_direction_supabase.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_libelles.dart';
 import 'package:rewayah_academy/features/admin_planning/planning_page.dart';
+import 'package:rewayah_academy/features/cours_direct/feuille_remplacer.dart';
 
-import '../../support/garde_interface.dart' show verifierUnSeulBoutonPlein;
 import 'session_direction.dart';
 
 final DateTime _lundi = lundiDe(DateTime.now().add(const Duration(days: 14)));
@@ -83,10 +74,6 @@ class _PlanningEnCours implements PortPlanningDirection {
 }
 
 class _RemplacementsEnCours extends _Remplacements {
-  _RemplacementsEnCours({super.refus, this.aucun = false});
-
-  final bool aucun;
-
   @override
   Future<BilanRemplacements> periode(DateTime debut, DateTime fin) async =>
       const BilanRemplacements(
@@ -99,13 +86,6 @@ class _RemplacementsEnCours extends _Remplacements {
           ),
         },
       );
-
-  @override
-  Future<List<RemplacantPossible>> possibles(String seanceId) async {
-    if (!aucun) return super.possibles(seanceId);
-    lecturesPossibles++;
-    return const <RemplacantPossible>[];
-  }
 }
 
 /// Une seance annulee a T + 30 parce qu'aucun eleve ne pouvait entrer.
@@ -139,17 +119,6 @@ class _RemplacementsSansEleve extends _Remplacements {
 }
 
 class _Remplacements implements PortRemplacementsDirection {
-  _Remplacements({this.refus, this.refusReaffectation});
-
-  final ResultatDesignation? refus;
-  final ResultatReaffectation? refusReaffectation;
-  final List<({String groupe, String enseignant})> reaffectations =
-      <({String groupe, String enseignant})>[];
-  int lecturesReaffectation = 0;
-  final List<({String seance, String remplacant, bool horsGenre})> envois =
-      <({String seance, String remplacant, bool horsGenre})>[];
-  int lecturesPossibles = 0;
-
   @override
   Future<BilanRemplacements> periode(DateTime debut, DateTime fin) async =>
       const BilanRemplacements(
@@ -179,43 +148,9 @@ class _Remplacements implements PortRemplacementsDirection {
       );
 
   @override
-  Future<List<RemplacantPossible>> possibles(String seanceId) async {
-    lecturesPossibles++;
-    return const <RemplacantPossible>[
-      RemplacantPossible(
-        id: 'e-libre',
-        nom: 'Libre B',
-        identifiant: 'ENS-LB-1',
-        genreCompatible: true,
-      ),
-      RemplacantPossible(
-        id: 'e-autre',
-        nom: 'Autre E',
-        identifiant: 'ENS-AE-1',
-        genreCompatible: false,
-      ),
-    ];
-  }
-
-  @override
-  Future<ResultatDesignation> designer({
-    required String seanceId,
-    required String remplacantId,
-    required bool horsGenre,
-  }) async {
-    envois.add((
-      seance: seanceId,
-      remplacant: remplacantId,
-      horsGenre: horsGenre,
-    ));
-    return refus ?? ResultatDesignation.designe;
-  }
-
-  @override
   Future<List<RemplacantPossible>> possiblesReaffectation(
     String groupeId,
   ) async {
-    lecturesReaffectation++;
     return const <RemplacantPossible>[
       RemplacantPossible(
         id: 'e-repreneur',
@@ -224,15 +159,6 @@ class _Remplacements implements PortRemplacementsDirection {
         genreCompatible: true,
       ),
     ];
-  }
-
-  @override
-  Future<ResultatReaffectation> reaffecter({
-    required String groupeId,
-    required String enseignantId,
-  }) async {
-    reaffectations.add((groupe: groupeId, enseignant: enseignantId));
-    return refusReaffectation ?? ResultatReaffectation.reaffecte;
   }
 }
 
@@ -289,9 +215,7 @@ Future<void> _ouvrirFeuille(
   await tester.ensureVisible(menu.first);
   await tester.tap(menu.first);
   await _laisser(tester);
-  await tester.tap(
-    find.text(t.admin.planning.remplacement.action(deClasse: deDevant(classe))),
-  );
+  await tester.tap(find.text(t.coursDirect.remplacer).last);
   await _laisser(tester);
 }
 
@@ -304,20 +228,6 @@ Future<void> _ouvrirReaffectation(WidgetTester tester) async {
   );
   await tester.ensureVisible(ligne);
   await tester.tap(ligne);
-  await _laisser(tester);
-}
-
-Future<void> _choisir(WidgetTester tester, String nom) async {
-  final Finder carte = find.text(nom).last;
-  await tester.ensureVisible(carte);
-  await tester.tap(carte);
-  await _laisser(tester);
-}
-
-Future<void> _confirmer(WidgetTester tester, String libelle) async {
-  final Finder bouton = find.text(libelle).last;
-  await tester.ensureVisible(bouton);
-  await tester.tap(bouton);
   await _laisser(tester);
 }
 
@@ -404,31 +314,6 @@ void main() {
       expect(bilanDepuisJson(null).parTitulaire, isEmpty);
     });
 
-    test('traduit les refus du serveur, jamais un autre message', () {
-      expect(
-        resultatDesignationDepuisErreur('RemplacantOccupe'),
-        ResultatDesignation.occupe,
-      );
-      expect(
-        resultatDesignationDepuisErreur('RemplacementDejaPris'),
-        ResultatDesignation.dejaPris,
-      );
-      // Sans eleve, aucune designation.
-      expect(
-        resultatDesignationDepuisErreur('RemplacementSansEleve'),
-        ResultatDesignation.sansEleve,
-      );
-      expect(
-        resultatDesignationDepuisErreur('SeanceTenue'),
-        ResultatDesignation.seanceTenue,
-      );
-      expect(
-        resultatDesignationDepuisErreur('RemplacantDejaRetenu'),
-        ResultatDesignation.dejaRetenu,
-      );
-      expect(resultatDesignationDepuisErreur('autre chose'), isNull);
-    });
-
     test('H28 : une seance se tient entre son debut et sa fin, ou des que la '
         'salle est ouverte', () {
       final DateTime debut = DateTime(2026, 12, 19, 18);
@@ -505,235 +390,38 @@ void main() {
     );
   });
 
-  testWidgets('R12 : un enseignant du genre de la classe, sans choix hors '
-      'genre', (WidgetTester tester) async {
-    final _Remplacements port = _Remplacements();
-    await _monter(tester, port: port);
-    await _ouvrirFeuille(tester);
-    expect(
-      find.byKey(const ValueKey<String>('feuille-remplacant')),
-      findsOneWidget,
-    );
-    verifierUnSeulBoutonPlein(tester);
-    await _choisir(tester, 'Libre B');
-    expect(
-      find.byKey(const ValueKey<String>('remplacant-hors-genre')),
-      findsNothing,
-    );
-    await _confirmer(tester, r.confirmer);
-    expect(port.envois.single.remplacant, 'e-libre');
-    expect(port.envois.single.horsGenre, isFalse);
-    expect(find.text(r.designe(nom: 'Libre B')), findsOneWidget);
-  });
-
-  testWidgets('R12 : l\'autre genre est dit avant le bouton et part avec le '
-      'choix explicite', (WidgetTester tester) async {
-    final _Remplacements port = _Remplacements();
-    await _monter(tester, port: port);
-    await _ouvrirFeuille(tester);
-    await _choisir(tester, 'Autre E');
-    expect(
-      find.byKey(const ValueKey<String>('remplacant-hors-genre')),
-      findsOneWidget,
-    );
-    await _confirmer(tester, r.confirmerHorsGenre);
-    expect(port.envois.single.horsGenre, isTrue);
-  });
-
-  testWidgets('un refus du serveur se dit en phrase, la liste est relue', (
-    WidgetTester tester,
-  ) async {
-    final _Remplacements port = _Remplacements(
-      refus: ResultatDesignation.occupe,
-    );
-    await _monter(tester, port: port);
-    await _ouvrirFeuille(tester);
-    final int avant = port.lecturesPossibles;
-    await _choisir(tester, 'Libre B');
-    await _confirmer(tester, r.confirmer);
-    expect(find.text(r.refusOccupe), findsOneWidget);
-    expect(port.lecturesPossibles, greaterThan(avant));
-  });
-
-  testWidgets('H27 : sans eleve, le refus se dit et la liste n est pas relue', (
-    WidgetTester tester,
-  ) async {
-    final _Remplacements port = _Remplacements(
-      refus: ResultatDesignation.sansEleve,
-    );
-    await _monter(tester, port: port);
-    await _ouvrirFeuille(tester);
-    final int avant = port.lecturesPossibles;
-    await _choisir(tester, 'Libre B');
-    await _confirmer(tester, r.confirmer);
-    expect(find.text(r.refusSansEleve), findsOneWidget);
-    expect(port.lecturesPossibles, avant);
-    expect(tester.takeException(), isNull);
-  });
-
-  group('H28 : pendant la seance', () {
-    testWidgets('la seance commencee, deja remplacee, a son menu ; la feuille '
-        'le dit avant la liste, et la designation le dit', (
-      WidgetTester tester,
-    ) async {
-      final _RemplacementsEnCours port = _RemplacementsEnCours();
-      await _monter(tester, port: port, planning: _PlanningEnCours());
-      await _ouvrirFeuille(tester, classe: 'Jim');
-      expect(find.text(r.contexteEnCours), findsOneWidget);
-      expect(find.text(r.contexte), findsNothing);
-      verifierUnSeulBoutonPlein(tester);
-      await _choisir(tester, 'Libre B');
-      await _confirmer(tester, r.confirmer);
-      expect(port.envois.single.seance, 's-4');
-      expect(find.text(r.designeEnCours(nom: 'Libre B')), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('un enseignant est dans la salle : le refus se dit, la liste '
-        'n est pas relue', (WidgetTester tester) async {
-      final _RemplacementsEnCours port = _RemplacementsEnCours(
-        refus: ResultatDesignation.seanceTenue,
-      );
-      await _monter(tester, port: port, planning: _PlanningEnCours());
-      await _ouvrirFeuille(tester, classe: 'Jim');
-      final int avant = port.lecturesPossibles;
-      await _choisir(tester, 'Libre B');
-      await _confirmer(tester, r.confirmer);
-      expect(find.text(r.refusTenue), findsOneWidget);
-      expect(port.lecturesPossibles, avant);
-    });
-
-    testWidgets('un enseignant deja retenu pour la seance : le refus se dit, '
-        'la liste est relue', (WidgetTester tester) async {
-      final _RemplacementsEnCours port = _RemplacementsEnCours(
-        refus: ResultatDesignation.dejaRetenu,
-      );
-      await _monter(tester, port: port, planning: _PlanningEnCours());
-      await _ouvrirFeuille(tester, classe: 'Jim');
-      final int avant = port.lecturesPossibles;
-      await _choisir(tester, 'Libre B');
-      await _confirmer(tester, r.confirmer);
-      expect(find.text(r.refusDejaRetenu), findsOneWidget);
-      expect(port.lecturesPossibles, greaterThan(avant));
-    });
-
-    testWidgets('personne ne peut reprendre la seance : la phrase le dit, '
-        'sans bouton', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        port: _RemplacementsEnCours(aucun: true),
-        planning: _PlanningEnCours(),
-      );
-      await _ouvrirFeuille(tester, classe: 'Jim');
-      expect(find.text(r.aucunEnCours), findsOneWidget);
-      expect(find.text(r.aucun), findsNothing);
+  testWidgets(
+    'une seance a venir, non remplacee, et une ligne du bilan ouvrent '
+    'la seule feuille « Remplacer l\'enseignant »',
+    (WidgetTester tester) async {
+      await _monter(tester, port: _Remplacements());
+      await _ouvrirFeuille(tester);
+      FeuilleRemplacer feuille = tester.widget(find.byType(FeuilleRemplacer));
+      expect(feuille.seanceId, 's-1');
+      Navigator.of(tester.element(find.byType(FeuilleRemplacer))).pop();
+      await _laisser(tester);
+      await _ouvrirReaffectation(tester);
+      feuille = tester.widget(find.byType(FeuilleRemplacer));
+      expect(feuille.seanceId, isNull);
+      expect(feuille.classeId, 'g-1');
       expect(
-        find.byKey(const ValueKey<String>('remplacant-confirmer')),
-        findsNothing,
+        find.text(
+          t.coursDirect.feuille.prochainsDetail(titulaire: 'Titulaire A'),
+        ),
+        findsOneWidget,
       );
-    });
+    },
+  );
 
-    testWidgets('320 px, texte a 200 % : la feuille pendant la seance '
-        's\'ouvre sans debordement', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        port: _RemplacementsEnCours(),
-        planning: _PlanningEnCours(),
-        taille: const Size(320, 2400),
-        echelle: 2,
-      );
-      await _ouvrirFeuille(tester, classe: 'Jim');
-      expect(find.text(r.contexteEnCours), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
-  });
-
-  testWidgets('320 px, texte a 200 % : la feuille s\'ouvre sans debordement', (
+  testWidgets('pendant la seance, deja remplacee, le menu garde le geste', (
     WidgetTester tester,
   ) async {
     await _monter(
       tester,
-      port: _Remplacements(),
-      taille: const Size(320, 2400),
-      echelle: 2,
+      port: _RemplacementsEnCours(),
+      planning: _PlanningEnCours(),
     );
-    await _ouvrirFeuille(tester);
-    expect(
-      find.byKey(const ValueKey<String>('feuille-remplacant')),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  group('REAFFECTER-CLASSE : la direction retire la classe', () {
-    test('traduit les refus du serveur, jamais un autre message', () {
-      expect(
-        resultatReaffectationDepuisErreur('EnseignantOccupe'),
-        ResultatReaffectation.occupe,
-      );
-      expect(
-        resultatReaffectationDepuisErreur('EnseignantIncompatible'),
-        ResultatReaffectation.incompatible,
-      );
-      expect(
-        resultatReaffectationDepuisErreur('ClasseIndisponible'),
-        ResultatReaffectation.classeIndisponible,
-      );
-      expect(resultatReaffectationDepuisErreur('autre chose'), isNull);
-    });
-
-    testWidgets('la ligne du bilan ouvre la feuille ; la consequence est '
-        'dite avant le choix ; la classe part au repreneur', (
-      WidgetTester tester,
-    ) async {
-      final _Remplacements port = _Remplacements();
-      await _monter(tester, port: port);
-      await _ouvrirReaffectation(tester);
-      expect(
-        find.byKey(const ValueKey<String>('feuille-reaffectation')),
-        findsOneWidget,
-      );
-      expect(
-        find.text(r.reaffecter.consequence(titulaire: 'Titulaire A')),
-        findsOneWidget,
-      );
-      verifierUnSeulBoutonPlein(tester);
-      await _choisir(tester, 'Repreneur C');
-      await _confirmer(tester, r.reaffecter.confirmer);
-      expect(port.reaffectations.single.groupe, 'g-1');
-      expect(port.reaffectations.single.enseignant, 'e-repreneur');
-      expect(find.text(r.reaffecter.fait(nom: 'Repreneur C')), findsOneWidget);
-    });
-
-    testWidgets('un refus du serveur se dit en phrase, la liste est relue', (
-      WidgetTester tester,
-    ) async {
-      final _Remplacements port = _Remplacements(
-        refusReaffectation: ResultatReaffectation.occupe,
-      );
-      await _monter(tester, port: port);
-      await _ouvrirReaffectation(tester);
-      final int avant = port.lecturesReaffectation;
-      await _choisir(tester, 'Repreneur C');
-      await _confirmer(tester, r.reaffecter.confirmer);
-      expect(find.text(r.reaffecter.refusOccupe), findsOneWidget);
-      expect(port.lecturesReaffectation, greaterThan(avant));
-    });
-
-    testWidgets('320 px, texte a 200 % : la feuille s\'ouvre sans '
-        'debordement', (WidgetTester tester) async {
-      await _monter(
-        tester,
-        port: _Remplacements(),
-        taille: const Size(320, 2400),
-        echelle: 2,
-      );
-      await _ouvrirReaffectation(tester);
-      expect(
-        find.byKey(const ValueKey<String>('feuille-reaffectation')),
-        findsOneWidget,
-      );
-      expect(tester.takeException(), isNull);
-    });
+    await _ouvrirFeuille(tester, classe: 'Jim');
+    expect(find.byType(FeuilleRemplacer), findsOneWidget);
   });
 }

@@ -666,11 +666,15 @@ class LiveKitSessionProvider
         sources: p.canPublishSources.map((s) => s.name),
       );
 
-  /// Vrai quand celui qui conduit la seance est dans la salle, lu a
+  /// Vrai quand celui qui conduit la seance, ou la direction visible, est dans la salle, lu a
   /// l'instant sur les participants de LiveKit (role signe par le serveur).
   bool _enseignantDansLaSalle() =>
       _salle?.remoteParticipants.values.any(
-        (lk.RemoteParticipant p) => _roleDe(p) == roleQuiConduit,
+        (lk.RemoteParticipant p) =>
+            const <String>{
+              roleQuiConduit,
+              roleDirectionVisible,
+            }.contains(_roleDe(p)),
       ) ??
       false;
 
@@ -1759,21 +1763,20 @@ class LiveKitSessionProvider
   ///
   /// Elles sont signees par le backend : un participant ne peut pas s'attribuer
   /// le role d'enseignant en les modifiant, LiveKit refuserait le jeton.
-  String _roleDe(lk.Participant p) {
+  String _roleDe(lk.Participant p) =>
+      _metadonnees(p)?['role'] as String? ?? '';
+
+  Map<String, dynamic>? _metadonnees(lk.Participant p) {
     final String? brut = p.metadata;
-    if (brut == null || brut.isEmpty) {
-      return '';
-    }
+    if (brut == null || brut.isEmpty) return null;
     try {
       final Object? decode = jsonDecode(brut);
-      if (decode is Map<String, dynamic>) {
-        return decode['role'] as String? ?? '';
-      }
-    } catch (_) {
+      return decode is Map<String, dynamic> ? decode : null;
+    } on FormatException {
       // Une metadonnee illisible n'est pas un incident : le role sert au
       // placement visuel, pas a une decision de securite.
+      return null;
     }
-    return '';
   }
 
   ParticipantSalle _traduire(lk.Participant p, {required bool local}) =>
@@ -1784,6 +1787,7 @@ class LiveKitSessionProvider
         // seance nomme la personne.
         nom: p.name,
         role: _roleDe(p),
+        direction: _metadonnees(p)?['direction'] == true,
         estLocal: local,
         micro: p.isMicrophoneEnabled(),
         camera: p.isCameraEnabled(),

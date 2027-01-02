@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../core/admin/config_edition.dart';
 import '../../core/admin/service_configuration.dart';
 import '../../core/i18n/strings.g.dart';
+import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../placer/phrases_placer.dart' show dureeMinutes;
 
 /// Les lignes des reglages que le serveur rend ; une cle absente (serveur
@@ -37,7 +38,9 @@ List<Widget> lignesReglagesPlacement({
             min: min,
             max: max,
             proposition: ReglageEntierPropose(proposees: proposees, max: max),
-            aideBornes: r.bornes(min: '$min', max: '$max'),
+            aideBornes: LibellesGroupe.insecable(
+              r.bornes(min: '$min', max: '$max'),
+            ),
             affichage: dureeMinutes,
             champValeur: t.admin.regles.champValeur,
             envoyer: t.admin.regles.envoyer,

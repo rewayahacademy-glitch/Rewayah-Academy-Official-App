@@ -1275,10 +1275,12 @@ final Provider<GoRouter> routeurProvider = Provider<GoRouter>((Ref ref) {
               // son adresse le ramene a l'accueil.
               GoRouteSure(
                 path: Routes.eleveNotifications,
-                redirect: (BuildContext _, GoRouterState _) =>
-                    ref.read(sessionProvider).eleveAutonome
-                    ? null
-                    : Routes.eleve,
+                redirect: (BuildContext _, GoRouterState _) {
+                  final SessionState session = ref.read(sessionProvider);
+                  return session.eleveAutonome || session.eleveAdulteInconnu
+                      ? null
+                      : Routes.eleve;
+                },
                 builder: (BuildContext contexte, GoRouterState _) =>
                     NotificationsPage(
                       // La page d'ou l'on a ouvert la cloche.

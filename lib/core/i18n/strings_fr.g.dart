@@ -167,6 +167,7 @@ class Traductions with BaseTranslations<AppLocale, Traductions> {
 	late final Traductions$reprendre$fr reprendre = Traductions$reprendre$fr.internal(_root);
 	late final Traductions$programmeBases$fr programmeBases = Traductions$programmeBases$fr.internal(_root);
 	late final Traductions$passage$fr passage = Traductions$passage$fr.internal(_root);
+	late final Traductions$coursDirect$fr coursDirect = Traductions$coursDirect$fr.internal(_root);
 	late final Traductions$absenceEleve$fr absenceEleve = Traductions$absenceEleve$fr.internal(_root);
 	late final Traductions$semaine$fr semaine = Traductions$semaine$fr.internal(_root);
 	late final Traductions$placer$fr placer = Traductions$placer$fr.internal(_root);
@@ -636,9 +637,6 @@ class Traductions$salle$fr {
 
 	/// fr: 'Tuteur, en observation'
 	String get roleTuteur => 'Tuteur, en observation';
-
-	/// fr: 'Administration Rewayah'
-	String get roleAdministration => 'Administration Rewayah';
 
 	/// fr: 'Vous assistez au cours. Vous n'êtes pas entendu.'
 	String get observationMuette => 'Vous assistez au cours. Vous n\'êtes pas entendu.';
@@ -7744,6 +7742,119 @@ class Traductions$passage$fr {
 
 	/// fr: 'Rechargez l'application pour voir cette leçon.'
 	String get livreNouveauDetail => 'Rechargez l\'application pour voir cette leçon.';
+}
+
+// Path: coursDirect
+class Traductions$coursDirect$fr {
+	Traductions$coursDirect$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Cours en direct'
+	String get titre => 'Cours en direct';
+
+	/// fr: 'Le cours est tenu par {nom} depuis {heure}.'
+	String tenu({required Object nom, required Object heure}) => 'Le cours est tenu par ${nom} depuis ${heure}.';
+
+	/// fr: 'Vous tenez ce cours depuis {heure}.'
+	String tenuMoi({required Object heure}) => 'Vous tenez ce cours depuis ${heure}.';
+
+	/// fr: 'La direction tient ce cours depuis {heure}.'
+	String tenuDirection({required Object heure}) => 'La direction tient ce cours depuis ${heure}.';
+
+	/// fr: 'Le cours commence à {heure}.'
+	String avant({required Object heure}) => 'Le cours commence à ${heure}.';
+
+	/// fr: 'Le cours commence à {heure}. {nom} est déjà dans la salle.'
+	String avantPresent({required Object heure, required Object nom}) => 'Le cours commence à ${heure}. ${nom} est déjà dans la salle.';
+
+	/// fr: 'Le cours commence à {heure}. {nom} n'est pas encore dans la salle.'
+	String avantAbsent({required Object heure, required Object nom}) => 'Le cours commence à ${heure}. ${nom} n\'est pas encore dans la salle.';
+
+	/// fr: 'Personne ne tient le cours.'
+	String get personne => 'Personne ne tient le cours.';
+
+	/// fr: 'Personne ne tient le cours depuis {n} min.'
+	String personneDepuis({required Object n}) => 'Personne ne tient le cours depuis ${n} min.';
+
+	/// fr: '(one) {{n} élève attend.} (other) {{n} élèves attendent.}'
+	String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} élève attend.',
+		other: '${n} élèves attendent.',
+	);
+
+	/// fr: 'Un remplaçant est recherché.'
+	String get recherche => 'Un remplaçant est recherché.';
+
+	/// fr: '{nom} est prévenu et n'est pas encore dans la salle.'
+	String designe({required Object nom}) => '${nom} est prévenu et n\'est pas encore dans la salle.';
+
+	/// fr: '{nom} n'est toujours pas dans la salle. Choisissez un autre enseignant.'
+	String proposerAutre({required Object nom}) => '${nom} n\'est toujours pas dans la salle. Choisissez un autre enseignant.';
+
+	/// fr: 'Dans la salle : {noms}'
+	String presents({required Object noms}) => 'Dans la salle : ${noms}';
+
+	/// fr: 'Direction'
+	String get direction => 'Direction';
+
+	late final Traductions$coursDirect$pastille$fr pastille = Traductions$coursDirect$pastille$fr.internal(_root);
+	late final Traductions$coursDirect$dehors$fr dehors = Traductions$coursDirect$dehors$fr.internal(_root);
+
+	/// fr: 'Rejoindre'
+	String get rejoindre => 'Rejoindre';
+
+	/// fr: 'Regarder sans être vu'
+	String get regarder => 'Regarder sans être vu';
+
+	/// fr: 'Remplacer l'enseignant'
+	String get remplacer => 'Remplacer l\'enseignant';
+
+	/// fr: 'Rendre le cours à {nom}'
+	String rendre({required Object nom}) => 'Rendre le cours à ${nom}';
+
+	/// fr: 'Je donne ce cours'
+	String get donner => 'Je donne ce cours';
+
+	/// fr: 'Reporter le cours'
+	String get reporter => 'Reporter le cours';
+
+	/// fr: 'Autres actions pour le cours {deClasse}'
+	String autres({required Object deClasse}) => 'Autres actions pour le cours ${deClasse}';
+
+	/// fr: 'La salle n'a pas pu s'ouvrir. Réessayez dans un instant.'
+	String get echecEntree => 'La salle n\'a pas pu s\'ouvrir. Réessayez dans un instant.';
+
+	/// fr: 'Les cours en direct n'ont pas pu être lus. Réessayez dans un instant.'
+	String get lecture => 'Les cours en direct n\'ont pas pu être lus. Réessayez dans un instant.';
+
+	/// fr: 'Rendre ce cours à {nom} ?'
+	String rendreQuestion({required Object nom}) => 'Rendre ce cours à ${nom} ?';
+
+	/// fr: '{nom} reprend le cours tout de suite. La personne qui le tient sort de la salle.'
+	String rendreConsequence({required Object nom}) => '${nom} reprend le cours tout de suite. La personne qui le tient sort de la salle.';
+
+	/// fr: 'Reporter ce cours ?'
+	String get reporterQuestion => 'Reporter ce cours ?';
+
+	/// fr: 'Le cours s'arrête pour tous et la salle se ferme. Les familles lisent qu'une nouvelle date viendra.'
+	String get reporterConsequence => 'Le cours s\'arrête pour tous et la salle se ferme. Les familles lisent qu\'une nouvelle date viendra.';
+
+	/// fr: 'Quitter la salle ?'
+	String get seulsQuestion => 'Quitter la salle ?';
+
+	/// fr: 'Personne d'autre ne tient le cours : les élèves resteront seuls.'
+	String get seulsConsequence => 'Personne d\'autre ne tient le cours : les élèves resteront seuls.';
+
+	/// fr: 'Plus d'une demi-heure sans enseignant : donnez ce cours ou reportez-le.'
+	String get trente => 'Plus d\'une demi-heure sans enseignant : donnez ce cours ou reportez-le.';
+
+	late final Traductions$coursDirect$avis$fr avis = Traductions$coursDirect$avis$fr.internal(_root);
+	late final Traductions$coursDirect$salle$fr salle = Traductions$coursDirect$salle$fr.internal(_root);
+	late final Traductions$coursDirect$feuille$fr feuille = Traductions$coursDirect$feuille$fr.internal(_root);
+	late final Traductions$coursDirect$refus$fr refus = Traductions$coursDirect$refus$fr.internal(_root);
 }
 
 // Path: absenceEleve
@@ -19817,8 +19928,6 @@ class Traductions$admin$planning$fr {
 
 	/// fr: 'Reportée'
 	String get statutReportee => 'Reportée';
-
-	late final Traductions$admin$planning$o1$fr o1 = Traductions$admin$planning$o1$fr.internal(_root);
 
 	/// fr: 'Planning'
 	String get titre => 'Planning';
@@ -39215,6 +39324,261 @@ class Traductions$programmeBases$bases4$fr {
 	String get matiereSecondaire => 'Les paroles de la prière et les ablutions tant qu\'elles ne sont pas confirmées, puis la révision de la lecture, les invocations et l\'adab';
 }
 
+// Path: coursDirect.pastille
+class Traductions$coursDirect$pastille$fr {
+	Traductions$coursDirect$pastille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tenu'
+	String get tenu => 'Tenu';
+
+	/// fr: 'Sans enseignant'
+	String get personne => 'Sans enseignant';
+
+	/// fr: 'Bientôt'
+	String get avant => 'Bientôt';
+}
+
+// Path: coursDirect.dehors
+class Traductions$coursDirect$dehors$fr {
+	Traductions$coursDirect$dehors$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{nom} ne peut pas rejoindre le cours : le mois n'est pas réglé.'
+	String paiement({required Object nom}) => '${nom} ne peut pas rejoindre le cours : le mois n\'est pas réglé.';
+
+	/// fr: '{nom} ne peut pas rejoindre le cours : son compte n'est pas actif.'
+	String compte({required Object nom}) => '${nom} ne peut pas rejoindre le cours : son compte n\'est pas actif.';
+
+	/// fr: '{nom} a été retiré de la salle.'
+	String exclu({required Object nom}) => '${nom} a été retiré de la salle.';
+
+	/// fr: 'Ouvrir le dossier'
+	String get voir => 'Ouvrir le dossier';
+}
+
+// Path: coursDirect.avis
+class Traductions$coursDirect$avis$fr {
+	Traductions$coursDirect$avis$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{nom} tient désormais ce cours à votre place.'
+	String confieA({required Object nom}) => '${nom} tient désormais ce cours à votre place.';
+
+	/// fr: 'La direction donne ce cours à votre place.'
+	String get confieDirection => 'La direction donne ce cours à votre place.';
+
+	/// fr: 'Ce cours est confié à un autre enseignant.'
+	String get confieAutre => 'Ce cours est confié à un autre enseignant.';
+
+	/// fr: 'La direction donne elle-même ce cours.'
+	String get arriveDirection => 'La direction donne elle-même ce cours.';
+}
+
+// Path: coursDirect.salle
+class Traductions$coursDirect$salle$fr {
+	Traductions$coursDirect$salle$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '{nom} tient ce cours'
+	String confiee({required Object nom}) => '${nom} tient ce cours';
+
+	/// fr: 'La direction tient ce cours'
+	String get confieeDirection => 'La direction tient ce cours';
+
+	/// fr: 'Un autre enseignant tient ce cours'
+	String get confieeInconnu => 'Un autre enseignant tient ce cours';
+
+	/// fr: 'Votre classe reste la vôtre.'
+	String get resteLaVotre => 'Votre classe reste la vôtre.';
+
+	/// fr: 'Merci pour le temps donné à cette classe : il est compté.'
+	String get remplacantDetail => 'Merci pour le temps donné à cette classe : il est compté.';
+
+	/// fr: 'Tant que la salle est ouverte, vous pouvez y revenir. Une fois le cours fini, un avis vous ouvre le point de fin de séance.'
+	String get finAvant => 'Tant que la salle est ouverte, vous pouvez y revenir. Une fois le cours fini, un avis vous ouvre le point de fin de séance.';
+
+	/// fr: 'Vous avez donné ce cours : le point de fin de séance est à écrire.'
+	String get finPoint => 'Vous avez donné ce cours : le point de fin de séance est à écrire.';
+
+	/// fr: 'Cette visite est terminée'
+	String get visiteTitre => 'Cette visite est terminée';
+
+	/// fr: 'Une enseignante donne maintenant ce cours. Seule une femme de l'équipe peut le regarder sans être vue. Vous pouvez le rejoindre sous le nom « Direction ».'
+	String get visiteDetail => 'Une enseignante donne maintenant ce cours. Seule une femme de l\'équipe peut le regarder sans être vue. Vous pouvez le rejoindre sous le nom « Direction ».';
+}
+
+// Path: coursDirect.feuille
+class Traductions$coursDirect$feuille$fr {
+	Traductions$coursDirect$feuille$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Remplacer l'enseignant {deClasse}'
+	String titre({required Object deClasse}) => 'Remplacer l\'enseignant ${deClasse}';
+
+	/// fr: 'Pour quels cours ?'
+	String get portee => 'Pour quels cours ?';
+
+	/// fr: 'Ce cours'
+	String get ceCours => 'Ce cours';
+
+	/// fr: 'Les prochains'
+	String get prochains => 'Les prochains';
+
+	/// fr: 'Les deux'
+	String get lesDeux => 'Les deux';
+
+	/// fr: '{titulaire} garde la classe. Seul ce cours change de main.'
+	String ceCoursDetail({required Object titulaire}) => '${titulaire} garde la classe. Seul ce cours change de main.';
+
+	/// fr: '{titulaire} ne tiendra plus cette classe. Le cours qui se tient maintenant ne change pas ; les cours passés et leur paie non plus.'
+	String prochainsDetail({required Object titulaire}) => '${titulaire} ne tiendra plus cette classe. Le cours qui se tient maintenant ne change pas ; les cours passés et leur paie non plus.';
+
+	/// fr: '{titulaire} ne tiendra plus cette classe. Personne ne tient le cours en ce moment : l'enseignant choisi le prend aussi, dès maintenant.'
+	String prochainsSeul({required Object titulaire}) => '${titulaire} ne tiendra plus cette classe. Personne ne tient le cours en ce moment : l\'enseignant choisi le prend aussi, dès maintenant.';
+
+	/// fr: 'L'enseignant choisi prend ce cours maintenant, puis toute la classe. Les cours passés et leur paie ne changent pas.'
+	String get lesDeuxDetail => 'L\'enseignant choisi prend ce cours maintenant, puis toute la classe. Les cours passés et leur paie ne changent pas.';
+
+	/// fr: '{nom} est dans la salle et en sortira dès que vous confirmez. Son temps de cours est compté.'
+	String presentAvertissement({required Object nom}) => '${nom} est dans la salle et en sortira dès que vous confirmez. Son temps de cours est compté.';
+
+	/// fr: 'La direction tient ce cours. L'enseignant choisi le reprend dès que vous confirmez.'
+	String get directionTient => 'La direction tient ce cours. L\'enseignant choisi le reprend dès que vous confirmez.';
+
+	/// fr: 'L'enseignant choisi est prévenu et voit ce cours dans son emploi du temps.'
+	String get aVenir => 'L\'enseignant choisi est prévenu et voit ce cours dans son emploi du temps.';
+
+	/// fr: 'Enseignant de la classe'
+	String get mentionTitulaire => 'Enseignant de la classe';
+
+	/// fr: 'A déjà tenu ce cours'
+	String get mentionDejaPasse => 'A déjà tenu ce cours';
+
+	/// fr: 'Libre à cette heure'
+	String get mentionLibre => 'Libre à cette heure';
+
+	/// fr: 'Libre à cette heure, mais pas du genre de la classe'
+	String get mentionHorsGenre => 'Libre à cette heure, mais pas du genre de la classe';
+
+	/// fr: 'Libre aux horaires de la classe'
+	String get mentionClasse => 'Libre aux horaires de la classe';
+
+	/// fr: 'Tient déjà ce cours'
+	String get raisonTient => 'Tient déjà ce cours';
+
+	/// fr: 'Déjà prévu pour ce cours'
+	String get raisonPrevu => 'Déjà prévu pour ce cours';
+
+	/// fr: 'A un autre cours à cette heure'
+	String get raisonOccupe => 'A un autre cours à cette heure';
+
+	/// fr: 'Ne peut pas reprendre la classe à ses horaires'
+	String get raisonHoraires => 'Ne peut pas reprendre la classe à ses horaires';
+
+	/// fr: 'Cet enseignant n'est pas du genre de la classe. Ce choix est enregistré au nom de la direction.'
+	String get horsGenre => 'Cet enseignant n\'est pas du genre de la classe. Ce choix est enregistré au nom de la direction.';
+
+	/// fr: 'Aucun enseignant n'est libre pour ce cours. Vous pouvez le rejoindre et le donner vous-même.'
+	String get aucun => 'Aucun enseignant n\'est libre pour ce cours. Vous pouvez le rejoindre et le donner vous-même.';
+
+	/// fr: 'Aucun autre enseignant ne peut reprendre cette classe à ses horaires.'
+	String get aucunClasse => 'Aucun autre enseignant ne peut reprendre cette classe à ses horaires.';
+
+	/// fr: 'Choisissez un enseignant.'
+	String get choixManquant => 'Choisissez un enseignant.';
+
+	/// fr: 'Pourquoi ?'
+	String get motif => 'Pourquoi ?';
+
+	/// fr: 'Dites pourquoi en quelques mots.'
+	String get motifManquant => 'Dites pourquoi en quelques mots.';
+
+	/// fr: 'L'enseignant est absent'
+	String get motifAbsent => 'L\'enseignant est absent';
+
+	/// fr: 'Sa connexion ne tient pas'
+	String get motifConnexion => 'Sa connexion ne tient pas';
+
+	/// fr: 'Confier ce cours'
+	String get envoyerCours => 'Confier ce cours';
+
+	/// fr: 'Confier la classe'
+	String get envoyerClasse => 'Confier la classe';
+
+	/// fr: 'Confier ce cours et la classe'
+	String get envoyerDeux => 'Confier ce cours et la classe';
+
+	/// fr: 'Connexion absente : vous pourrez confirmer une fois l'appareil reconnecté.'
+	String get horsLigne => 'Connexion absente : vous pourrez confirmer une fois l\'appareil reconnecté.';
+
+	/// fr: '{nom} est prévenu et peut rejoindre la salle tout de suite.'
+	String faitCours({required Object nom}) => '${nom} est prévenu et peut rejoindre la salle tout de suite.';
+
+	/// fr: '{nom} tiendra ce cours. Le planning le montre.'
+	String faitAVenir({required Object nom}) => '${nom} tiendra ce cours. Le planning le montre.';
+
+	/// fr: '{nom} tient désormais cette classe. Les enseignants et les familles sont prévenus.'
+	String faitClasse({required Object nom}) => '${nom} tient désormais cette classe. Les enseignants et les familles sont prévenus.';
+
+	/// fr: '{nom} prend ce cours et la classe. Les enseignants et les familles sont prévenus.'
+	String faitDeux({required Object nom}) => '${nom} prend ce cours et la classe. Les enseignants et les familles sont prévenus.';
+
+	/// fr: 'Ce cours est confié à {nom}. La classe, elle, ne l'est pas encore : {raison}'
+	String moitie({required Object nom, required Object raison}) => 'Ce cours est confié à ${nom}. La classe, elle, ne l\'est pas encore : ${raison}';
+
+	/// fr: 'Confier la classe à {nom}'
+	String reprendreClasse({required Object nom}) => 'Confier la classe à ${nom}';
+}
+
+// Path: coursDirect.refus
+class Traductions$coursDirect$refus$fr {
+	Traductions$coursDirect$refus$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Un enseignant est dans la salle. Relisez la feuille, puis confirmez de nouveau.'
+	String get tenu => 'Un enseignant est dans la salle. Relisez la feuille, puis confirmez de nouveau.';
+
+	/// fr: 'Ce cours est terminé, annulé ou reporté. Rien n'a été changé.'
+	String get indisponible => 'Ce cours est terminé, annulé ou reporté. Rien n\'a été changé.';
+
+	/// fr: 'Aucun élève ne peut rejoindre ce cours : il n'y a personne à confier. Rien n'a été changé.'
+	String get sansEleve => 'Aucun élève ne peut rejoindre ce cours : il n\'y a personne à confier. Rien n\'a été changé.';
+
+	/// fr: 'Cet enseignant ne peut pas prendre ce cours. Choisissez un autre enseignant.'
+	String get incompatible => 'Cet enseignant ne peut pas prendre ce cours. Choisissez un autre enseignant.';
+
+	/// fr: 'Cet enseignant a un autre cours à cette heure. Choisissez un autre enseignant.'
+	String get occupe => 'Cet enseignant a un autre cours à cette heure. Choisissez un autre enseignant.';
+
+	/// fr: 'Rejoignez d'abord la salle.'
+	String get horsDeLaSalle => 'Rejoignez d\'abord la salle.';
+
+	/// fr: 'Votre compte ne permet pas ce geste.'
+	String get interdit => 'Votre compte ne permet pas ce geste.';
+
+	/// fr: 'Rien n'est confirmé : la demande n'est peut-être pas arrivée. Réessayez dans un instant.'
+	String get nonConfirme => 'Rien n\'est confirmé : la demande n\'est peut-être pas arrivée. Réessayez dans un instant.';
+}
+
 // Path: absenceEleve.etats
 class Traductions$absenceEleve$etats$fr {
 	Traductions$absenceEleve$etats$fr.internal(this._root);
@@ -51899,18 +52263,6 @@ class Traductions$admin$finance$autres$fr {
 	String get annulerNon => 'Garder';
 }
 
-// Path: admin.planning.o1
-class Traductions$admin$planning$o1$fr {
-	Traductions$admin$planning$o1$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Regarder la salle {deClasse}'
-	String regarder({required Object deClasse}) => 'Regarder la salle ${deClasse}';
-}
-
 // Path: admin.planning.remplacement
 class Traductions$admin$planning$remplacement$fr {
 	Traductions$admin$planning$remplacement$fr.internal(this._root);
@@ -51934,78 +52286,6 @@ class Traductions$admin$planning$remplacement$fr {
 	/// fr: 'Remplacé par {nom}, hors du genre de la classe (choix de la direction)'
 	String remplaceParHorsGenre({required Object nom}) => 'Remplacé par ${nom}, hors du genre de la classe (choix de la direction)';
 
-	/// fr: 'Désigner un remplaçant pour cette séance {deClasse}'
-	String action({required Object deClasse}) => 'Désigner un remplaçant pour cette séance ${deClasse}';
-
-	/// fr: 'Remplaçant pour la séance {deClasse}'
-	String titre({required Object deClasse}) => 'Remplaçant pour la séance ${deClasse}';
-
-	/// fr: '{jour}, {horaire}'
-	String quand({required Object jour, required Object horaire}) => '${jour}, ${horaire}';
-
-	/// fr: 'Seuls les enseignants libres à l'heure exacte de la séance sont proposés. Ceux du genre de la classe passent en premier.'
-	String get contexte => 'Seuls les enseignants libres à l\'heure exacte de la séance sont proposés. Ceux du genre de la classe passent en premier.';
-
-	/// fr: 'La séance a commencé : l'enseignant désigné est prévenu d'entrer tout de suite. Seuls les enseignants libres à cette heure sont proposés, jamais un enseignant déjà retenu pour cette séance.'
-	String get contexteEnCours => 'La séance a commencé : l\'enseignant désigné est prévenu d\'entrer tout de suite. Seuls les enseignants libres à cette heure sont proposés, jamais un enseignant déjà retenu pour cette séance.';
-
-	/// fr: 'Libre à cette heure'
-	String get mentionLibre => 'Libre à cette heure';
-
-	/// fr: 'Libre à cette heure, mais pas du genre de la classe : à choisir seulement si personne d'autre ne convient'
-	String get mentionHorsGenre => 'Libre à cette heure, mais pas du genre de la classe : à choisir seulement si personne d\'autre ne convient';
-
-	/// fr: 'Vous choisissez un enseignant qui n'est pas du genre de la classe. Ce choix est enregistré au nom de la direction.'
-	String get avertissementHorsGenre => 'Vous choisissez un enseignant qui n\'est pas du genre de la classe. Ce choix est enregistré au nom de la direction.';
-
-	/// fr: 'Désigner ce remplaçant'
-	String get confirmer => 'Désigner ce remplaçant';
-
-	/// fr: 'Désigner ce remplaçant malgré le genre'
-	String get confirmerHorsGenre => 'Désigner ce remplaçant malgré le genre';
-
-	/// fr: 'Connexion absente : la désignation se fera une fois l'appareil reconnecté.'
-	String get horsLigne => 'Connexion absente : la désignation se fera une fois l\'appareil reconnecté.';
-
-	/// fr: 'Choisissez l'enseignant qui assurera la séance.'
-	String get choixManquant => 'Choisissez l\'enseignant qui assurera la séance.';
-
-	/// fr: 'Aucun enseignant n'est libre à l'heure exacte de cette séance.'
-	String get aucun => 'Aucun enseignant n\'est libre à l\'heure exacte de cette séance.';
-
-	/// fr: 'Personne ne peut reprendre cette séance maintenant : aucun enseignant n'est libre à cette heure, ou la séance a commencé depuis trop longtemps. Si personne n'entre, prévenez les familles de la classe.'
-	String get aucunEnCours => 'Personne ne peut reprendre cette séance maintenant : aucun enseignant n\'est libre à cette heure, ou la séance a commencé depuis trop longtemps. Si personne n\'entre, prévenez les familles de la classe.';
-
-	/// fr: '{nom} assure cette séance. Le remplacement apparaît dans le planning.'
-	String designe({required Object nom}) => '${nom} assure cette séance. Le remplacement apparaît dans le planning.';
-
-	/// fr: '{nom} reprend cette séance et reçoit l'invitation à entrer maintenant dans la salle.'
-	String designeEnCours({required Object nom}) => '${nom} reprend cette séance et reçoit l\'invitation à entrer maintenant dans la salle.';
-
-	/// fr: 'Cet enseignant n'est plus libre à l'heure de la séance : la liste a été relue. Choisissez un autre enseignant.'
-	String get refusOccupe => 'Cet enseignant n\'est plus libre à l\'heure de la séance : la liste a été relue. Choisissez un autre enseignant.';
-
-	/// fr: 'Ce remplacement n'a pas été accepté : le compte de cet enseignant ne le permet pas. Choisissez un autre enseignant.'
-	String get refusIncompatible => 'Ce remplacement n\'a pas été accepté : le compte de cet enseignant ne le permet pas. Choisissez un autre enseignant.';
-
-	/// fr: 'Cette séance a déjà un remplaçant : rien n'a été changé.'
-	String get refusDejaPris => 'Cette séance a déjà un remplaçant : rien n\'a été changé.';
-
-	/// fr: 'Cette séance ne peut plus recevoir de remplaçant : elle est terminée, annulée ou reportée, ou elle a commencé depuis trop longtemps. Rien n'a été changé.'
-	String get refusSeance => 'Cette séance ne peut plus recevoir de remplaçant : elle est terminée, annulée ou reportée, ou elle a commencé depuis trop longtemps. Rien n\'a été changé.';
-
-	/// fr: 'Aucun élève ne peut entrer dans cette séance : elle n'est plus à remplacer. Rien n'a été changé.'
-	String get refusSansEleve => 'Aucun élève ne peut entrer dans cette séance : elle n\'est plus à remplacer. Rien n\'a été changé.';
-
-	/// fr: 'Un enseignant est dans la salle de cette séance : elle n'a pas besoin de remplaçant. Rien n'a été changé.'
-	String get refusTenue => 'Un enseignant est dans la salle de cette séance : elle n\'a pas besoin de remplaçant. Rien n\'a été changé.';
-
-	/// fr: 'Cet enseignant a déjà été retenu pour cette séance et l'a laissée : la liste a été relue. Choisissez un autre enseignant.'
-	String get refusDejaRetenu => 'Cet enseignant a déjà été retenu pour cette séance et l\'a laissée : la liste a été relue. Choisissez un autre enseignant.';
-
-	/// fr: 'La désignation n'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
-	String get erreur => 'La désignation n\'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
-
 	/// fr: 'Remplacements de la semaine'
 	String get bilanTitre => 'Remplacements de la semaine';
 
@@ -52026,8 +52306,6 @@ class Traductions$admin$planning$remplacement$fr {
 
 	/// fr: 'Voir les classes'
 	String get voirClasses => 'Voir les classes';
-
-	late final Traductions$admin$planning$remplacement$reaffecter$fr reaffecter = Traductions$admin$planning$remplacement$reaffecter$fr.internal(_root);
 }
 
 // Path: admin.chiffres.entonnoirGroupes
@@ -55913,29 +56191,14 @@ class Traductions$tc$observation$entree$fr {
 	/// fr: 'Vous pouvez regarder un court moment le cours de votre enfant. Votre micro et votre caméra restent fermés.'
 	String get tuteurIntro => 'Vous pouvez regarder un court moment le cours de votre enfant. Votre micro et votre caméra restent fermés.';
 
-	/// fr: 'Choisissez votre mode avant d'entrer. Il ne change plus ensuite.'
-	String get adminIntro => 'Choisissez votre mode avant d\'entrer. Il ne change plus ensuite.';
+	/// fr: 'Vous regardez le cours sans être vu : sans micro ni caméra, et personne n'est averti. Pour parler ou remplacer l'enseignant, rejoignez la salle depuis « Cours en direct ».'
+	String get adminIntro => 'Vous regardez le cours sans être vu : sans micro ni caméra, et personne n\'est averti. Pour parler ou remplacer l\'enseignant, rejoignez la salle depuis « Cours en direct ».';
 
 	/// fr: 'Vous entrez en observation invisible. Aucun micro, aucune caméra.'
 	String get controleurIntro => 'Vous entrez en observation invisible. Aucun micro, aucune caméra.';
 
 	/// fr: 'Entrer'
 	String get entrer => 'Entrer';
-
-	/// fr: 'Observer discrètement'
-	String get modeDiscret => 'Observer discrètement';
-
-	/// fr: 'Invisible pour les participants. Sans micro ni caméra, sans annonce.'
-	String get modeDiscretDetail => 'Invisible pour les participants. Sans micro ni caméra, sans annonce.';
-
-	/// fr: 'Rejoindre la classe'
-	String get modeVisible => 'Rejoindre la classe';
-
-	/// fr: 'Visible par tous sous le nom Administration Rewayah. Micro et caméra permis, annonce faite.'
-	String get modeVisibleDetail => 'Visible par tous sous le nom Administration Rewayah. Micro et caméra permis, annonce faite.';
-
-	/// fr: 'Administration Rewayah'
-	String get nomInstitutionnel => 'Administration Rewayah';
 
 	/// fr: 'Visite journalisée : identité, séance, entrée, sortie et durée.'
 	String get visiteJournalisee => 'Visite journalisée : identité, séance, entrée, sortie et durée.';
@@ -73467,54 +73730,6 @@ class Traductions$admin$finance$paieWise$lien$fr {
 
 	/// fr: 'autre personne'
 	String get autre => 'autre personne';
-}
-
-// Path: admin.planning.remplacement.reaffecter
-class Traductions$admin$planning$remplacement$reaffecter$fr {
-	Traductions$admin$planning$remplacement$reaffecter$fr.internal(this._root);
-
-	final Traductions _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Confier la classe {classe} à un autre enseignant'
-	String titre({required Object classe}) => 'Confier la classe ${classe} à un autre enseignant';
-
-	/// fr: '{titulaire} n'assurera plus cette classe. Les séances à venir passent à l'enseignant choisi ; les séances passées et leur paie ne changent pas. Les deux enseignants et les familles de la classe sont prévenus.'
-	String consequence({required Object titulaire}) => '${titulaire} n\'assurera plus cette classe. Les séances à venir passent à l\'enseignant choisi ; les séances passées et leur paie ne changent pas. Les deux enseignants et les familles de la classe sont prévenus.';
-
-	/// fr: 'Libre aux horaires de la classe'
-	String get mention => 'Libre aux horaires de la classe';
-
-	/// fr: 'Aucun autre enseignant ne peut reprendre cette classe à ses horaires. Vérifiez les comptes et les classes des enseignants, puis rouvrez cette feuille.'
-	String get aucun => 'Aucun autre enseignant ne peut reprendre cette classe à ses horaires. Vérifiez les comptes et les classes des enseignants, puis rouvrez cette feuille.';
-
-	/// fr: 'Confier la classe à cet enseignant'
-	String get confirmer => 'Confier la classe à cet enseignant';
-
-	/// fr: 'Choisissez l'enseignant qui reprendra la classe.'
-	String get choixManquant => 'Choisissez l\'enseignant qui reprendra la classe.';
-
-	/// fr: 'Connexion absente : la décision se prendra une fois l'appareil reconnecté.'
-	String get horsLigne => 'Connexion absente : la décision se prendra une fois l\'appareil reconnecté.';
-
-	/// fr: '{nom} assure désormais cette classe. Les séances à venir lui sont confiées.'
-	String fait({required Object nom}) => '${nom} assure désormais cette classe. Les séances à venir lui sont confiées.';
-
-	/// fr: '{nom} assure déjà cette classe : rien n'a été changé.'
-	String dejaEnPlace({required Object nom}) => '${nom} assure déjà cette classe : rien n\'a été changé.';
-
-	/// fr: 'Cet enseignant n'est plus libre aux horaires de la classe : la liste a été relue. Choisissez un autre enseignant.'
-	String get refusOccupe => 'Cet enseignant n\'est plus libre aux horaires de la classe : la liste a été relue. Choisissez un autre enseignant.';
-
-	/// fr: 'Cet enseignant ne peut pas reprendre cette classe (compte, langue, public ou nombre de classes) : la liste a été relue. Choisissez un autre enseignant.'
-	String get refusIncompatible => 'Cet enseignant ne peut pas reprendre cette classe (compte, langue, public ou nombre de classes) : la liste a été relue. Choisissez un autre enseignant.';
-
-	/// fr: 'Cette classe n'est plus active ou n'a plus d'enseignant : rien n'a été changé.'
-	String get refusClasse => 'Cette classe n\'est plus active ou n\'a plus d\'enseignant : rien n\'a été changé.';
-
-	/// fr: 'La décision n'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu'à Rewayah. Réessayez dans un instant.'
-	String get erreur => 'La décision n\'est pas confirmée : il est possible que la demande ne soit pas parvenue jusqu\'à Rewayah. Réessayez dans un instant.';
 }
 
 // Path: admin.bibliotheque.libelles.type
