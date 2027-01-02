@@ -15948,7 +15948,9 @@
   "whatsapp.modeles.langue": "WHATSAPP-MODELES (15/12/2026) : decisions du directeur du 15/12, docs/current/WHATSAPP-LIENS/PLAN.md parties 1 et 5 (PR #971)",
   "whatsapp.modeles.langues.ar": "WHATSAPP-MODELES (15/12/2026) : decisions du directeur du 15/12, docs/current/WHATSAPP-LIENS/PLAN.md parties 1 et 5 (PR #971) : nom de la langue du message, dans la langue de l'interface",
   "whatsapp.modeles.langues.en": "WHATSAPP-MODELES (15/12/2026) : decisions du directeur du 15/12, docs/current/WHATSAPP-LIENS/PLAN.md parties 1 et 5 (PR #971) : nom de la langue du message, dans la langue de l'interface",
+  "whatsapp.modeles.langues.es": "directeur, 02/01/2027 : « Je veux aussi que l'app soit traduite dans ces 2 langues comme le site public » (espagnol et portugais) ; calqué sur les cartes English et Arabe ; rédigé et relu par l'agent",
   "whatsapp.modeles.langues.fr": "WHATSAPP-MODELES (15/12/2026) : decisions du directeur du 15/12, docs/current/WHATSAPP-LIENS/PLAN.md parties 1 et 5 (PR #971) : nom de la langue du message, dans la langue de l'interface",
+  "whatsapp.modeles.langues.pt": "directeur, 02/01/2027 : « Je veux aussi que l'app soit traduite dans ces 2 langues comme le site public » (espagnol et portugais) ; calqué sur les cartes English et Arabe ; rédigé et relu par l'agent",
   "whatsapp.modeles.modifiePar": "WHATSAPP-MODELES (15/12/2026) : decisions du directeur du 15/12, docs/current/WHATSAPP-LIENS/PLAN.md parties 1 et 5 (PR #971)",
   "whatsapp.modeles.modifier": "WHATSAPP-MODELES (15/12/2026) : decisions du directeur du 15/12, docs/current/WHATSAPP-LIENS/PLAN.md parties 1 et 5 (PR #971)",
   "whatsapp.modeles.nePeutPasNoter": "WHATSAPP-MODELES (15/12/2026) : decisions du directeur du 15/12, docs/current/WHATSAPP-LIENS/PLAN.md parties 1 et 5 (PR #971)",
@@ -16001,7 +16003,5 @@
   "whatsapp.raisonSansFamille": "LOT 5A (14/12/2026) : PLAN-MAITRE-2026-12-13 §2 lot 5 (« Un seul composant WhatsApp ; Demander le numéro et Ajouter le numéro »), inventaire lignes 41 et 42 ; CONTRAT-COMPORTEMENT §1 (la vérité sur l'objet) ; libellé rédigé par l'agent, à relire par le directeur",
   "whatsapp.redemanderDemain": "LOT 5A (14/12/2026) : PLAN-MAITRE-2026-12-13 §2 lot 5 (« Un seul composant WhatsApp ; Demander le numéro et Ajouter le numéro »), inventaire lignes 41 et 42 ; CONTRAT-COMPORTEMENT §1 (la vérité sur l'objet) ; libellé rédigé par l'agent, à relire par le directeur",
   "whatsapp.refus": "WHATSAPP-LISTES (15/12/2026) : plan WHATSAPP-LIENS partie 2 (« le bouton sur les écrans où il manque », commande du directeur relayée par le pilote le 15/12/2026) ; libellé rédigé par l'agent, à relire par le directeur",
-  "whatsapp.titreFeuille": "directeur, 23/11/2026 : « ajouter une demande de numéro WhatsApp, car c'est difficile d'être en contact avec les familles juste après leur inscription par e-mail » ; lot WHATSAPP-FAMILLE ; libellé rédigé par l'agent, à relire par le directeur",
-  "whatsapp.modeles.langues.es": "directeur, 02/01/2027 : « Je veux aussi que l'app soit traduite dans ces 2 langues comme le site public » (espagnol et portugais) ; calqué sur les cartes English et Arabe ; rédigé et relu par l'agent",
-  "whatsapp.modeles.langues.pt": "directeur, 02/01/2027 : « Je veux aussi que l'app soit traduite dans ces 2 langues comme le site public » (espagnol et portugais) ; calqué sur les cartes English et Arabe ; rédigé et relu par l'agent"
+  "whatsapp.titreFeuille": "directeur, 23/11/2026 : « ajouter une demande de numéro WhatsApp, car c'est difficile d'être en contact avec les familles juste après leur inscription par e-mail » ; lot WHATSAPP-FAMILLE ; libellé rédigé par l'agent, à relire par le directeur"
 }

@@ -78,8 +78,8 @@ bool _langueEnPlace = false;
 /// Les attentes entre deux essais de telechargement d'une langue. Les tests les
 /// raccourcissent.
 List<Duration> attentesLangue = const <Duration>[
-  Duration(milliseconds: 500),
-  Duration(seconds: 2),
+  Duration(seconds: 1),
+  Duration(seconds: 3),
 ];
 
 /// Passe l'application en [langue], le seul chemin pour en changer.
