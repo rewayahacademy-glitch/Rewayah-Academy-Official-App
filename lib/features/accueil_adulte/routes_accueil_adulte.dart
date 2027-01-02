@@ -27,6 +27,8 @@ import '../../core/router/routes.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/tc_groupe/group_summary_vm.dart';
+import '../../core/widgets/page_shell.dart';
+import '../../core/widgets/skeleton.dart';
 import '../attente_classe/suivi_attente_page.dart';
 import '../classe_tuteur/travail_classe_page.dart'
     deferred as d_travail_classe_page;
@@ -77,6 +79,26 @@ String? redirectionFinancesAdulte({
   required bool eleveAutonome,
   bool enLecture = false,
 }) => eleveAutonome || enLecture ? null : Routes.eleve;
+
+/// Une page d'argent de l'eleve adulte. Tant que le serveur n'a pas dit que ce
+/// compte est un eleve adulte, rien n'en est construit, pas meme son titre :
+/// un enfant qui tape l'adresse voit une attente neutre, puis son accueil.
+class PageArgentAdulte extends ConsumerWidget {
+  /// Cree la page.
+  const PageArgentAdulte({required this.construire, super.key});
+
+  /// La cle de l'attente.
+  static const Key cleAttente = ValueKey<String>('argent-adulte-attente');
+
+  /// La page, construite une fois le compte connu.
+  final Widget Function() construire;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(sessionProvider.select((SessionState s) => s.eleveAutonome))
+      ? construire()
+      : const PageShell(key: cleAttente, child: Skeleton.liste(lignes: 4));
+}
 
 /// Les routes : l'Accueil adulte, l'historique de ses seances, le suivi de ses
 /// demandes et ses finances.
@@ -215,49 +237,60 @@ List<GoRoute> routesAccueilAdulte() => <GoRoute>[
     path: Routes.eleveFinances,
     redirect: (BuildContext contexte, GoRouterState _) =>
         _redirectionFinances(contexte),
-    builder: (BuildContext contexte, GoRouterState _) => MesFinancesPage(
-      // H19-F (S1-05) : ouverte par-dessus son parcours (« Voir les
-      // paiements »), la fleche y ramene ; sinon son accueil.
-      onRetour: () => retourBureau(contexte, repli: Routes.eleveAdulte),
-      // LE moteur de recharge du foyer, son seul profil coche (guide, section 4) :
-      // jamais un second centre de paiement. H19-F (S1-02) : la meme page,
-      // ouverte dans son espace d'eleve, ou l'abandon et la fin le ramenent.
-      onRecharger: (String profilId) =>
-          GoRouter.of(contexte)
-              .go(Routes.rechargePour(<String>[profilId], eleve: true)),
-      onMouvements: () =>
-          GoRouter.of(contexte).go(Routes.eleveFinancesMouvements),
-      onNosPrix: () => GoRouter.of(contexte).go(Routes.eleveFinancesPrix),
+    builder: (BuildContext contexte, GoRouterState _) => PageArgentAdulte(
+      construire: () => MesFinancesPage(
+        // H19-F (S1-05) : ouverte par-dessus son parcours (« Voir les
+        // paiements »), la fleche y ramene ; sinon son accueil.
+        onRetour: () => retourBureau(contexte, repli: Routes.eleveAdulte),
+        // LE moteur de recharge du foyer, son seul profil coche (guide, section 4) :
+        // jamais un second centre de paiement. H19-F (S1-02) : la meme page,
+        // ouverte dans son espace d'eleve, ou l'abandon et la fin le ramenent.
+        onRecharger: (String profilId) =>
+            GoRouter.of(contexte)
+                .go(Routes.rechargePour(<String>[profilId], eleve: true)),
+        onMouvements: () =>
+            GoRouter.of(contexte).go(Routes.eleveFinancesMouvements),
+        onNosPrix: () => GoRouter.of(contexte).go(Routes.eleveFinancesPrix),
+      ),
     ),
     routes: <RouteBase>[
       GoRouteSure(
         path: 'mouvements',
-        builder: (BuildContext contexte, GoRouterState _) => MesMouvementsPage(
-          onRetour: () => GoRouter.of(contexte).go(Routes.eleveFinances),
+        builder: (BuildContext contexte, GoRouterState _) => PageArgentAdulte(
+          construire: () => MesMouvementsPage(
+            onRetour: () => GoRouter.of(contexte).go(Routes.eleveFinances),
+          ),
         ),
       ),
       GoRouteSure(
         path: 'prix',
-        builder: (BuildContext contexte, GoRouterState _) => NosPrixPage(
-          // Ouverte depuis « Mes paiements » ou depuis le Compte : la fleche
-          // ramene la d'ou l'on vient.
-          onRetour: () => retourBureau(contexte, repli: Routes.eleveFinances),
+        builder: (BuildContext contexte, GoRouterState _) => PageArgentAdulte(
+          construire: () => NosPrixPage(
+            // Ouverte depuis « Mes paiements » ou depuis le Compte : la fleche
+            // ramene la d'ou l'on vient.
+            onRetour: () => retourBureau(contexte, repli: Routes.eleveFinances),
+          ),
         ),
       ),
       // H19-F (S1-02) : la recharge et son resultat, dans son espace (la
       // meme page que celle de la famille, `recharge_selon_espace.dart`).
       GoRouteSure(
         path: 'recharge',
-        builder: (BuildContext _, GoRouterState etat) =>
-            RechargeSelonEspace(etat: etat, espace: EspaceRecharge.eleveAdulte),
+        builder: (BuildContext _, GoRouterState etat) => PageArgentAdulte(
+          construire: () => RechargeSelonEspace(
+            etat: etat,
+            espace: EspaceRecharge.eleveAdulte,
+          ),
+        ),
         routes: <RouteBase>[
           GoRouteSure(
             path: 'result',
-            builder: (BuildContext _, GoRouterState etat) =>
-                ResultatRechargeSelonEspace(
-                  etat: etat,
-                  espace: EspaceRecharge.eleveAdulte,
-                ),
+            builder: (BuildContext _, GoRouterState etat) => PageArgentAdulte(
+              construire: () => ResultatRechargeSelonEspace(
+                etat: etat,
+                espace: EspaceRecharge.eleveAdulte,
+              ),
+            ),
           ),
         ],
       ),

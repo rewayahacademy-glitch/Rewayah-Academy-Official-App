@@ -28,6 +28,7 @@ import 'package:rewayah_academy/core/session/session_state.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
 import 'package:rewayah_academy/features/accueil_adulte/accueil_adulte_page.dart';
 import 'package:rewayah_academy/features/accueil_adulte/routes_accueil_adulte.dart';
+import 'package:rewayah_academy/features/mon_espace_adulte/mes_finances_page.dart';
 
 import '../../router/support_routeur.dart';
 import 'support_accueil_adulte_route.dart';
@@ -59,6 +60,7 @@ Future<(GoRouter, SourcePilotee)> _recharger(
   WidgetTester tester,
   PortCapaciteEleve port, {
   String adresse = Routes.eleveAdulte,
+  AppRole role = AppRole.guardian,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -97,7 +99,7 @@ Future<(GoRouter, SourcePilotee)> _recharger(
   await stabiliser(tester);
   expect(lieu(routeur), adresse);
   // La session arrive : compte actif, capacite pas encore lue.
-  source.emettre(sessionActive(AppRole.guardian));
+  source.emettre(sessionActive(role));
   await stabiliser(tester);
   return (routeur, source);
 }
@@ -263,8 +265,9 @@ void main() {
     expect(c.read(sessionProvider).capaciteEleveEnLecture, isFalse);
   });
 
-  // La route de ces pages renvoyait a `/eleve` avant que la session soit lue,
-  // puis la page quittee gelait l'onglet (02/01/2027).
+  // La route de ces pages renvoyait a l'accueil avant que la session soit lue
+  // (02/01/2027). C'est ce renvoi que l'essai garde ; une page quittee qui lit
+  // son adresse trop tard a le sien, `etat_routeur_sur_test.dart`.
   for (final String adresse in <String>[
     Routes.eleveAdulteSemaine,
     Routes.eleveFinances,
@@ -282,6 +285,23 @@ void main() {
       expect(lieu(routeur), adresse);
     });
   }
+
+  testWidgets('un enfant qui tape l adresse des paiements : une attente '
+      'neutre, puis son accueil', (WidgetTester tester) async {
+    final _PortLent port = _PortLent();
+    final (GoRouter routeur, _) = await _recharger(
+      tester,
+      port,
+      adresse: Routes.eleveFinances,
+      role: AppRole.student,
+    );
+    expect(find.byKey(PageArgentAdulte.cleAttente), findsOneWidget);
+    expect(find.byType(MesFinancesPage), findsNothing);
+    port.reponse.complete(const PasEleve());
+    await stabiliser(tester);
+    expect(lieu(routeur), Routes.eleve);
+    expect(find.byType(MesFinancesPage), findsNothing);
+  });
 
   test('session pas encore lue : on ne sait pas s il est eleve adulte', () {
     expect(const SessionState.chargement().eleveAdulteInconnu, isTrue);
