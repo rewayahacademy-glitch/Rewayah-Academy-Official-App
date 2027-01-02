@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import '../../core/livres_classe/partie_en_salle.dart';
+import '../../core/theme/app_mouvement.dart';
 
 /// Tient un jeu d'accord avec la partie de la salle.
 ///
@@ -39,9 +40,6 @@ class SuiviDuJeu {
   /// Vrai chez qui regarde.
   bool get regarde => salle.mener == null;
 
-  /// Le temps entre deux essais de refaire un geste.
-  static const Duration _pas = Duration(milliseconds: 16);
-
   /// A partir de combien de gestes de retard on n'attend plus les voix.
   static const int _loin = 3;
 
@@ -78,7 +76,7 @@ class SuiviDuJeu {
       _refait = false;
       if (!fait) {
         presser();
-        _bientot = Timer(_pas, _avancer);
+        _bientot = Timer(AppMouvement.jeuSuivi, _avancer);
         return;
       }
       _faits++;

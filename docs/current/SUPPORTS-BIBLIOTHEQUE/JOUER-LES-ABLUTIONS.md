@@ -8,7 +8,7 @@ Directeur, 26/12/2026 : « pour le jeu, il y en a combien au juste ? je pensais 
 
 ## Où elle est
 
-Dans « Les ablutions », la barre du bas porte **« Jouer »**, sur chaque page (en haut, sur un téléphone couché). Un toucher ouvre la leçon **au geste qu'on lisait** : sur « Les bras », on commence par les bras. Sur l'annonce d'une partie ou sa révision, au premier geste de cette partie. La flèche du haut ramène au livre, à la même page. Qui peut ouvrir le livre peut jouer. **En séance, rien ne change** : l'enseignant y partage les pages du livre, sans un son.
+Dans « Les ablutions », la barre du bas porte **« Jouer »**, sur chaque page (en haut, sur un téléphone couché). Un toucher ouvre la leçon **au geste qu'on lisait** : sur « Les bras », on commence par les bras. Sur l'annonce d'une partie ou sa révision, au premier geste de cette partie. La flèche du haut ramène au livre, à la même page. Qui peut ouvrir le livre peut jouer. En séance, l'enseignant partage les pages du livre ; cette leçon jouée ne se montre pas encore à la classe (les jeux de lettres, oui, depuis le 02/01/2027 : « Montrer le jeu »).
 
 ## Ce qu'on y fait
 

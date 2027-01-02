@@ -431,6 +431,10 @@ abstract final class AppMouvement {
 
   // ───────── Le jeu « Les points » (apprendre a lire) ─────────
 
+  /// Un jeu suivi en salle : le temps entre deux essais de refaire un geste de
+  /// l'enseignant, environ une image.
+  static const Duration jeuSuivi = Duration(milliseconds: 16);
+
   /// Bilal inspire : « Ah… ah… ».
   static const Duration jeuInspire = Duration(milliseconds: 1100);
 
