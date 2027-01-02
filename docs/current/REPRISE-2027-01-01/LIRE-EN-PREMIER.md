@@ -9,7 +9,7 @@ tâche ne le demande pas.
 
 ## 0. Le soir du 1er janvier (ajouté à 19 h 50 UTC ; prévaut sur la suite)
 
-**En ligne** : version 3241, base jusqu'à `20261226402100`.
+**En ligne le 1er à 19 h 50** : version 3241, base jusqu'à `20261226402100`.
 
 - #1230 : un impayé ferme l'entrée en cours, jamais les livres (`401900`).
 - #1231 : jeton de la salle avec l'heure réelle (fin des refus 401 pendant dix minutes après un changement de droits).
@@ -24,14 +24,12 @@ statut) :
   Internet 31, ressortie 15 s après chaque changement chez l'autre (`NEGOTIATE_FAILED` en essai local quand le navigateur refuse la
   renégociation ; raison du refus inconnue) ; une tablette dont l'envoi s'engorge (la vidéo étouffe la voix).
 
-**En cours**
+**Le 2 janvier à 7 h 50 UTC** : base jusqu'à `20261226402400`. En ligne depuis ce soir-là : connexion faible (#1236), retour en
+salle (#1233), un cours donné se paie plein (#1240, `402400`), absence annoncée et enseignant nommé pendant un cours (#1242,
+`402200`, `402300`, relues conformes). Ce qui est en cours et qui le fait : `docs/current/QUI-FAIT-QUOI.md`, seul tableau tenu à jour.
 
-| Branche | Quoi | État |
-| :-- | :-- | :-- |
-| `claude/envoi-engorge` | Connexion faible : couper l'image quand l'envoi s'engorge, garder la voix, rendre l'image ensuite | Mesuré en essai, relu, deux points à corriger avant la PR. Visé : avant le 2 janvier 11 h 30 UTC |
-| `claude/absence-annoncee` | Absence annoncée d'un élève (`402200`) ; l'enseignant nommé pendant un cours entre tout de suite (`402300`) | Relue : deux bloquants en correction. À installer avant le 3 janvier 12 h UTC, puis la direction corrige la séance du 1er janvier 17 h : Classes, Séances, « … », « Corriger » |
-| à ouvrir | Trace du refus de liaison dans Sentry ; retour en salle plus sûr | Après l'envoi engorgé |
-| `claude/accueil-eleve-a-jour` | Accueil de l'élève, jugé « ancien style d'il y a 3 mois » par le directeur | Images à montrer avant toute PR |
+Reste à faire par la direction : corriger la séance du 1er janvier 17 h (Classes, Séances, semaine du 28 décembre, « … »,
+« Corriger »), puis allonger l'absence dans le dossier de l'élève. À faire avant le 3 janvier 17 h 30 UTC.
 
 **À savoir** : aucune mise en ligne autour d'un cours réel (2 janvier : 12 h, 16 h, 22 h UTC ; 3 janvier : 17 h, 18 h). La
 protection anti-robot de l'hébergeur refuse parfois nos contrôles répétés (403 « challenge », y compris sur une police) : espacer
