@@ -164,6 +164,7 @@ class TraductionsEs extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$reprendre$es reprendre = _Traductions$reprendre$es._(_root);
 	@override late final _Traductions$programmeBases$es programmeBases = _Traductions$programmeBases$es._(_root);
 	@override late final _Traductions$passage$es passage = _Traductions$passage$es._(_root);
+	@override late final _Traductions$coursDirect$es coursDirect = _Traductions$coursDirect$es._(_root);
 	@override late final _Traductions$absenceEleve$es absenceEleve = _Traductions$absenceEleve$es._(_root);
 }
 
@@ -398,7 +399,6 @@ class _Traductions$salle$es extends Traductions$salle$fr {
 	@override String get roleEnseignant => 'Profesor';
 	@override String get roleEleve => 'Alumno';
 	@override String get roleTuteur => 'Tutor, observando';
-	@override String get roleAdministration => 'Administración de Rewayah';
 	@override String get observationMuette => 'Está asistiendo a la clase. No se le oye.';
 	@override String get observationMuetteTitre => 'Está asistiendo a la clase.';
 	@override String get bandeauControle => 'Visita de supervisión. Nadie le ve ni le oye, y su paso queda anotado en el registro.';
@@ -3934,6 +3934,55 @@ class _Traductions$passage$es extends Traductions$passage$fr {
 	@override String get livreChangeDetail => 'Quizá ya no esté en el mismo lugar.';
 	@override String get livreNouveau => 'Este libro ha cambiado.';
 	@override String get livreNouveauDetail => 'Recargue la aplicación para ver esta lección.';
+}
+
+// Path: coursDirect
+class _Traductions$coursDirect$es extends Traductions$coursDirect$fr {
+	_Traductions$coursDirect$es._(TraductionsEs root) : this._root = root, super.internal(root);
+
+	final TraductionsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'Clases en directo';
+	@override String tenu({required Object nom, required Object heure}) => '${nom} da la clase desde las ${heure}.';
+	@override String tenuMoi({required Object heure}) => 'Usted da la clase desde las ${heure}.';
+	@override String tenuDirection({required Object heure}) => 'La dirección da la clase desde las ${heure}.';
+	@override String avant({required Object heure}) => 'La clase empieza a las ${heure}.';
+	@override String avantPresent({required Object heure, required Object nom}) => 'La clase empieza a las ${heure}. ${nom} ya está en la sala.';
+	@override String avantAbsent({required Object heure, required Object nom}) => 'La clase empieza a las ${heure}. ${nom} todavía no está en la sala.';
+	@override String get personne => 'Nadie está dando la clase.';
+	@override String personneDepuis({required Object n}) => 'Nadie da la clase desde hace ${n} min.';
+	@override String attendent({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('es'))(n,
+		one: '${n} alumno espera.',
+		other: '${n} alumnos esperan.',
+	);
+	@override String get recherche => 'Se busca un sustituto.';
+	@override String designe({required Object nom}) => '${nom} ha recibido el aviso y todavía no está en la sala.';
+	@override String proposerAutre({required Object nom}) => '${nom} sigue sin entrar en la sala. Elija a otro profesor.';
+	@override String presents({required Object noms}) => 'En la sala: ${noms}';
+	@override String get direction => 'Dirección';
+	@override late final _Traductions$coursDirect$pastille$es pastille = _Traductions$coursDirect$pastille$es._(_root);
+	@override late final _Traductions$coursDirect$dehors$es dehors = _Traductions$coursDirect$dehors$es._(_root);
+	@override String get rejoindre => 'Entrar';
+	@override String get regarder => 'Mirar sin ser visto';
+	@override String get remplacer => 'Sustituir al profesor';
+	@override String rendre({required Object nom}) => 'Devolver la clase a ${nom}';
+	@override String get donner => 'Doy yo esta clase';
+	@override String get reporter => 'Aplazar la clase';
+	@override String autres({required Object deClasse}) => 'Otras acciones para la sesión ${deClasse}';
+	@override String get echecEntree => 'No se ha podido abrir la sala. Inténtelo de nuevo en un momento.';
+	@override String get lecture => 'No se han podido leer las clases en directo. Inténtelo de nuevo en un momento.';
+	@override String rendreQuestion({required Object nom}) => '¿Devolver esta clase a ${nom}?';
+	@override String rendreConsequence({required Object nom}) => '${nom} retoma la clase enseguida. Quien la está dando sale de la sala.';
+	@override String get reporterQuestion => '¿Aplazar esta clase?';
+	@override String get reporterConsequence => 'La clase termina para todos y la sala se cierra. Las familias leen que habrá una nueva fecha.';
+	@override String get seulsQuestion => '¿Salir de la sala?';
+	@override String get seulsConsequence => 'Nadie más está dando la clase: los alumnos se quedarán solos.';
+	@override String get trente => 'Más de media hora sin profesor: dé usted esta clase o aplácela.';
+	@override late final _Traductions$coursDirect$avis$es avis = _Traductions$coursDirect$avis$es._(_root);
+	@override late final _Traductions$coursDirect$salle$es salle = _Traductions$coursDirect$salle$es._(_root);
+	@override late final _Traductions$coursDirect$feuille$es feuille = _Traductions$coursDirect$feuille$es._(_root);
+	@override late final _Traductions$coursDirect$refus$es refus = _Traductions$coursDirect$refus$es._(_root);
 }
 
 // Path: absenceEleve
@@ -9530,7 +9579,6 @@ class _Traductions$admin$planning$es extends Traductions$admin$planning$fr {
 
 	// Translations
 	@override String get statutReportee => 'Aplazada';
-	@override late final _Traductions$admin$planning$o1$es o1 = _Traductions$admin$planning$o1$es._(_root);
 	@override String get titre => 'Calendario';
 	@override String get sousTitre => 'Las sesiones de la semana, de todas las clases, día a día.';
 	@override String semaine({required Object date}) => 'Semana del ${date}';
@@ -19379,6 +19427,127 @@ class _Traductions$programmeBases$bases4$es extends Traductions$programmeBases$b
 	@override String get matiereSecondaire => 'Las palabras de la oración y la ablución mientras no estén confirmadas, y después el repaso de la lectura, las invocaciones y el adab';
 }
 
+// Path: coursDirect.pastille
+class _Traductions$coursDirect$pastille$es extends Traductions$coursDirect$pastille$fr {
+	_Traductions$coursDirect$pastille$es._(TraductionsEs root) : this._root = root, super.internal(root);
+
+	final TraductionsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get tenu => 'Con profesor';
+	@override String get personne => 'Sin profesor';
+	@override String get avant => 'Pronto';
+}
+
+// Path: coursDirect.dehors
+class _Traductions$coursDirect$dehors$es extends Traductions$coursDirect$dehors$fr {
+	_Traductions$coursDirect$dehors$es._(TraductionsEs root) : this._root = root, super.internal(root);
+
+	final TraductionsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String paiement({required Object nom}) => '${nom} no puede entrar en la clase: el mes no está pagado.';
+	@override String compte({required Object nom}) => '${nom} no puede entrar en la clase: su cuenta no está activa.';
+	@override String exclu({required Object nom}) => 'Se ha sacado a ${nom} de la sala.';
+	@override String get voir => 'Abrir el expediente';
+}
+
+// Path: coursDirect.avis
+class _Traductions$coursDirect$avis$es extends Traductions$coursDirect$avis$fr {
+	_Traductions$coursDirect$avis$es._(TraductionsEs root) : this._root = root, super.internal(root);
+
+	final TraductionsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String confieA({required Object nom}) => '${nom} da ahora esta clase en su lugar.';
+	@override String get confieDirection => 'La dirección da esta clase en su lugar.';
+	@override String get confieAutre => 'Esta clase queda a cargo de otro profesor.';
+	@override String get arriveDirection => 'La propia dirección da esta clase.';
+}
+
+// Path: coursDirect.salle
+class _Traductions$coursDirect$salle$es extends Traductions$coursDirect$salle$fr {
+	_Traductions$coursDirect$salle$es._(TraductionsEs root) : this._root = root, super.internal(root);
+
+	final TraductionsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String confiee({required Object nom}) => '${nom} da esta clase';
+	@override String get confieeDirection => 'La dirección da esta clase';
+	@override String get confieeInconnu => 'Otro profesor da esta clase';
+	@override String get resteLaVotre => 'Su clase sigue siendo suya.';
+	@override String get remplacantDetail => 'Gracias por el tiempo dedicado a esta clase: queda contado.';
+	@override String get finAvant => 'Mientras la sala esté abierta, puede volver a entrar. Cuando termine la clase, un aviso le abrirá el balance de la sesión.';
+	@override String get finPoint => 'Usted ha dado esta clase: falta escribir el balance de la sesión.';
+	@override String get visiteTitre => 'Esta visita ha terminado';
+	@override String get visiteDetail => 'Ahora da esta clase una profesora. Solo una mujer del equipo puede mirarla sin ser vista. Usted puede entrar con el nombre «Dirección».';
+}
+
+// Path: coursDirect.feuille
+class _Traductions$coursDirect$feuille$es extends Traductions$coursDirect$feuille$fr {
+	_Traductions$coursDirect$feuille$es._(TraductionsEs root) : this._root = root, super.internal(root);
+
+	final TraductionsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required Object deClasse}) => 'Sustituir al profesor ${deClasse}';
+	@override String get portee => '¿Para qué sesiones?';
+	@override String get ceCours => 'Esta sesión';
+	@override String get prochains => 'Las próximas';
+	@override String get lesDeux => 'Ambas';
+	@override String ceCoursDetail({required Object titulaire}) => '${titulaire} conserva la clase. Solo esta sesión cambia de manos.';
+	@override String prochainsDetail({required Object titulaire}) => '${titulaire} dejará de llevar esta clase. La sesión que se está dando ahora no cambia; las sesiones pasadas y su paga tampoco.';
+	@override String prochainsSeul({required Object titulaire}) => '${titulaire} dejará de llevar esta clase. En este momento nadie da la sesión: el profesor elegido también la toma, desde ahora.';
+	@override String get lesDeuxDetail => 'El profesor elegido toma esta sesión ahora y, después, toda la clase. Las sesiones pasadas y su paga no cambian.';
+	@override String presentAvertissement({required Object nom}) => '${nom} está en la sala y saldrá en cuanto usted confirme. Su tiempo de clase queda contado.';
+	@override String get directionTient => 'La dirección está dando esta sesión. El profesor elegido la toma en cuanto usted confirme.';
+	@override String get aVenir => 'El profesor elegido recibe un aviso y ve esta sesión en su horario.';
+	@override String get mentionTitulaire => 'Profesor de la clase';
+	@override String get mentionDejaPasse => 'Ya ha dado esta sesión';
+	@override String get mentionLibre => 'Libre a esta hora';
+	@override String get mentionHorsGenre => 'Libre a esta hora, pero no es del género de la clase';
+	@override String get mentionClasse => 'Libre a las horas de la clase';
+	@override String get raisonTient => 'Ya está dando esta sesión';
+	@override String get raisonPrevu => 'Ya está previsto para esta sesión';
+	@override String get raisonOccupe => 'Tiene otra sesión a esta hora';
+	@override String get raisonHoraires => 'No puede llevar la clase a sus horas';
+	@override String get horsGenre => 'Este profesor no es del género de la clase. Esta decisión queda registrada a nombre de la dirección.';
+	@override String get aucun => 'Ningún profesor está libre para esta sesión. Puede entrar y darla usted.';
+	@override String get aucunClasse => 'Ningún otro profesor puede llevar esta clase a sus horas.';
+	@override String get choixManquant => 'Elija a un profesor.';
+	@override String get motif => '¿Por qué?';
+	@override String get motifManquant => 'Diga por qué en pocas palabras.';
+	@override String get motifAbsent => 'El profesor está ausente';
+	@override String get motifConnexion => 'Su conexión se corta';
+	@override String get envoyerCours => 'Confiar esta sesión';
+	@override String get envoyerClasse => 'Confiar la clase';
+	@override String get envoyerDeux => 'Confiar la sesión y la clase';
+	@override String get horsLigne => 'Sin conexión: podrá confirmar cuando el dispositivo vuelva a conectarse.';
+	@override String faitCours({required Object nom}) => '${nom} ha recibido el aviso y puede entrar en la sala ahora mismo.';
+	@override String faitAVenir({required Object nom}) => '${nom} dará esta sesión. Ya aparece en el horario.';
+	@override String faitClasse({required Object nom}) => '${nom} lleva ahora esta clase. Los profesores y las familias han recibido el aviso.';
+	@override String faitDeux({required Object nom}) => '${nom} toma esta sesión y la clase. Los profesores y las familias han recibido el aviso.';
+	@override String moitie({required Object nom, required Object raison}) => 'Esta sesión queda a cargo de ${nom}. La clase todavía no: ${raison}';
+	@override String reprendreClasse({required Object nom}) => 'Confiar la clase a ${nom}';
+}
+
+// Path: coursDirect.refus
+class _Traductions$coursDirect$refus$es extends Traductions$coursDirect$refus$fr {
+	_Traductions$coursDirect$refus$es._(TraductionsEs root) : this._root = root, super.internal(root);
+
+	final TraductionsEs _root; // ignore: unused_field
+
+	// Translations
+	@override String get tenu => 'Hay un profesor en la sala. Vuelva a leer la hoja y confirme de nuevo.';
+	@override String get indisponible => 'Esta sesión ha terminado, o está anulada o aplazada. No se ha cambiado nada.';
+	@override String get sansEleve => 'Ningún alumno puede entrar en esta sesión: no hay a quién dar clase. No se ha cambiado nada.';
+	@override String get incompatible => 'Este profesor no puede tomar esta sesión. Elija a otro profesor.';
+	@override String get occupe => 'Este profesor tiene otra sesión a esta hora. Elija a otro profesor.';
+	@override String get horsDeLaSalle => 'Entre primero en la sala.';
+	@override String get interdit => 'Su cuenta no permite hacer esto.';
+	@override String get nonConfirme => 'No hay nada confirmado: puede que la solicitud no haya llegado. Inténtelo de nuevo en un momento.';
+}
+
 // Path: absenceEleve.etats
 class _Traductions$absenceEleve$etats$es extends Traductions$absenceEleve$etats$fr {
 	_Traductions$absenceEleve$etats$es._(TraductionsEs root) : this._root = root, super.internal(root);
@@ -25342,16 +25511,6 @@ class _Traductions$admin$finance$autres$es extends Traductions$admin$finance$aut
 	@override String get annulerNon => 'Conservar';
 }
 
-// Path: admin.planning.o1
-class _Traductions$admin$planning$o1$es extends Traductions$admin$planning$o1$fr {
-	_Traductions$admin$planning$o1$es._(TraductionsEs root) : this._root = root, super.internal(root);
-
-	final TraductionsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String regarder({required Object deClasse}) => 'Ver la sala de ${deClasse}';
-}
-
 // Path: admin.planning.remplacement
 class _Traductions$admin$planning$remplacement$es extends Traductions$admin$planning$remplacement$fr {
 	_Traductions$admin$planning$remplacement$es._(TraductionsEs root) : this._root = root, super.internal(root);
@@ -25364,30 +25523,6 @@ class _Traductions$admin$planning$remplacement$es extends Traductions$admin$plan
 	@override String get sansEleveAucun => 'La clase no tenía ningún alumno: ni sustitución ni aplazamiento.';
 	@override String remplacePar({required Object nom}) => 'Lo sustituye ${nom}';
 	@override String remplaceParHorsGenre({required Object nom}) => 'Lo sustituye ${nom}, que no es del género de la clase (decisión de la dirección)';
-	@override String action({required Object deClasse}) => 'Designar un sustituto para esta sesión: ${deClasse}';
-	@override String titre({required Object deClasse}) => 'Sustituto para la sesión: ${deClasse}';
-	@override String quand({required Object jour, required Object horaire}) => '${jour}, ${horaire}';
-	@override String get contexte => 'Solo se proponen los profesores libres a la hora exacta de la sesión. Los del género de la clase van primero.';
-	@override String get contexteEnCours => 'La sesión ha empezado: se avisa al profesor designado para que entre enseguida. Solo se proponen los profesores libres a esta hora, nunca uno que ya haya sido elegido para esta sesión.';
-	@override String get mentionLibre => 'Libre a esta hora';
-	@override String get mentionHorsGenre => 'Libre a esta hora, pero no es del género de la clase: elíjalo solo si no hay nadie más';
-	@override String get avertissementHorsGenre => 'Elige a un profesor que no es del género de la clase. Esta decisión queda registrada a nombre de la dirección.';
-	@override String get confirmer => 'Designar a este sustituto';
-	@override String get confirmerHorsGenre => 'Designar a este sustituto a pesar del género';
-	@override String get horsLigne => 'Sin conexión: se podrá designar en cuanto el dispositivo vuelva a estar conectado.';
-	@override String get choixManquant => 'Elija al profesor que dará la sesión.';
-	@override String get aucun => 'Ningún profesor está libre a la hora exacta de esta sesión.';
-	@override String get aucunEnCours => 'Nadie puede tomar esta sesión ahora: ningún profesor está libre a esta hora, o la sesión empezó hace demasiado. Si no entra nadie, avise a las familias de la clase.';
-	@override String designe({required Object nom}) => '${nom} da esta sesión. La sustitución aparece en el calendario.';
-	@override String designeEnCours({required Object nom}) => '${nom} toma esta sesión y recibe la invitación para entrar ahora en la sala.';
-	@override String get refusOccupe => 'Este profesor ya no está libre a la hora de la sesión: la lista se ha leído de nuevo. Elija a otro profesor.';
-	@override String get refusIncompatible => 'No se ha aceptado esta sustitución: la cuenta de este profesor no lo permite. Elija a otro profesor.';
-	@override String get refusDejaPris => 'Esta sesión ya tiene un sustituto: no ha cambiado nada.';
-	@override String get refusSeance => 'Esta sesión ya no puede recibir un sustituto: ha terminado, está anulada o aplazada, o empezó hace demasiado. No ha cambiado nada.';
-	@override String get refusSansEleve => 'Ningún alumno puede entrar en esta sesión: ya no hay que sustituir a nadie. No ha cambiado nada.';
-	@override String get refusTenue => 'Hay un profesor en la sala de esta sesión: no necesita sustituto. No ha cambiado nada.';
-	@override String get refusDejaRetenu => 'Este profesor ya fue elegido para esta sesión y la dejó: la lista se ha leído de nuevo. Elija a otro profesor.';
-	@override String get erreur => 'No está confirmado: puede que la petición no haya llegado a Rewayah. Inténtelo de nuevo en un momento.';
 	@override String get bilanTitre => 'Sustituciones de la semana';
 	@override String get bilanContexte => 'Por profesor titular y por clase. Confiar la clase a otro profesor sigue siendo una decisión de la dirección.';
 	@override String get bilanVide => 'Ninguna sustitución solicitada esta semana.';
@@ -25395,7 +25530,6 @@ class _Traductions$admin$planning$remplacement$es extends Traductions$admin$plan
 	@override String bilanDetail({required Object seances, required Object remplacees, required Object sans}) => 'Sesiones afectadas: ${seances} · sustituidas: ${remplacees} · sin sustituto: ${sans}';
 	@override String get bilanErreur => 'No se han podido leer las sustituciones de la semana: puede que la petición no haya llegado a Rewayah. Inténtelo de nuevo en un momento.';
 	@override String get voirClasses => 'Ver las clases';
-	@override late final _Traductions$admin$planning$remplacement$reaffecter$es reaffecter = _Traductions$admin$planning$remplacement$reaffecter$es._(_root);
 }
 
 // Path: admin.chiffres.entonnoirGroupes
@@ -27425,14 +27559,9 @@ class _Traductions$tc$observation$entree$es extends Traductions$tc$observation$e
 	// Translations
 	@override String get titre => 'Observar la sesión';
 	@override String get tuteurIntro => 'Puede ver durante un breve momento la clase de su hijo. Su micrófono y su cámara permanecen apagados.';
-	@override String get adminIntro => 'Elija su modo antes de entrar. Después ya no cambia.';
+	@override String get adminIntro => 'Usted mira la clase sin ser visto: sin micrófono ni cámara, y nadie recibe aviso. Para hablar o sustituir al profesor, entre en la sala desde «Clases en directo».';
 	@override String get controleurIntro => 'Entra en observación invisible. Sin micrófono ni cámara.';
 	@override String get entrer => 'Entrar';
-	@override String get modeDiscret => 'Observar con discreción';
-	@override String get modeDiscretDetail => 'Invisible para los participantes. Sin micrófono ni cámara, sin aviso.';
-	@override String get modeVisible => 'Unirse a la clase';
-	@override String get modeVisibleDetail => 'Visible para todos con el nombre Administración Rewayah. Micrófono y cámara permitidos, con aviso.';
-	@override String get nomInstitutionnel => 'Administración de Rewayah';
 	@override String get visiteJournalisee => 'Visita registrada: identidad, sesión, entrada, salida y duración.';
 	@override String get roleSansObservation => 'Su cuenta no observa las sesiones.';
 	@override String get retourClasse => 'Volver a la clase';
@@ -36382,28 +36511,6 @@ class _Traductions$admin$finance$paieWise$lien$es extends Traductions$admin$fina
 	@override String get conjoint => 'cónyuge';
 	@override String get frereSoeur => 'hermano o hermana';
 	@override String get autre => 'otra persona';
-}
-
-// Path: admin.planning.remplacement.reaffecter
-class _Traductions$admin$planning$remplacement$reaffecter$es extends Traductions$admin$planning$remplacement$reaffecter$fr {
-	_Traductions$admin$planning$remplacement$reaffecter$es._(TraductionsEs root) : this._root = root, super.internal(root);
-
-	final TraductionsEs _root; // ignore: unused_field
-
-	// Translations
-	@override String titre({required Object classe}) => 'Confiar la clase ${classe} a otro profesor';
-	@override String consequence({required Object titulaire}) => '${titulaire} dejará de dar esta clase. Las próximas sesiones pasan al profesor elegido; las sesiones pasadas y su paga no cambian. Se avisa a los dos profesores y a las familias de la clase.';
-	@override String get mention => 'Libre a las horas de la clase';
-	@override String get aucun => 'Ningún otro profesor puede tomar esta clase en sus horarios. Revise las cuentas y las clases de los profesores y abra de nuevo esta ventana.';
-	@override String get confirmer => 'Confiar la clase a este profesor';
-	@override String get choixManquant => 'Elija al profesor que tomará la clase.';
-	@override String get horsLigne => 'Sin conexión: se podrá decidir en cuanto el dispositivo vuelva a estar conectado.';
-	@override String fait({required Object nom}) => '${nom} da esta clase a partir de ahora. Se le confían las próximas sesiones.';
-	@override String dejaEnPlace({required Object nom}) => '${nom} ya da esta clase: no ha cambiado nada.';
-	@override String get refusOccupe => 'Este profesor ya no está libre en los horarios de la clase: la lista se ha leído de nuevo. Elija a otro profesor.';
-	@override String get refusIncompatible => 'Este profesor no puede tomar esta clase (cuenta, idioma, público o número de clases): la lista se ha leído de nuevo. Elija a otro profesor.';
-	@override String get refusClasse => 'Esta clase ya no está activa o ya no tiene profesor: no ha cambiado nada.';
-	@override String get erreur => 'La decisión no está confirmada: puede que la petición no haya llegado a Rewayah. Inténtelo de nuevo en un momento.';
 }
 
 // Path: admin.bibliotheque.libelles.type

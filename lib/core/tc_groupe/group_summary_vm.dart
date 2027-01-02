@@ -15,7 +15,11 @@ enum TitreEnseignant {
   sayyid('sayyid'),
 
   /// Titre feminin.
-  sayyida('sayyida');
+  sayyida('sayyida'),
+
+  /// La direction donne ce cours elle-meme (01/01/2027) : aucun titre, aucun
+  /// prenom, seulement « Direction ».
+  direction('direction');
 
   const TitreEnseignant(this.valeurSql);
 

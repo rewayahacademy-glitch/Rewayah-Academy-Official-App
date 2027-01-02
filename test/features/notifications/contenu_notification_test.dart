@@ -857,6 +857,32 @@ void main() {
         evenements.remplacementConfieMaintenant,
       );
     });
+    test('celui qui tenait le cours lit qui le tient', () {
+      expect(
+        contenuNotificationPour('remplacement_pris', <String, dynamic>{
+          'portee': 'remplace',
+          'titulaire': true,
+          'nom': 'Samir',
+        }).titre,
+        '${t.coursDirect.avis.confieA(nom: 'Samir')} '
+        '${t.coursDirect.salle.resteLaVotre}',
+      );
+      expect(
+        contenuNotificationPour('remplacement_pris', <String, dynamic>{
+          'portee': 'remplace',
+          'titulaire': false,
+          'tenu_par': 'direction',
+        }).titre,
+        t.coursDirect.avis.confieDirection,
+      );
+      expect(
+        contenuNotificationPour('remplacant_arrive', <String, dynamic>{
+          'portee': 'foyer',
+          'tenu_par': 'direction',
+        }).titre,
+        t.coursDirect.avis.arriveDirection,
+      );
+    });
     test('l equipe garde sa phrase', () {
       expect(
         contenuNotificationPour('remplacement_pris', <String, dynamic>{

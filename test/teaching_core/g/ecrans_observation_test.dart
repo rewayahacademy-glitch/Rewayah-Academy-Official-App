@@ -86,7 +86,7 @@ class _MoteurSobre extends FauxMoteurClasse implements VideoSobreDeLaSalle {
 
 void main() {
   group('Le choix d\'entree, par role', () {
-    testWidgets('le controleur n\'a AUCUNE option de mode a l\'ecran', (
+    testWidgets('le controleur entre sans rien choisir', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -95,14 +95,11 @@ void main() {
             options: OptionsEntreeObservation.depuis(
               const SessionState(resolue: true, role: AppRole.controller),
             ),
-            onMode: (_) {},
             onEntrer: () {},
           ),
         ),
       );
 
-      expect(find.text(t.tc.observation.entree.modeDiscret), findsNothing);
-      expect(find.text(t.tc.observation.entree.modeVisible), findsNothing);
       // Ce qu'il voit en revanche, et en permanence : sa visite est
       // journalisee.
       expect(
@@ -112,7 +109,7 @@ void main() {
       expect(find.text(t.tc.observation.entree.entrer), findsOneWidget);
     });
 
-    testWidgets('l\'administration voit ses deux modes', (
+    testWidgets('la direction regarde sans choisir, et lit ou se montrer', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -121,17 +118,20 @@ void main() {
             options: OptionsEntreeObservation.depuis(
               const SessionState(resolue: true, role: AppRole.admin),
             ),
-            onMode: (_) {},
             onEntrer: () {},
           ),
         ),
       );
 
-      expect(find.text(t.tc.observation.entree.modeDiscret), findsOneWidget);
-      expect(find.text(t.tc.observation.entree.modeVisible), findsOneWidget);
+      expect(find.text(t.tc.observation.entree.adminIntro), findsOneWidget);
+      expect(
+        find.text(t.tc.observation.entree.visiteJournalisee),
+        findsOneWidget,
+      );
+      expect(find.text(t.tc.observation.entree.entrer), findsOneWidget);
     });
 
-    testWidgets('le tuteur n\'a ni mode ni bandeau d\'incognito', (
+    testWidgets('le tuteur n\'a pas de bandeau d\'incognito', (
       WidgetTester tester,
     ) async {
       await tester.pumpWidget(
@@ -140,13 +140,11 @@ void main() {
             options: OptionsEntreeObservation.depuis(
               const SessionState(resolue: true, role: AppRole.guardian),
             ),
-            onMode: (_) {},
             onEntrer: () {},
           ),
         ),
       );
 
-      expect(find.text(t.tc.observation.entree.modeDiscret), findsNothing);
       expect(find.text(t.tc.observation.entree.tuteurIntro), findsOneWidget);
       // Le tuteur est visible : l'enseignant doit savoir qu'un parent regarde.
       expect(
@@ -165,7 +163,6 @@ void main() {
             options: OptionsEntreeObservation.depuis(
               const SessionState(resolue: true, role: AppRole.student),
             ),
-            onMode: (_) {},
             onEntrer: () => entre = true,
           ),
         ),

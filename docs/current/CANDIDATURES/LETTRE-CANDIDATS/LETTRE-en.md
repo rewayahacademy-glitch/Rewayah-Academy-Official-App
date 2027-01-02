@@ -273,7 +273,9 @@ We would rather tell you now than later.
 
 **It measures your connection during the lesson**: good, weak or lost. It keeps no sound and no image. If a family complains about a lesson, the academy knows where the problem came from, and you are not blamed unfairly.
 
-**A spot check can happen without notice.** A member of the management enters the room. You do not see them, and they have no microphone and no camera. When a woman is teaching, the visit is always made by a woman from the team, never by a man. The visitor looks at one thing: is the teacher really working with the students?
+**The management can join your room during a lesson.** They appear under the name "Management", and both you and your students can see them. They can help you, speak to the class or, if your connection keeps failing, give that one lesson to a colleague. The class is still yours, and the time you taught is counted.
+
+**A spot check can also happen without notice.** You do not see that visitor, and they have no microphone and no camera. When a woman is teaching, the spot check is always made by a woman from the team, never by a man. The visitor looks at one thing: is the teacher really working with the students?
 
 **You cannot teach two lessons at the same time.** The visitor sees it. And if you leave the room for more than 30 seconds during your lesson, the app takes you out and tells the management.
 

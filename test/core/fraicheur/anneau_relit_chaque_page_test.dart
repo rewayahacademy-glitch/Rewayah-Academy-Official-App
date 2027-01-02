@@ -50,6 +50,7 @@ const Map<String, String> _fluxLaisses = <String, String>{
   'horlogeClasseVivanteProvider': 'suit la generation de la veille',
   'etatSessionProvider': 'la salle',
   'etatVisiteObservationProvider': 'la visite de controle en cours',
+  'coursDeLaSalleProvider': 'se relit seul pendant le cours, dans la salle',
   'annoncesObservationProvider': 'la visite de controle en cours',
   'monTuteurObserveProvider': 'la visite de controle en cours',
   'etatLienSalleProvider': 'la salle',

@@ -74,28 +74,39 @@ export const TEXTES: Record<string, Ligne> = {
   },
   // H17 (18/12/2026) : le remplacant retenu a sa propre phrase (portee « remplacant_maintenant » : la seance a
   // commence ; « remplacant » : elle est a venir) ; l'equipe garde la phrase generale.
+  // COURS EN DIRECT (01/01/2027) : « remplace », a celui qui tenait le cours ; le nom se lit dans l'application.
   remplacement_pris: {
-    fr: (p) => p === 'remplacant_maintenant'
+    fr: (p) => p === 'remplace'
+      ? 'La direction a confié ce cours à quelqu\'un d\'autre : vous n\'avez plus à entrer dans la salle.'
+      : p === 'remplacant_maintenant'
       ? 'La séance vous est confiée : entrez dans la salle maintenant, le cours a commencé.'
       : p === 'remplacant'
         ? 'Une séance vous est confiée en remplacement : consultez votre journée dans l\'application.'
         : 'Le remplacement est attribué : consultez votre journée dans l\'application.',
-    ar: (p) => p === 'remplacant_maintenant'
+    ar: (p) => p === 'remplace'
+      ? 'أسندت الإدارة هذه الحصة إلى غيركم، فلا حاجة إلى دخول القاعة.'
+      : p === 'remplacant_maintenant'
       ? 'أُسندت إليكم الحصة: ادخلوا القاعة الآن، فقد بدأ الدرس.'
       : p === 'remplacant'
         ? 'أُسندت إليكم حصة تعويض: اطّلعوا على يومكم في التطبيق.'
         : 'أُسند التعويض: اطّلعوا على يومكم في التطبيق.',
-    en: (p) => p === 'remplacant_maintenant'
+    en: (p) => p === 'remplace'
+      ? 'The management has asked someone else to teach this lesson: you no longer need to be in the room.'
+      : p === 'remplacant_maintenant'
       ? 'The session is assigned to you: enter the room now, the lesson has started.'
       : p === 'remplacant'
       ? 'A session is assigned to you as a replacement: see your day in the app.'
       : 'The replacement is assigned: see your day in the app.',
-    es: (p) => p === 'remplacant_maintenant'
+    es: (p) => p === 'remplace'
+      ? 'La dirección ha confiado esta clase a otra persona: ya no tiene que entrar en la sala.'
+      : p === 'remplacant_maintenant'
       ? 'Se le confía la sesión: entre en la sala ahora, la sesión ya ha empezado.'
       : p === 'remplacant'
       ? 'Se le confía una sesión como sustituto: consulte su jornada en la aplicación.'
       : 'La sustitución ha sido asignada: consulte su jornada en la aplicación.',
-    pt: (p) => p === 'remplacant_maintenant'
+    pt: (p) => p === 'remplace'
+      ? 'A direção confiou esta aula a outra pessoa: já não precisa de entrar na sala.'
+      : p === 'remplacant_maintenant'
       ? 'A sessão é-lhe confiada: entre na sala agora, a sessão já começou.'
       : p === 'remplacant'
       ? 'É-lhe confiada uma sessão como substituto: consulte o seu dia na aplicação.'
@@ -217,19 +228,29 @@ export const TEXTES: Record<string, Ligne> = {
   },
   // H18 : une seule phrase quand un remplacant prend le cours deja commence (le tuteur en push).
   remplacant_arrive: {
-    fr: (p) => p === 'soi'
+    fr: (p) => p === 'tenu_direction'
+      ? 'La direction donne elle-même le cours d\'aujourd\'hui.'
+      : p === 'soi'
       ? 'Un remplaçant arrive pour donner le cours : restez dans la salle.'
       : 'Un remplaçant arrive pour donner le cours.',
-    ar: (p) => p === 'soi'
+    ar: (p) => p === 'tenu_direction'
+      ? 'تتولّى الإدارة بنفسها درس اليوم.'
+      : p === 'soi'
       ? 'بديل في الطريق لإعطاء الدرس: ابقوا في القاعة.'
       : 'بديل في الطريق لإعطاء الدرس.',
-    en: (p) => p === 'soi'
+    en: (p) => p === 'tenu_direction'
+      ? 'Today\'s lesson is being taught by the management.'
+      : p === 'soi'
       ? 'A replacement is coming to give the lesson: stay in the room.'
       : 'A replacement is coming to give the lesson.',
-    es: (p) => p === 'soi'
+    es: (p) => p === 'tenu_direction'
+      ? 'Hoy la clase la da la propia dirección.'
+      : p === 'soi'
       ? 'Llega un profesor sustituto para dar la clase: quédese en la sala.'
       : 'Llega un profesor sustituto para dar la clase.',
-    pt: (p) => p === 'soi'
+    pt: (p) => p === 'tenu_direction'
+      ? 'Hoje a aula é dada pela própria direção.'
+      : p === 'soi'
       ? 'Chega um professor substituto para dar a aula: fique na sala.'
       : 'Chega um professor substituto para dar a aula.',
   },
