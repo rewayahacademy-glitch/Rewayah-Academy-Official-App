@@ -25377,7 +25377,7 @@
     "autres": "See other teachers",
     "proposerA": "Ask {nom}",
     "proposerEleveA": "Ask {nom} to teach {prenom}",
-    "voirJournee": "See {deNom} day",
+    "voirJournee": "See {deNom}’s day",
     "dejaOui": "{nom} said yes: place {prenom}",
     "propose": "{nom} has been asked",
     "retirer": "Withdraw the request",
@@ -25448,7 +25448,7 @@
       "motif": "A teacher is free at this time."
     },
     "journee": {
-      "titre": "{deNom} day",
+      "titre": "{deNom}’s day",
       "maJournee": "My day",
       "pause": "{duree} break",
       "sansCours": "{duree} with no class",
@@ -25500,7 +25500,7 @@
     },
     "fait": {
       "propose": "Done. {nom} will see it on their home page.",
-      "place": "{prenom} is now in {deNom} class.",
+      "place": "{prenom} is now in {deNom}’s class.",
       "misEnClasse": "{prenom} is now in the class {classe}.",
       "annule": "Undone. {prenom} is waiting again.",
       "retire": "The request has been withdrawn.",

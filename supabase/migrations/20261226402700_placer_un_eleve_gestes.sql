@@ -385,7 +385,8 @@ BEGIN
   END IF;
   PERFORM private.pla_suites(v_p.eleve_id, (r ->> 'classe')::uuid, v_p.voeu, v_moi);
   RETURN private.ge_reponse(true, 'fait', '{}'::jsonb, pg_catalog.jsonb_build_object('proposition', v_p.id, 'classe', r ->> 'classe',
-    'premier', (SELECT pg_catalog.min(s.started_at) FROM public.sessions s WHERE s.groupe_id = (r ->> 'classe')::uuid AND s.deleted_at IS NULL AND s.started_at > pg_catalog.now())));
+    -- A l'heure de l'enseignant qui lit.
+    'premier', (SELECT pg_catalog.to_char(pg_catalog.min(s.started_at) AT TIME ZONE coalesce((SELECT t.timezone_iana FROM public.teacher_profiles t WHERE t.profile_id = v_moi), private.fuseau_academie()), 'YYYY-MM-DD"T"HH24:MI') FROM public.sessions s WHERE s.groupe_id = (r ->> 'classe')::uuid AND s.deleted_at IS NULL AND s.started_at > pg_catalog.now())));
 END $$;
 
 CREATE OR REPLACE FUNCTION public.annuler_proposition_eleve(p_proposition uuid, p_motif text, p_cle uuid)

@@ -419,14 +419,6 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
                         : _prendre(autre)
                   : null,
             ),
-            // Convenu de vive voix : la meme heure, sans reposer la question.
-            if (demandable)
-              ActionPrincipale(
-                key: ValueKey<String>('placer-essayer-${e.id}'),
-                libelle: t.placer.heure.essayer(heure: heureDe(autre.first)),
-                niveau: NiveauAction.tertiaire,
-                onPress: () => _prendre(autre),
-              ),
           ],
           Ecart.vXs,
           ActionPrincipale(
@@ -459,13 +451,13 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
     );
   }
 
-  /// L'autre heure se dit a l'heure de la famille, celle qu'on lui demande,
-  /// et a celle de l'academie.
+  /// L'autre heure, a l'heure de la famille : celle du bouton qui suit.
   String _phraseAutre(CandidatPlacer x) {
     final bool f = x.personne.feminin;
-    final String heure = memeHeure(x.autreHeureAcademie)
-        ? '${heureDe(x.autreHeureAcademie.first)} (${villeEnTete(_choix.requireValue.voeu.fuseauAcademie)})'
-        : joursEtHeures(x.autreHeureAcademie);
+    final String heure = heureEtVille(
+      x.autreHeure,
+      _choix.requireValue.voeu.fuseau,
+    );
     final bool suite = x.etat.possible && x.attente != null;
     if (suite) {
       return f

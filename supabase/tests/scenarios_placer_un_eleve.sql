@@ -46,7 +46,7 @@ DO $cas$ DECLARE a uuid; t uuid; x record; r jsonb; k uuid := gen_random_uuid();
   v := pg_temp.attente(x.e);
   PERFORM pg_temp.agir(t, 'teacher');
   r := public.repondre_proposition_eleve(v, true);
-  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND (r -> 'donnees' ->> 'premier')::timestamptz > now(), '1 accepter : ' || r::text);
+  PERFORM pg_temp.verifier((r ->> 'ok')::boolean AND r -> 'donnees' ->> 'premier' LIKE '%T18:00', '1 accepter : ' || r::text);
   v := (r -> 'donnees' ->> 'classe')::uuid;
   PERFORM pg_temp.verifier((SELECT g.teacher_id = t AND g.etat = 'active' AND g.format = 'groupe' AND g.seuil_max = 5 AND g.genre_public = 'femmes'
     AND nullif(g.libelle, '') IS NOT NULL AND g.langue_code = 'francais' FROM groupes g WHERE g.id = v), '1 la classe garde ses places : ' || (SELECT row_to_json(g)::text FROM groupes g WHERE id = v));
@@ -276,7 +276,7 @@ DO $cas$ DECLARE a uuid; t uuid; t2 uuid; h uuid; x record; y record; z record; 
   PERFORM pg_temp.etre_tuteur(x.g, x.f);
   r := public.enseignant_de_mon_eleve(x.e);
   PERFORM pg_temp.verifier(r -> 'enseignant' ->> 'prenom' = 'Noura' AND NOT r -> 'enseignant' ? 'nom' AND r -> 'chez_vous' -> 0 ->> 'heure' = '19'
-    AND (r ->> 'premier')::timestamptz > now() AND NOT (r ->> 'deja_commence')::boolean AND r::text NOT LIKE '%prix%', '8 ce que lit la famille : ' || r::text);
+    AND r ->> 'premier' LIKE '%T19:00' AND NOT (r ->> 'deja_commence')::boolean AND r::text NOT LIKE '%prix%', '8 ce que lit la famille : ' || r::text);
   PERFORM pg_temp.etre_tuteur(z.g, z.f);
   PERFORM pg_temp.verifier(pg_temp.erreur_de(format('SELECT public.enseignant_de_mon_eleve(%L)', x.e)) = '42501', '8 une autre famille : 42501');
   RAISE EXCEPTION 'CAS_OK';

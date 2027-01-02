@@ -9,7 +9,6 @@ import '../../core/offres/offre_horaire.dart' show NiveauDeclare;
 import '../../core/placer/modele_placer.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart' show legendeFuseauSaisie;
-import '../../core/tc_horloge/mon_horloge.dart' show chezMoi;
 import '../parcours_offres/libelles_parcours.dart' show libelleNiveau;
 import '../parcours_offres/libelles_vitrine.dart' show majuscule;
 
@@ -182,14 +181,23 @@ String chezEleve(PersonnePlacer p, String fuseau) => p.feminin
     ? t.placer.femme.chezLui(ville: villeDuFuseauLibelle(fuseau))
     : t.placer.homme.chezLui(ville: villeDuFuseauLibelle(fuseau));
 
-/// « Mercredi 6 janvier, 21 h 45 », a l'heure de la personne qui lit.
-String dateEtHeureLisible(DateTime instant) {
-  final DateTime quand = chezMoi(instant);
-  return t.enseignant.journee.date(
-        jour: t.commun.dates.jours[quand.weekday - 1],
-        numero: '${quand.day}',
-        mois: t.commun.dates.mois[quand.month - 1],
-      ) +
-      t.vitrine.virgule +
-      heureMinutes(quand.hour * 60 + quand.minute);
+/// « 19 h, heure de Paris », dans une phrase.
+String heureEtVille(List<HeureCours> c, String fuseau) {
+  final String ville = villeEnTete(fuseau);
+  final String suite = LocaleSettings.currentLocale == AppLocale.fr
+      ? '${ville[0].toLowerCase()}${ville.substring(1)}'
+      : ville;
+  return '${memeHeure(c) ? heureDe(c.first) : joursEtHeures(c)}'
+      '${t.vitrine.virgule}$suite';
 }
+
+/// « Mercredi 6 janvier, 21 h 45 » : une heure murale ecrite par le serveur,
+/// deja a l'heure de la personne qui lit ; l'appareil ne convertit rien.
+String dateEtHeureLisible(DateTime murale) =>
+    t.enseignant.journee.date(
+      jour: t.commun.dates.jours[murale.weekday - 1],
+      numero: '${murale.day}',
+      mois: t.commun.dates.mois[murale.month - 1],
+    ) +
+    t.vitrine.virgule +
+    heureMinutes(murale.hour * 60 + murale.minute);

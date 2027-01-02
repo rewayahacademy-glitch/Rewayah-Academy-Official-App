@@ -128,7 +128,14 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
               EnColonnes(
                 largeurCarte: 340,
                 enfants: <Widget>[
-                  for (final EleveAPlacer e in eleves) _carte(e),
+                  for (final EleveAPlacer e in eleves)
+                    _carte(
+                      e,
+                      premier: identical(
+                        e,
+                        eleves.where(_proposable).firstOrNull,
+                      ),
+                    ),
                 ],
               ),
               if (_suite != null) ...<Widget>[
@@ -154,7 +161,11 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
   void _ouvrir(EleveAPlacer e) =>
       context.push(RoutesGestionEleves.placerPour(e.eleve.id));
 
-  Widget _carte(EleveAPlacer e) {
+  static bool _proposable(EleveAPlacer e) =>
+      e.proposition == null && e.candidat != null && e.voeu.code == null;
+
+  /// [premier] : un seul bouton plein par ecran, le premier eleve a proposer.
+  Widget _carte(EleveAPlacer e, {required bool premier}) {
     final VoeuPlacer v = e.voeu;
     final PropositionPlacer? p = e.proposition;
     final CandidatPlacer? c = e.candidat;
@@ -213,6 +224,9 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             ActionPrincipale(
               key: ValueKey<String>('placer-proposer-${e.eleve.id}'),
               libelle: t.placer.proposerA(nom: c.personne.prenom),
+              niveau: premier
+                  ? NiveauAction.principale
+                  : NiveauAction.secondaire,
               enCours: enCours == 'proposer-${e.eleve.id}-${c.personne.id}',
               onPress: enCours == null
                   ? () => unawaited(proposer(e.eleve, c.personne))

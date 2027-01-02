@@ -4034,7 +4034,7 @@ class _Traductions$placer$en extends Traductions$placer$fr {
 	@override String get autres => 'See other teachers';
 	@override String proposerA({required Object nom}) => 'Ask ${nom}';
 	@override String proposerEleveA({required Object nom, required Object prenom}) => 'Ask ${nom} to teach ${prenom}';
-	@override String voirJournee({required Object deNom}) => 'See ${deNom} day';
+	@override String voirJournee({required Object deNom}) => 'See ${deNom}’s day';
 	@override String dejaOui({required Object nom, required Object prenom}) => '${nom} said yes: place ${prenom}';
 	@override String propose({required Object nom}) => '${nom} has been asked';
 	@override String get retirer => 'Withdraw the request';
@@ -19716,7 +19716,7 @@ class _Traductions$placer$journee$en extends Traductions$placer$journee$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String titre({required Object deNom}) => '${deNom} day';
+	@override String titre({required Object deNom}) => '${deNom}’s day';
 	@override String get maJournee => 'My day';
 	@override String pause({required Object duree}) => '${duree} break';
 	@override String sansCours({required Object duree}) => '${duree} with no class';
@@ -19791,7 +19791,7 @@ class _Traductions$placer$fait$en extends Traductions$placer$fait$fr {
 
 	// Translations
 	@override String propose({required Object nom}) => 'Done. ${nom} will see it on their home page.';
-	@override String place({required Object prenom, required Object deNom}) => '${prenom} is now in ${deNom} class.';
+	@override String place({required Object prenom, required Object deNom}) => '${prenom} is now in ${deNom}’s class.';
 	@override String misEnClasse({required Object prenom, required Object classe}) => '${prenom} is now in the class ${classe}.';
 	@override String annule({required Object prenom}) => 'Undone. ${prenom} is waiting again.';
 	@override String get retire => 'The request has been withdrawn.';

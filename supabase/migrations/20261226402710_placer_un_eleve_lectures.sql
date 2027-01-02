@@ -345,7 +345,7 @@ BEGIN
     INTO v_c FROM app_private.creneaux_de_classe_minutes(v_g.id) c;
   RETURN pg_catalog.jsonb_build_object('classe', v_g.id, 'format', v_g.format,
     'eleve', (SELECT p.first_name FROM public.profiles p WHERE p.id = p_eleve), 'enseignant', v_e - 'nom' - 'photo', 'fuseau', v_fz,
-    'premier', (SELECT pg_catalog.min(s.started_at) FROM public.sessions s WHERE s.groupe_id = v_g.id AND s.deleted_at IS NULL AND s.status NOT IN ('canceled', 'canceled_late') AND s.started_at > pg_catalog.now()),
+    'premier', (SELECT pg_catalog.to_char(pg_catalog.min(s.started_at) AT TIME ZONE v_fz, 'YYYY-MM-DD"T"HH24:MI') FROM public.sessions s WHERE s.groupe_id = v_g.id AND s.deleted_at IS NULL AND s.status NOT IN ('canceled', 'canceled_late') AND s.started_at > pg_catalog.now()),
     'deja_commence', EXISTS (SELECT 1 FROM public.sessions s JOIN public.session_participants q ON q.session_id = s.id AND q.profile_id = p_eleve WHERE s.groupe_id = v_g.id AND s.deleted_at IS NULL AND s.status = 'ended'),
     'chez_vous', private.pla_ailleurs(v_c, v_g.timezone_iana, v_fz), 'chez_enseignant', private.pla_ailleurs(v_c, v_g.timezone_iana, v_e ->> 'fuseau'));
 END $$;
