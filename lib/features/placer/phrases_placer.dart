@@ -6,12 +6,13 @@ import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
-import '../../core/offres/offre_horaire.dart' show NiveauDeclare;
+import '../../core/offres/offre_horaire.dart' show LangueCours, NiveauDeclare;
 import '../../core/placer/modele_placer.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/tc_horloge/creneau_chez_moi.dart' show legendeFuseauSaisie;
 import '../parcours_offres/libelles_parcours.dart' show libelleNiveau;
-import '../parcours_offres/libelles_vitrine.dart' show majuscule;
+import '../parcours_offres/libelles_vitrine.dart'
+    show majuscule, nomLangueVitrine;
 
 /// « 21 h 45 », a partir des minutes depuis minuit.
 String heureMinutes(int minutes) {
@@ -83,6 +84,42 @@ String? niveauDe(PersonnePlacer p) =>
       null => null,
       final NiveauDeclare n => libelleNiveau(n),
     };
+
+/// « Cours en français, sa deuxième langue. » ; `null` sans langue connue.
+String? phraseLangue(
+  String? code, {
+  required bool seconde,
+  bool plusieurs = false,
+}) {
+  final String? nom = nomLangueVitrine(code, const <LangueCours>[]);
+  if (nom == null) return null;
+  return !seconde
+      ? t.placer.langue.cours(langue: nom)
+      : plusieurs
+      ? t.placer.langue.secondeTous(langue: nom)
+      : t.placer.langue.seconde(langue: nom);
+}
+
+/// « Aucune enseignante ne parle peul. Sa deuxième langue n'est pas connue. »
+String phraseSansLangue(
+  VoeuPlacer v, {
+  required bool feminin,
+  bool plusieurs = false,
+}) {
+  final List<String> noms = <String>[
+    for (final String l in v.langues)
+      ?nomLangueVitrine(l, const <LangueCours>[]),
+  ];
+  final String langues = noms.length < 2
+      ? noms.join()
+      : t.placer.langue.ou(a: noms.first, b: noms[1]);
+  final String personne = feminin
+      ? t.placer.langue.aucuneEnseignante(langues: langues)
+      : t.placer.langue.aucunEnseignant(langues: langues);
+  return v.aDemander.isEmpty
+      ? personne
+      : '$personne ${plusieurs ? t.placer.langue.inconnueTous : t.placer.langue.inconnue}';
+}
 
 /// Une classe se nomme par son eleve quand il est seul.
 String nomDeClasse(ClasseEnAttente c) =>

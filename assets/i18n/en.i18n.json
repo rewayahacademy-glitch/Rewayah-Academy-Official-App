@@ -21259,6 +21259,9 @@
       }
     },
     "codes": {
+      "langue_non_enseignee": "This teacher doesn’t speak any of this student’s languages.",
+      "langue_changee": "The student’s languages have changed since then: this class is no longer in a language they follow.",
+      "meme_langue": "This is already their first language: choose another one.",
       "classe_plus_en_attente": "This class already has its teacher.",
       "deja_propose": "This student has already been offered to a teacher: withdraw that request first.",
       "famille_reflechit": "The family is thinking about another time: wait for their answer.",
@@ -25063,7 +25066,6 @@
     "familleReflechit": "We’ve suggested another time to the family and are waiting for their answer.",
     "personneLibre": "No one is free at {heure}.",
     "personneLibreCesHeures": "No one is free at these times.",
-    "personne": "No teacher speaks this student’s language yet.",
     "trouverHeure": "Find another time",
     "direHeures": "Enter their times",
     "changerHeures": "Change the times",
@@ -25216,7 +25218,8 @@
       "retire": "The request has been withdrawn.",
       "demande": "The family has been asked.",
       "motifAnnuler": "Undone right after placing",
-      "motifPlacer": "Agreed in person"
+      "motifPlacer": "Agreed in person",
+      "langue": "Second language saved."
     },
     "reglages": {
       "titre": "Classes and placement",
@@ -25245,6 +25248,32 @@
       "premier": "First class",
       "semaine": "The week",
       "chezEnseignant": "{heure} where {nom} is"
+    },
+    "langue": {
+      "cours": "Taught in {langue}.",
+      "seconde": "Taught in {langue}, their second language.",
+      "secondeTous": "Taught in {langue}, a second language for some of the students.",
+      "carteSeconde": "In {langue}, their second language",
+      "ou": "{a} or {b}",
+      "aucunEnseignant": "No male teacher speaks {langues}.",
+      "aucuneEnseignante": "No female teacher speaks {langues}.",
+      "inconnue": "We don’t know their second language.",
+      "inconnueTous": "We don’t know the second language of some students.",
+      "premiereInconnue": "We don’t know their language. Ask the family which language they want the class in.",
+      "noter": "Add their second language",
+      "noterDe": "Add {dePrenom}’s second language",
+      "noterPremiere": "Add their language",
+      "titre": "{dePrenom}’s second language",
+      "titrePremiere": "{dePrenom}’s language",
+      "phrase": "Which other language can they follow the class in? Ask the family before you save it.",
+      "phraseFeminin": "Which other language can they follow the class in? Ask the family before you save it.",
+      "phrasePremiere": "Which language does the family want the class in?",
+      "aucune": "No other language",
+      "enregistrer": "Save",
+      "choisir": "Choose a language.",
+      "lecture": "We can’t load the languages right now. Close this and try again.",
+      "motif": "Told by the family",
+      "ecrite": "When signing up, the family wrote: “{texte}”."
     }
   }
 }

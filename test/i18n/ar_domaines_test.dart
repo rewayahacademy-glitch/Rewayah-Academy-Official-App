@@ -181,9 +181,11 @@ const Map<String, int> _domaines = <String, int>{
   'ge': 200,
   // VT-F : « Choisir la classe », la vitrine de la famille.
   'vitrine': 60,
-  // CY-E1 : « Demandes de creneaux », ses gestes, ses notifications, la
-  // contre-proposition de la famille.
-  'cy': 150,
+  // Ce qui reste des demandes de creneaux : les notifications, la
+  // contre-proposition de la famille, la fermeture.
+  'cy': 60,
+  // « Placer un eleve » : la direction, l'enseignant et la famille.
+  'placer': 120,
   // L'ouverture et la mise a jour avec Praxis.
   'chargementPraxis': 5,
   // C4 CANDIDATS : la carte du guide de l'enseignant du candidat.

@@ -1158,7 +1158,9 @@ declare
     'placer_sans_enseignant(uuid,jsonb,text,text,uuid)',
     'annuler_proposition_eleve(uuid,text,uuid)',
     'annuler_placement_eleve(uuid,uuid,text,uuid)',
-    'repondre_proposition_eleve(uuid,boolean,text,text)'
+    'repondre_proposition_eleve(uuid,boolean,text,text)',
+    -- 20261226402705 : la direction note la deuxieme langue (private.ge_ouvrir, capacite comptes.corriger).
+    'noter_langue_secours(uuid,text,text,uuid)'
   ];
   -- Ouvertes a anon par choix : la desinscription d'un e-mail et le depot d'un
   -- avis se font sans compte.
