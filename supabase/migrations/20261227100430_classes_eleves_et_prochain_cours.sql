@@ -1,4 +1,4 @@
--- CLASSES « EN CE MOMENT », 3 sur 3 : chaque ligne de classe porte ses eleves et son prochain cours.
+-- CLASSES « EN CE MOMENT », 4 sur 4 : chaque ligne de classe porte ses eleves et son prochain cours.
 -- Plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md, partie 1.
 --
 -- private.cl_lignes_json est lue par public.lister_classes et par public.dossier_classe, fermees a qui n'a pas la capacite

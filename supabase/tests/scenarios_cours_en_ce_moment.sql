@@ -1,5 +1,5 @@
 -- CLASSES « EN CE MOMENT » (02/01/2027), serveur : le signal, le probleme de chaque cours, les lignes de classes.
--- Migrations 20261227100300 a 100320 ; plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md.
+-- Migrations 20261227100400 a 100430 ; plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md.
 -- Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK), psql -v ON_ERROR_STOP=1.
 BEGIN;
 SET CONSTRAINTS ALL IMMEDIATE;

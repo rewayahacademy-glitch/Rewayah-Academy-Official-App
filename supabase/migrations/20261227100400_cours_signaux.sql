@@ -1,4 +1,4 @@
--- CLASSES « EN CE MOMENT », 1 sur 3 (directeur, 02/01/2027 : « que le systeme soit intelligent et sache bien parler et
+-- CLASSES « EN CE MOMENT », 1 sur 4 (directeur, 02/01/2027 : « que le systeme soit intelligent et sache bien parler et
 -- econome »). Plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md, partie 2.
 --
 -- Aujourd'hui chaque ecran ouvert relit tous les cours toutes les dix secondes. Une ligne par seance dit seulement

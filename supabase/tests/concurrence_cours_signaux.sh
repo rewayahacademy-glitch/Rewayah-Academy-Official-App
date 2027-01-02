@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Le signal d'un cours (20261227100300) n'empêche ni ne fait attendre personne, sur une base jetable où toutes les
+# Le signal d'un cours (20261227100400) n'empêche ni ne fait attendre personne, sur une base jetable où toutes les
 # migrations sont passées.
 #   1 la ligne du signal est tenue cinq secondes par quelqu'un d'autre : l'élève entre en moins d'une seconde ;
 #   2 vingt entrées dans le même cours au même instant : les vingt sont écrites ;

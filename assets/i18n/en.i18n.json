@@ -3313,11 +3313,7 @@
       "reglage": "Move to the next file after a decision"
     },
     "dossier3": {
-      "pastille": {
-        "bon": "Good",
-        "aVoir": "To check",
-        "manque": "Missing"
-      },
+      "pastille": {"bon": "Good", "aVoir": "To check", "manque": "Missing"},
       "situation": {
         "reste": "Left to do: {liste}.",
         "aFaire": {
@@ -3352,39 +3348,13 @@
         "disponibilites": "Availability",
         "versement": "Payment",
         "public": "Audience",
-        "jours": {
-          "j1": "Mon",
-          "j2": "Tue",
-          "j3": "Wed",
-          "j4": "Thu",
-          "j5": "Fri",
-          "j6": "Sat",
-          "j7": "Sun"
-        },
+        "jours": {"j1": "Mon", "j2": "Tue", "j3": "Wed", "j4": "Thu", "j5": "Fri", "j6": "Sat", "j7": "Sun"},
         "heuresDe": "{jours}: {heures}",
-        "memorisationValeurs": {
-          "aucune": "None",
-          "moins_10_juz": "Under 10 juz",
-          "de_10_a_29_juz": "10 to 29 juz",
-          "coran_entier": "Whole Quran"
-        },
-        "ijazaValeurs": {
-          "oui": "Yes",
-          "pret_test": "No, ready for a test",
-          "non": "No"
-        },
-        "publicValeurs": {
-          "6_9": "6-9 years",
-          "10_13": "10-13 years",
-          "14_17": "14-17 years",
-          "adultes": "Adults"
-        },
+        "memorisationValeurs": {"aucune": "None", "moins_10_juz": "Under 10 juz", "de_10_a_29_juz": "10 to 29 juz", "coran_entier": "Whole Quran"},
+        "ijazaValeurs": {"oui": "Yes", "pret_test": "No, ready for a test", "non": "No"},
+        "publicValeurs": {"6_9": "6-9 years", "10_13": "10-13 years", "14_17": "14-17 years", "adultes": "Adults"},
         "age": "Age",
-        "ageValeurs": {
-          "attestee": "18 or older, confirmed on {date}",
-          "moins18": "Under 18: application on hold",
-          "nonAttestee": "Age not confirmed yet"
-        }
+        "ageValeurs": {"attestee": "18 or older, confirmed on {date}", "moins18": "Under 18: application on hold", "nonAttestee": "Age not confirmed yet"}
       },
       "demanderAccord": "Ask for an agreement",
       "raison": {
@@ -3724,20 +3694,10 @@
       "termine": "The time of your interview has passed. The academy will write to you with what comes next.",
       "pasEncore": "The interview is not open yet for your application.",
       "portailChoisir": "Choose a time for our interview",
-      "commenceDans(param=n)": {
-        "one": "Your interview starts in {n} minute.",
-        "other": "Your interview starts in {n} minutes."
-      },
+      "commenceDans(param=n)": {"one": "Your interview starts in {n} minute.", "other": "Your interview starts in {n} minutes."},
       "aCommence": "Your interview has started: we are waiting for you. Join it now.",
       "prevu": "Your interview is set: {horaire}.",
-      "jour": {
-        "titre": "Today's interviews",
-        "intro": "The interviews you lead today. The join button appears 10 minutes before the start, in the same room as the candidate.",
-        "candidat": "Candidate",
-        "rejoindreAvec": "Join the interview with {nom}",
-        "ouvreA": "You can join from {heure}.",
-        "voirFiche": "See {deNom}'s application"
-      },
+      "jour": {"titre": "Today's interviews", "intro": "The interviews you lead today. The join button appears 10 minutes before the start, in the same room as the candidate.", "candidat": "Candidate", "rejoindreAvec": "Join the interview with {nom}", "ouvreA": "You can join from {heure}.", "voirFiche": "See {deNom}'s application"},
       "portailVoir": "See my interview",
       "notifications": {
         "reserve": "Your interview is set. The day and time are in \"Let's get to know each other\".",
@@ -3844,19 +3804,9 @@
       "messages": {
         "intro": "Write to the academy: it answers you here.",
         "vide": "Messaging will open here as soon as your application is recorded.",
-        "sections": {
-          "libelle": "Message sections",
-          "messages": "Messages",
-          "annonces": "Announcements"
-        },
-        "nonLus(plural, param=n)": {
-          "one": "{n} unread message",
-          "other": "{n} unread messages"
-        },
-        "annonces": {
-          "lire": "Read the announcement: {titre}",
-          "vide": "No announcement for now. The management's announcements will appear here."
-        }
+        "sections": {"libelle": "Message sections", "messages": "Messages", "annonces": "Announcements"},
+        "nonLus(plural, param=n)": {"one": "{n} unread message", "other": "{n} unread messages"},
+        "annonces": {"lire": "Read the announcement: {titre}", "vide": "No announcement for now. The management's announcements will appear here."}
       },
       "academie": {
         "titre": "The academy",
@@ -5548,18 +5498,9 @@
         "relacher": "Release all",
         "horsLigne": "Actions can be run when the connection returns.",
         "page": "Select this page",
-        "pageRetenue": {
-          "one": "The application on this page is selected.",
-          "other": "The {n} applications on this page are selected."
-        },
-        "tous": {
-          "one": "Select the result",
-          "other": "Select all {n} results"
-        },
-        "tousRetenus": {
-          "one": "The filter's result is selected.",
-          "other": "All {n} results of the filter are selected."
-        },
+        "pageRetenue": {"one": "The application on this page is selected.", "other": "The {n} applications on this page are selected."},
+        "tous": {"one": "Select the result", "other": "Select all {n} results"},
+        "tousRetenus": {"one": "The filter's result is selected.", "other": "All {n} results of the filter are selected."},
         "tousPlafond": "The first {plafond} results out of {n} are selected.",
         "lectureTous": "Reading all results.",
         "echecTous": "The results could not be read. The selection has not changed."
@@ -5956,16 +5897,8 @@
         "refaireEntretien": "Interview to redo. The application is waiting for a new interview.",
         "rejoue": "This action had already been done: nothing was written a second time."
       },
-      "genres": {
-        "male": "Man",
-        "female": "Woman"
-      },
-      "decision": {
-        "accepter": "Accept",
-        "refuser": "Refuse",
-        "preciser": "Ask for a clarification",
-        "nePasAccueillir": "Do not welcome"
-      },
+      "genres": {"male": "Man", "female": "Woman"},
+      "decision": {"accepter": "Accept", "refuser": "Refuse", "preciser": "Ask for a clarification", "nePasAccueillir": "Do not welcome"},
       "creneaux": {
         "lien": "Interview slots",
         "titre": "Interview slots",
@@ -6026,22 +5959,7 @@
         "sortie": "{nom} left at {heure}",
         "autreIssue": "Other outcome (cancelled, absence)",
         "deplacer": "Move the interview",
-        "resultat": {
-          "titre": "Interview result",
-          "concluant": "Conclusive",
-          "nonConcluant": "Not conclusive",
-          "aRefaire": "To redo",
-          "texteConcluant": "Conclusive interview.",
-          "texteNonConcluant": "Interview not conclusive.",
-          "motifARefaire": "Interview to redo.",
-          "retourConcluant": "Conclusive interview. You can welcome them into the team.",
-          "retourNonConcluant": "Interview not conclusive. You can choose not to welcome them.",
-          "retourARefaire": "Interview to redo. The person chooses a new time.",
-          "refusNonParticipant": "Only a person who led the interview can give its result. Ask them to do it from this file.",
-          "refusPasCommence": "The interview has not started yet. Come back at the start time.",
-          "refusDejaConsigne": "The result is already recorded. Reload the file.",
-          "refusAutre": "The result is not confirmed. Try again in a moment."
-        },
+        "resultat": {"titre": "Interview result", "concluant": "Conclusive", "nonConcluant": "Not conclusive", "aRefaire": "To redo", "texteConcluant": "Conclusive interview.", "texteNonConcluant": "Interview not conclusive.", "motifARefaire": "Interview to redo.", "retourConcluant": "Conclusive interview. You can welcome them into the team.", "retourNonConcluant": "Interview not conclusive. You can choose not to welcome them.", "retourARefaire": "Interview to redo. The person chooses a new time.", "refusNonParticipant": "Only a person who led the interview can give its result. Ask them to do it from this file.", "refusPasCommence": "The interview has not started yet. Come back at the start time.", "refusDejaConsigne": "The result is already recorded. Reload the file.", "refusAutre": "The result is not confirmed. Try again in a moment."},
         "consigner": "Record the outcome",
         "dernier": "Last interview: {date}. {issue}.",
         "lectureEchec": "The interview could not be read.",
@@ -6461,15 +6379,7 @@
         "piecePrecedente": "Previous document",
         "pieceSuivante": "Next document",
         "piecePosition": "{rang} of {total}",
-        "joursInitiales": [
-          "M",
-          "T",
-          "W",
-          "T",
-          "F",
-          "S",
-          "S"
-        ]
+        "joursInitiales": ["M", "T", "W", "T", "F", "S", "S"]
       },
       "titre": "Command centre",
       "dossiers": "Files to validate",
@@ -7004,79 +6914,79 @@
         "avecEnseignant": "With its teacher",
         "sansEnseignant": "No teacher for now"
       },
-      "dossier": {
-        "erreur": "The class record could not be read. Try again in a moment.",
-        "introuvable": "This class does not exist or no longer exists.",
-        "dateSeance": "{jour}, {heure}",
-        "aReprogrammer": "Sessions to reschedule",
-        "aReprogrammerDetail": "These sessions were postponed and have no new date yet. Times are those of this device.",
-        "seanceSansDate": "Postponed session",
-        "seancePrevue": "Postponed session: {date}",
-        "prochaines": "Upcoming sessions",
-        "aucuneProchaine": "No session planned in the next 28 days.",
-        "remplacee": "with a substitute",
-        "jourFerme": "closure day",
-        "journal": "Class log",
-        "journalVide": "The management has not changed anything on this class yet.",
-        "refuse": "refused",
-        "motifFacultatif": "Reason (optional), written in the class log",
-        "nonConfirme": "The action is not confirmed: the answer did not arrive. Press again: nothing will be done twice.",
-        "gestes": {
-          "partage": "Sharing with families changed",
-          "creer": "Class created",
-          "changerEnseignant": "Teacher changed",
-          "regler": "Settings changed",
-          "creneaux": "Time slots changed",
-          "fermer": "Class closed",
-          "fixerDate": "New date set",
-          "remplacant": "Substitute named",
-          "placer": "Student placed",
-          "retirer": "Student removed",
-          "autre": "Management action"
+        "dossier": {
+          "erreur": "The class record could not be read. Try again in a moment.",
+          "introuvable": "This class does not exist or no longer exists.",
+          "dateSeance": "{jour}, {heure}",
+          "aReprogrammer": "Sessions to reschedule",
+          "aReprogrammerDetail": "These sessions were postponed and have no new date yet. Times are those of this device.",
+          "seanceSansDate": "Postponed session",
+          "seancePrevue": "Postponed session: {date}",
+          "prochaines": "Upcoming sessions",
+          "aucuneProchaine": "No session planned in the next 28 days.",
+          "remplacee": "with a substitute",
+          "jourFerme": "closure day",
+          "journal": "Class log",
+          "journalVide": "The management has not changed anything on this class yet.",
+          "refuse": "refused",
+          "motifFacultatif": "Reason (optional), written in the class log",
+          "nonConfirme": "The action is not confirmed: the answer did not arrive. Press again: nothing will be done twice.",
+          "gestes": {
+            "partage": "Sharing with families changed",
+            "creer": "Class created",
+            "changerEnseignant": "Teacher changed",
+            "regler": "Settings changed",
+            "creneaux": "Time slots changed",
+            "fermer": "Class closed",
+            "fixerDate": "New date set",
+            "remplacant": "Substitute named",
+            "placer": "Student placed",
+            "retirer": "Student removed",
+            "autre": "Management action"
+          },
+          "changer": {
+            "action": "Change teacher",
+            "titre": "Change teacher",
+            "intro": "The class {nom} is taught by {enseignant}. The new teacher takes over its upcoming sessions; families and both teachers are notified.",
+            "envoyer": "Change teacher"
+          },
+          "regler": {
+            "action": "Class settings",
+            "titre": "Class settings",
+            "intro": "{nom}: the name, capacity and teaching language. Gender is set in \"Time slots and gender\".",
+            "champNom": "Class name",
+            "champCapacite": "Capacity",
+            "champLangue": "Teaching language",
+            "manqueNom": "The class name is missing: type it in the field.",
+            "rienAChanger": "Nothing changed: edit the name, capacity or language.",
+            "envoyer": "Apply settings"
+          },
+          "fermer": {
+            "action": "Close the class",
+            "titre": "Close {nom}",
+            "intro": "Students leave the class and its upcoming sessions are cancelled, with the reason. Families and the teacher are notified. The class stays in the history: nothing is deleted.",
+            "champNature": "Reason for closing",
+            "natureFin": "End of the class",
+            "natureFauteEleves": "Too few students",
+            "natureFusionnee": "Merged with another class",
+            "natureScindee": "Split into several classes",
+            "natureErreur": "Created by mistake",
+            "manqueNature": "Choose the reason for closing.",
+            "envoyer": "Close the class"
+          },
+          "fixer": {
+            "action": "Set the date",
+            "titre": "Set the new date",
+            "intro": "Postponed session: {date}. Choose its new date. The teacher and families are notified.",
+            "introSansDate": "Choose the new date of this session. The teacher and families are notified.",
+            "champJour": "Day",
+            "champHeure": "Time (this device's time)",
+            "manqueJour": "Choose the day of the session.",
+            "manqueHeure": "Choose the time of the session.",
+            "manqueAVenir": "This date has passed: choose a future date.",
+            "envoyer": "Set the date"
+          }
         },
-        "changer": {
-          "action": "Change teacher",
-          "titre": "Change teacher",
-          "intro": "The class {nom} is taught by {enseignant}. The new teacher takes over its upcoming sessions; families and both teachers are notified.",
-          "envoyer": "Change teacher"
-        },
-        "regler": {
-          "action": "Class settings",
-          "titre": "Class settings",
-          "intro": "{nom}: the name, capacity and teaching language. Gender is set in \"Time slots and gender\".",
-          "champNom": "Class name",
-          "champCapacite": "Capacity",
-          "champLangue": "Teaching language",
-          "manqueNom": "The class name is missing: type it in the field.",
-          "rienAChanger": "Nothing changed: edit the name, capacity or language.",
-          "envoyer": "Apply settings"
-        },
-        "fermer": {
-          "action": "Close the class",
-          "titre": "Close {nom}",
-          "intro": "Students leave the class and its upcoming sessions are cancelled, with the reason. Families and the teacher are notified. The class stays in the history: nothing is deleted.",
-          "champNature": "Reason for closing",
-          "natureFin": "End of the class",
-          "natureFauteEleves": "Too few students",
-          "natureFusionnee": "Merged with another class",
-          "natureScindee": "Split into several classes",
-          "natureErreur": "Created by mistake",
-          "manqueNature": "Choose the reason for closing.",
-          "envoyer": "Close the class"
-        },
-        "fixer": {
-          "action": "Set the date",
-          "titre": "Set the new date",
-          "intro": "Postponed session: {date}. Choose its new date. The teacher and families are notified.",
-          "introSansDate": "Choose the new date of this session. The teacher and families are notified.",
-          "champJour": "Day",
-          "champHeure": "Time (this device's time)",
-          "manqueJour": "Choose the day of the session.",
-          "manqueHeure": "Choose the time of the session.",
-          "manqueAVenir": "This date has passed: choose a future date.",
-          "envoyer": "Set the date"
-        }
-      },
       "affecter": {
         "action": "Assign a teacher",
         "titre": "Assign a teacher",
@@ -7124,10 +7034,7 @@
         "rien": "Nothing to pay",
         "enConfirmation": "Payment being confirmed",
         "illisible": "Student payments cannot be read right now.",
-        "combien": {
-          "one": "1 student of {total} still has to pay.",
-          "other": "{n} students of {total} still have to pay."
-        },
+        "combien": {"one": "1 student of {total} still has to pay.", "other": "{n} students of {total} still have to pay."},
         "eteint": "Payment is off for this class.",
         "reste": "{montant} still owed on file",
         "pasEncore": "Not requested yet",
@@ -12024,15 +11931,7 @@
       "quandAujourdhui": "Today {heure}",
       "quandDemain": "Tomorrow {heure}",
       "quandJour": "{jour} {heure}",
-      "joursCourts": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri",
-        "Sat",
-        "Sun"
-      ],
+      "joursCourts": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
       "joursEtHeure": "{jours} · {heure}",
       "ouvrirClasse": "Open the class",
       "vueGrille": "Grid",
@@ -13067,14 +12966,7 @@
       }
     },
     "bibliotheque": {
-      "couvertures": {
-        "moushaf": "The Quran",
-        "amma": "Juz 'Amma in large print",
-        "apprendre": "Learning to read",
-        "ablutions": "The ablutions",
-        "priere": "The prayer",
-        "invocations": "Daily invocations"
-      },
+      "couvertures": {"moushaf": "The Quran", "amma": "Juz 'Amma in large print", "apprendre": "Learning to read", "ablutions": "The ablutions", "priere": "The prayer", "invocations": "Daily invocations"},
       "titre": "Library",
       "rechercheIndication": "Title, level, surah or page",
       "rechercheLibelle": "Search for a document",
@@ -15453,10 +15345,7 @@
           "retourListe": "Back to the list"
         }
       },
-      "conversationsNonLues(plural, param=n)": {
-        "one": "{n} unread conversation",
-        "other": "{n} unread conversations"
-      },
+      "conversationsNonLues(plural, param=n)": {"one": "{n} unread conversation", "other": "{n} unread conversations"},
       "lexique": {
         "messages": "Messages",
         "messagesMetier": "Messages",
@@ -20196,15 +20085,9 @@
     "chercheDetail": "We cannot say how long it will take. You pay nothing when you ask, only once a teacher has been found.",
     "rester": "Stay with a class",
     "apres": "You are asking for private lessons. Once you are accepted, you suggest your days and time, and we look for a teacher.",
-    "vosJoursQuestion(param=n)": {
-      "one": "Suggest {n} day",
-      "other": "Suggest {n} days"
-    },
+    "vosJoursQuestion(param=n)": {"one": "Suggest {n} day", "other": "Suggest {n} days"},
     "vosJoursRaison": "We look for a teacher who is free on these days, at the same time.",
-    "joursMax(param=n)": {
-      "one": "{n} day at most: remove it to change.",
-      "other": "{n} days at most: remove one to change."
-    },
+    "joursMax(param=n)": {"one": "{n} day at most: remove it to change.", "other": "{n} days at most: remove one to change."},
     "recapSeances": "Sessions",
     "recapPrix": "Price",
     "suiteCree": "Teacher found",
@@ -21389,20 +21272,20 @@
       "enseignant_classes_pleines": "This teacher already has the maximum number of classes: {maximum}. The limit is set in the management settings.",
       "enseignant_heures_pleines": "This teacher has no hours left this week.",
       "enseignant_non_recrute": "This teacher hasn’t been hired yet.",
-      "langue_inconnue": "This teaching language does not exist or is no longer offered.",
-      "capacite_debutant": "A beginners' class has exactly {capacite} places.",
-      "capacite_sous_effectif": "The capacity cannot be below the number of students already in the class.",
-      "genre_invalide": "This gender is not valid for this class.",
-      "nom_deja_pris": "Another class already has this name: choose another one.",
-      "date_invalide": "This date is not valid: it must be in the future.",
-      "date_fermee": "The class has no lesson that day: a calendar closure applies to it.",
-      "periode_invalide": "These days do not work: the last day cannot be before the first, and the absence cannot be too old or too far ahead.",
-      "periode_trop_longue": "An absence lasts at most {jours} days.",
-      "absences_manquantes": "Several students in this session: record each one's absence first. Still missing: {eleves}.",
-      "absence_deja_notee": "An absence is already recorded on these days: edit it.",
-      "eleve_present": "A student came to this session: it cannot be corrected this way.",
-      "date_deja_fixee": "This session already has a new date.",
-      "regle_refusee": "A server rule refuses this action. Nothing changed.",
+        "langue_inconnue": "This teaching language does not exist or is no longer offered.",
+        "capacite_debutant": "A beginners' class has exactly {capacite} places.",
+        "capacite_sous_effectif": "The capacity cannot be below the number of students already in the class.",
+        "genre_invalide": "This gender is not valid for this class.",
+        "nom_deja_pris": "Another class already has this name: choose another one.",
+        "date_invalide": "This date is not valid: it must be in the future.",
+        "date_fermee": "The class has no lesson that day: a calendar closure applies to it.",
+        "periode_invalide": "These days do not work: the last day cannot be before the first, and the absence cannot be too old or too far ahead.",
+        "periode_trop_longue": "An absence lasts at most {jours} days.",
+        "absences_manquantes": "Several students in this session: record each one's absence first. Still missing: {eleves}.",
+        "absence_deja_notee": "An absence is already recorded on these days: edit it.",
+        "eleve_present": "A student came to this session: it cannot be corrected this way.",
+        "date_deja_fixee": "This session already has a new date.",
+        "regle_refusee": "A server rule refuses this action. Nothing changed.",
       "classe_complete": "This class is full: choose another slot.",
       "placement_impossible": "This student cannot join this class. Choose another slot.",
       "creneaux_invalides": "This slot cannot be read: it needs as many days as the request, and a time from 0 to 23.",
@@ -25159,6 +25042,11 @@
       "sansCompte": "no teacher account is linked to this file.",
       "sansDossier": "no teacher file is linked to this account."
     },
+    "tropDeMessages": "You can write to up to {max} people at a time, and you selected {n}. Nothing was sent. Remove some from the selection.",
+    "nomsEtAutres(param=n)": {
+      "one": "{noms} and {n} other.",
+      "other": "{noms} and {n} others."
+    },
     "tropDeComptes": "You can delete up to {max} accounts at a time, and you selected {n}. Remove some from the selection.",
     "lecture": "Loading the people you selected.",
     "lectureEchec": "We could not load the people you selected. Nothing was done. Please try again.",
@@ -25178,11 +25066,6 @@
         "other": "We could not confirm {n} e‑mails:"
       },
       "reessayer": "Try these again"
-    },
-    "tropDeMessages": "You can write to up to {max} people at a time, and you selected {n}. Nothing was sent. Remove some from the selection.",
-    "nomsEtAutres(param=n)": {
-      "one": "{noms} and {n} other.",
-      "other": "{noms} and {n} others."
     }
   },
   "semaine": {

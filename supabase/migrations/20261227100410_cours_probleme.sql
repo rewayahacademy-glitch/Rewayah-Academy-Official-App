@@ -1,4 +1,4 @@
--- CLASSES « EN CE MOMENT », 2 sur 3 : un seul probleme par cours, le plus grave, et ce qu'on peut y faire.
+-- CLASSES « EN CE MOMENT », 2 sur 4 : un seul probleme par cours, le plus grave, et ce qu'on peut y faire.
 -- Plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md, partie 3.
 --
 -- private.cours_en_direct_json reste la seule verite d'un cours. Tout ce que l'application en ligne y lit garde son nom et
@@ -9,55 +9,11 @@
 -- probleme : rang 6 eleves_seuls, 5 enseignant_absent, 4 eleve_bloque, 3 va_et_vient, 2 eleves_absents, 1 depassement.
 --   geste : remplacer, regler_paiement, regler_compte, readmettre, ecrire, ecrire_famille, ou rien.
 --   pris_en_main : enseignant_designe ou remplacant_cherche ; le geste n'est alors pas repropose.
--- cause_commune : {salles, depuis} sur chaque cours dont la salle s'est videe en meme temps que d'autres.
+-- Les reglages cours.* et la cause commune : 20261227100420 (d'ici la, les valeurs par defaut).
 -- Une absence annoncee n'est jamais un probleme. La qualite du lien n'est lue pour personne.
 -- jit = off (comme les moteurs de 20261210151000) : sinon Postgres compile la lecture a chaque cours, environ 350 ms par cours
 -- pour moins de 5 ms de travail.
 -- Le motif d'argent ne sort que d'ici, et cette lecture est fermee a qui n'est pas la direction.
-
-INSERT INTO public.app_config (key, value) VALUES
-  ('cours.va_et_vient_fois', '3'::jsonb), ('cours.va_et_vient_minutes', '10'::jsonb),
-  ('cours.coupure_commune_salles', '3'::jsonb), ('cours.coupure_commune_minutes', '2'::jsonb)
-ON CONFLICT (key) DO NOTHING;
-
--- Les salles videes en meme temps et encore vides. La fin du cours ne compte pas : plusieurs cours finissent ensemble.
-CREATE FUNCTION private.cours_coupures(p_maintenant timestamptz)
-RETURNS TABLE (session_id uuid, depuis timestamptz, salles integer)
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
-  WITH regle AS MATERIALIZED (
-    SELECT GREATEST(public.app_config_int('cours.coupure_commune_salles', 3), 2) AS n,
-           pg_catalog.make_interval(mins => GREATEST(public.app_config_int('cours.coupure_commune_minutes', 2), 1)) AS duree,
-           pg_catalog.make_interval(mins => private.remplacement_reglage('remplacement.alerte_direction_minutes')) AS marge
-  ), videes AS MATERIALIZED (
-    SELECT s.id, d.server_ts AS le
-      FROM public.sessions s
-     CROSS JOIN regle
-     CROSS JOIN LATERAL (
-       SELECT e.server_ts, e.event_type FROM public.session_events e JOIN public.profiles p ON p.id = e.profile_id
-        WHERE e.session_id = s.id AND e.event_type IN ('joined', 'left') AND e.server_ts <= p_maintenant
-          AND p.role IN ('teacher', 'student')
-        ORDER BY e.server_ts DESC, e.event_type = 'joined' DESC LIMIT 1) d
-     WHERE s.deleted_at IS NULL AND s.status IN ('planned', 'preflight', 'in_progress')
-       AND s.session_type IN ('standard', 'child')
-       AND s.started_at > p_maintenant - interval '1 day' AND s.started_at <= p_maintenant
-       AND s.ended_at > p_maintenant + regle.marge
-       AND d.event_type = 'left' AND d.server_ts > s.started_at
-       AND NOT EXISTS (SELECT 1 FROM public.seances_reportees r WHERE r.session_id = s.id)
-       AND NOT EXISTS (
-         SELECT 1 FROM (SELECT DISTINCT e.profile_id AS id FROM public.session_events e
-                          JOIN public.profiles p ON p.id = e.profile_id AND p.role IN ('teacher', 'student')
-                         WHERE e.session_id = s.id AND e.event_type = 'joined') q
-          CROSS JOIN LATERAL private.enseignant_connexion(s.id, q.id, p_maintenant) c WHERE c.ouvertes > 0)
-  ), groupes AS (
-    SELECT a.le, pg_catalog.count(*)::integer AS salles
-      FROM videes a CROSS JOIN regle JOIN videes b ON b.le >= a.le AND b.le <= a.le + regle.duree
-     GROUP BY a.id, a.le, regle.n HAVING pg_catalog.count(*) >= regle.n
-  )
-  SELECT v.id, pg_catalog.min(g.le), pg_catalog.max(g.salles)
-    FROM videes v CROSS JOIN regle JOIN groupes g ON v.le >= g.le AND v.le <= g.le + regle.duree
-   GROUP BY v.id;
-$f$;
-REVOKE ALL ON FUNCTION private.cours_coupures(timestamptz) FROM PUBLIC, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION private.cours_en_direct_json(p_session uuid, p_maintenant timestamptz) RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' SET jit TO off AS $f$
@@ -143,7 +99,7 @@ BEGIN
              CASE WHEN c.ouvertes > 0 THEN 'present' WHEN b.motif IS NOT NULL THEN 'bloque'
                   WHEN c.fermee_le IS NOT NULL THEN 'sorti' ELSE 'absent' END AS etat,
              CASE WHEN c.ouvertes > 0 THEN c.ouverte_depuis ELSE c.fermee_le END AS depuis,
-             CASE WHEN c.ouvertes > 0 THEN NULL ELSE b.motif END AS motif,
+             b.motif,
              CASE WHEN c.ouvertes > 0 THEN 0 WHEN b.motif IS NOT NULL THEN 1 ELSE 2 END AS rang,
              CASE b.motif WHEN 'paiement' THEN 0 WHEN 'compte' THEN 1 ELSE 2 END AS gravite,
              c.ouvertes = 0 AND c.fermee_le IS NULL AND private.absence_eleve_couvre(p.id, v_s.started_at) AS prevenu
@@ -151,10 +107,11 @@ BEGIN
         JOIN public.profiles p ON p.id = e.id AND p.deleted_at IS NULL
        CROSS JOIN LATERAL private.enseignant_connexion(p_session, e.id, p_maintenant) c
        CROSS JOIN LATERAL (
-         SELECT CASE
+         -- Un eleve dans la salle n'est pas bloque : rien a chercher (ce compte est la part la plus longue de la lecture).
+         SELECT CASE WHEN c.ouvertes > 0 THEN NULL
            WHEN EXISTS (SELECT 1 FROM public.salle_exclusions x
                          WHERE x.session_id = p_session AND x.profile_id = e.id AND x.readmis_le IS NULL) THEN 'exclu'
-           WHEN private.fac_eleve_suspendu(e.id) OR NOT private.acces_paye(e.id) THEN 'paiement'
+           WHEN NOT private.acces_paye(e.id) THEN 'paiement'
            WHEN p.account_status NOT IN ('active', 'provisional_active')
                 OR p.access_until <= p_maintenant THEN 'compte'
          END AS motif) b
@@ -282,44 +239,3 @@ BEGIN
                     WHEN v_presents > 0 THEN 3 ELSE 2 END);
 END $f$;
 REVOKE ALL ON FUNCTION private.cours_en_direct_json(uuid, timestamptz) FROM PUBLIC, anon, authenticated, service_role;
-
-CREATE OR REPLACE FUNCTION public.cours_en_direct(p_classe uuid DEFAULT NULL, p_session uuid DEFAULT NULL) RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO '' SET jit TO off AS $f$
-DECLARE
-  v_maintenant timestamptz := pg_catalog.now();
-  v_fenetre integer := public.app_config_int('join_window_minutes', 20);
-  v_grace interval := pg_catalog.make_interval(mins => public.app_config_int('grace_after_end_minutes', 15));
-BEGIN
-  IF NOT coalesce(auth.uid() IS NOT NULL AND public.app_account_valid() AND public.app_role() = 'admin', false) THEN
-    RAISE EXCEPTION 'cours en direct reserve a la direction' USING ERRCODE = '42501';
-  END IF;
-  RETURN coalesce((
-    -- Le plus grave d'abord ; a gravite egale, le plus ancien : l'ordre ne saute pas d'une lecture a l'autre.
-    SELECT pg_catalog.jsonb_agg(x.j || pg_catalog.jsonb_build_object('cause_commune', CASE WHEN c.session_id IS NOT NULL
-               THEN pg_catalog.jsonb_build_object('salles', c.salles, 'depuis', c.depuis) END)
-             ORDER BY coalesce((x.j #>> '{probleme,rang}')::integer, 0) DESC, (x.j ->> 'urgence')::integer DESC,
-                      coalesce((x.j #>> '{probleme,depuis}')::timestamptz, x.started_at), x.started_at, x.id)
-      FROM (
-        SELECT s.id, s.started_at, private.cours_en_direct_json(s.id, v_maintenant) AS j
-          FROM public.sessions s
-          JOIN public.groupes g ON g.id = s.groupe_id AND g.ended_at IS NULL
-         WHERE s.deleted_at IS NULL AND s.status IN ('planned', 'preflight', 'in_progress')
-           AND s.session_type IN ('standard', 'child') AND s.teacher_id IS NOT NULL
-           AND s.started_at <= v_maintenant + interval '1 day' AND s.ended_at > v_maintenant - v_grace
-           -- L'heure de fin est passee : le cours reste lu tant que quelqu'un est dans la salle, jusqu'a sa fermeture.
-           AND (s.ended_at > v_maintenant OR private.eleves_en_salle(s.id, v_maintenant) > 0
-                OR private.enseignant_present(s.id, private.salle_enseignant_effectif(s.id), v_maintenant))
-           AND (p_classe IS NULL OR s.groupe_id = p_classe)
-           AND (p_session IS NULL OR s.id = p_session)
-           AND NOT private.session_en_fermeture(s.started_at, s.groupe_id)
-           AND NOT EXISTS (SELECT 1 FROM public.seances_reportees r WHERE r.session_id = s.id)
-           -- Tous les eleves ont prevenu (20261226402200) : pas de cours, donc pas d'alerte, sauf si quelqu'un est la.
-           AND (p_session IS NOT NULL OR private.seance_sans_eleve(s.id) IS DISTINCT FROM 'absence_annoncee'
-                OR private.direction_en_salle(s.id, v_maintenant)
-                OR private.enseignant_present(s.id, private.salle_enseignant_effectif(s.id), v_maintenant))
-           AND v_maintenant >= private.salle_ouverture_enseignant(s.session_type::text, s.started_at,
-                 private.salle_ouverture(s.session_type::text, s.started_at, s.join_opens_at, v_fenetre))) x
-      LEFT JOIN private.cours_coupures(v_maintenant) c ON c.session_id = x.id), '[]'::jsonb);
-END $f$;
-REVOKE ALL ON FUNCTION public.cours_en_direct(uuid, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.cours_en_direct(uuid, uuid) TO authenticated;

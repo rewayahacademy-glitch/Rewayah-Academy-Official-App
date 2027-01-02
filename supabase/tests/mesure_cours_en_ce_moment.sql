@@ -1,5 +1,5 @@
 -- Mesure : 50 cours en meme temps, 250 eleves, 4 entrees et sorties par personne. Base jetable, avant et apres
--- 20261227100300 a 100320. Ce n'est pas un essai : il affiche des durees. psql -f supabase/tests/mesure_cours_en_ce_moment.sql
+-- 20261227100400 a 100430. Ce n'est pas un essai : il affiche des durees. psql -f supabase/tests/mesure_cours_en_ce_moment.sql
 BEGIN;
 \ir _cours_en_ce_moment_fixtures.sql
 SET LOCAL jit TO off; -- pour semer seulement : la mesure se fait au reglage de la base

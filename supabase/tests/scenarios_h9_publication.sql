@@ -19,6 +19,15 @@ BEGIN
 END
 $creer$;
 
+-- Une table ajoutee depuis (20261227100400) : elle sort pour rejouer la liste du 17/12, tout s'annule a la fin.
+DO $plus_tard$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_publication_tables WHERE pubname = 'supabase_realtime' AND tablename = 'cours_signaux') THEN
+    ALTER PUBLICATION supabase_realtime DROP TABLE public.cours_signaux;
+  END IF;
+END
+$plus_tard$;
+
 -- La migration, puis son rejeu.
 \ir ../migrations/20261217900100_h9_publication_realtime.sql
 \ir ../migrations/20261217900100_h9_publication_realtime.sql
