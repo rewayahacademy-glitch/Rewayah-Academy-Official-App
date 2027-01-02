@@ -1,5 +1,14 @@
 {
   "notifications": {
+    "rappelCours": {
+      "classe": "تذكير: درسكم مع الفصل \u2068{classe}\u2069، \u2068{quand}\u2069.",
+      "cours": "تذكير: درسكم، \u2068{quand}\u2069.",
+      "foyer": "تذكير: درس \u2068{eleves}\u2069، \u2068{quand}\u2069.",
+      "foyerSansNom": "تذكير: درس لأسرتكم، \u2068{quand}\u2069.",
+      "sansDate": "تذكير: درس يبدأ قريبًا.",
+      "sansEleveClasse": "\u2068{quand}\u2069: لا يُنتظر حضور أي طالب في الفصل \u2068{classe}\u2069، فلا داعي لحضوركم.",
+      "sansEleve": "لا يُنتظر حضور أي طالب في درسكم القادم، فلا داعي لحضوركم."
+    },
     "cloche": {
       "ongletsLibelle": "أقسام الإشعارات",
       "ongletTout": "الكل",

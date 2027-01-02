@@ -176,6 +176,7 @@ class _Traductions$notifications$ar extends Traductions$notifications$fr {
 	final TraductionsAr _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$notifications$rappelCours$ar rappelCours = _Traductions$notifications$rappelCours$ar._(_root);
 	@override late final _Traductions$notifications$cloche$ar cloche = _Traductions$notifications$cloche$ar._(_root);
 	@override late final _Traductions$notifications$evenements$ar evenements = _Traductions$notifications$evenements$ar._(_root);
 	@override String get titre => 'الإشعارات';
@@ -4193,6 +4194,22 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override late final _Traductions$absenceEleve$planning$ar planning = _Traductions$absenceEleve$planning$ar._(_root);
 	@override late final _Traductions$absenceEleve$notifications$ar notifications = _Traductions$absenceEleve$notifications$ar._(_root);
 	@override String get viendra => 'إن حضر الطالب رغم ذلك فسنخبركم.';
+}
+
+// Path: notifications.rappelCours
+class _Traductions$notifications$rappelCours$ar extends Traductions$notifications$rappelCours$fr {
+	_Traductions$notifications$rappelCours$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String classe({required Object classe, required Object quand}) => 'تذكير: درسكم مع الفصل ⁨${classe}⁩، ⁨${quand}⁩.';
+	@override String cours({required Object quand}) => 'تذكير: درسكم، ⁨${quand}⁩.';
+	@override String foyer({required Object eleves, required Object quand}) => 'تذكير: درس ⁨${eleves}⁩، ⁨${quand}⁩.';
+	@override String foyerSansNom({required Object quand}) => 'تذكير: درس لأسرتكم، ⁨${quand}⁩.';
+	@override String get sansDate => 'تذكير: درس يبدأ قريبًا.';
+	@override String sansEleveClasse({required Object quand, required Object classe}) => '⁨${quand}⁩: لا يُنتظر حضور أي طالب في الفصل ⁨${classe}⁩، فلا داعي لحضوركم.';
+	@override String get sansEleve => 'لا يُنتظر حضور أي طالب في درسكم القادم، فلا داعي لحضوركم.';
 }
 
 // Path: notifications.cloche

@@ -12,6 +12,7 @@ import { quotidien } from './modeles_quotidien.ts'
 import { resumeDirection } from './modeles_resume_direction.ts'
 import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
+import { quandLocal } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
 export const INSTALLER_ES: MotsInstaller = {
@@ -177,6 +178,19 @@ const MODELES: Record<string, Fabrique> = {
     return avis(d, 'La primera clase es mañana', 'La primera clase es mañana',
       avec('Es mañana: la primera clase.', precisions(d, P, { premiere: true })) + ' Recuerde conectarse unos minutos antes desde la aplicación.',
       d.format === 'individuel' ? 'Ver las clases' : 'Ver la clase', '/tuteur')
+  },
+  // RAPPEL-COURS (02/01/2027) : une heure avant chaque cours, a qui le telephone ne recoit pas.
+  rappel_cours: (d) => {
+    const P = PRECISIONS_ES
+    const q = quandLocal(d, 'debut_local', P.locale, P.a)
+    if (d.portee === 'sans_eleve') {
+      return avis(d, 'No hay clase: no se espera a ningún alumno', 'No hay clase: no se espera a ningún alumno',
+        avec(`No se espera a ningún alumno en su clase${q ? ` (${q})` : ''}: no hace falta que venga.`, precisions(d, P, { eleves: false })) + ' Si eso cambia antes de la hora, recibirá un recordatorio.', 'Abrir la aplicación', '/enseignant/journee')
+    }
+    const foyer = d.portee === 'foyer'
+    return avis(d, foyer ? 'Una clase empieza pronto' : 'Su clase empieza pronto', foyer ? 'Una clase empieza pronto' : 'Su clase empieza pronto',
+      avec(foyer ? `Le recordamos la clase de su familia${q ? `: ${q}` : ''}.` : `Le recordamos su clase${q ? `: ${q}` : ''}.`, precisions(d, P, { eleves: foyer })) + ' Entre unos minutos antes desde la aplicación.',
+      'Abrir la aplicación', foyer ? '/tuteur' : d.portee === 'soi' ? '/eleve' : '/enseignant/journee')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_ES

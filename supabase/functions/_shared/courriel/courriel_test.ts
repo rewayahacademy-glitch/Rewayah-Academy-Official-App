@@ -25,7 +25,9 @@ const EVENEMENTS = ['demande_recue', 'classe_validee', 'enseignant_affecte', 'to
   // SNT (03/11/2026, migration 20261106500001).
   'seance_reportee',
   // H18 (18/12/2026, migration 20261219400000).
-  'seance_reportee_fixee']
+  'seance_reportee_fixee',
+  // RAPPEL-COURS (02/01/2027, migration 20261226403000).
+  'rappel_cours']
 
 Deno.test('paiement recu : le montant est ecrit dans la devise de la commande, ou tu quand il manque', () => {
   const avec = contenuPour({ modele: 'paiement_recu', categorie: 'facturation', essentielle: true,
@@ -1048,4 +1050,16 @@ Deno.test('fin de verification : le courriel dit ce qui reste et jusqu\'a quand,
   assert(lire('en', { a_jour: false, reste_mineur: 1500, date_limite: '2026-12-29' }).includes('$15.00'))
   // Une somme ou une devise illisible : on renvoie a l'application, sans rien affirmer.
   assert(lire('fr', { a_jour: false, reste_mineur: 1500, devise: 'nope' }) === lire('fr', {}))
+})
+
+Deno.test("rappel d'un cours : l'heure, les prenoms du foyer, et « pas a venir » sans eleve", () => {
+  const base = { debut_local: '2027-01-02T19:30:00', fuseau: 'Europe/Paris', classe: 'Lecture B', eleves: ['Awa', 'Bilal'] }
+  for (const l of Object.keys(LANGUES)) {
+    const dit = (d: Record<string, unknown>) => JSON.stringify(LANGUES[l].modeles.rappel_cours({ ...base, ...d }))
+    const foyer = dit({ portee: 'foyer' }), classe = dit({ portee: 'classe' }), vide = dit({ portee: 'sans_eleve' })
+    for (const t of [foyer, classe, vide]) assert(t.includes('19:30') && t.includes('Lecture B'), `${l} : ${t}`)
+    assert(foyer.includes('Awa') && !classe.includes('Awa') && !vide.includes('Awa'), l)
+    assert(vide !== classe, l)
+    assert(!dit({ portee: 'foyer', format: 'individuel' }).includes('Lecture B'), l)
+  }
 })

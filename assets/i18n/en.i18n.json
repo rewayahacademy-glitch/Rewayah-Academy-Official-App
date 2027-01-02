@@ -11558,6 +11558,15 @@
     "dateCourteSansAnnee": "{mois} {jour}"
   },
   "notifications": {
+    "rappelCours": {
+      "classe": "Reminder: your lesson with class {classe}, {quand}.",
+      "cours": "Reminder: your lesson, {quand}.",
+      "foyer": "Reminder: lesson for {eleves}, {quand}.",
+      "foyerSansNom": "Reminder: a lesson in your family, {quand}.",
+      "sansDate": "Reminder: a lesson starts soon.",
+      "sansEleveClasse": "{quand}: no student is expected in class {classe}. You do not need to come.",
+      "sansEleve": "No student is expected at your next lesson. You do not need to come."
+    },
     "cloche": {
       "ongletsLibelle": "Notification sections",
       "ongletTout": "All",

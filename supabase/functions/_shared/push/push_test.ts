@@ -228,6 +228,8 @@ const H16TER = ['somme_a_remettre']
 const H18_REPORTS = ['remplacant_arrive', 'seance_reportee_fixee', 'seance_reportee_sans_date']
 // Un contrat à signer : sa contrainte est relue en place par sa migration, la liste est donc écrite ici.
 const CONTRATS = ['contrat_a_signer']
+// RAPPEL-COURS (02/01/2027, migration 20261226403000).
+const RAPPELS = ['rappel_cours', 'eleve_absent_annonce']
 const CYCLE_FAMILLE = ['demande_prise_en_charge', 'creneau_contre_propose', 'places_disponibles', 'premier_cours_demain']
 const EVENEMENTS = [
   'seance_annulee', 'seance_deplacee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris',
@@ -238,10 +240,10 @@ const EVENEMENTS = [
   'paiement_relance', 'acces_suspendu_paiement', 'acces_retabli_paiement', 'paiement_recu', 'paiement_a_verifier', 'paiement_verifie', 'remboursement_effectue',
   'litige_ouvert', 'litige_clos', 'message_academie_eleve', ...NOUVEAUX, ...RECRUTEMENT, ...CYCLE_DIRECTION,
   ...CYCLE_FAMILLE.filter((e) => e !== 'premier_cours_demain'), ...ALERTES_SERVEUR, ...H13_PAIE, ...H16TER, ...H18_REPORTS,
-  ...CONTRATS,
+  ...CONTRATS, ...RAPPELS,
 ]
 const PORTEES = ['direction', 'comptable', 'soi', 'foyer', 'classe', 'heure_ete', 'heure_hiver', 'heure_classe', 'conversion_refusee',
-  'moment_ouvert', 'sans_moment', 'remplacant_maintenant', 'remplacant', null]
+  'moment_ouvert', 'sans_moment', 'remplacant_maintenant', 'remplacant', 'sans_eleve', null]
 const EMOJI = /\p{Extended_Pictographic}/u
 
 function tousLesTextes(): { cle: string; titre: string; texte: string }[] {
@@ -928,7 +930,7 @@ Deno.test('H17 remplacant retenu : sa propre phrase, FR et AR ; l equipe garde l
   assert(maintenant.includes('entrez dans la salle maintenant'), maintenant)
   assert(texteDuPush('remplacement_pris', 'remplacant', 'fr', 1).texte.startsWith('Une séance vous est confiée'))
   for (const l of ['fr', 'ar']) {
-    const vus = new Set(['remplacant_maintenant', 'remplacant', null].map((p) => texteDuPush('remplacement_pris', p, l, 1).texte))
+    const vus = new Set(['remplacant_maintenant', 'remplacant', 'sans_eleve', null].map((p) => texteDuPush('remplacement_pris', p, l, 1).texte))
     assertEquals(vus.size, 3, l)
   }
   assertNotEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'ar', 1).texte,
@@ -978,7 +980,7 @@ Deno.test('H27 : la charge utile dit le motif quand la ligne le porte', () => {
 
 // H28 (19/12/2026) : les pushs du remplacement et de l'annulation en espagnol et en portugais (H27, §0 point 7). Le peul
 // n'a pas de textes ecrits : il lit le francais.
-const H28_ES_PT = [
+const H28_ES_PT = ['rappel_cours', 'eleve_absent_annonce',
   // 01/01/2027 : le premier paiement, des le placement dans une classe.
   'paiement_relance',
   'seance_annulee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris', 'remplacement_designe_admin',
@@ -1150,5 +1152,14 @@ Deno.test('cours individuel : une seance annulee dit pourquoi sans jamais dire �
     for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
       assert(!/\bclasse|\bclass\b|الفصل|\bla clase\b|turma/i.test(dit(l, code)), `${l}/${code} : ${dit(l, code)}`)
     }
+  }
+})
+
+Deno.test("rappel d'un cours : l'heure de la personne, et un autre texte quand aucun eleve n'est attendu", () => {
+  for (const l of ['fr', 'ar', 'en', 'es', 'pt']) {
+    const cours = texteDuPush('rappel_cours', 'classe', l, 1, null, '2027-01-02T19:30:00').texte
+    const vide = texteDuPush('rappel_cours', 'sans_eleve', l, 1, null, '2027-01-02T19:30:00').texte
+    assert(cours.includes('19:30') && vide.includes('19:30') && cours !== vide, `${l} : ${cours} / ${vide}`)
+    assert(texteDuPush('rappel_cours', 'foyer', l, 1).texte !== texteDuPush('rappel_cours', 'sans_eleve', l, 1).texte, l)
   }
 })

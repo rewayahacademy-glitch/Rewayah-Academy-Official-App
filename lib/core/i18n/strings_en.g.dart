@@ -1607,6 +1607,7 @@ class _Traductions$notifications$en extends Traductions$notifications$fr {
 	final TraductionsEn _root; // ignore: unused_field
 
 	// Translations
+	@override late final _Traductions$notifications$rappelCours$en rappelCours = _Traductions$notifications$rappelCours$en._(_root);
 	@override late final _Traductions$notifications$cloche$en cloche = _Traductions$notifications$cloche$en._(_root);
 	@override late final _Traductions$notifications$evenements$en evenements = _Traductions$notifications$evenements$en._(_root);
 	@override late final _Traductions$notifications$filtres$en filtres = _Traductions$notifications$filtres$en._(_root);
@@ -10571,6 +10572,22 @@ class _Traductions$historique$compteRendu$en extends Traductions$historique$comp
 	@override String get voirProgression => 'See the progress';
 	@override String get etatARenforcer => 'To reinforce';
 	@override String get etatAcquis => 'Achieved';
+}
+
+// Path: notifications.rappelCours
+class _Traductions$notifications$rappelCours$en extends Traductions$notifications$rappelCours$fr {
+	_Traductions$notifications$rappelCours$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String classe({required Object classe, required Object quand}) => 'Reminder: your lesson with class ${classe}, ${quand}.';
+	@override String cours({required Object quand}) => 'Reminder: your lesson, ${quand}.';
+	@override String foyer({required Object eleves, required Object quand}) => 'Reminder: lesson for ${eleves}, ${quand}.';
+	@override String foyerSansNom({required Object quand}) => 'Reminder: a lesson in your family, ${quand}.';
+	@override String get sansDate => 'Reminder: a lesson starts soon.';
+	@override String sansEleveClasse({required Object quand, required Object classe}) => '${quand}: no student is expected in class ${classe}. You do not need to come.';
+	@override String get sansEleve => 'No student is expected at your next lesson. You do not need to come.';
 }
 
 // Path: notifications.cloche

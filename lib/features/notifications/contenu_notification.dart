@@ -503,6 +503,7 @@ NotificationContenu contenuNotificationPour(
           .classeARetirerNom(enseignant: enseignant, classe: classe),
     ),
     'absence_periode' => _absencePeriode(params),
+    'rappel_cours' => _rappelCours(params, portee),
     'eleve_absent_annonce' when portee == 'foyer' || portee == 'soi' =>
       _absenceFamille(params, soi: portee == 'soi'),
     'eleve_absent_annonce' => _eleveAbsent(params),
@@ -1206,6 +1207,40 @@ String _absencePeriode(Map<String, dynamic> params) {
             )
           : n.declaree,
   };
+}
+
+/// Un cours commence bientot, a l'heure de la personne ; ou aucun eleve n'est
+/// attendu, et l'enseignant n'a pas a venir.
+String _rappelCours(Map<String, dynamic> params, String? portee) {
+  final n = t.notifications.rappelCours;
+  final String? quand = quandDepuis(params);
+  // Un cours individuel n'a pas de nom de classe a dire.
+  final String? classe = params['format'] == 'individuel'
+      ? null
+      : _texteParam(params, 'classe');
+  if (portee == 'sans_eleve') {
+    return quand == null || classe == null
+        ? n.sansEleve
+        : n.sansEleveClasse(quand: quand, classe: classe);
+  }
+  if (quand == null) return n.sansDate;
+  if (portee == 'foyer') {
+    final Object? prenoms = params['eleves'];
+    final List<String> eleves = prenoms is List
+        ? prenoms.whereType<String>().toList()
+        : const <String>[];
+    return eleves.isEmpty
+        ? n.foyerSansNom(quand: quand)
+        : n.foyer(
+            eleves: eleves
+                .map(isolerSens)
+                .join(t.recrutement.parcours.creneaux.separateurListe),
+            quand: quand,
+          );
+  }
+  return classe == null || portee == 'soi'
+      ? n.cours(quand: quand)
+      : n.classe(classe: classe, quand: quand);
 }
 
 /// A l'enseignant : un eleve a prevenu de son absence (ou est de nouveau

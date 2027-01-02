@@ -3136,6 +3136,7 @@ class Traductions$notifications$fr {
 	final Traductions _root; // ignore: unused_field
 
 	// Translations
+	late final Traductions$notifications$rappelCours$fr rappelCours = Traductions$notifications$rappelCours$fr.internal(_root);
 	late final Traductions$notifications$cloche$fr cloche = Traductions$notifications$cloche$fr.internal(_root);
 	late final Traductions$notifications$evenements$fr evenements = Traductions$notifications$evenements$fr.internal(_root);
 	late final Traductions$notifications$filtres$fr filtres = Traductions$notifications$filtres$fr.internal(_root);
@@ -22012,6 +22013,36 @@ class Traductions$historique$compteRendu$fr {
 
 	/// fr: 'Acquis'
 	String get etatAcquis => 'Acquis';
+}
+
+// Path: notifications.rappelCours
+class Traductions$notifications$rappelCours$fr {
+	Traductions$notifications$rappelCours$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rappel : votre cours avec la classe {classe}, {quand}.'
+	String classe({required Object classe, required Object quand}) => 'Rappel : votre cours avec la classe ${classe}, ${quand}.';
+
+	/// fr: 'Rappel : votre cours, {quand}.'
+	String cours({required Object quand}) => 'Rappel : votre cours, ${quand}.';
+
+	/// fr: 'Rappel : cours de {eleves}, {quand}.'
+	String foyer({required Object eleves, required Object quand}) => 'Rappel : cours de ${eleves}, ${quand}.';
+
+	/// fr: 'Rappel : un cours de votre foyer, {quand}.'
+	String foyerSansNom({required Object quand}) => 'Rappel : un cours de votre foyer, ${quand}.';
+
+	/// fr: 'Rappel : un cours commence bientôt.'
+	String get sansDate => 'Rappel : un cours commence bientôt.';
+
+	/// fr: '{quand} : aucun élève n'est attendu dans la classe {classe}. Vous n'avez pas à venir.'
+	String sansEleveClasse({required Object quand, required Object classe}) => '${quand} : aucun élève n\'est attendu dans la classe ${classe}. Vous n\'avez pas à venir.';
+
+	/// fr: 'Aucun élève n'est attendu à votre prochain cours. Vous n'avez pas à venir.'
+	String get sansEleve => 'Aucun élève n\'est attendu à votre prochain cours. Vous n\'avez pas à venir.';
 }
 
 // Path: notifications.cloche

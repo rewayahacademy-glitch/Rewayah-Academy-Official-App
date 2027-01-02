@@ -11555,6 +11555,15 @@
     "dateCourteSansAnnee": "{jour} {mois}"
   },
   "notifications": {
+    "rappelCours": {
+      "classe": "Rappel\u00a0: votre cours avec la classe {classe}, {quand}.",
+      "cours": "Rappel\u00a0: votre cours, {quand}.",
+      "foyer": "Rappel\u00a0: cours de {eleves}, {quand}.",
+      "foyerSansNom": "Rappel\u00a0: un cours de votre foyer, {quand}.",
+      "sansDate": "Rappel\u00a0: un cours commence bientôt.",
+      "sansEleveClasse": "{quand}\u00a0: aucun élève n'est attendu dans la classe {classe}. Vous n'avez pas à venir.",
+      "sansEleve": "Aucun élève n'est attendu à votre prochain cours. Vous n'avez pas à venir."
+    },
     "cloche": {
       "ongletsLibelle": "Sections des notifications",
       "ongletTout": "Tout",

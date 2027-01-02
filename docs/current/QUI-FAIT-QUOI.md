@@ -29,6 +29,7 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | Changer un élève de classe, à un autre horaire (depuis la classe ou son dossier) | Projet, « Simplifier l'application » | PR de `claude/project-thread-lc47t7` | Écrit et essayé, `402600` |
 | La direction apprend qu'une famille a payé ; avis sur le téléphone des familles | Projet, « Simplifier l'application » | même PR | `402700` et `402800` écrites et essayées |
 | Planning : un cours terminé dit les présents et le point de fin de séance | Projet, « Simplifier l'application » | même PR | `402900` écrite et essayée |
+| Un rappel une heure avant chaque cours ; classe sans élève : l'enseignant n'a pas à venir | Projet, « Simplifier l'application » | même PR, #1245 | `403000` écrite et essayée |
 | Téléphone qui ne répond plus en salle ; relire les cours du 2 janvier | Projet, « Tester les séances » | #1241 | Brouillon ; relecture ce soir à 23 h 30 UTC |
 | Supports dans la langue de l'application | Projet | #1237 | Brouillon |
 
@@ -43,7 +44,8 @@ En ligne depuis le 1er janvier au soir : #1235 (`402500`), #1236, #1233, #1240 (
 | `20261226402700` | La direction apprend qu'une famille a payé | Écrite, essayée, pas installée |
 | `20261226402800` | Un téléphone perdu par le service de push se réabonne | Écrite, essayée, pas installée |
 | `20261226402900` | Planning : présents et point de fin de séance d'un cours terminé | Écrite, essayée, pas installée |
-| `20261226403000` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
+| `20261226403000` | Un rappel avant chaque cours | Écrite, essayée, pas installée |
+| `20261226403100` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
 
 ## Mots entre sessions
 
@@ -59,5 +61,5 @@ En ligne depuis le 1er janvier au soir : #1235 (`402500`), #1236, #1233, #1240 (
   le cours du 1er janvier : c'est à ce moment que les avis faux s'écartent. Scénario : `scenarios_absence_famille.sql`. Votre
   `corriger_seance_eleve_absent` y reçoit une ligne de plus, rien d'autre de `402200` ne change.
 - 02/01, Projet (« Simplifier l'application »), au Pilote : la PR de `claude/project-thread-lc47t7` porte quatre migrations, à
-  installer dans l'ordre `402600`, `402700`, `402800`, `402900`, avant la fusion. `402600` change aussi les courriels (fonction
+  installer dans l'ordre `402600`, `402700`, `402800`, `402900`, `403000`, avant la fusion. `402600` change aussi les courriels (fonction
   d'envoi à redéployer). Aucune ne touche la salle, la paie ni le remplacement.

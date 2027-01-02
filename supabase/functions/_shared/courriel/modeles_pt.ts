@@ -13,6 +13,7 @@ import { quotidien } from './modeles_quotidien.ts'
 import { resumeDirection } from './modeles_resume_direction.ts'
 import { avecMotifAnnulation, type MotsMotifAnnulation } from './outils.ts'
 import { admissionPlacee, type MotsAdmissionPlacee, ouvreUnDossier } from './outils.ts'
+import { quandLocal } from './outils.ts'
 
 /// H15 (18/12/2026) : la ligne d'installation de l'application et la raison d'un courriel de repli, dans cette langue.
 export const INSTALLER_PT: MotsInstaller = {
@@ -178,6 +179,19 @@ const MODELES: Record<string, Fabrique> = {
     return avis(d, 'A primeira aula é amanhã', 'A primeira aula é amanhã',
       avec('É amanhã: a primeira aula.', precisions(d, P, { premiere: true })) + ' Lembre-se de entrar alguns minutos antes pela aplicação.',
       d.format === 'individuel' ? 'Ver as aulas' : 'Ver a turma', '/tuteur')
+  },
+  // RAPPEL-COURS (02/01/2027) : une heure avant chaque cours, a qui le telephone ne recoit pas.
+  rappel_cours: (d) => {
+    const P = PRECISIONS_PT
+    const q = quandLocal(d, 'debut_local', P.locale, P.a)
+    if (d.portee === 'sans_eleve') {
+      return avis(d, 'Não há aula: nenhum aluno é esperado', 'Não há aula: nenhum aluno é esperado',
+        avec(`Nenhum aluno é esperado na sua aula${q ? ` (${q})` : ''}: não precisa de vir.`, precisions(d, P, { eleves: false })) + ' Se isso mudar antes da hora, receberá um lembrete.', 'Abrir a aplicação', '/enseignant/journee')
+    }
+    const foyer = d.portee === 'foyer'
+    return avis(d, foyer ? 'Uma aula começa em breve' : 'A sua aula começa em breve', foyer ? 'Uma aula começa em breve' : 'A sua aula começa em breve',
+      avec(foyer ? `Lembramos a aula da sua família${q ? `: ${q}` : ''}.` : `Lembramos a sua aula${q ? `: ${q}` : ''}.`, precisions(d, P, { eleves: foyer })) + ' Entre alguns minutos antes, pela aplicação.',
+      'Abrir a aplicação', foyer ? '/tuteur' : d.portee === 'soi' ? '/eleve' : '/enseignant/journee')
   },
   tout_est_pret: (d) => {
     const P = PRECISIONS_PT

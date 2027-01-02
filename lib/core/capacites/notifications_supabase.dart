@@ -137,6 +137,8 @@ const Set<String> evenementsNotificationConnus = <String>{
   'absence_periode',
   // Un eleve a prevenu de son absence, a l'enseignant du cours.
   'eleve_absent_annonce',
+  // Un cours commence bientot : a qui le donne et a qui le suit.
+  'rappel_cours',
   // Poses par le serveur seul, a la direction. Un versement de paie manquant le
   // 3 du mois (P9 du guide) et une garantie de demande a rembourser
   // (VT-PAIEMENT).
@@ -915,9 +917,9 @@ Map<String, dynamic> _parametresAffichables(
             },
       ];
     } else if (cle == 'eleves' &&
-        evenement == 'classe_changee' &&
+        (evenement == 'classe_changee' || evenement == 'rappel_cours') &&
         brut is List) {
-      // Le prenom de l'enfant qui change de classe, dit a sa famille.
+      // Les prenoms des enfants du foyer, dits a leur famille.
       valeurs[cle] = List<String>.unmodifiable(brut.whereType<String>());
     } else if (cle == 'eleves' && brut is Map) {
       // Combien d'eleves attendent ; jamais la liste des eleves.
@@ -990,6 +992,7 @@ TypeNotification _typePour(String evenement) => switch (evenement) {
   'creneau_change' ||
   'classe_supprimee' => TypeNotification.changementPlanning,
   'seance_annulee' ||
+  'rappel_cours' ||
   'seance_deplacee' ||
   'seance_reportee' ||
   'seance_reportee_fixee' ||
