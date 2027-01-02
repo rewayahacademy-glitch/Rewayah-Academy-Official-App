@@ -459,15 +459,15 @@ export const TEXTES: Record<string, Ligne> = {
     fr: 'Une mission de contrôle vous est attribuée : ouvrez-la dans l\'application.',
     ar: 'أُسندت إليكم مهمة مراقبة: افتحوها في التطبيق.',
     en: 'A check mission is assigned to you: open it in the app.',
-    es: 'Se le asigna una visita de supervisión: ábrala en la aplicación.',
-    pt: 'Foi-lhe atribuída uma visita de supervisão: abra-a na aplicação.',
+    es: 'Se le asigna un encargo de supervisión: ábralo en la aplicación.',
+    pt: 'Foi-lhe atribuída uma missão de supervisão: abra-a na aplicação.',
   },
   controle_mission_non_controlee: {
     fr: 'Une mission de contrôle n\'a pas été faite : consultez-la dans l\'application.',
     ar: 'بقيت مهمة مراقبة دون تحقق: اطّلعوا عليها في التطبيق.',
     en: 'A check mission was not done: see it in the app.',
-    es: 'Una visita de supervisión no se ha hecho: consúltela en la aplicación.',
-    pt: 'Uma visita de supervisão não foi feita: consulte-a na aplicação.',
+    es: 'Un encargo de supervisión no se ha hecho: consúltelo en la aplicación.',
+    pt: 'Uma missão de supervisão não foi feita: consulte-a na aplicação.',
   },
   // 01/01/2027 (portee « premier ») : l'eleve vient d'etre place dans une classe. Ni prenom ni somme sur un ecran verrouille.
   paiement_relance: {

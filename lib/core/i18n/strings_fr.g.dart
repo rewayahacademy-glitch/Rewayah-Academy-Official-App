@@ -66872,6 +66872,12 @@ class Traductions$whatsapp$modeles$langues$fr {
 
 	/// fr: 'Arabe'
 	String get ar => 'Arabe';
+
+	/// fr: 'Espagnol'
+	String get es => 'Espagnol';
+
+	/// fr: 'Portugais'
+	String get pt => 'Portugais';
 }
 
 // Path: ge.vitrine.file

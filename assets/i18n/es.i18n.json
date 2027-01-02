@@ -20698,7 +20698,9 @@
       "langues": {
         "fr": "Français",
         "en": "Inglés",
-        "ar": "Árabe"
+        "ar": "Árabe",
+        "es": "Español",
+        "pt": "Portugués"
       }
     },
     "ecrire": "Escribir por WhatsApp",

@@ -33077,6 +33077,8 @@ class _Traductions$whatsapp$modeles$langues$en extends Traductions$whatsapp$mode
 	@override String get fr => 'French';
 	@override String get en => 'English';
 	@override String get ar => 'Arabic';
+	@override String get es => 'Spanish';
+	@override String get pt => 'Portuguese';
 }
 
 // Path: ge.vitrine.file

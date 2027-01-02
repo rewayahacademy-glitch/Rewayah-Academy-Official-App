@@ -66,8 +66,8 @@ Deno.test('C4 : accuse de reception, cinq langues, sans delai chiffre ni accepta
       es: 'aún no está aceptada', pt: 'ainda não está aceite' }
     assert(texte.includes(pasEncore[l]), `${l} : pas encore acceptee`)
     // Comment joindre l'academie : l'onglet Messages.
-    const messages: Record<string, string> = { fr: 'onglet Messages', en: 'Messages tab', ar: '«الرسائل»', es: 'pestaña «Messages»',
-      pt: 'separador «Messages»' }
+    const messages: Record<string, string> = { fr: 'onglet Messages', en: 'Messages tab', ar: '«الرسائل»', es: 'pestaña «Mensajes»',
+      pt: 'separador «Mensagens»' }
     assert(texte.includes(messages[l]), `${l} : contact`)
     assert(new TextEncoder().encode(html).length / 1024 < 15, `${l} : trop gros`)
   }
