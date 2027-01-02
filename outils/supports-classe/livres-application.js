@@ -72,27 +72,34 @@ async function verifier(p, D, F, sortie) {
   return ` ; ${n} pages comparées, le plus grand écart : ${(pire[0] * 100).toFixed(3)} % des points (${pire[1] || "aucun"})`;
 }
 
-/** Où se lit maintenant une leçon de l'ancien plan : [partie, rang] vers [partie, rang], depuis `places.json`, qui les dit par leur code. */
+/** Où se lit maintenant une leçon d'un ancien plan : [partie, rang] vers [partie, rang], depuis `places.json`, qui les dit par leur code. */
 function places(codes) {
-  const P = JSON.parse(fs.readFileSync(path.join(__dirname, "places.json"), "utf8")), lieu = (code) => { const p = Object.keys(codes).filter((k) => codes[k].includes(code)); if (p.length !== 1) throw new Error(`places.json : ${code} est dans ${p.length} parties`); return `(PartieLivre.${p[0]}, ${codes[p[0]].indexOf(code) + 1})`; };
+  const P = JSON.parse(fs.readFileSync(path.join(__dirname, "places.json"), "utf8")), lieu = (code, L) => { const p = Object.keys(codes).filter((k) => codes[k].includes(code)); if (p.length !== 1) throw new Error(`places.json : ${code} est dans ${p.length} parties`); return `(PartieLivre.${p[0]}, ${codes[p[0]].indexOf(code) + 1}, ${L.includes(code)})`; };
   return `
-/// Une place gardee dans « Apprendre a lire » avant le plan du 24/12/2026 : la
-/// partie et le rang de son ancienne lecon dans la table, puis ceux de la
-/// nouvelle. On ouvre la premiere page de la nouvelle : le meme sujet, jamais
-/// plus loin que ce que l'eleve a deja lu. Une partie absente n'a pas change de
-/// rangs, ou n'avait aucune page ouverte.
-const Map<PartieLivre, Map<int, (PartieLivre, int)>> placesDuPlanDAvant =
-    <PartieLivre, Map<int, (PartieLivre, int)>>{
-${Object.entries(P.avant).map(([p, L]) => `  PartieLivre.${p}: <int, (PartieLivre, int)>{
-${Object.values(L).map((c, i) => `    ${i + 1}: ${lieu(c)},`).join("\n")}
-  },`).join("\n")}
-};
+/// Un ancien plan d'« Apprendre a lire » : le debut de l'empreinte de ses
+/// fichiers, comme une place la retient (« lettres-enfants@2dbb948e »), et pour
+/// chaque rang de ses tables, par le nom de la partie (une partie d'alors peut
+/// ne plus exister), la partie et le rang d'aujourd'hui ; vrai quand la lecon
+/// est la meme, ligne pour ligne.
+typedef PlanDAvant = ({
+  Set<String> empreintes,
+  Map<String, Map<int, (PartieLivre, int, bool)>> places,
+});
 
-/// Le debut de l'empreinte des fichiers de ce plan-la, comme une place la
-/// retient (« lettres-enfants@2dbb948e »).
-const Set<String> empreintesDuPlanDAvant = <String>{
-${Object.values(P.empreintes).flat().map((e) => `  '${e}',`).join("\n")}
-};
+/// Les anciens plans, du premier au dernier. Une lecon changee rouvre la
+/// premiere page de celle qui enseigne la meme chose, jamais plus loin que ce
+/// que l'eleve a deja lu. Le premier est aussi celui des places qui ne disent
+/// pas encore leur empreinte.
+const List<PlanDAvant> plansDAvant = <PlanDAvant>[
+${P.plans.map((x) => `  (
+    empreintes: <String>{${x.empreintes.map((e) => `'${e}'`).join(", ")}},
+    places: <String, Map<int, (PartieLivre, int, bool)>>{
+${Object.entries(x.places).map(([p, L]) => `      '${p}': <int, (PartieLivre, int, bool)>{
+${Object.values(L).map((c, i) => `        ${i + 1}: ${lieu(c, x.lignes)},`).join("\n")}
+      },`).join("\n")}
+    },
+  ),`).join("\n")}
+];
 `;
 }
 

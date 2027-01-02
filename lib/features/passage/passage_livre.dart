@@ -20,6 +20,7 @@ import '../../core/theme/app_color_pair.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/etat_de_page.dart';
 import '../../core/widgets/skeleton.dart';
@@ -33,8 +34,8 @@ import 'page_du_passage.dart';
 import 'surface_passage.dart';
 
 /// Un passage d'un de nos livres, sur ses pages : d'une ligne a l'autre dans
-/// « Apprendre a lire », d'un verset a l'autre dans le juz 'Amma en grands mots
-/// et les sourates courtes, d'un geste ou d'une parole a l'autre dans un livre
+/// « Apprendre a lire », d'un verset a l'autre dans le juz 'Amma en grands mots,
+/// d'un geste ou d'une parole a l'autre dans un livre
 /// dessine (cahier par eleve, valide par le directeur le 25/12/2026).
 class PassageLivre extends ConsumerStatefulWidget {
   /// Cree la piece. Sans [onPassage], on lit.
@@ -71,6 +72,11 @@ class PassageLivre extends ConsumerStatefulWidget {
   @override
   ConsumerState<PassageLivre> createState() => _EtatPassageLivre();
 }
+
+final RegExp _arabe = RegExp(r'[\u0621-\u064a]');
+
+/// Les signes que seul le texte du Coran porte : l'alif wasla, son soukoun.
+final RegExp _duCoran = RegExp(r'[\u0671\u06e1]');
 
 /// Une page, dans la partie du livre et le fichier qui la portent.
 typedef _Lue = ({VoletLivre volet, LivreLu lu, PageLue page});
@@ -278,7 +284,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
     return <ZoneDePage>[
       for (final (int i, VersetLu v) in lire.versets.indexed)
         ZoneDePage(
-          Borne(v.numero - _premierVerset(ou) + 1, ou: ou),
+          Borne(v.numero, ou: ou),
           v.bandes,
           commence: i > 0 || !coupe(rang - 1, (LieuLivre l) => l.fin, l.debut),
           finit:
@@ -289,10 +295,6 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
         ),
     ];
   }
-
-  /// Le verset que compte la ligne 1 de [ou] : une lecon qui apprend une
-  /// sourate en deux fois ne la reprend pas a 1.
-  static int _premierVerset(String? ou) => souratesDesLecons[ou]?.$2 ?? 1;
 
   List<ZoneDePage> _zones(int page, RenderBox surface) {
     final RenderBox? posee =
@@ -332,7 +334,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
     final PageALire lire = PageALire.de(ici.lu, _version, ici.page);
     if (lire.versets.isNotEmpty) {
       final VersetLu? v = lire.versets
-          .where((VersetLu v) => v.numero == b.rang + _premierVerset(b.ou) - 1)
+          .where((VersetLu v) => v.numero == b.rang)
           .firstOrNull;
       return v == null
           ? null
@@ -539,7 +541,7 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
     return <Borne, String>{
       for (final (int i, String ou) in codesDesPages[partie]!.indexed)
         if (noms.indexOf(noms[i]) != noms.lastIndexOf(noms[i]))
-          Borne(1, ou: ou): detailsDesPages[partie]![i],
+          Borne(1, ou: ou): detailsDuLivre(partie)[i],
     };
   }
 
@@ -547,12 +549,18 @@ class _EtatPassageLivre extends ConsumerState<PassageLivre>
   /// pas.
   Widget _detail(Borne b, TextStyle Function(TextStyle style) couleur) {
     final (PartieLivre partie, int rang) = _place(b)!;
+    final String texte = detailsDuLivre(partie)[rang];
+    final TextStyle style = couleur(Theme.of(context).textTheme.bodyMedium!);
     return Text(
-      detailsDesPages[partie]![rang],
-      // Les livres dessines sont ecrits en francais.
-      textDirection: TextDirection.ltr,
+      texte,
+      textDirection: _arabe.hasMatch(texte)
+          ? TextDirection.rtl
+          : TextDirection.ltr,
       textAlign: TextAlign.center,
-      style: couleur(Theme.of(context).textTheme.bodyMedium!),
+      // Une parole du Coran garde l'ecriture du Mushaf.
+      style: _duCoran.hasMatch(texte)
+          ? AppTypography.arabeContenu(style)
+          : style,
     );
   }
 

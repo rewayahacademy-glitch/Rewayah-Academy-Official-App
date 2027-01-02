@@ -2,6 +2,7 @@ import '../../core/coran/noms_sourates.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/passage/passage.dart';
+import '../../core/passage/reperes_langues.g.dart';
 import '../../core/passage/reperes_livres.g.dart';
 import '../../core/passage/suite_reperes.dart';
 import '../livres_classe/libelles_livre_classe.dart';
@@ -104,14 +105,19 @@ extension MotsDuPassage on Passage {
 
   _Unite _unite(Borne b) => switch (_nature) {
     _Nature.coran => _Unite.verset,
-    _Nature.lire when souratesDesLecons.containsKey(b.ou) => _Unite.verset,
+    _Nature.lire when _sourateDe(b.ou) != null => _Unite.verset,
     _Nature.document => _Unite.page,
     _Nature.lire || _Nature.dessine => _Unite.ligne,
   };
 
+  /// La sourate qu'apprenait la lecon [ou], et son premier verset : dans
+  /// l'edition 1 d'« Apprendre a lire » seulement.
+  (int sourate, int premier)? _sourateDe(String? ou) =>
+      edition == 1 ? souratesDesLecons[ou] : null;
+
   /// Le numero que la personne lit : le verset, pour une lecon qui apprend une
   /// sourate.
-  int _numero(Borne b) => switch (souratesDesLecons[b.ou]) {
+  int _numero(Borne b) => switch (_sourateDe(b.ou)) {
     (_, final int premier) when _nature == _Nature.lire => premier + b.rang - 1,
     _ => b.rang,
   };
@@ -137,7 +143,7 @@ extension MotsDuPassage on Passage {
     final String ou = b.ou ?? '';
     return switch (_nature) {
       _Nature.coran => t.passage.sourate(nom: _nomDeSourate(b)),
-      _Nature.lire => switch (souratesDesLecons[ou]) {
+      _Nature.lire => switch (_sourateDe(ou)) {
         (final int sourate, _) => t.passage.sourate(nom: nomDeSourate(sourate)),
         null => switch (titresDesTextes[ou]) {
           final String titre => t.passage.texte(titre: titre),
@@ -153,7 +159,10 @@ extension MotsDuPassage on Passage {
   String _moment(String ou) {
     for (final PartieLivre partie in _livre!.parties) {
       final int i = codesDesPages[partie]?.indexOf(ou) ?? -1;
-      if (i >= 0) return momentsDesPages[partie]![i];
+      if (i >= 0) {
+        final String langue = LocaleSettings.currentLocale.languageCode;
+        return (momentsAutresLangues[langue] ?? momentsDesPages)[partie]![i];
+      }
     }
     return '';
   }
@@ -163,6 +172,12 @@ extension MotsDuPassage on Passage {
     return n != null && n >= 1 && n <= 114 ? nomDeSourate(n) : b.ou ?? '';
   }
 }
+
+/// Ce qui distingue chaque page d'un livre dessine, dans la langue de la
+/// personne.
+List<String> detailsDuLivre(PartieLivre partie) =>
+    (detailsAutresLangues[LocaleSettings.currentLocale.languageCode] ??
+    detailsDesPages)[partie]!;
 
 /// [s] en tete de phrase : « Verset 6 ».
 String enTeteDePhrase(String s) =>

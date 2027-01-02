@@ -22,10 +22,10 @@ enum JeuDuChapitre {
 /// (« ض ظ »). Ensemble, les treize jeux portent les quinze lettres a points.
 const Map<String, String> lettresDuJeu = <String, String>{
   'L1': 'بتث',
-  'L2': 'جحخ',
+  'L2': 'بني',
+  'L3': 'فقغ',
   'A': 'نيب',
-  'L3': 'بني',
-  'L4': 'فقغ',
+  'L4': 'جحخ',
   'L5': 'دذخ',
   'L6': 'رزذ',
   'L7': 'سشث',
@@ -41,8 +41,8 @@ const Map<String, String> lettresDuJeu = <String, String>{
 /// apprend un nom ou une voyelle, on ecoute et on touche ; elle apprend a lire
 /// des mots, on les remet dans l'ordre.
 JeuDuChapitre jeuDeLaLecon(String? code) => switch (code) {
-  'L1' || 'L2' || 'L7' || 'L10' => JeuDuChapitre.ecouter,
-  'L3' ||
+  'L1' || 'L4' || 'L7' || 'L10' => JeuDuChapitre.ecouter,
+  'L2' ||
   'L5' ||
   'L6' ||
   'L8' ||

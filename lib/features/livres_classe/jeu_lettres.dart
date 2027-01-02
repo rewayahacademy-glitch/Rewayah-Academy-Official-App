@@ -149,7 +149,7 @@ class _JeuLettresEtat extends ConsumerState<JeuLettres> {
   bool get _tu => widget.age != AgeLivre.adultes;
   bool get _enfant => widget.age == AgeLivre.enfants;
   bool get _ecoute => _partie.jeu == JeuDuChapitre.ecouter;
-  bool get _formes => widget.lecon == 'L3';
+  bool get _formes => widget.lecon == leconDesFormes;
   bool get _phrases => _partie.question?.lie == ' ' && !_formes;
 
   Traductions$livresClasse$jeuLettres$fr get _t => t.livresClasse.jeuLettres;

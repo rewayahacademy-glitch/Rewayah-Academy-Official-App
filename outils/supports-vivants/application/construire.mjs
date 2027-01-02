@@ -46,7 +46,7 @@ if (veut("coran")) {
 const AK = "On dit «\u00a0Allâhu akbar\u00a0»";
 const LECONS = {
   ablutions: { titre: "Les ablutions", avant: "Avant, on enlève ce qui empêche l'eau de toucher la peau, comme le vernis à ongles ou la colle.", paroles: ["bismillah", "attestation", "tawwabin"],
-    moments: { "Avant de commencer": 0, "Partie 1\u00a0: Du début au visage": 0, "Au début": 0, "Les mains": 1, "La bouche et le nez": 2, "Le visage": 3, "Révision 1": 0, "Partie 2\u00a0: Des bras aux pieds": 4, "Les bras": 4, "La tête": 5, "Les oreilles": 5, "Les pieds": 6, "Révision 2": 4,
+    moments: { "Le livre": 0, "Partie 1\u00a0: Du début au visage": 0, "Au début": 0, "Les mains": 1, "La bouche et le nez": 2, "Le visage": 3, "Révision 1": 0, "Partie 2\u00a0: Des bras aux pieds": 4, "Les bras": 4, "La tête": 5, "Les oreilles": 5, "Les pieds": 6, "Révision 2": 4,
       "Partie 3\u00a0: Quand on a fini": 7, "À la fin": 7, "Révision 3": 7, "La pratique complète": 0, "Dans l'ordre": 8 },
     // Rien qui ne soit pas dans le texte relu (pilote, 26/12/2026) : ni l'eau qu'on ne gaspille pas, ni « toujours la droite en premier », ni le verset et la sunna.
     ecrit: { we15: "Bilal, ferme un peu le robinet, s'il te plaît.", we16: "Oups. Voilà.", we22: "Puis le nez. On aspire l'eau avec la main droite, et on la rejette avec la main gauche.", we44: "Le bras droit est fait. Au tour du gauche !",
@@ -54,8 +54,7 @@ const LECONS = {
       wd01: "Les ablutions, on les refait chaque jour. Autant bien les apprendre, une bonne fois.", wd02: "On garde l'ordre, et on enchaîne sans longue pause.",
       we50: "La tête, maintenant : une seule fois ! On part du front, on va jusqu'au bas des cheveux… et on revient.", we60: "Et pour finir, les pieds. Le droit, puis le gauche, chevilles comprises.", we83: "Et les pieds, chevilles comprises !", wd16: "La tête : un seul passage, du front au bas des cheveux, et retour. Puis les oreilles." } },
   priere: { titre: "La prière", avant: "On fait l'intention dans son cœur, sans la dire.", portee: "Ici, une unité (rak'a) et le salut\u00a0; le reste est dans le livre.", paroles: ["takbir", "ruku", "leve", "louange", "sujud", "pardon", "salut"], aLire: ["salut"], coran: [1],
-    moments: { "Avant de commencer": 0, "Partie 1\u00a0: Debout": 0, "Debout": 0, "Révision 1": 0, "Partie 2\u00a0: S'incliner, se prosterner": 1, "L'inclinaison": 1, "Le redressement": 2, "La prosternation": 3, "L'assise": 4, "La deuxième unité": 0, "Révision 2": 1,
-      "S'il reste des unités": 0, "La pratique complète": 0, "Partie 4\u00a0: La fin de la prière": 5, "Le salut": 5 },
+    moments: {"Le livre": 0, "Partie 2\u00a0: Debout": 0, "Debout": 0, "Révision 2": 0, "Partie 3\u00a0: S'incliner, se prosterner": 1, "L'inclinaison": 1, "Le redressement": 2, "La prosternation": 3, "L'assise": 4, "La deuxième unité": 0, "Révision 3": 1, "S'il reste des unités": 0, "La pratique complète": 0, "Partie 5\u00a0: La fin de la prière": 5, "Le salut": 5},
     // Rien de religieux qui ne soit pas dans le texte relu, même juste (pilote, 26/12/2026) : ni le silence, ni la tranquillité, ni « au plus près d'Allah ».
     ecrit: {
       pe02: "Je suis prêt. Je te suis !", pe03: "Sans rien oublier ?", pe04: "Rien du tout ! Enfin… aide-moi quand même.",

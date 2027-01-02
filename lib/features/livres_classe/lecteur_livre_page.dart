@@ -16,6 +16,7 @@ import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
 import '../../core/livres_classe/place_livre.dart';
 import '../../core/mouvement/feuilletage.dart';
+import '../../core/passage/reperes_livres.g.dart' show momentsDesPages;
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_bibliotheque/carnet_lecture.dart';
 import '../../core/tc_bibliotheque/ma_lecture.dart';
@@ -459,7 +460,10 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
       );
     }
     if (_livre.seJoue) {
-      final String geste = lu.chapitres(version)[lieu.chapitre].titre;
+      // Le nom du geste en francais, dans toutes les langues : c'est lui que la
+      // lecon jouee connait.
+      final String geste =
+          momentsDesPages[volet.partie]![page - volet.etat.premier];
       if (_livre.sansJeu.contains(geste)) return null;
       return _Geste(
         cle: LecteurLivrePage.jouerKey,
@@ -574,10 +578,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
           final PlaceLivre place => _enMots(place),
         },
         onRevenir: _revenir,
-        onADire:
-            page != null &&
-                aUneFeuilleADire(_livre) &&
-                ref.read(feuilleEnseignantPermiseProvider)
+        onADire: page != null && ref.read(feuilleEnseignantPermiseProvider)
             ? () => unawaited(
                 FeuilleADire.ouvrir(
                   context,

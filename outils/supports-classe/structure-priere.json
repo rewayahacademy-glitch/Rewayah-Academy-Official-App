@@ -38,7 +38,42 @@
    41,
    42,
    55
-  ]
+  ],
+  "structure": {
+   "quoi": "Du 26/12/2026 au 02/01/2027 : les memes pages d'avant, avec l'ouverture, les annonces et les revisions d'alors.",
+   "parties": [
+    {
+     "de": 1,
+     "a": 8
+    },
+    {
+     "de": 9,
+     "a": 15
+    },
+    {
+     "de": 16,
+     "a": 20
+    },
+    {
+     "de": 21,
+     "a": 26
+    }
+   ],
+   "ensemble": {
+    "de": 27,
+    "a": 27,
+    "dessin": 3
+   },
+   "pages": 37,
+   "empreintes": [
+    "cf5d35db",
+    "b0f9a420",
+    "afa7fd31",
+    "1322538b",
+    "cbaccfe9",
+    "34b3f02c"
+   ]
+  }
  },
  "parties": [
   {

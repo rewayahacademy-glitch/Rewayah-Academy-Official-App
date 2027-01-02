@@ -4,51 +4,72 @@ import 'catalogue_classe.g.dart';
 import 'livre_classe.dart';
 import 'livre_lu.dart';
 
-/// Les editions d'avant d'un livre dessine, par partie ([pagesDAvant]).
+/// Les editions d'avant d'un livre dessine, par partie, de la premiere a la
+/// derniere ([pagesDAvant]).
 typedef EditionsDAvant =
-    Map<PartieLivre, ({Set<String> empreintes, List<int> pages})>;
+    Map<PartieLivre, List<({Set<String> empreintes, List<int> pages})>>;
 
 /// Ou se lit aujourd'hui la page [page] d'une edition d'avant de [partie] : un
 /// livre dessine dont le plan a change a garde ses pages, pas leur numero.
 /// [empreinte] : les premiers signes de celle du fichier lu alors, ou `null`
-/// quand on ne la retenait pas encore. `null` : cette page n'est pas d'une
-/// edition d'avant, son numero n'a pas a etre traduit.
+/// quand on ne la retenait pas encore : c'est alors la premiere edition.
+/// `null` : cette page n'est pas d'une edition d'avant, son numero n'a pas a
+/// etre traduit.
 int? pageDAvant(
   PartieLivre partie,
   String? empreinte,
   int page, {
   EditionsDAvant editions = pagesDAvant,
 }) {
-  final ({Set<String> empreintes, List<int> pages})? avant = editions[partie];
-  if (avant == null || page < 1 || page > avant.pages.length) return null;
-  final bool sienne =
-      empreinte == null ||
-      avant.empreintes.any((String e) => e.startsWith(empreinte));
-  return sienne ? avant.pages[page - 1] : null;
+  for (final ({Set<String> empreintes, List<int> pages}) avant
+      in editions[partie] ??
+          const <({Set<String> empreintes, List<int> pages})>[]) {
+    final bool sienne =
+        empreinte == null ||
+        avant.empreintes.any((String e) => e.startsWith(empreinte));
+    if (!sienne) continue;
+    return page < 1 || page > avant.pages.length ? null : avant.pages[page - 1];
+  }
+  return null;
 }
 
 /// Un endroit d'un livre : la partie, et le lieu dans cette partie.
 typedef EndroitLivre = ({PartieLivre partie, LieuLivre lieu});
 
-/// Ou retrouver une place gardee dans l'ancien plan d'« Apprendre a lire »
-/// (avant le 24/12/2026) : la premiere page de la lecon qui enseigne la meme
-/// chose, jamais plus loin que ce que l'eleve a deja lu ([placesDuPlanDAvant]).
-/// Sans cela, le livre ouvrirait, sans le dire, la lecon qui porte aujourd'hui
-/// le meme rang. Un endroit que le nouveau plan n'a pas deplace reste le meme.
-/// « Les sourates courtes » n'ont gagne que leur annonce, en tete : chaque lecon
-/// y a avance d'un rang, avec les memes lignes.
-EndroitLivre dansLePlanDuJour(PartieLivre partie, LieuLivre lieu) {
-  if (partie == PartieLivre.sourates) {
-    return (
-      partie: partie,
-      lieu: LieuLivre(lieu.chapitre + 1, lieu.debut, lieu.fin),
-    );
-  }
-  final (PartieLivre, int)? ici = placesDuPlanDAvant[partie]?[lieu.chapitre];
-  return ici == null
-      ? (partie: partie, lieu: lieu)
-      : (partie: ici.$1, lieu: LieuLivre(ici.$2, 1, 1));
-}
+/// L'ancien plan d'« Apprendre a lire » dont viennent ces [empreintes], entieres
+/// ou par leurs premiers signes ; `null` : elles sont d'aujourd'hui, ou d'un
+/// autre livre.
+PlanDAvant? planDAvant(Iterable<String> empreintes) => plansDAvant
+    .where(
+      (PlanDAvant p) => empreintes.any(
+        (String e) => p.empreintes.any((String x) => x.startsWith(e)),
+      ),
+    )
+    .firstOrNull;
+
+/// Ou retrouver une place gardee dans l'ancien [plan] d'« Apprendre a lire », a
+/// l'endroit [lieu] de la partie nommee [partie] : la meme ligne quand la lecon
+/// est la meme, sinon la premiere page de celle qui enseigne la meme chose,
+/// jamais plus loin que ce que l'eleve a deja lu. Sans cela, le livre ouvrirait,
+/// sans le dire, la lecon qui porte aujourd'hui le meme rang. `null` : cet
+/// endroit n'est pas de ce plan.
+EndroitLivre? dansLePlanDuJour(
+  PlanDAvant plan,
+  String partie,
+  LieuLivre lieu,
+) => switch (plan.places[partie]?[lieu.chapitre]) {
+  null => null,
+  (final PartieLivre la, final int rang, final bool memesLignes) => (
+    partie: la,
+    lieu: memesLignes
+        ? LieuLivre(rang, lieu.debut, lieu.fin)
+        : LieuLivre(rang, 1, 1),
+  ),
+};
+
+/// La partie de ce nom ; `null` : elle n'existe pas, ou plus.
+PartieLivre? partieNommee(String nom) =>
+    PartieLivre.values.where((PartieLivre x) => x.name == nom).firstOrNull;
 
 /// L'endroit ou la personne s'est arretee dans un livre : la page, tant que le
 /// livre garde les memes pages, et le lieu (la lecon et la ligne, la sourate et
@@ -68,39 +89,28 @@ class PlaceLivre {
   static PlaceLivre? depuis(String? garde) {
     final List<String> p = (garde ?? '').split('|');
     if (p.length != 6) return null;
-    final PartieLivre? partie = PartieLivre.values
-        .where((PartieLivre x) => x.name == p.first)
-        .firstOrNull;
     final List<int?> n = <int?>[
       for (final String x in p.skip(2)) int.tryParse(x),
     ];
-    if (partie == null || n.contains(null) || n.first! < 1) return null;
-    // Les deux regles, a la fin de « Lire dans le Coran » jusqu'au 24/12/2026,
-    // se lisent depuis dans « Les sourates courtes » : une place d'avant ne dit
-    // pas encore l'empreinte de ses pages.
+    if (n.contains(null) || n.first! < 1) return null;
+    final LieuLivre lieu = LieuLivre(n[1]!, n[2]!, n[3]!);
+    // Une place gardee avant que l'empreinte soit retenue est du premier plan.
     final String? empreinte = p[1].split('@').elementAtOrNull(1);
-    final int? regle = partie == PartieLivre.lecture && empreinte == null
-        ? _reglesDeplacees[n[1]]
-        : null;
-    final EndroitLivre la = regle != null
-        ? (partie: PartieLivre.sourates, lieu: LieuLivre(regle, n[2]!, n[3]!))
-        : (partie: partie, lieu: LieuLivre(n[1]!, n[2]!, n[3]!));
-    final EndroitLivre ici =
-        empreinte == null || empreintesDuPlanDAvant.contains(empreinte)
-        ? dansLePlanDuJour(la.partie, la.lieu)
-        : la;
+    final PlanDAvant? plan = empreinte == null
+        ? plansDAvant.first
+        : planDAvant(<String>[empreinte]);
+    final EndroitLivre? la = plan == null
+        ? null
+        : dansLePlanDuJour(plan, p.first, lieu);
+    final PartieLivre? partie = la?.partie ?? partieNommee(p.first);
+    if (partie == null) return null;
     return PlaceLivre(
-      partie: ici.partie,
+      partie: partie,
       pages: p[1],
       page: n[0]!,
-      lieu: ici.lieu,
+      lieu: la?.lieu ?? lieu,
     );
   }
-
-  /// Le rang des deux regles dans l'ancienne table de « Lire dans le Coran »,
-  /// et leur rang dans celle des « Sourates courtes » : les allongements longs,
-  /// puis le noun sans voyelle et le tanwin.
-  static const Map<int, int> _reglesDeplacees = <int, int>{16: 6, 17: 13};
 
   /// Ce qui dit que [page] vaut encore : le nom du fichier lu et le debut de
   /// son empreinte. Un livre dessine a les memes pages a tout age et pour

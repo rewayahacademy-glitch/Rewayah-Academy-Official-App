@@ -43,7 +43,7 @@ window.__decrire = (() => {
     if (t === "path") return e.getAttribute("d");
     if (t === "ellipse") { const x = nombre(e, "cx"), y = nombre(e, "cy"), a = nombre(e, "rx"), b = nombre(e, "ry"); return `M${n(x - a)} ${n(y)}A${n(a)} ${n(b)} 0 1 0 ${n(x + a)} ${n(y)}A${n(a)} ${n(b)} 0 1 0 ${n(x - a)} ${n(y)}Z`; }
     if (t === "circle") { const x = nombre(e, "cx"), y = nombre(e, "cy"), a = nombre(e, "r"); return `M${n(x - a)} ${n(y)}A${n(a)} ${n(a)} 0 1 0 ${n(x + a)} ${n(y)}A${n(a)} ${n(a)} 0 1 0 ${n(x - a)} ${n(y)}Z`; }
-    if (t === "rect") { const x = nombre(e, "x"), y = nombre(e, "y"), l = nombre(e, "width"), h = nombre(e, "height"); if (nombre(e, "rx")) throw new Error("rect arrondi en tracé"); return `M${n(x)} ${n(y)}H${n(x + l)}V${n(y + h)}H${n(x)}Z`; }
+    if (t === "rect") { const x = nombre(e, "x"), y = nombre(e, "y"), l = nombre(e, "width"), h = nombre(e, "height"); const a = Math.min(nombre(e, "rx") || nombre(e, "ry") || 0, l / 2, h / 2), q = (px, py) => `A${n(a)} ${n(a)} 0 0 1 ${n(px)} ${n(py)}`; if (a) return `M${n(x + a)} ${n(y)}H${n(x + l - a)}${q(x + l, y + a)}V${n(y + h - a)}${q(x + l - a, y + h)}H${n(x + a)}${q(x, y + h - a)}V${n(y + a)}${q(x + a, y)}Z`; return `M${n(x)} ${n(y)}H${n(x + l)}V${n(y + h)}H${n(x)}Z`; }
     if (t === "line") return `M${n(nombre(e, "x1"))} ${n(nombre(e, "y1"))}L${n(nombre(e, "x2"))} ${n(nombre(e, "y2"))}`;
     if (t === "polyline" || t === "polygon") return "M" + [...e.points].map((p) => `${n(p.x)} ${n(p.y)}`).join("L") + (t === "polygon" ? "Z" : "");
     throw new Error("forme inconnue : " + t);

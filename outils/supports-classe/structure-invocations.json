@@ -30,7 +30,38 @@
    33,
    34,
    35
-  ]
+  ],
+  "structure": {
+   "quoi": "Du 26/12/2026 au 02/01/2027 : les memes pages d'avant, avec l'ouverture, les annonces et les revisions d'alors.",
+   "parties": [
+    {
+     "de": 1,
+     "a": 3
+    },
+    {
+     "de": 4,
+     "a": 8
+    },
+    {
+     "de": 9,
+     "a": 14
+    },
+    {
+     "de": 15,
+     "a": 19
+    }
+   ],
+   "ensemble": {
+    "dessin": 9
+   },
+   "pages": 29,
+   "empreintes": [
+    "bd9a6bec",
+    "a4e379c0",
+    "38a6265b",
+    "698e81cd"
+   ]
+  }
  },
  "parties": [
   {

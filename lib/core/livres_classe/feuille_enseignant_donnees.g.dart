@@ -9,9 +9,9 @@ import '../livres/ressource_livre.dart';
 const RessourceLivre feuilleEnseignantClasse = RessourceLivre(
   id: 'classe/a-dire',
   nature: NatureRessource.donnees,
-  source: SourceWeb('livres/a-dire-3dc12751.json'),
-  empreinte: '3dc12751559c75cbf560b868a4e241f3745089d825e8ba6f8e756bddbda6eed6',
-  taille: 25613,
+  source: SourceWeb('livres/a-dire-c5faad9b.json'),
+  empreinte: 'c5faad9baa3c551da65537dad1adac8f9c65140ec25f684b18baa73ec923260e',
+  taille: 24928,
 );
 
 /// La meme feuille, en anglais et en arabe (`a-dire-langues.json`).
@@ -20,17 +20,17 @@ const Map<String, RessourceLivre> feuilleEnseignantAutresLangues =
       'en': RessourceLivre(
         id: 'classe/a-dire-en',
         nature: NatureRessource.donnees,
-        source: SourceWeb('livres/a-dire-en-c4d30968.json'),
+        source: SourceWeb('livres/a-dire-en-5c3e35d4.json'),
         empreinte:
-            'c4d309683fe56b17052b6e33e5ff8ad47e53869ab05166f586a966734d53e15a',
-        taille: 23644,
+            '5c3e35d451e39f784b134c34d2b36b5ed8d4e8f49a6c28fcab9398875bf36cc0',
+        taille: 23291,
       ),
       'ar': RessourceLivre(
         id: 'classe/a-dire-ar',
         nature: NatureRessource.donnees,
-        source: SourceWeb('livres/a-dire-ar-97e43c2b.json'),
+        source: SourceWeb('livres/a-dire-ar-b7778d22.json'),
         empreinte:
-            '97e43c2b82527922ba75a7b535b3f51ecf52ec124e85fd730f3979f733d55588',
-        taille: 30507,
+            'b7778d2211f06f0e642442d0c98b6289b607392e2c37f6d81b83358ee4834407',
+        taille: 30332,
       ),
     };

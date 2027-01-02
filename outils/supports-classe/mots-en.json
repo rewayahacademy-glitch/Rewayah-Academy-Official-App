@@ -6,7 +6,7 @@
   "Le tanwin": "The tanwin",
   "La chadda": "The shadda",
   "Les règles de la récitation": "The rules of recitation",
-  "Dans le Mushaf, en fin de mot, le ي s'écrit sans points.": "In the Mushaf, a final ي is written without dots.",
+  "Dans le Mushaf, en fin de mot, le ي s'écrit sans points.": "In the Mushaf, at the end of a word, ي has no dots.",
   "Des phrases": "Sentences",
   "Un trait plus long ne change pas la lecture.": "A longer stroke does not change the reading.",
   "Des versets entiers": "Whole verses",
@@ -14,7 +14,8 @@
   "Juz 'Amma en grands mots": "Juz 'Amma in large print",
   "trois fois": "three times",
   "une fois": "once",
-  "main droite": "right hand"
+  "main droite": "right hand",
+  "Le livre": "The book"
  },
  "ablutions": {
   "1. Mains": "1. Hands",
@@ -62,7 +63,7 @@
   "Tu reconnais les 28 lettres.": "You know all 28 letters.",
   "Un petit signe, et la lettre a un son : a, i, ou.": "One small mark gives a letter its sound: a, i, u.",
   "La fatha : a": "Fatha: a",
-  "À l'oreille : d'où sort le son": "By ear: where the sound comes from",
+  "À l'oreille : d'où sort le son": "By ear: where it comes from",
   "Des mots avec la fatha": "Words with fatha",
   "De petites phrases": "Short sentences",
   "La kasra : i": "Kasra: i",
@@ -174,7 +175,7 @@
   "La qalqala, le ra, le lam du nom d'Allah": "Qalqala, ra, and the lam in the name of Allah",
   "La qalqala : la lettre rebondit": "Qalqala: the letter bounces",
   "Le ra : épais, puis fin": "Ra: heavy, then light",
-  "Le lam du nom d'Allah : épais, puis fin": "The lam in the name of Allah: heavy, then light",
+  "Le lam du nom d'Allah : épais, puis fin": "The lam of “Allah”: heavy, then light",
   "Des passages": "Passages",
   "Fin du chapitre 7": "End of chapter 7",
   "Tu lis un verset, et tu sais t'arrêter.": "You can read a verse, and you know where to stop.",

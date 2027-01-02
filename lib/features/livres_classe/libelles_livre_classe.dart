@@ -31,7 +31,6 @@ String? nomDuVolet(PartieLivre partie) => switch (partie) {
   PartieLivre.lettres => t.livresClasse.parties.lettres,
   PartieLivre.voyelles => t.livresClasse.parties.voyelles,
   PartieLivre.lecture => t.livresClasse.parties.lecture,
-  PartieLivre.sourates => t.livresClasse.parties.sourates,
   PartieLivre.coran ||
   PartieLivre.ablutions ||
   PartieLivre.priere ||
@@ -65,8 +64,8 @@ String nomDuMode(LivreClasse livre, ReglageLivre reglage) => livre.dessine
 /// tableau, sans lignes numerotees.
 const String codeAlphabet = 'A';
 
-/// La page des dix-sept sourates ensemble, qui ouvre « Les sourates courtes » :
-/// un tableau, elle aussi.
+/// La page des dix-sept sourates ensemble, un tableau elle aussi : elle n'est
+/// plus que dans les passages donnes avec l'edition 1 d'« Apprendre a lire ».
 const String codeSourates = 'S';
 
 /// Le nom d'une seance d'un livre de lecture : « Lecon 3 », « Revision 2 »,

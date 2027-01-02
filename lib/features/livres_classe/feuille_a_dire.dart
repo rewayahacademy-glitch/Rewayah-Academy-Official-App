@@ -8,6 +8,7 @@ import '../../core/livres_classe/feuille_enseignant.dart';
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/livres_classe/livre_lu.dart';
 import '../../core/livres_classe/livres_classe_providers.dart';
+import '../../core/passage/reperes_livres.g.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
 import '../../core/theme/app_palette.dart';
@@ -36,26 +37,50 @@ final Provider<bool> feuilleEnseignantPermiseProvider = Provider<bool>((
   }
 });
 
-/// Les livres qui ont une feuille : ceux que l'on lit. Un livre dessine dit deja
-/// tout sur sa page.
-bool aUneFeuilleADire(LivreClasse livre) => !livre.dessine;
+/// Ce que la feuille dit du chapitre (« Apprendre a lire ») ou de la partie
+/// (un livre dessine) de ce numero.
+String _chapitre(String numero) => 'C$numero';
 
-/// L'endroit de la page [numero], tel que la feuille le nomme : le code de la
-/// seance (`L3`), ou le numero de la sourate ; `null` tant que la partie n'est
-/// pas lue.
+/// Les dernieres pages d'un livre dessine : ses gestes ensemble, la pratique.
+const String _ensemble = 'E';
+
+/// L'endroit de la page [numero], tel que la feuille le nomme, le meme dans
+/// toutes les langues : le code de la seance (`L3`), le numero de la sourate ;
+/// pour l'annonce et la fin d'un chapitre, et pour chaque page d'un livre
+/// dessine, le chapitre ou la partie (`C2`). `null` : la partie n'est pas lue,
+/// ou cette page n'a pas d'endroit (l'ouverture du livre).
 String? endroitDeLaPage(
   LivreLu? lu,
   ReglageLivre reglage,
   LivreClasse livre,
   int numero,
 ) {
-  if (lu == null) return null;
-  final String version = reglage.version(livre);
   final VoletLivre volet = reglage.plan(livre).voletDe(numero);
-  final LieuLivre lieu = lu.page(version, numero - volet.etat.premier + 1).lieu;
-  return lu.coran
-      ? '${lieu.chapitre}'
-      : lu.chapitres(version).elementAtOrNull(lieu.chapitre - 1)?.code;
+  final int rang = numero - volet.etat.premier;
+  if (livre.dessine) return _partieDessinee(volet.partie, rang);
+  if (lu == null) return null;
+  final LieuLivre lieu = lu.page(reglage.version(livre), rang + 1).lieu;
+  if (lu.coran) return '${lieu.chapitre}';
+  final String? code = codesDesLecons[volet.partie]!.elementAtOrNull(
+    lieu.chapitre - 1,
+  );
+  return code != null && code.startsWith('F')
+      ? _chapitre(code.substring(1))
+      : code;
+}
+
+final RegExp _annonce = RegExp(r'^Partie (\d+)');
+final RegExp _revision = RegExp(r'^Révision \d+$');
+
+/// La partie d'un livre dessine ou est la page de rang [rang].
+String? _partieDessinee(PartieLivre partie, int rang) {
+  final List<String> moments = momentsDesPages[partie]!;
+  for (int i = rang; i >= 0; i--) {
+    if (i < rang && _revision.hasMatch(moments[i])) return _ensemble;
+    final RegExpMatch? m = _annonce.firstMatch(moments[i]);
+    if (m != null) return _chapitre(m[1]!);
+  }
+  return null;
 }
 
 /// « A dire » : les remarques de la page ouverte, puis celles qui valent pour

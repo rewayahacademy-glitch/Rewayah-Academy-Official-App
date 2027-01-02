@@ -20364,7 +20364,6 @@ class _Traductions$livresClasse$parties$ar extends Traductions$livresClasse$part
 	@override String get lettres => 'الحروف والحركات';
 	@override String get voyelles => 'من المدّ إلى الشدّة';
 	@override String get lecture => 'أحكام التلاوة ورسم المصحف';
-	@override String get sourates => 'السور القصيرة';
 }
 
 // Path: livresClasse.tailles

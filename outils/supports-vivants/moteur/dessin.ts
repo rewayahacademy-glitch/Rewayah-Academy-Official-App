@@ -23,7 +23,7 @@ export const styleDe = (sombre = false) => Object.entries(COULEURS).map(([k, v])
 /** Les polices. Pour l'arabe : l'écriture du Moushaf, pour le Coran et nos lettres ; l'écriture courante, avec les deux points du yâ final, pour tout ce qui n'est pas du Coran (pilote, 24/12/2026). */
 export const TEXTE = "'Plus Jakarta Sans'", TITRE = "'DM Sans'", ARABE = "UthmanicHafs", COURANTE = "Taha", LARGE = 1000, HAUT = 1700;
 /** Nos phrases en arabe ont la même écriture courante que nos mots, avec leurs voyelles (directeur, 02/01/2027 : « tu n'utilises pas la bonne police arabe ni les voyelles harakat »). Son trait est plus petit que celui d'une lettre latine de même taille, et ses signes prennent de la hauteur : `NASKH`, `SAUT_NASKH`. */
-const NASKH = 1.24, SAUT_NASKH = 1.72;
+const NASKH = 1.24, SAUT_NASKH = 1.8;
 const enArabique = (f: string) => f === ARABE || f === COURANTE;
 /** Les deux bords de l'écriture, et les deux bords des bandes : sur toutes les pages, tout s'y aligne. */
 export const G = 50, DR = 950, BG = 30, BD = 970;

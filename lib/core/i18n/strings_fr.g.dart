@@ -40233,9 +40233,6 @@ class Traductions$livresClasse$parties$fr {
 
 	/// fr: 'Les règles de récitation et l'écriture du Mushaf'
 	String get lecture => 'Les règles de récitation et l\'écriture du Mushaf';
-
-	/// fr: 'Les sourates courtes'
-	String get sourates => 'Les sourates courtes';
 }
 
 // Path: livresClasse.tailles

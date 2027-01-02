@@ -9,6 +9,10 @@ import 'package:flutter/foundation.dart';
 
 import 'lettres_du_jeu.dart' show JeuDuChapitre, jeuDeLaLecon;
 
+/// La lecon « la lettre dans le mot » : on y remet les trois formes d'une lettre
+/// dans l'ordre, pas un mot.
+const String leconDesFormes = 'L2';
+
 /// Ce qu'on demande une fois, avec ses reponses.
 @immutable
 class QuestionLettres {
@@ -66,11 +70,11 @@ const Map<String, String> contenuDuJeu = <String, String>{
   // Les noms des lettres.
   'L1': 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و',
   // Les memes, avec la voyelle de la lecon.
-  'L2': 'أَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ',
+  'L4': 'أَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ',
   'L7': 'إِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ عِ ظِ فِ غِ قِ لِ كِ مِ نِ هِ وِ',
   'L10': 'أُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ عُ ظُ فُ غُ قُ لُ كُ مُ نُ هُ وُ',
   // Une lettre au debut, au milieu, a la fin.
-  'L3': 'ب‍ ‍ب‍ ‍ب|ج‍ ‍ج‍ ‍ج|س‍ ‍س‍ ‍س|ص‍ ‍ص‍ ‍ص|ط‍ ‍ط‍ ‍ط|ع‍ ‍ع‍ ‍ع|ف‍ ‍ف‍ ‍ف|ق‍ ‍ق‍ ‍ق|ك‍ ‍ك‍ ‍ك|ل‍ ‍ل‍ ‍ل|م‍ ‍م‍ ‍م|ن‍ ‍ن‍ ‍ن|ه‍ ‍ه‍ ‍ه',
+  'L2': 'ب‍ ‍ب‍ ‍ب|ج‍ ‍ج‍ ‍ج|س‍ ‍س‍ ‍س|ص‍ ‍ص‍ ‍ص|ط‍ ‍ط‍ ‍ط|ع‍ ‍ع‍ ‍ع|ف‍ ‍ف‍ ‍ف|ق‍ ‍ق‍ ‍ق|ك‍ ‍ك‍ ‍ك|ل‍ ‍ل‍ ‍ل|م‍ ‍م‍ ‍م|ن‍ ‍ن‍ ‍ن|ه‍ ‍ه‍ ‍ه',
   // Des mots.
   'L5': 'فَتَحَ|جَمَعَ|خَلَقَ|جَعَلَ|ذَهَبَ|رَجَعَ|دَخَلَ|كَتَبَ|صَبَرَ|شَكَرَ|أَخَذَ|وَعَدَ|حَضَرَ|نَزَلَ|نَظَرَ|سَأَلَ',
   'L8': 'عَلِمَ|عَمِلَ|سَمِعَ|شَهِدَ|شَرِبَ|فَرِحَ|حَفِظَ',
@@ -255,7 +259,7 @@ class PartieLettres {
   /// aussi, et deux mots d'une autre s'y melent.
   List<QuestionLettres> _aAssembler() {
     final List<String> tout = contenuDuJeu[lecon]!.split('|');
-    final bool formes = lecon == 'L3';
+    final bool formes = lecon == leconDesFormes;
     final bool phrases = !formes && tout.first.contains(' ');
     final List<String> pris = _melange(tout)
         .take(math.min(tout.length, 2 * manchesDuJeu))

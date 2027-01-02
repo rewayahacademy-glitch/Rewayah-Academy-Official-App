@@ -9,7 +9,38 @@
    "9a300dcd",
    "10d50304",
    "11acdd1b"
-  ]
+  ],
+  "structure": {
+   "quoi": "Du 26/12/2026 au 02/01/2027 : les memes pages d'avant, avec l'ouverture, les annonces et les revisions d'alors.",
+   "parties": [
+    {
+     "de": 1,
+     "a": 4
+    },
+    {
+     "de": 5,
+     "a": 10
+    },
+    {
+     "de": 11,
+     "a": 13
+    }
+   ],
+   "ensemble": {
+    "de": 14,
+    "a": 14,
+    "dessin": 2
+   },
+   "pages": 22,
+   "empreintes": [
+    "d10a97b4",
+    "7c740592",
+    "80247f77",
+    "9e49b92d",
+    "6c40ed8b",
+    "e09d6cbb"
+   ]
+  }
  },
  "parties": [
   {
@@ -178,7 +209,7 @@
    }
   ],
   "ensemble": {
-   "nom": "The whole ablution"
+   "nom": "All the steps"
   },
   "pratique": {
    "nom": "Full practice",

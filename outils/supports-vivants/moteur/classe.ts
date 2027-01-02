@@ -42,7 +42,7 @@ export const AGES: [Age, string, string][] = [["enfants", "6 à 13 ans", "plus d
 const ornement = (classe = "") => `<svg class="orne ${classe}" viewBox="-30 -30 517 804" aria-hidden="true"><path d="${ORNEMENT}"/></svg>`;
 
 /** Le nom d'une page qui n'est pas une leçon, dans une liste. */
-export const nomDe = (u: Unite) => (u.code === "O" ? "Avant de commencer" : u.code[0] === "C" ? `Chapitre ${u.code.slice(1)} : ${u.titre}` : u.code[0] === "T" ? `Texte à lire : ${u.titre}` : u.titre!);
+export const nomDe = (u: Unite) => (u.code === "O" ? "Le livre" : u.code[0] === "C" ? `Chapitre ${u.code.slice(1)} : ${u.titre}` : u.code[0] === "T" ? `Texte à lire : ${u.titre}` : u.titre!);
 /** Les parties du livre « Apprendre à lire », dans l'ordre du programme. */
 export const PARTIES = ["lettres", "voyelles", "lecture"] as const;
 
@@ -108,7 +108,7 @@ export class Livre {
   dessiner(W: number, H: number): HTMLElement {
     const w = Math.min(W, (H * 1000) / HAUT); if (this.i < 0) return this.garde(w);
     const z = el("article", `feuille-p f-${this.genre} f-${this.age}`); z.style.cssText = `width:${w}px;height:${(w * HAUT) / 1000}px;${styleDe(this.sombre)}`; z.lang = this.genre === "coran" && !this.ouvre ? "ar" : this.langue;
-    z.innerHTML = `<svg viewBox="0 0 1000 ${HAUT}" role="img" aria-label="${this.ouvre ? "Avant de commencer" : this.lieu}">${rect(0, 0, 1000, HAUT, c.fond)}${this.dessin()}</svg>`; return z;
+    z.innerHTML = `<svg viewBox="0 0 1000 ${HAUT}" role="img" aria-label="${this.ouvre ? "Le livre" : this.lieu}">${rect(0, 0, 1000, HAUT, c.fond)}${this.dessin()}</svg>`; return z;
   }
   /** La page qui ouvre le livre : elle n'est dans aucune sourate. */
   get ouvre() { return this.genre === "coran" && this.i >= 0 && !this.T.P[this.i][0]; }

@@ -20,7 +20,8 @@
   "La pratique complète": "التَّطْبِيقُ الْكَامِلُ",
   "Une parole est cachée : dites les trois, dans l'ordre.": "وَاحِدَةٌ مِنَ الثَّلَاثِ مَخْفِيَّةٌ. قُولُوهَا كُلَّهَا عَلَى التَّرْتِيبِ.",
   "Et l'on continue :": "ثُمَّ نُتِمُّ:",
-  "main droite": "الْيَدُ الْيُمْنَى"
+  "main droite": "الْيَدُ الْيُمْنَى",
+  "Le livre": "الْكِتَابُ"
  },
  "lettres": {
   "Apprendre à lire": "تَعَلُّمُ الْقِرَاءَةِ",
@@ -116,7 +117,17 @@
   "Vous tenez la voyelle deux temps.": "صِرْتُمْ تَمُدُّونَ حَرَكَتَيْنِ.",
   "Vous fermez la syllabe, et vous lisez « al ».": "صِرْتُمْ تَقْرَؤُونَ الْحَرْفَ السَّاكِنَ وَلَامَ التَّعْرِيفِ.",
   "Vous lisez « an », « in », « oun ».": "صِرْتُمْ تَقْرَؤُونَ التَّنْوِينَ.",
-  "Vous lisez une lettre double.": "صِرْتُمْ تَقْرَؤُونَ الْحَرْفَ الْمُشَدَّدَ."
+  "Vous lisez une lettre double.": "صِرْتُمْ تَقْرَؤُونَ الْحَرْفَ الْمُشَدَّدَ.",
+  "Notre maison": "دَارُنَا",
+  "Le livre de Souad": "كِتَابُ سُعَادَ",
+  "À l'école": "فِي الْمَدْرَسَةِ",
+  "Le jardin de la maison": "حَدِيقَةُ الْبَيْتِ",
+  "Une journée à la mer": "يَوْمٌ عَلَى الشَّاطِئِ",
+  "Au marché du village": "فِي سُوقِ الْقَرْيَةِ",
+  "Le matin de Houda": "صَبَاحُ هُدَى",
+  "La voiture de mon oncle": "سَيَّارَةُ عَمِّي",
+  "L'hiver": "الشِّتَاءُ",
+  "La bibliothèque du quartier": "مَكْتَبَةُ الْحَيِّ"
  },
  "lecture": {
   "On récite le Coran comme on l'a entendu.": "نَتْلُو الْقُرْآنَ كَمَا سَمِعْنَاهُ.",
@@ -216,7 +227,7 @@
   "On se lave le bras droit, du bout des doigts au coude compris.": "يَغْسِلُ يَدَهُ الْيُمْنَى مِنْ أَطْرَافِ الْأَصَابِعِ إِلَى الْمِرْفَقِ، وَيَغْسِلُ الْمِرْفَقَ مَعَهَا.",
   "Puis le bras gauche, de la même façon.": "ثُمَّ يَغْسِلُ يَدَهُ الْيُسْرَى كَذٰلِكَ.",
   "La tête": "الرَّأْسُ",
-  "On passe les mains mouillées sur toute la tête : du front jusqu'au bas des cheveux, puis on revient au front.": "يَمْسَحُ رَأْسَهُ كُلَّهُ بِيَدَيْهِ الْمُبَلَّلَتَيْنِ: مِنْ مُقَدَّمِ رَأْسِهِ إِلَى قَفَاهُ، ثُمَّ يَرْجِعُ إِلَى حَيْثُ بَدَأَ.",
+  "On passe les mains mouillées sur toute la tête : du front jusqu'au bas des cheveux, puis on revient au front.": "يَمْسَحُ رَأْسَهُ كُلَّهُ بِيَدَيْهِ الْمُبَلَّلَتَيْنِ: يَبْدَأُ بِمُقَدَّمِهِ إِلَى قَفَاهُ، ثُمَّ يَرُدُّهُمَا إِلَى حَيْثُ بَدَأَ.",
   "Les oreilles": "الْأُذُنَانِ",
   "On passe les doigts mouillés dans les oreilles, et derrière.": "يَمْسَحُ أُذُنَيْهِ بِأَصَابِعِهِ الْمُبَلَّلَةِ، ظَاهِرَهُمَا وَبَاطِنَهُمَا.",
   "Les pieds": "الرِّجْلَانِ",
@@ -394,7 +405,7 @@
   "Le soir, on dit :": "فِي الْمَسَاءِ نَقُولُ:",
   "Le matin et le soir, on dit :": "فِي الصَّبَاحِ وَالْمَسَاءِ نَقُولُ:",
   "100 fois": "100 مَرَّةٍ",
-  "Le matin et le soir, on récite Al-Ikhlâs, Al-Falaq et An-Nâs.": "فِي الصَّبَاحِ وَالْمَسَاءِ نَقْرَأُ الْإِخْلَاصَ وَالْفَلَقَ وَالنَّاسَ.",
+  "Le matin et le soir, on récite Al-Ikhlâs, Al-Falaq et An-Nâs.": "صَبَاحًا وَمَسَاءً نَقْرَأُ الْإِخْلَاصَ وَالْفَلَقَ وَالنَّاسَ.",
   "Après la prière de l'aube, on dit :": "بَعْدَ صَلَاةِ الْفَجْرِ نَقُولُ:",
   "Le matin et le soir, on demande pardon :": "سَيِّدُ الِاسْتِغْفَارِ، نَقُولُهُ صَبَاحًا وَمَسَاءً:",
   "Puis on dit :": "ثُمَّ نَقُولُ:",
@@ -412,6 +423,9 @@
   "Toute une journée. À chaque dessin, dis la parole.": "يَوْمٌ كَامِلٌ. قُلْ ذِكْرَ كُلِّ صُورَةٍ.",
   "Que dit-on à chaque moment ? Dites la lettre, puis la parole.": "مَاذَا نَقُولُ فِي كُلِّ مَوْقِفٍ؟ قُولُوا الْحَرْفَ ثُمَّ الذِّكْرَ.",
   "Quelqu'un éternue. Une réponse est cachée : dites les trois paroles.": "عَطَسَ أَحَدُهُمْ، وَرَدٌّ مِنَ الثَّلَاثَةِ مَخْفِيٌّ. قُولُوهَا كُلَّهَا.",
-  "Toute une journée. À chaque dessin, dites la parole.": "يَوْمٌ كَامِلٌ. قُولُوا ذِكْرَ كُلِّ صُورَةٍ."
+  "Toute une journée. À chaque dessin, dites la parole.": "يَوْمٌ كَامِلٌ. قُولُوا ذِكْرَ كُلِّ صُورَةٍ.",
+  "Au lever et au coucher": "عِنْدَ الِاسْتِيقَاظِ وَالنَّوْمِ",
+  "À la mosquée": "فِي الْمَسْجِدِ",
+  "Dehors": "خَارِجَ الْبَيْتِ"
  }
 }

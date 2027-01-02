@@ -19540,7 +19540,6 @@ class _Traductions$livresClasse$parties$en extends Traductions$livresClasse$part
 	@override String get lettres => 'Letters and short vowels';
 	@override String get voyelles => 'From long vowels to doubled letters';
 	@override String get lecture => 'Recitation rules and Mushaf script';
-	@override String get sourates => 'The short surahs';
 }
 
 // Path: livresClasse.tailles

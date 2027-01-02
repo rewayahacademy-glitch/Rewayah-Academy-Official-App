@@ -35,7 +35,7 @@ export type Ligne = { porte: string; nom: string; bout?: string };
 /** L'ouverture d'un livre : violette d'un bord à l'autre, le nom du livre en haut, puis ses chapitres, un par ligne. Rien d'autre. */
 export const couverture = (titre: string, sous: string, R: Ligne[], T = 46) => {
   const grand = Math.min(104, 800 / largeur(titre, 1, TITRE, 700)), y0 = 470, h = (PIED - 50 - y0) / R.length, k = Math.min(1.15, h / 104), bout = Math.max(0, ...R.map((r) => (r.bout ? largeur(r.bout, T * 0.72) + 30 : 0))), x = G + 62 + 60 * k + 34, taille = Math.min(T, ...R.map((r) => ((DR - 30 - bout - x) / largeur(r.nom, 1, undefined, 700))));
-  return rect(0, 0, LARGE, PIED, c.fort) + ornement(500, 128, 116, c.douxFort) + t(titre, 500, 316, grand, c.surFort, { f: TITRE, g: 700 }) + t(sous, 500, 386 + air(26), 40, c.douxFort) + retourner(500, () => R.map((r, i) => {
+  return rect(0, 0, LARGE, PIED, c.fort) + ornement(500, 128, 116, c.douxFort) + t(titre, 500, 316, grand, c.surFort, { f: TITRE, g: 700 }) + t(sous, 500, 386 + air(26), Math.min(40, 840 / largeur(sous, 1)), c.douxFort) + retourner(500, () => R.map((r, i) => {
     const m = y0 + (i + 0.5) * h; return (r.porte ? porte(G + 30, m - 36 * k, 60 * k, 72 * k, c.douxFort) + t(r.porte, G + 30 + 30 * k, m + 17 * k, 38 * k, c.fort, { f: TITRE, g: 700 }) : ornement(G + 30 + 30 * k, m, 70 * k, c.douxFort)) + t(r.nom, x, m + taille * 0.34, taille, c.surFort, { a: "start", g: 700 }) + (r.bout ? t(r.bout, DR - 20, m + T * 0.25, T * 0.72, c.douxFort, { a: "end" }) : "");
   }).join(""));
 };

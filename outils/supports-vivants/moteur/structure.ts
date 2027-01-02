@@ -9,9 +9,9 @@
  * L'ouverture et l'annonce ont le dessin de celles d'« Apprendre à lire » et de « Juz 'Amma en grands mots » (`annonces.ts`, `ouvertures.ts`).
  * Comme les autres pages d'un livre illustré, celles-ci changent d'un âge à l'autre (directeur, 24/12/2026 : « rien ne change sur l'écran ») : `pour`.
  */
-import { ARABE, BAS, BD, BG, c, cadre, coins, COURANTE, DR, fenetre, G, LARGE, largeur, lignesDe, milieu, ornement, parole, phrase, pied, rect, t, taillePour, TITRE, trait } from "./dessin";
+import { ARABE, BAS, BD, BG, c, coins, COURANTE, DR, fenetre, G, LARGE, largeur, milieu, ornement, parole, phrase, pied, rect, t, taillePour, TITRE } from "./dessin";
 import type { Age, Classe } from "./classe";
-import { forme, image, MISE, PAROLE } from "./feuilles";
+import { image, MISE, PAROLE } from "./feuilles";
 import { Exercice, feuilles, Livre3, Neuve, Selon, Structure } from "./illustre";
 import { air, arabe, retourner } from "./langue";
 import { annoncer, auFil, PIED, points, porte } from "./portes";
@@ -19,7 +19,7 @@ import type { Qui } from "../supports/classe/figures";
 
 /** Les mots qui reviennent. */
 const MOTS = { partie: "Partie", page: "page", suite: "Ensuite" };
-const AGES: Age[] = ["enfants", "adolescents", "adultes"], r2 = (v: number) => Math.round(v * 100) / 100;
+const AGES: Age[] = ["enfants", "adolescents", "adultes"];
 export const selon = <T,>(x: Selon<T>, age: Age): T => (x && typeof x === "object" && "tu" in x ? (age === "enfants" ? x.tu : x.vous) : (x as T));
 
 /** Une petite porte et ce qu'elle dit : le numéro d'une partie, la lettre d'un dessin, le rang d'une parole. */
@@ -59,7 +59,7 @@ const ouverture = (x0: Contexte) => serrer(x0, (x) => {
   const { S, D, age } = x, R = [...S.parties.map((p, i) => ({ nom: D.parties[i].nom, k: p.dessin })), { nom: D.ensemble.nom, k: S.ensemble.dessin }], y0 = 430, e = 20, rangs = Math.ceil(R.length / 2), h = (PIED - 30 - y0 - (rangs - 1) * e) / rangs, tn = pour(x, rangs > 3 ? 36 : 42), bas = tn * 1.16 * 2 + 26;
   const grand = Math.min(108 * (0.9 + 0.1 * PART[age]), 800 / largeur(x.titre, 1, TITRE, 700)), petit = Math.min(38 * PART[age], 800 / largeur(D.sous, 1)); let juste = true;
   const s = rect(0, 0, LARGE, PIED, c.fort) + ornement(500, 112, 96, c.douxFort) + t(x.titre, 500, 284, grand, c.surFort, { f: TITRE, g: 700 }) + t(D.sous, 500, 352 + air(26), petit, c.douxFort) + retourner(500, () => R.map((r, i) => {
-    const seul = i === R.length - 1 && !(i % 2), l = seul ? BD - BG : (BD - BG - e) / 2, X = BG + (i % 2) * (l + e), y = y0 + Math.floor(i / 2) * (h + e), N = auFil(r.nom, seul ? l * 0.5 - 40 : l - 30, tn, 700); juste = juste && N.length < 3;
+    const seul = i === R.length - 1 && !(i % 2), l = seul ? BD - BG : (BD - BG - e) / 2, X = BG + (i % 2) * (l + e), y = y0 + Math.floor(i / 2) * (h + e), N = auFil(r.nom, seul ? l * 0.5 - 40 : l - 52, tn, 700); juste = juste && N.length < 3;
     return seul ? fenetre(X, y, l, h, [34, 34, 34, 34], c.lavis, dessinDe(x, r.k)(X + l * 0.52, y + 14, l * 0.44, h - 14)) + phrase(N, X + 40, y + h / 2 - ((N.length - 1) * tn * 1.16) / 2 + tn * 0.34, tn, c.surLavis, { a: "start", g: 700 }, 1.16)
       : fenetre(X, y, l, h, [34, 34, 34, 34], c.lavis, dessinDe(x, r.k)(X + 16, y + 14, l - 32, h - bas - 14) + coins(X, y + h - bas, l, bas, [0, 0, 0, 0], c.fond)) + phrase(N, X + l / 2, y + h - bas / 2 - ((N.length - 1) * tn * 1.16) / 2 + tn * 0.34, tn, c.surLavis, { g: 700 }, 1.16);
   }).join(""));

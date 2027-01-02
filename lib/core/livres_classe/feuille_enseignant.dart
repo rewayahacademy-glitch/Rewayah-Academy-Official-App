@@ -22,8 +22,9 @@ class RemarqueEnseignant {
   /// L'endroit qui vaut pour tout le livre.
   static const String partout = '*';
 
-  /// Les codes des seances (`L3`, `R2`, `N9`) ou les numeros des sourates ;
-  /// [partout] : tout le livre.
+  /// Les codes des seances (`L3`, `R2`), les numeros des sourates, un chapitre
+  /// ou une partie (`C2`), la fin d'un livre dessine (`E`) ; [partout] : tout le
+  /// livre.
   final List<String> endroits;
 
   /// Son titre (« Lecon 3 : les petites lettres »).
