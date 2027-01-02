@@ -135,6 +135,8 @@ const Set<String> evenementsNotificationConnus = <String>{
   'enseignant_sorti_salle',
   // Une absence annoncee, avancee ou annulee par un enseignant, a la direction.
   'absence_periode',
+  // Un eleve a prevenu de son absence, a l'enseignant du cours.
+  'eleve_absent_annonce',
   // Poses par le serveur seul, a la direction. Un versement de paie manquant le
   // 3 du mois (P9 du guide) et une garantie de demande a rembourser
   // (VT-PAIEMENT).
@@ -790,6 +792,8 @@ const Set<String> motsNotification = <String>{
   'reporte',
   // Le premier paiement : jusqu'a quand.
   'limite_local',
+  // L'eleve qui a prevenu de son absence, pour son enseignant.
+  'eleve',
 };
 
 /// Les nombres qu'une notification peut dire.
@@ -820,6 +824,10 @@ const Set<String> drapeauxNotification = <String>{
   'cahier_depose',
   // Aucun eleve present assez longtemps : aucun point a ecrire.
   'sans_point',
+  // Tous les eleves de la seance ont prevenu : pas de cours.
+  'sans_cours',
+  // La direction rend son cours au titulaire.
+  'rendu',
   // La demande de paiement est la premiere (« derniere etape »).
   'premier',
   // La notification regroupe plusieurs demandes.

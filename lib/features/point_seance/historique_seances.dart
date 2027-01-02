@@ -124,6 +124,7 @@ class BlocHistoriqueSeances extends ConsumerWidget {
         },
         retardMinutes: s.retardMinutes,
         minutesConnectees: s.minutesConnectees,
+        corrigePar: s.corrigePar,
       ) ??
       t.historiqueSeances.inconnu;
 
