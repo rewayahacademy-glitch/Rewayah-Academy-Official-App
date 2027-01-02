@@ -17441,7 +17441,7 @@ class _Traductions$ge$classes$ar extends Traductions$ge$classes$fr {
 	@override String get vues => 'طرق عرض الفصول';
 	@override late final _Traductions$ge$classes$vue$ar vue = _Traductions$ge$classes$vue$ar._(_root);
 	@override String get affichage => 'العرض';
-	@override String get rechercher => 'بحث';
+	@override String get rechercher => 'ابحث عن فصل';
 	@override late final _Traductions$ge$classes$presentation$ar presentation = _Traductions$ge$classes$presentation$ar._(_root);
 	@override late final _Traductions$ge$classes$projection$ar projection = _Traductions$ge$classes$projection$ar._(_root);
 	@override late final _Traductions$ge$classes$filtre$ar filtre = _Traductions$ge$classes$filtre$ar._(_root);
@@ -19977,6 +19977,8 @@ class _Traductions$coursDirect$moment$ar extends Traductions$coursDirect$moment$
 	@override late final _Traductions$coursDirect$moment$phrase$ar phrase = _Traductions$coursDirect$moment$phrase$ar._(_root);
 	@override late final _Traductions$coursDirect$moment$action$ar action = _Traductions$coursDirect$moment$action$ar._(_root);
 	@override late final _Traductions$coursDirect$moment$apercu$ar apercu = _Traductions$coursDirect$moment$apercu$ar._(_root);
+	@override late final _Traductions$coursDirect$moment$liste$ar liste = _Traductions$coursDirect$moment$liste$ar._(_root);
+	@override late final _Traductions$coursDirect$moment$presence$ar presence = _Traductions$coursDirect$moment$presence$ar._(_root);
 }
 
 // Path: coursDirect.pastille
@@ -36289,6 +36291,58 @@ class _Traductions$coursDirect$moment$apercu$ar extends Traductions$coursDirect$
 	@override String quitte({required Object nom}) => 'خروج ⁨${nom}⁩ من القاعة';
 	@override String nomme({required Object nom}) => 'استدعاء ⁨${nom}⁩ لهذا الدرس';
 	@override String get debut => 'بداية الدرس';
+}
+
+// Path: coursDirect.moment.liste
+class _Traductions$coursDirect$moment$liste$ar extends Traductions$coursDirect$moment$liste$fr {
+	_Traductions$coursDirect$moment$liste$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get avec => 'المعلّم';
+	@override String get eleves => 'الطلاب';
+	@override String get joursHeures => 'الأيام والساعات';
+	@override String get prochain => 'الدرس القادم';
+	@override String get places => 'المقاعد';
+	@override String get etat => 'الحالة';
+	@override String placesSur({required Object n, required Object cap}) => '⁨${n}⁩ من ⁨${cap}⁩';
+	@override String get enCeMoment => 'الآن';
+	@override String dans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'الآن',
+		one: 'بعد دقيقة',
+		two: 'بعد دقيقتين',
+		few: 'بعد ⁨${n}⁩ دقائق',
+		many: 'بعد ⁨${n}⁩ دقيقة',
+		other: 'بعد ⁨${n}⁩ دقيقة',
+	);
+	@override String get aujourdhui => 'اليوم';
+	@override String get aucunCours => 'لا درس مقرر';
+	@override String get toutVaBien => 'كل شيء على ما يرام';
+	@override String get bientot => 'يبدأ قريبًا';
+	@override String get aTrouver => 'لم يُعيَّن بعد';
+	@override String get aucunEleve => 'لا طلاب';
+	@override String ailleurs({required Object ville, required Object heure, required Object aVille}) => '⁨${ville}⁩. ⁨${heure}⁩ ⁨${aVille}⁩';
+	@override String dernier({required Object debut, required Object fin}) => '⁨${debut}⁩ و⁨${fin}⁩';
+	@override String get plusDeFiltres => 'تصفية أخرى';
+}
+
+// Path: coursDirect.moment.presence
+class _Traductions$coursDirect$moment$presence$ar extends Traductions$coursDirect$moment$presence$fr {
+	_Traductions$coursDirect$moment$presence$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String avec({required Object noms}) => 'في الدرس الآن مع ⁨${noms}⁩';
+	@override String get enClasse => 'في الدرس الآن';
+	@override String attendu({required Object n}) => 'تأخّر عن الدرس ⁨${n}⁩ د';
+	@override String attendue({required Object n}) => 'تأخّرت عن الدرس ⁨${n}⁩ د';
+	@override String manque({required Object n}) => 'الدرس بلا معلّم منذ ⁨${n}⁩ د';
+	@override String parti({required Object heure}) => 'خروج من القاعة الساعة ⁨${heure}⁩';
+	@override String bientot({required Object n}) => 'درس بعد ⁨${n}⁩ د';
+	@override String get filtre => 'في الدرس الآن';
+	@override String get personne => 'لا معلّم في الدرس الآن.';
 }
 
 // Path: placer.moi.raison

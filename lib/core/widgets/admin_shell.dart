@@ -1008,7 +1008,13 @@ class _Tiroir extends StatelessWidget {
         key: AdminShell.tiroirKey,
         selectedIndex: indexActif,
         backgroundColor: palette.surfaceRaised.background,
-        indicatorColor: palette.washAccent.background,
+        indicatorColor: _fondDuDomaine(
+          palette,
+          domaines,
+          indexActif,
+          sousLiens,
+          cheminCourant,
+        ),
         indicatorShape: const RoundedRectangleBorder(
           borderRadius: AppRadius.arrondiSm,
         ),
@@ -1323,6 +1329,36 @@ class _SeparationRail extends StatelessWidget {
   );
 }
 
+/// Les pages posees sous un domaine : sans celle qui porte deja son nom et son
+/// adresse (« Classes » sous « Classes »).
+List<SousLien> _pagesSous(
+  AdminDomaine domaine,
+  Map<AdminDomaine, List<SousLien>> sousLiens,
+) => <SousLien>[
+  for (final SousLien l in sousLiens[domaine] ?? const <SousLien>[])
+    if (l.chemin != domaine.chemin || l.libelle != domaine.libelle) l,
+];
+
+/// Le fond du domaine ouvert : aucun quand une de ses pages porte deja le sien.
+/// Un seul fond violet dans la barre.
+Color _fondDuDomaine(
+  AppPalette palette,
+  List<AdminDomaine> domaines,
+  int? indexActif,
+  Map<AdminDomaine, List<SousLien>> sousLiens,
+  String? cheminCourant,
+) {
+  if (indexActif == null) return palette.washAccent.background;
+  final AdminDomaine domaine = domaines[indexActif];
+  final SousLien? page = sousLienCourant(
+    sousLiens[domaine] ?? const <SousLien>[],
+    cheminCourant,
+  );
+  return page != null && _pagesSous(domaine, sousLiens).contains(page)
+      ? palette.washAccent.background.withValues(alpha: 0)
+      : palette.washAccent.background;
+}
+
 /// Les entrees du panneau (tiroir et barre laterale) : le titre de chaque
 /// section, ses domaines, et sous le domaine ouvert ses pages (Apple HIG «
 /// Sidebars » : groupes et elements deplies ; Stripe, GitHub : la section
@@ -1340,10 +1376,13 @@ List<Widget> _entreesPanneau({
     if (i == 0 || sectionDe(domaines[i]) != sectionDe(domaines[i - 1]))
       _TitreSection(section: sectionDe(domaines[i])),
     destination(domaines[i]),
-    if (i == indexActif && (sousLiens[domaines[i]]?.isNotEmpty ?? false))
+    if (i == indexActif && _pagesSous(domaines[i], sousLiens).isNotEmpty)
       _SousLiens(
-        liens: sousLiens[domaines[i]]!,
-        courant: sousLienCourant(sousLiens[domaines[i]]!, cheminCourant),
+        liens: _pagesSous(domaines[i], sousLiens),
+        courant: sousLienCourant(
+          sousLiens[domaines[i]] ?? const <SousLien>[],
+          cheminCourant,
+        ),
         onSousLien: onSousLien,
       ),
   ],
@@ -1605,7 +1644,13 @@ class _Sidebar extends StatelessWidget {
                       child: NavigationDrawer(
                         selectedIndex: indexActif,
                         backgroundColor: palette.surfaceRaised.background,
-                        indicatorColor: palette.washAccent.background,
+                        indicatorColor: _fondDuDomaine(
+                          palette,
+                          domaines,
+                          indexActif,
+                          sousLiens,
+                          cheminCourant,
+                        ),
                         indicatorShape: const RoundedRectangleBorder(
                           borderRadius: AppRadius.arrondiSm,
                         ),

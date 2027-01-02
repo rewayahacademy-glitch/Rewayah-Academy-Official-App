@@ -87,8 +87,25 @@ class VisagesDuCours extends StatelessWidget {
     required this.cours,
     required this.cote,
     this.avecEnseignant = false,
+    this.max = plus,
     super.key,
   });
+
+  /// Le nombre de visages d'eleves montres au plus.
+  static const int plus = 6;
+
+  /// Les visages d'eleves montres ; les autres sont comptes (« +1 »).
+  final int max;
+
+  /// La largeur de [n] visages d'eleves de cote [cote], et de « +n » quand il en
+  /// reste.
+  static double largeurDe(int n, int total, double cote) {
+    final int places = n + (total > n ? 1 : 0);
+    return places == 0 ? 0 : _pas(places, cote) * (places - 1) + cote;
+  }
+
+  static double _pas(int places, double cote) =>
+      places > 3 ? cote * 0.72 : cote + AppSpacing.xs;
 
   /// Le cours.
   final CoursDirect cours;
@@ -101,6 +118,7 @@ class VisagesDuCours extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final int reste = cours.eleves.length - max;
     final List<Widget> visages = <Widget>[
       if (avecEnseignant)
         VisageDuCours(
@@ -110,16 +128,18 @@ class VisagesDuCours extends StatelessWidget {
           carre: true,
           present: cours.present,
         ),
-      for (final EleveDuCours e in cours.eleves.take(6))
+      for (final EleveDuCours e in cours.eleves.take(max))
         VisageDuCours(
           id: e.id,
           nom: e.appel,
           cote: cote,
           present: e.etat == EtatEleveDuCours.present,
         ),
+      if (reste > 0) PlusDeVisages(nombre: reste, cote: cote),
     ];
-    final bool serre = !avecEnseignant && visages.length > 3;
-    final double pas = serre ? cote * 0.72 : cote + AppSpacing.xs;
+    final double pas = avecEnseignant
+        ? cote + AppSpacing.xs
+        : _pas(visages.length, cote);
     return SizedBox(
       width: visages.isEmpty ? 0 : pas * (visages.length - 1) + cote,
       height: cote,
@@ -131,6 +151,107 @@ class VisagesDuCours extends StatelessWidget {
       ),
     );
   }
+}
+
+/// « +2 » : ceux qui n'ont pas leur visage.
+class PlusDeVisages extends StatelessWidget {
+  /// Cree le compte.
+  const PlusDeVisages({required this.nombre, required this.cote, super.key});
+
+  /// Combien.
+  final int nombre;
+
+  /// La taille d'un visage.
+  final double cote;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette palette = AppPalette.of(context);
+    return ExcludeSemantics(
+      child: SizedBox.square(
+        dimension: cote,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: palette.surfaceSunken.background,
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: Text(
+              '+$nombre',
+              textDirection: TextDirection.ltr,
+              textScaler: TextScaler.noScaling,
+              style: palette.inkMuted.applyTo(
+                TextStyle(
+                  fontSize: cote * 0.42,
+                  height: 1,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Un nom et, au bord de fin, les visages des eleves. La place manque : un
+/// visage de moins et « +1 », jamais un nom coupe.
+class NomEtVisages extends StatelessWidget {
+  /// Cree la ligne.
+  const NomEtVisages({
+    required this.cours,
+    required this.style,
+    required this.cote,
+    super.key,
+  });
+
+  /// Le cours.
+  final CoursDirect cours;
+
+  /// Le style du nom.
+  final TextStyle style;
+
+  /// La taille d'un visage.
+  final double cote;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext contexte, BoxConstraints c) {
+      final TextPainter mesure = TextPainter(
+        text: TextSpan(text: cours.tenuAppel, style: style),
+        textDirection: Directionality.of(contexte),
+        textScaler: MediaQuery.textScalerOf(contexte),
+        maxLines: 1,
+      )..layout();
+      final double nom = mesure.width;
+      mesure.dispose();
+      final int total = cours.eleves.length;
+      int n = total < VisagesDuCours.plus ? total : VisagesDuCours.plus;
+      while (n > 0 &&
+          nom + AppSpacing.sm + VisagesDuCours.largeurDe(n, total, cote) >
+              c.maxWidth) {
+        n--;
+      }
+      return Row(
+        spacing: AppSpacing.xs,
+        children: <Widget>[
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              // Un nom plus large que la carte a lui seul : reduit, entier.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(cours.tenuAppel, maxLines: 1, style: style),
+              ),
+            ),
+          ),
+          VisagesDuCours(cours: cours, cote: cote, max: n),
+        ],
+      );
+    },
+  );
 }
 
 class _Pointille extends CustomPainter {

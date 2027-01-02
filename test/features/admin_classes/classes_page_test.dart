@@ -2,8 +2,8 @@
 //
 // Ce que le test prouve : la liste lit `lister_classes` (aucun tri ni filtre
 // cote client : la page envoie la vue, la recherche et les filtres au serveur)
-// ; phase et signaux de chaque ligne ; les compteurs des vues ; la grille et la
-// vue « Par horaire » ; la pagination par curseur ; le menu d'une ligne ; le
+// ; phase et signaux de chaque ligne ; les compteurs des vues ; la vue
+// « Par horaire » ; la pagination par curseur ; le menu d'une ligne ; le
 // clic qui ouvre la classe ; les cinq etats ; les lignes entieres visibles a
 // 1280, 1366 et 1440 ; 390 px, 320 px a texte x2 et l'arabe sans debordement ;
 // les anciennes adresses redirigees pour toujours.
@@ -27,6 +27,7 @@ import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/widgets/data_collection.dart';
 import 'package:rewayah_academy/core/widgets/empty_state.dart';
 import 'package:rewayah_academy/features/admin_classes/classes_page.dart';
+import 'package:rewayah_academy/features/admin_classes/en_ce_moment.dart';
 
 import '../../capture/outil_capture.dart'
     show chargerPolicesDuDepot, masquerRubanDebug;
@@ -115,7 +116,7 @@ Future<void> _monter(
   bool horsLigne = false,
   ThemeMode themeMode = ThemeMode.light,
   String? vue,
-  String? aff,
+  String? aff = 'liste',
 }) => monterRecrutement(
   tester,
   chemin: Routes.adminOperationsGroupes,
@@ -170,7 +171,7 @@ void main() {
       expect(find.text('Al-Fajr'), findsOneWidget);
       // La classe fermee n'est pas dans la vue « Ouvertes ».
       expect(find.text('Al-Ikhlas'), findsNothing);
-      expect(find.text(c.phase.active), findsWidgets);
+      expect(find.text(t.coursDirect.moment.liste.toutVaBien), findsWidgets);
       expect(find.text(c.phase.sansEnseignant), findsWidgets);
       expect(find.text(c.signal.aReprogrammer(n: '2')), findsOneWidget);
       expect(find.text(c.signal.sousMinimum), findsWidgets);
@@ -183,7 +184,7 @@ void main() {
     testWidgets('les compteurs des vues viennent du serveur', (tester) async {
       await _monter(tester, largeur: 1440, hauteur: 900);
       expect(find.text(c.vue.sansEnseignant), findsWidgets);
-      expect(find.text(c.vue.fermees), findsWidgets);
+      expect(find.text(c.vue.fermees), findsNothing);
       expect(find.text(c.compte(n: 16)), findsOneWidget);
     });
 
@@ -281,12 +282,36 @@ void main() {
     });
   });
 
-  group('grille et par horaire', () {
-    testWidgets('grille : une carte par classe', (tester) async {
-      await _monter(tester, largeur: 1440, hauteur: 2400, aff: 'grille');
+  group('en ce moment et par horaire', () {
+    testWidgets('sans adresse, et a l\'ancienne grille : En ce moment', (
+      tester,
+    ) async {
+      for (final String? aff in <String?>[null, 'grille']) {
+        await _monter(tester, largeur: 1440, hauteur: 900, aff: aff);
+        expect(find.byType(EnCeMoment), findsOneWidget);
+        expect(find.byKey(ClassesPage.cleLigne('c1')), findsNothing);
+      }
+    });
+
+    testWidgets('« Chercher une classe » ouvre la liste, le champ pret', (
+      tester,
+    ) async {
+      await _monter(tester, largeur: 1440, hauteur: 900, aff: null);
+      await tester.tap(find.byKey(ClassesPage.cleRechercher));
+      await laisser(tester);
       expect(find.byKey(ClassesPage.cleLigne('c1')), findsOneWidget);
-      expect(find.byKey(ClassesPage.cleLigne('c4')), findsOneWidget);
-      expect(find.text('Al-Ikhlas'), findsNothing);
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(ClassesPage.cleRecherche),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
     });
 
     testWidgets('par horaire : lu au serveur, une carte par horaire', (
@@ -372,11 +397,6 @@ void main() {
       });
     }
 
-    testWidgets('grille a 390 : aucun debordement', (tester) async {
-      await _monter(tester, largeur: 390, hauteur: 8000, aff: 'grille');
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('320 px, texte x2 : aucun debordement', (tester) async {
       await _monter(tester, largeur: 320, hauteur: 9000, echelle: 2);
       expect(tester.takeException(), isNull);
@@ -393,7 +413,10 @@ void main() {
         direction: TextDirection.rtl,
       );
       expect(tester.takeException(), isNull);
-      expect(find.text(t.ge.classes.phase.active), findsWidgets);
+      expect(
+        find.text(t.coursDirect.moment.liste.toutVaBien),
+        findsWidgets,
+      );
     });
 
     testWidgets('sombre : aucun debordement', (tester) async {

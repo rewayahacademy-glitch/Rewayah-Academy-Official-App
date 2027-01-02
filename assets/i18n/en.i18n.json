@@ -21436,7 +21436,7 @@
         "toutes": "All"
       },
       "affichage": "Display",
-      "rechercher": "Search",
+      "rechercher": "Find a class",
       "presentation": {
         "enCeMoment": "Right now",
         "toutes": "All classes",
@@ -24902,6 +24902,40 @@
         "quitte": "{nom} left the room",
         "nomme": "{nom} was called for this class",
         "debut": "Class started"
+      },
+      "liste": {
+        "avec": "With",
+        "eleves": "Students",
+        "joursHeures": "Days and times",
+        "prochain": "Next class",
+        "places": "Seats",
+        "etat": "Status",
+        "placesSur": "{n} of {cap}",
+        "enCeMoment": "Right now",
+        "dans(plural, param=n)": {
+          "one": "In {n} minute",
+          "other": "In {n} minutes"
+        },
+        "aujourdhui": "Today",
+        "aucunCours": "Nothing scheduled",
+        "toutVaBien": "All good",
+        "bientot": "Starting soon",
+        "aTrouver": "To be found",
+        "aucunEleve": "No students",
+        "ailleurs": "{ville}. {heure} {aVille}",
+        "dernier": "{debut} and {fin}",
+        "plusDeFiltres": "More filters"
+      },
+      "presence": {
+        "avec": "Teaching {noms}",
+        "enClasse": "Teaching now",
+        "attendu": "Expected in class for {n} min",
+        "attendue": "Expected in class for {n} min",
+        "manque": "Expected in class for {n} min",
+        "parti": "Left the room at {heure}",
+        "bientot": "Class in {n} min",
+        "filtre": "Teaching now",
+        "personne": "No teacher is in class."
       }
     },
     "titre": "Live classes",

@@ -16833,7 +16833,7 @@ class _Traductions$ge$classes$en extends Traductions$ge$classes$fr {
 	@override String get vues => 'Class views';
 	@override late final _Traductions$ge$classes$vue$en vue = _Traductions$ge$classes$vue$en._(_root);
 	@override String get affichage => 'Display';
-	@override String get rechercher => 'Search';
+	@override String get rechercher => 'Find a class';
 	@override late final _Traductions$ge$classes$presentation$en presentation = _Traductions$ge$classes$presentation$en._(_root);
 	@override late final _Traductions$ge$classes$projection$en projection = _Traductions$ge$classes$projection$en._(_root);
 	@override late final _Traductions$ge$classes$filtre$en filtre = _Traductions$ge$classes$filtre$en._(_root);
@@ -19264,6 +19264,8 @@ class _Traductions$coursDirect$moment$en extends Traductions$coursDirect$moment$
 	@override late final _Traductions$coursDirect$moment$phrase$en phrase = _Traductions$coursDirect$moment$phrase$en._(_root);
 	@override late final _Traductions$coursDirect$moment$action$en action = _Traductions$coursDirect$moment$action$en._(_root);
 	@override late final _Traductions$coursDirect$moment$apercu$en apercu = _Traductions$coursDirect$moment$apercu$en._(_root);
+	@override late final _Traductions$coursDirect$moment$liste$en liste = _Traductions$coursDirect$moment$liste$en._(_root);
+	@override late final _Traductions$coursDirect$moment$presence$en presence = _Traductions$coursDirect$moment$presence$en._(_root);
 }
 
 // Path: coursDirect.pastille
@@ -34973,6 +34975,54 @@ class _Traductions$coursDirect$moment$apercu$en extends Traductions$coursDirect$
 	@override String quitte({required Object nom}) => '${nom} left the room';
 	@override String nomme({required Object nom}) => '${nom} was called for this class';
 	@override String get debut => 'Class started';
+}
+
+// Path: coursDirect.moment.liste
+class _Traductions$coursDirect$moment$liste$en extends Traductions$coursDirect$moment$liste$fr {
+	_Traductions$coursDirect$moment$liste$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get avec => 'With';
+	@override String get eleves => 'Students';
+	@override String get joursHeures => 'Days and times';
+	@override String get prochain => 'Next class';
+	@override String get places => 'Seats';
+	@override String get etat => 'Status';
+	@override String placesSur({required Object n, required Object cap}) => '${n} of ${cap}';
+	@override String get enCeMoment => 'Right now';
+	@override String dans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'In ${n} minute',
+		other: 'In ${n} minutes',
+	);
+	@override String get aujourdhui => 'Today';
+	@override String get aucunCours => 'Nothing scheduled';
+	@override String get toutVaBien => 'All good';
+	@override String get bientot => 'Starting soon';
+	@override String get aTrouver => 'To be found';
+	@override String get aucunEleve => 'No students';
+	@override String ailleurs({required Object ville, required Object heure, required Object aVille}) => '${ville}. ${heure} ${aVille}';
+	@override String dernier({required Object debut, required Object fin}) => '${debut} and ${fin}';
+	@override String get plusDeFiltres => 'More filters';
+}
+
+// Path: coursDirect.moment.presence
+class _Traductions$coursDirect$moment$presence$en extends Traductions$coursDirect$moment$presence$fr {
+	_Traductions$coursDirect$moment$presence$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String avec({required Object noms}) => 'Teaching ${noms}';
+	@override String get enClasse => 'Teaching now';
+	@override String attendu({required Object n}) => 'Expected in class for ${n} min';
+	@override String attendue({required Object n}) => 'Expected in class for ${n} min';
+	@override String manque({required Object n}) => 'Expected in class for ${n} min';
+	@override String parti({required Object heure}) => 'Left the room at ${heure}';
+	@override String bientot({required Object n}) => 'Class in ${n} min';
+	@override String get filtre => 'Teaching now';
+	@override String get personne => 'No teacher is in class.';
 }
 
 // Path: placer.moi.raison

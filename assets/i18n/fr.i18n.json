@@ -21427,7 +21427,7 @@
         "toutes": "Toutes"
       },
       "affichage": "Affichage",
-      "rechercher": "Rechercher",
+      "rechercher": "Chercher une classe",
       "presentation": {
         "enCeMoment": "En ce moment",
         "toutes": "Toutes les classes",
@@ -24893,6 +24893,40 @@
         "quitte": "{nom} a quitté la salle",
         "nomme": "{nom} est appelé pour ce cours",
         "debut": "Début du cours"
+      },
+      "liste": {
+        "avec": "Avec",
+        "eleves": "Élèves",
+        "joursHeures": "Jours et heures",
+        "prochain": "Prochain cours",
+        "places": "Places",
+        "etat": "État",
+        "placesSur": "{n} sur {cap}",
+        "enCeMoment": "En ce moment",
+        "dans(plural, param=n)": {
+          "one": "Dans {n} minute",
+          "other": "Dans {n} minutes"
+        },
+        "aujourdhui": "Aujourd'hui",
+        "aucunCours": "Aucun cours prévu",
+        "toutVaBien": "Tout va bien",
+        "bientot": "Commence bientôt",
+        "aTrouver": "À trouver",
+        "aucunEleve": "Aucun élève",
+        "ailleurs": "{ville}. {heure} {aVille}",
+        "dernier": "{debut} et {fin}",
+        "plusDeFiltres": "Plus de filtres"
+      },
+      "presence": {
+        "avec": "En classe avec {noms}",
+        "enClasse": "En classe",
+        "attendu": "Attendu en classe depuis {n} min",
+        "attendue": "Attendue en classe depuis {n} min",
+        "manque": "Pas encore en classe depuis {n} min",
+        "parti": "A quitté la salle à {heure}",
+        "bientot": "Cours dans {n} min",
+        "filtre": "En classe",
+        "personne": "Aucun enseignant n'est en classe."
       }
     },
     "titre": "Cours en direct",

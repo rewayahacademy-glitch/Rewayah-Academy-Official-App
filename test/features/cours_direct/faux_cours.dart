@@ -90,6 +90,12 @@ class FauxCoursDirect implements PortCoursDirect {
   /// Le refus du prochain geste.
   RefusCours? refus;
 
+  /// L'echec des prochaines lectures.
+  Exception? echec;
+
+  /// Les lectures faites : la seance relue, ou `null` pour toutes.
+  final List<String?> lectures = <String?>[];
+
   /// Les gestes recus.
   final List<Map<String, Object?>> gestes = <Map<String, Object?>>[];
 
@@ -102,13 +108,16 @@ class FauxCoursDirect implements PortCoursDirect {
   }
 
   @override
-  Future<List<CoursDirect>> lire({String? classeId, String? seanceId}) async =>
-      <CoursDirect>[
-        for (final CoursDirect c in cours)
-          if ((classeId == null || c.classeId == classeId) &&
-              (seanceId == null || c.seanceId == seanceId))
-            c,
-      ];
+  Future<List<CoursDirect>> lire({String? classeId, String? seanceId}) async {
+    lectures.add(seanceId);
+    if (echec case final Exception e) throw e;
+    return <CoursDirect>[
+      for (final CoursDirect c in cours)
+        if ((classeId == null || c.classeId == classeId) &&
+            (seanceId == null || c.seanceId == seanceId))
+          c,
+    ];
+  }
 
   @override
   Future<ChoixPourCours> enseignants(String seanceId) async {

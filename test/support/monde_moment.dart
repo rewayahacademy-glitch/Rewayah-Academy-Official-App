@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/app.dart';
 import 'package:rewayah_academy/core/cours_direct/cours_direct.dart';
 import 'package:rewayah_academy/core/gestion_eleves/capacites_direction.dart';
+import 'package:rewayah_academy/core/gestion_eleves/modeles_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_classes.dart';
 import 'package:rewayah_academy/core/gestion_eleves/port_compteurs.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
@@ -242,6 +243,110 @@ List<CoursDirect> coursTranquilles(int n) => <CoursDirect>[
     ),
 ];
 
+/// Un cours aux prenoms longs, avec une classe de six.
+CoursDirect coursLong(String id, {ProblemeDuCours? probleme}) => coursMoment(
+  id,
+  classe: 'Al-Mouminoun',
+  prof: 'Abdourahmane',
+  genre: GenrePersonne.homme,
+  probleme: probleme,
+  present: probleme?.code != CodeProbleme.elevesSeuls,
+  eleves: <EleveDuCours>[
+    for (final (int i, String p) in const <String>[
+      'Mouhammadou', 'Fatoumata-Binta', 'Abdoulkarim', 'Khadidiatou', //
+      'Aminata', 'Souleymane',
+    ].indexed)
+      eleveMoment('$id-$i', p),
+  ],
+);
+
+/// Les six classes de la maquette « Toutes les classes ».
+List<LigneClasse> classesDeLaMaquette() {
+  LigneClasse c(
+    String id,
+    String nom,
+    String? prof,
+    List<String> eleves,
+    List<(int, int)> creneaux,
+    DateTime prochain, {
+    int capacite = 5,
+    String? prof2,
+    List<String> signaux = const <String>[],
+  }) => ligneClasse(
+    'c-$id',
+    nom,
+    phase: prof == null ? PhaseClasse.sansEnseignant : PhaseClasse.active,
+    signaux: signaux,
+    enseignant: prof == null ? null : '$prof ${prof2 ?? 'Exemple'}',
+    enseignantId: 'prof-$prof',
+    effectif: eleves.length,
+    capacite: capacite,
+    fuseau: 'Asia/Riyadh',
+    creneaux: <CreneauLigneClasse>[
+      for (final (int j, int h) in creneaux)
+        CreneauLigneClasse(jour: j, heure: h, duree: 60),
+    ],
+    eleves: <EleveLigneClasse>[
+      for (final String e in eleves.take(6)) (id: e.toLowerCase(), prenom: e),
+    ],
+    prochain: prochain,
+  );
+  final DateTime dans44 = maintenantMoment.add(const Duration(minutes: 44));
+  return <LigneClasse>[
+    c(
+      'fajr',
+      'Al-Fajr',
+      'Idris',
+      <String>['Aya', 'Bilal', 'Sara', 'Hamza'],
+      <(int, int)>[(1, 18), (3, 18)],
+      ilYA(16),
+    ),
+    c(
+      'yacine',
+      'Yacine',
+      'Salma',
+      <String>['Yacine'],
+      <(int, int)>[(1, 18), (5, 18)],
+      ilYA(16),
+    ),
+    c(
+      'najm',
+      'An-Najm',
+      'Hafsa',
+      <String>['Nour', 'Adam', 'Omar'],
+      <(int, int)>[(1, 18), (4, 18)],
+      ilYA(16),
+    ),
+    c(
+      'badr',
+      'Al-Badr',
+      'Modibo',
+      <String>['Ilyas', 'Assia', 'Moussa', 'Fanta', 'Salim'],
+      <(int, int)>[(1, 19), (6, 19)],
+      dans44,
+    ),
+    c(
+      'rahma',
+      'Ar-Rahma',
+      null,
+      <String>['Ousmane', 'Mariam'],
+      <(int, int)>[(5, 21), (6, 21), (7, 21)],
+      DateTime.utc(2027, 1, 8, 18),
+      capacite: 6,
+      signaux: const <String>['sans_enseignant'],
+    ),
+    c(
+      'khadija',
+      'Khadija',
+      'Aminata',
+      <String>['Khadija'],
+      <(int, int)>[(6, 15)],
+      DateTime.utc(2027, 1, 9, 12),
+      capacite: 6,
+    ),
+  ];
+}
+
 /// Un cours qui commence dans dix minutes.
 CoursDirect coursBientot(String id, String classe) => coursMoment(
   id,
@@ -315,6 +420,7 @@ Future<GoRouter> monterMoment(
   FauxClasses? classes,
   bool horsLigne = false,
   double echelle = 1,
+  String fuseau = 'Asia/Riyadh',
   ThemeMode mode = ThemeMode.light,
   String chemin = Routes.adminOperationsGroupes,
   List<Override> plus = const <Override>[],
@@ -326,7 +432,7 @@ Future<GoRouter> monterMoment(
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final MonHorloge lecture = MonHorloge.lire(<String, Object?>{
     'maintenant': maintenantMoment.toIso8601String(),
-    'moi': _fuseaux['Asia/Riyadh'],
+    'moi': _fuseaux[fuseau],
     'academie': _fuseaux['Asia/Riyadh'],
   });
   poserMonHorlogePourTest(lecture);

@@ -41,7 +41,10 @@ import '../semaine/modele_semaine.dart' show dansLaVille;
 /// Le corps de « En ce moment ».
 class EnCeMoment extends ConsumerStatefulWidget {
   /// Cree le corps.
-  const EnCeMoment({super.key});
+  const EnCeMoment({this.fin, super.key});
+
+  /// Au bout de la ligne du titre (la projection).
+  final Widget? fin;
 
   /// La cle du titre.
   static const Key cleTitre = ValueKey<String>('moment-titre');
@@ -139,26 +142,34 @@ class _EtatEnCeMoment extends ConsumerState<EnCeMoment> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Semantics(
-          header: true,
-          liveRegion: true,
-          child: Wrap(
-            key: EnCeMoment.cleTitre,
-            spacing: AppSpacing.sm,
-            children: <Widget>[
-              Text(
-                enCours.isEmpty ? m.aucun : m.titre(n: enCours.length),
-                style: palette.inkStrong.applyTo(titre),
+        Row(
+          spacing: AppSpacing.md,
+          children: <Widget>[
+            Expanded(
+              child: Semantics(
+                header: true,
+                liveRegion: true,
+                child: Wrap(
+                  key: EnCeMoment.cleTitre,
+                  spacing: AppSpacing.sm,
+                  children: <Widget>[
+                    Text(
+                      enCours.isEmpty ? m.aucun : m.titre(n: enCours.length),
+                      style: palette.inkStrong.applyTo(titre),
+                    ),
+                    if (besoin.isNotEmpty)
+                      Text(
+                        m.besoin(n: besoin.length),
+                        style: palette.inkAlert.applyTo(titre),
+                      )
+                    else if (enCours.isNotEmpty)
+                      Text(m.bien, style: palette.inkMuted.applyTo(titre)),
+                  ],
+                ),
               ),
-              if (besoin.isNotEmpty)
-                Text(
-                  m.besoin(n: besoin.length),
-                  style: palette.inkAlert.applyTo(titre),
-                )
-              else if (enCours.isNotEmpty)
-                Text(m.bien, style: palette.inkMuted.applyTo(titre)),
-            ],
-          ),
+            ),
+            ?widget.fin,
+          ],
         ),
         if (enCours.isEmpty && bientot.isEmpty) const _Prochain(),
         if (!ref.watch(tempsReelCoursProvider)) ...<Widget>[
@@ -388,20 +399,7 @@ class _Tuile extends StatelessWidget {
                   Text(_temps(cours), style: doux),
                 ],
               ),
-              Row(
-                spacing: AppSpacing.xs,
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      cours.tenuAppel,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: doux,
-                    ),
-                  ),
-                  VisagesDuCours(cours: cours, cote: 20),
-                ],
-              ),
+              NomEtVisages(cours: cours, style: doux, cote: 20),
             ],
           ),
         ),

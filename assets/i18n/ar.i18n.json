@@ -22508,7 +22508,7 @@
         "toutes": "الكل"
       },
       "affichage": "العرض",
-      "rechercher": "بحث",
+      "rechercher": "ابحث عن فصل",
       "presentation": {
         "enCeMoment": "الآن",
         "toutes": "كل الفصول",
@@ -26178,6 +26178,44 @@
         "quitte": "خروج ⁨{nom}⁩ من القاعة",
         "nomme": "استدعاء ⁨{nom}⁩ لهذا الدرس",
         "debut": "بداية الدرس"
+      },
+      "liste": {
+        "avec": "المعلّم",
+        "eleves": "الطلاب",
+        "joursHeures": "الأيام والساعات",
+        "prochain": "الدرس القادم",
+        "places": "المقاعد",
+        "etat": "الحالة",
+        "placesSur": "⁨{n}⁩ من ⁨{cap}⁩",
+        "enCeMoment": "الآن",
+        "dans(plural, param=n)": {
+          "zero": "الآن",
+          "one": "بعد دقيقة",
+          "two": "بعد دقيقتين",
+          "few": "بعد ⁨{n}⁩ دقائق",
+          "many": "بعد ⁨{n}⁩ دقيقة",
+          "other": "بعد ⁨{n}⁩ دقيقة"
+        },
+        "aujourdhui": "اليوم",
+        "aucunCours": "لا درس مقرر",
+        "toutVaBien": "كل شيء على ما يرام",
+        "bientot": "يبدأ قريبًا",
+        "aTrouver": "لم يُعيَّن بعد",
+        "aucunEleve": "لا طلاب",
+        "ailleurs": "⁨{ville}⁩. ⁨{heure}⁩ ⁨{aVille}⁩",
+        "dernier": "⁨{debut}⁩ و⁨{fin}⁩",
+        "plusDeFiltres": "تصفية أخرى"
+      },
+      "presence": {
+        "avec": "في الدرس الآن مع ⁨{noms}⁩",
+        "enClasse": "في الدرس الآن",
+        "attendu": "تأخّر عن الدرس ⁨{n}⁩ د",
+        "attendue": "تأخّرت عن الدرس ⁨{n}⁩ د",
+        "manque": "الدرس بلا معلّم منذ ⁨{n}⁩ د",
+        "parti": "خروج من القاعة الساعة ⁨{heure}⁩",
+        "bientot": "درس بعد ⁨{n}⁩ د",
+        "filtre": "في الدرس الآن",
+        "personne": "لا معلّم في الدرس الآن."
       }
     },
     "titre": "الدروس المباشرة",

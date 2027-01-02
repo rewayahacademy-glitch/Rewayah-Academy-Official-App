@@ -222,7 +222,7 @@ Future<GoRouter> _monter(
   final GoRouter routeur = ProviderScope.containerOf(
     tester.element(find.byType(RewayahApp)),
   ).read(routeurProvider);
-  routeur.go(Routes.adminOperationsGroupes);
+  routeur.go('${Routes.adminOperationsGroupes}?aff=liste');
   await _laisser(tester);
   return routeur;
 }
@@ -404,20 +404,17 @@ void main() {
       });
     }
 
-    testWidgets('variantes : grille, par horaire, filtres, arabe, sombre', (
+    testWidgets('variantes : par horaire, filtres, arabe, sombre', (
       WidgetTester tester,
     ) async {
       for (final double largeur in <double>[1440, 390]) {
         final int l = largeur.toInt();
         final double h = largeur == 390 ? 844 : 900;
         final GoRouter r = await _monter(tester, largeur: largeur, hauteur: h);
-        r.go('/admin/classes?aff=grille');
-        await _laisser(tester);
-        await _capturer(tester, 'classes_grille_contenu_${l}_fr_clair');
         r.go('/admin/classes?vue=par_horaire');
         await _laisser(tester);
         await _capturer(tester, 'classes_horaire_contenu_${l}_fr_clair');
-        r.go('/admin/classes');
+        r.go('/admin/classes?aff=liste');
         await _laisser(tester);
         // Au telephone, la rangee de filtres est deja posee (pas de bouton).
         if (largeur > 800) {

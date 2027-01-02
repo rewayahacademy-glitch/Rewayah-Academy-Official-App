@@ -402,7 +402,6 @@ void main() {
     );
     for (final (String vue, String choix, Finder cartes, int a768)
         in <(String, String, Finder, int)>[
-          ('Grille', 'aff=grille', find.byType(CarteClasse), 2),
           ('Par horaire', 'vue=par_horaire', horaires, 1),
         ]) {
       for (final double largeur in <double>[

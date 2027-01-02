@@ -34920,8 +34920,8 @@ class Traductions$ge$classes$fr {
 	/// fr: 'Affichage'
 	String get affichage => 'Affichage';
 
-	/// fr: 'Rechercher'
-	String get rechercher => 'Rechercher';
+	/// fr: 'Chercher une classe'
+	String get rechercher => 'Chercher une classe';
 
 	late final Traductions$ge$classes$presentation$fr presentation = Traductions$ge$classes$presentation$fr.internal(_root);
 	late final Traductions$ge$classes$projection$fr projection = Traductions$ge$classes$projection$fr.internal(_root);
@@ -39465,6 +39465,8 @@ class Traductions$coursDirect$moment$fr {
 	late final Traductions$coursDirect$moment$phrase$fr phrase = Traductions$coursDirect$moment$phrase$fr.internal(_root);
 	late final Traductions$coursDirect$moment$action$fr action = Traductions$coursDirect$moment$action$fr.internal(_root);
 	late final Traductions$coursDirect$moment$apercu$fr apercu = Traductions$coursDirect$moment$apercu$fr.internal(_root);
+	late final Traductions$coursDirect$moment$liste$fr liste = Traductions$coursDirect$moment$liste$fr.internal(_root);
+	late final Traductions$coursDirect$moment$presence$fr presence = Traductions$coursDirect$moment$presence$fr.internal(_root);
 }
 
 // Path: coursDirect.pastille
@@ -70447,6 +70449,108 @@ class Traductions$coursDirect$moment$apercu$fr {
 
 	/// fr: 'Début du cours'
 	String get debut => 'Début du cours';
+}
+
+// Path: coursDirect.moment.liste
+class Traductions$coursDirect$moment$liste$fr {
+	Traductions$coursDirect$moment$liste$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avec'
+	String get avec => 'Avec';
+
+	/// fr: 'Élèves'
+	String get eleves => 'Élèves';
+
+	/// fr: 'Jours et heures'
+	String get joursHeures => 'Jours et heures';
+
+	/// fr: 'Prochain cours'
+	String get prochain => 'Prochain cours';
+
+	/// fr: 'Places'
+	String get places => 'Places';
+
+	/// fr: 'État'
+	String get etat => 'État';
+
+	/// fr: '{n} sur {cap}'
+	String placesSur({required Object n, required Object cap}) => '${n} sur ${cap}';
+
+	/// fr: 'En ce moment'
+	String get enCeMoment => 'En ce moment';
+
+	/// fr: '(one) {Dans {n} minute} (other) {Dans {n} minutes}'
+	String dans({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Dans ${n} minute',
+		other: 'Dans ${n} minutes',
+	);
+
+	/// fr: 'Aujourd'hui'
+	String get aujourdhui => 'Aujourd\'hui';
+
+	/// fr: 'Aucun cours prévu'
+	String get aucunCours => 'Aucun cours prévu';
+
+	/// fr: 'Tout va bien'
+	String get toutVaBien => 'Tout va bien';
+
+	/// fr: 'Commence bientôt'
+	String get bientot => 'Commence bientôt';
+
+	/// fr: 'À trouver'
+	String get aTrouver => 'À trouver';
+
+	/// fr: 'Aucun élève'
+	String get aucunEleve => 'Aucun élève';
+
+	/// fr: '{ville}. {heure} {aVille}'
+	String ailleurs({required Object ville, required Object heure, required Object aVille}) => '${ville}. ${heure} ${aVille}';
+
+	/// fr: '{debut} et {fin}'
+	String dernier({required Object debut, required Object fin}) => '${debut} et ${fin}';
+
+	/// fr: 'Plus de filtres'
+	String get plusDeFiltres => 'Plus de filtres';
+}
+
+// Path: coursDirect.moment.presence
+class Traductions$coursDirect$moment$presence$fr {
+	Traductions$coursDirect$moment$presence$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'En classe avec {noms}'
+	String avec({required Object noms}) => 'En classe avec ${noms}';
+
+	/// fr: 'En classe'
+	String get enClasse => 'En classe';
+
+	/// fr: 'Attendu en classe depuis {n} min'
+	String attendu({required Object n}) => 'Attendu en classe depuis ${n} min';
+
+	/// fr: 'Attendue en classe depuis {n} min'
+	String attendue({required Object n}) => 'Attendue en classe depuis ${n} min';
+
+	/// fr: 'Pas encore en classe depuis {n} min'
+	String manque({required Object n}) => 'Pas encore en classe depuis ${n} min';
+
+	/// fr: 'A quitté la salle à {heure}'
+	String parti({required Object heure}) => 'A quitté la salle à ${heure}';
+
+	/// fr: 'Cours dans {n} min'
+	String bientot({required Object n}) => 'Cours dans ${n} min';
+
+	/// fr: 'En classe'
+	String get filtre => 'En classe';
+
+	/// fr: 'Aucun enseignant n'est en classe.'
+	String get personne => 'Aucun enseignant n\'est en classe.';
 }
 
 // Path: placer.moi.raison
