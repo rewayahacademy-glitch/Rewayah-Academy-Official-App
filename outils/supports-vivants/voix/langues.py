@@ -47,9 +47,10 @@ def dire(W, l, n="2", quoi="jeux"):
         # Une leçon a dix fois plus de phrases : une prise, et d'autres pour celles que la relecture refuse.
         s = f"{d}/choix/{x['id']}.json"; refusee = os.path.exists(s) and lis(s)["faute"] > 0.12
         if os.path.exists(s) and not refusee: continue
-        for i in range(int(n) + (4 if refusee else 0)):
+        # « … » au milieu d'une phrase : la voix s'arrêtait là, et la suite manquait. Une virgule la fait respirer.
+        for i in range(int(n) + (3 if refusee else 0)):
             f = f"{d}/{x['id']}.{i}.wav"
-            if not os.path.exists(f): torch.manual_seed(100 + i); sf.write(f, m.generate_audio(E[x["qui"]], re.sub(r" ?\| ?", " ", x["texte"]).replace("…", "...").replace("\u00a0", " ")).numpy(), m.sample_rate)
+            if not os.path.exists(f): torch.manual_seed(100 + i); sf.write(f, m.generate_audio(E[x["qui"]], re.sub(r" ?\| ?", " ", x["texte"]).replace("… ", ", ").replace("…", "...").replace("\u00a0", " ")).numpy(), m.sample_rate)
     print(l, len(phrases(l, quoi)), "phrases,", round(time.time() - t), "s")
 
 
