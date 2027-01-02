@@ -1505,8 +1505,10 @@ void main() {
     testWidgets('320 px, texte x2, ${langue.languageCode} : rien ne deborde', (
       WidgetTester tester,
     ) async {
-      LocaleSettings.setLocaleSync(langue);
-      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      addTearDown(
+        () => tester.runAsync(() => LocaleSettings.setLocale(AppLocale.fr)),
+      );
       await ouvrir(
         tester,
         _aLaMain(),
@@ -1527,8 +1529,10 @@ void main() {
 
     testWidgets('320 px, texte x2, ${langue.languageCode} : un remboursement '
         'deja accorde se lit en entier', (WidgetTester tester) async {
-      LocaleSettings.setLocaleSync(langue);
-      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      addTearDown(
+        () => tester.runAsync(() => LocaleSettings.setLocale(AppLocale.fr)),
+      );
       const RaisonRemboursement arrete = RaisonRemboursement.academieArrete;
       final ServeurDirection serveur = await ouvrir(
         tester,
