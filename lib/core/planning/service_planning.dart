@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/enums.dart';
+import '../i18n/strings.g.dart';
 import '../seance_annulee/motif_annulation.dart';
 import '../session/session_controleur.dart';
 import '../tc_groupe/group_summary_vm.dart' show EnseignantVM, TitreEnseignant;
@@ -160,7 +161,11 @@ class Seance {
     // L'enseignant qui donne la seance : le remplacant quand il y en a un,
     // sinon l'enseignant prevu.
     enseignantId: _enseignant(json, 'id'),
-    enseignantPrenom: _enseignant(json, 'first_name'),
+    enseignantPrenom:
+        _remplacee(json) &&
+            json['remplacant_titre'] == TitreEnseignant.direction.valeurSql
+        ? t.coursDirect.direction
+        : _enseignant(json, 'first_name'),
     enseignantIdentifiant: _enseignant(json, 'immutable_id'),
     enseignantTitre: _remplacee(json)
         ? TitreEnseignant.depuisSql(json['remplacant_titre'] as String?)

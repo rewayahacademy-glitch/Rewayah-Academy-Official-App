@@ -341,7 +341,12 @@ class ControleurSessionPersistante
       peutPublier: acces?.capacites.peutPublier ?? false,
       publicationDifferee: acces?.publicationDifferee ?? false,
       invisible: acces?.capacites.invisible ?? false,
-      entretien: acces?.estEntretien ?? false,
+      // La direction entree visible garde la salle quand elle change de page
+      // ou d'application, comme dans un entretien.
+      entretien:
+          (acces?.estEntretien ?? false) ||
+          ((acces?.capacites.peutIntervenir ?? false) &&
+              !(acces?.capacites.peutModerer ?? false)),
     );
   }
 

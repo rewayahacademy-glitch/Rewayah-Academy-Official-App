@@ -84,10 +84,19 @@ bool microFermeDevantEnseignant({
     !apres.capacites.peutPublier &&
     enseignantPresent;
 
-/// Vrai quand celui qui conduit la seance figure parmi les autres
-/// participants de la salle.
-bool enseignantDansLaSalle(List<ParticipantSalle> participants) => participants
-    .any((ParticipantSalle p) => !p.estLocal && p.role == roleQuiConduit);
+/// La direction entree visible (directeur, 01/01/2027) : elle ne conduit pas la
+/// seance, mais les micros des eleves restent ouverts tant qu'elle est la.
+const String roleDirectionVisible = 'admin_visible';
+
+/// Vrai quand un adulte qui repond de la salle, celui qui conduit la seance ou
+/// la direction visible, figure parmi les autres participants. La meme regle
+/// que le serveur (`adulteDansLaSalle`).
+bool enseignantDansLaSalle(List<ParticipantSalle> participants) =>
+    participants.any(
+      (ParticipantSalle p) =>
+          !p.estLocal &&
+          (p.role == roleQuiConduit || p.role == roleDirectionVisible),
+    );
 
 /// Le filet : l'eleve voit son enseignant dans la salle alors que son propre
 /// droit de publier est encore ferme (webhook perdu ou en retard). Il le

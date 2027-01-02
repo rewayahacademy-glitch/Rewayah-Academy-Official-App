@@ -202,25 +202,28 @@ void main() {
               designationStaff: '#Ra_staff',
             )
             .nom,
-        '#Ra_staff',
+        t.coursDirect.direction,
       );
       final ParticipantSalle candidat = personne('candidat', 'Khadija');
       expect(a.nommer(candidat, designationStaff: '#Ra_staff').nom, 'Khadija');
     });
 
-    test('arrivees : la direction arrive sous la designation', () {
+    test('arrivees : la direction arrive sous le nom « Direction »', () {
       expect(
         nomArrivant(
           personne('admin_visible', 'Administration Rewayah'),
           '#Ra_staff',
         ),
-        '#Ra_staff',
+        t.coursDirect.direction,
       );
       expect(
         nomArrivant(personne('student', 'Yasmine'), '#Ra_staff'),
         'Yasmine',
       );
-      expect(nomArrivant(personne('admin_visible', 'X'), null), 'X');
+      expect(
+        nomArrivant(personne('admin_visible', 'X'), null),
+        t.coursDirect.direction,
+      );
     });
   });
 }

@@ -25,10 +25,14 @@
 // parti puis remplace a son tour (par la prise d'un collegue ou par la
 // direction), lit que la seance a ete confiee a un autre enseignant pendant
 // son absence, au lieu du refus generique « pas inscrit ».
+// `confiee_direction` (01/01/2027) : la direction a confie ce cours a quelqu'un
+// d'autre ; celui qui le tenait lit qui le tient (`tenu_par`, ou la direction).
+// `visite_terminee` (02/01/2027) : le cours est donne par une enseignante ; un
+// homme de la direction n'y reste plus sans etre vu.
 export const MOTIFS_SALLE = [
   'pas_encore_ouverte', 'terminee', 'annulee', 'acces_perdu', 'titulaire_entre', 'remplacant_entre',
   'seance_reportee', 'non_inscrit', 'acces_suspendu', 'sorti', 'observation_terminee',
-  'compte_invalide', 'confiee_autre',
+  'compte_invalide', 'confiee_autre', 'confiee_direction', 'visite_terminee',
 ] as const
 export type MotifSalle = (typeof MOTIFS_SALLE)[number]
 
@@ -38,6 +42,12 @@ export interface DetailRefusSalle {
   fin_utc: string | null
   ouverture_utc: string | null
   grace_minutes: number | null
+  /// Seulement avec `confiee_direction` : le prenom de qui tient le cours
+  /// (`null` : la direction, dite par `tenu_par_direction`, ou un prenom
+  /// inconnu), et si l'appelant est le titulaire de la classe.
+  tenu_par?: string | null
+  tenu_par_direction?: boolean
+  titulaire?: boolean
 }
 
 function horodatage(v: unknown): string | null {
@@ -57,6 +67,13 @@ export function lireMotifSalle(valeur: unknown): DetailRefusSalle | null {
     fin_utc: horodatage(v.fin_utc),
     ouverture_utc: horodatage(v.ouverture_utc),
     grace_minutes: typeof grace === 'number' && Number.isInteger(grace) && grace >= 0 ? grace : null,
+    ...(motif === 'confiee_direction'
+      ? {
+        tenu_par: typeof v.tenu_par === 'string' ? v.tenu_par : null,
+        tenu_par_direction: v.tenu_par_direction === true,
+        titulaire: v.titulaire === true,
+      }
+      : {}),
   }
 }
 
@@ -85,6 +102,7 @@ export function motifPersonnel(raison: string | null | undefined): DetailRefusSa
   if (r.startsWith('acces suspendu pour paiement')) return sansHeures('acces_suspendu')
   if (r.startsWith("sorti de la seance par l'enseignant")) return sansHeures('sorti')
   if (r.startsWith("quota d'observation atteint")) return sansHeures('observation_terminee')
+  if (r.startsWith("visite du cours d'une enseignante")) return sansHeures('visite_terminee')
   return null
 }
 

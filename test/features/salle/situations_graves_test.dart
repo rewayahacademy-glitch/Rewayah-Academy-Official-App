@@ -193,6 +193,7 @@ void main() {
             'sorti': MotifServeurSalle.sorti,
             'observation_terminee': MotifServeurSalle.observationTerminee,
             'compte_invalide': MotifServeurSalle.compteInvalide,
+            'visite_terminee': MotifServeurSalle.visiteTerminee,
           };
       for (final MapEntry<String, MotifServeurSalle> e in attendus.entries) {
         expect(

@@ -1,13 +1,11 @@
-// L'adaptateur Supabase des remplacements de la direction, sur les RPC
-// `remplacements_direction`, `remplacants_possibles_seance` et
-// `designer_remplacant_admin` (migration 20261102400000), puis
-// `enseignants_pour_reaffectation` et `reaffecter_enseignant_classe`
-// (migration 20261103100000). Le serveur decide de
-// tout ; l'adaptateur traduit ses reponses, il ne calcule rien.
+// L'adaptateur Supabase du bilan des remplacements de la direction
+// (`remplacements_direction`) et des enseignants qui peuvent reprendre une
+// classe (`enseignants_pour_reaffectation`). Le serveur decide de tout ;
+// l'adaptateur traduit ses reponses. Remplacer l'enseignant d'un cours vit dans
+// `cours_direct/cours_direct_supabase.dart`.
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../enseignant/remplacements_supabase.dart' show cleRemplacement;
 import 'port_remplacements_direction.dart';
 
 /// Lit le bilan rendu par `remplacements_direction`. Pure, pour les tests.
@@ -64,29 +62,6 @@ BilanRemplacements bilanDepuisJson(Object? reponse) {
   return BilanRemplacements(parTitulaire: titulaires, seances: seances);
 }
 
-/// Le resultat d'une designation, d'apres le message d'erreur du serveur.
-ResultatDesignation? resultatDesignationDepuisErreur(String message) =>
-    switch (message) {
-      'RemplacantOccupe' => ResultatDesignation.occupe,
-      'RemplacantIncompatible' => ResultatDesignation.incompatible,
-      'RemplacementDejaPris' => ResultatDesignation.dejaPris,
-      'SeanceIndisponible' => ResultatDesignation.seanceIndisponible,
-      'RemplacementSansEleve' => ResultatDesignation.sansEleve,
-      // H28 (migration 20261221300000) : pendant la seance.
-      'SeanceTenue' => ResultatDesignation.seanceTenue,
-      'RemplacantDejaRetenu' => ResultatDesignation.dejaRetenu,
-      _ => null,
-    };
-
-/// Le resultat d'une reaffectation, d'apres le message d'erreur du serveur.
-ResultatReaffectation? resultatReaffectationDepuisErreur(String message) =>
-    switch (message) {
-      'EnseignantOccupe' => ResultatReaffectation.occupe,
-      'EnseignantIncompatible' => ResultatReaffectation.incompatible,
-      'ClasseIndisponible' => ResultatReaffectation.classeIndisponible,
-      _ => null,
-    };
-
 /// Les remplacements de la direction servis par Supabase.
 class RemplacementsDirectionSupabase implements PortRemplacementsDirection {
   /// Cree l'adaptateur sur le client de l'application.
@@ -104,58 +79,6 @@ class RemplacementsDirectionSupabase implements PortRemplacementsDirection {
       },
     );
     return bilanDepuisJson(reponse);
-  }
-
-  @override
-  Future<List<RemplacantPossible>> possibles(String seanceId) async {
-    final Object? reponse = await _client.rpc<Object?>(
-      'remplacants_possibles_seance',
-      params: <String, dynamic>{'p_session_id': seanceId},
-    );
-    return <RemplacantPossible>[
-      if (reponse is List)
-        for (final dynamic l in reponse)
-          if (l is Map)
-            RemplacantPossible(
-              id: '${l['enseignant_id']}',
-              nom: l['nom'] as String? ?? '',
-              identifiant: l['identifiant'] as String? ?? '',
-              genreCompatible: l['genre_compatible'] == true,
-            ),
-    ];
-  }
-
-  @override
-  Future<ResultatDesignation> designer({
-    required String seanceId,
-    required String remplacantId,
-    required bool horsGenre,
-  }) async {
-    try {
-      final Object? reponse = await _client.rpc<Object?>(
-        'designer_remplacant_admin',
-        params: <String, dynamic>{
-          'p_session_id': seanceId,
-          'p_remplacant_id': remplacantId,
-          // Meme seance et meme enseignant : meme cle, d'un essai a l'autre.
-          'p_cle_idempotence': cleRemplacement(
-            'designation:$remplacantId',
-            seanceId,
-          ),
-          'p_hors_genre': horsGenre,
-        },
-      );
-      if (reponse is Map && reponse['etat'] == 'designe') {
-        return ResultatDesignation.designe;
-      }
-      throw const FormatException('Réponse de désignation inconnue');
-    } on PostgrestException catch (e) {
-      final ResultatDesignation? connu = resultatDesignationDepuisErreur(
-        e.message,
-      );
-      if (connu != null) return connu;
-      rethrow;
-    }
   }
 
   @override
@@ -178,32 +101,5 @@ class RemplacementsDirectionSupabase implements PortRemplacementsDirection {
               genreCompatible: true,
             ),
     ];
-  }
-
-  @override
-  Future<ResultatReaffectation> reaffecter({
-    required String groupeId,
-    required String enseignantId,
-  }) async {
-    try {
-      final Object? reponse = await _client.rpc<Object?>(
-        'reaffecter_enseignant_classe',
-        params: <String, dynamic>{
-          'p_groupe_id': groupeId,
-          'p_enseignant_id': enseignantId,
-        },
-      );
-      return switch (reponse is Map ? reponse['etat'] : null) {
-        'reaffecte' => ResultatReaffectation.reaffecte,
-        'deja_en_place' => ResultatReaffectation.dejaEnPlace,
-        _ => throw const FormatException('Réponse de réaffectation inconnue'),
-      };
-    } on PostgrestException catch (e) {
-      final ResultatReaffectation? connu = resultatReaffectationDepuisErreur(
-        e.message,
-      );
-      if (connu != null) return connu;
-      rethrow;
-    }
   }
 }

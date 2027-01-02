@@ -25,7 +25,7 @@ terminées ont été fermées. Aucune session nouvelle sans son ordre : un sujet
 | :-- | :-- | :-- | :-- |
 | Accueil de l'élève : bonne couverture du Coran, Bibliothèque à la place du bloc « Le Coran » | Pilote | `claude/accueil-eleve-a-jour` | Images d'abord |
 | Affecter les élèves, journées des enseignants sans trou | Pilote | maquettes | Aucun code avant l'accord du directeur |
-| La direction entre dans toutes les salles, remplace pendant le cours | Projet, « Ouvrir toutes les salles » | #1239 | Peut repartir de `main` : `402200` et `402300` sont en ligne |
+| La direction entre dans toutes les salles, remplace pendant le cours | Projet, « Ouvrir toutes les salles » | #1239 | Réunie avec `main` du 2 janvier, `402500` comprise ; prête, à installer hors des cours |
 | Absence annoncée, côté famille et élève | Projet, « Simplifier l'application » | #1235 | Écrit et essayé, `402500` à installer **avant** la fusion |
 | Déplacer un élève d'une classe à l'autre depuis la classe | Projet, « Simplifier l'application » | à ouvrir | Après #1235 |
 | Recherche : une classe ouvre sa fiche | Projet, « Simplifier l'application » | #1235 | Même PR que l'absence côté famille |
@@ -40,7 +40,8 @@ En ligne depuis le 1er janvier au soir : #1236, #1233, #1240 (`402400`), #1242 (
 | Numéro | Sujet | État |
 | :-- | :-- | :-- |
 | `20261226402500` | Absence annoncée : la famille et l'élève (#1235) | Écrite, essayée, pas installée |
-| `20261226402600` et suivants | Libres | Écrire son numéro ici avant de s'en servir ; #1239 en porte peut-être déjà : à relire avant sa fusion |
+| `20261227100000` à `100030`, `20261227100100` | La direction dans les cours en direct (#1239) | Écrites, pas installées |
+| `20261226402600` et suivants | Libres | Écrire son numéro ici avant de s'en servir |
 
 ## Mots entre sessions
 

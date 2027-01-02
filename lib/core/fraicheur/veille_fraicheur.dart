@@ -74,6 +74,7 @@ import '../capacites/paiements_attendus.dart'
 import '../capacites/port_recharge_foyer.dart'
     show beneficiairesRechargeProvider;
 import '../communications/visibilite_onglet.dart';
+import '../cours_direct/cours_direct.dart' show coursDirectProvider;
 import '../dossier/service_dossier.dart' show etatDossierProvider;
 import '../enseignant/eleves_a_savoir.dart';
 import '../enseignant/port_remplacements.dart' show offresCommunesProvider;
@@ -264,6 +265,7 @@ final List<void Function(Ref)> fluxRelusAuTirage = <void Function(Ref)>[
   (Ref ref) => ref.invalidate(alertesProvider),
   (Ref ref) => ref.invalidate(horlogeGroupeProvider),
   (Ref ref) => ref.invalidate(enseignantEnClasseProvider),
+  (Ref ref) => ref.invalidate(coursDirectProvider),
 ];
 
 /// Invalide les lectures du geste ([lecturesDuGeste]).
