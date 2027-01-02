@@ -22,8 +22,10 @@ import 'package:rewayah_academy/features/admin_candidatures/adresse_candidatures
 import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.dart';
 import 'package:rewayah_academy/features/admin_candidatures/feuille_filtres.dart';
 import 'package:rewayah_academy/features/admin_candidatures/lot_candidatures.dart';
+import 'package:rewayah_academy/features/selection_personnes/barre_choix.dart';
 
 import '../../fixtures/candidature/faux_candidatures_direction.dart';
+import '../../support/barre_choix.dart';
 import '../../support/barre_lot.dart';
 import '../../support/monter_recrutement.dart';
 import 'hote_candidatures.dart';
@@ -50,17 +52,9 @@ Future<FauxCandidaturesDirection> _monter(WidgetTester tester, int n) async {
 }
 
 Future<void> _toutRetenir(WidgetTester tester) async {
-  await tester.tap(
-    find.byKey(const ValueKey<String>('candidatures-selectionner')),
-  );
+  await tester.tap(caseDeLaPage());
   await laisser(tester);
-  await tester.tap(
-    find.byKey(const ValueKey<String>('candidatures-selection-page')),
-  );
-  await laisser(tester);
-  await tester.tap(
-    find.byKey(const ValueKey<String>('candidatures-selection-tous')),
-  );
+  await tester.tap(find.byKey(BarreChoix.cleToutCocher));
   await laisser(tester);
 }
 
@@ -83,23 +77,16 @@ void main() {
       WidgetTester tester,
     ) async {
       final FauxCandidaturesDirection port = await _monter(tester, 120);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selectionner')),
-      );
+      await tester.tap(caseDeLaPage());
       await laisser(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selection-page')),
-      );
-      await laisser(tester);
-      expect(find.text(s.pageRetenue(n: 50)), findsOneWidget);
-      expect(find.text(s.tous(n: 120)), findsOneWidget);
+      expect(find.textContaining(l.selectionnees(n: 50)), findsOneWidget);
+      // La page cochee : « Tout cocher » dit les 120 resultats.
+      expect(find.text(t.choisir.toutCocher(n: '120')), findsOneWidget);
       expect(port.appelsSelection, isEmpty, reason: 'rien n est lu avant');
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selection-tous')),
-      );
+      await tester.tap(find.byKey(BarreChoix.cleToutCocher));
       await laisser(tester);
       expect(port.appelsSelection, hasLength(1));
-      expect(find.text(s.tousRetenus(n: 120)), findsOneWidget);
+      expect(find.byKey(BarreChoix.cleToutCocher), findsNothing);
       expect(find.text(l.selectionnees(n: 120)), findsNothing);
       expect(
         find.textContaining(l.dontPage(n: 50)),
@@ -128,7 +115,7 @@ void main() {
     ) async {
       await _monter(tester, 120);
       await _toutRetenir(tester);
-      expect(find.text(s.tousRetenus(n: 120)), findsOneWidget);
+      expect(find.byKey(BarreChoix.cleToutCocher), findsNothing);
       await tester.tap(find.byKey(CandidaturesPage.cleFiltres));
       await laisser(tester);
       await tester.tap(
@@ -148,13 +135,7 @@ void main() {
         'le message est exige', (WidgetTester tester) async {
       final FauxCandidaturesDirection port = await _monter(tester, 4)
         ..sansCompte.add('p1');
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selectionner')),
-      );
-      await laisser(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selection-page')),
-      );
+      await tester.tap(caseDeLaPage());
       await laisser(tester);
       await _ouvrirLot(tester, GesteLot.ecrire);
       expect(find.text(l.feuille.raisons.sansCompte), findsOneWidget);
@@ -173,13 +154,7 @@ void main() {
     ) async {
       final FauxCandidaturesDirection port = await _monter(tester, 3)
         ..controlesAdmissionFaux['p2'] = 'cadre_religieux';
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selectionner')),
-      );
-      await laisser(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selection-page')),
-      );
+      await tester.tap(caseDeLaPage());
       await laisser(tester);
       await _ouvrirLot(tester, GesteLot.admettre);
       expect(
@@ -194,13 +169,7 @@ void main() {
     testWidgets('demander un complement : l element est exige et part dans '
         'le modele', (WidgetTester tester) async {
       final FauxCandidaturesDirection port = await _monter(tester, 2);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selectionner')),
-      );
-      await laisser(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selection-page')),
-      );
+      await tester.tap(caseDeLaPage());
       await laisser(tester);
       await _ouvrirLot(tester, GesteLot.demanderComplement);
       await tester.enterText(find.byKey(FeuilleLot.cleMotif), 'Merci.');
@@ -260,13 +229,7 @@ void main() {
         final FauxCandidaturesDirection port = await _monter(tester, 2)
           ..erreurLot = (DemandeLot d, int essai) =>
               essai == 1 ? const GesteNonConfirme() : null;
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selectionner')),
-        );
-        await laisser(tester);
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selection-page')),
-        );
+        await tester.tap(caseDeLaPage());
         await laisser(tester);
         await _ouvrirLot(tester, GesteLot.ecrire);
         await tester.enterText(find.byKey(FeuilleLot.cleMotif), 'Bonjour.');
@@ -295,13 +258,7 @@ void main() {
         final FauxCandidaturesDirection port = await _monter(tester, 2)
           ..erreurLot = (DemandeLot d, int essai) =>
               essai == 1 ? const GesteNonConfirme() : const CleLotReutilisee();
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selectionner')),
-        );
-        await laisser(tester);
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selection-page')),
-        );
+        await tester.tap(caseDeLaPage());
         await laisser(tester);
         await _ouvrirLot(tester, GesteLot.ecrire);
         await tester.enterText(find.byKey(FeuilleLot.cleMotif), 'Bonjour.');
@@ -328,13 +285,7 @@ void main() {
               p.erreurLot = (DemandeLot d, int essai) =>
                   const CleLotReutilisee(),
         );
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selectionner')),
-        );
-        await laisser(tester);
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selection-page')),
-        );
+        await tester.tap(caseDeLaPage());
         await laisser(tester);
         await _ouvrirLot(tester, GesteLot.ecrire);
         await tester.enterText(find.byKey(FeuilleLot.cleMotif), 'Bonjour.');
@@ -427,13 +378,7 @@ void main() {
         largeur: 1440,
         hauteur: 6000,
       );
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selectionner')),
-      );
-      await laisser(tester);
-      await tester.tap(
-        find.byKey(const ValueKey<String>('candidatures-selection-page')),
-      );
+      await tester.tap(caseDeLaPage());
       await laisser(tester);
       await _ouvrirLot(tester, GesteLot.demanderComplement);
       expect(

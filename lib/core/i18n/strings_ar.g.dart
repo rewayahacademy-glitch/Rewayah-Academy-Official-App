@@ -167,6 +167,7 @@ class TraductionsAr extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$programmeBases$ar programmeBases = _Traductions$programmeBases$ar._(_root);
 	@override late final _Traductions$passage$ar passage = _Traductions$passage$ar._(_root);
 	@override late final _Traductions$absenceEleve$ar absenceEleve = _Traductions$absenceEleve$ar._(_root);
+	@override late final _Traductions$choisir$ar choisir = _Traductions$choisir$ar._(_root);
 }
 
 // Path: notifications
@@ -4192,6 +4193,49 @@ class _Traductions$absenceEleve$ar extends Traductions$absenceEleve$fr {
 	@override late final _Traductions$absenceEleve$planning$ar planning = _Traductions$absenceEleve$planning$ar._(_root);
 	@override late final _Traductions$absenceEleve$notifications$ar notifications = _Traductions$absenceEleve$notifications$ar._(_root);
 	@override String get viendra => 'إن حضر الطالب رغم ذلك فسنخبركم.';
+}
+
+// Path: choisir
+class _Traductions$choisir$ar extends Traductions$choisir$fr {
+	_Traductions$choisir$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String toutCocher({required Object n}) => 'تحديد الكل (⁨${n}⁩)';
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم تختر أحدًا',
+		one: 'اخترت شخصًا واحدًا',
+		two: 'اخترت شخصين',
+		few: 'اخترت ⁨${n}⁩ أشخاص',
+		many: 'اخترت ⁨${n}⁩ شخصًا',
+		other: 'اخترت ⁨${n}⁩ شخص',
+	);
+	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم تختر أي عائلة',
+		one: 'اخترت عائلة واحدة',
+		two: 'اخترت عائلتين',
+		few: 'اخترت ⁨${n}⁩ عائلات',
+		many: 'اخترت ⁨${n}⁩ عائلة',
+		other: 'اخترت ⁨${n}⁩ عائلة',
+	);
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم تختر أي فصل',
+		one: 'اخترت فصلًا واحدًا',
+		two: 'اخترت فصلين',
+		few: 'اخترت ⁨${n}⁩ فصول',
+		many: 'اخترت ⁨${n}⁩ فصلًا',
+		other: 'اخترت ⁨${n}⁩ فصل',
+	);
+	@override String dontPage({required Object compte, required Object p}) => '⁨${compte}⁩، منها ⁨${p}⁩ في هذه الصفحة';
+	@override late final _Traductions$choisir$actions$ar actions = _Traductions$choisir$actions$ar._(_root);
+	@override late final _Traductions$choisir$pourQui$ar pourQui = _Traductions$choisir$pourQui$ar._(_root);
+	@override late final _Traductions$choisir$raisons$ar raisons = _Traductions$choisir$raisons$ar._(_root);
+	@override String tropDeComptes({required Object max, required Object n}) => 'الحد الأعلى للحذف ⁨${max}⁩ حساب في المرة الواحدة، وقد اخترت ⁨${n}⁩. أزل بعضها من الاختيار.';
+	@override String get lecture => 'جارٍ تحميل بيانات من اخترت.';
+	@override String get lectureEchec => 'تعذّر تحميل بيانات من اخترت، ولم يُنفَّذ شيء. أعد المحاولة.';
+	@override late final _Traductions$choisir$ecrire$ar ecrire = _Traductions$choisir$ecrire$ar._(_root);
+	@override String get motifPlacer => 'وُضع في فصله من قائمة الطلاب';
 }
 
 // Path: notifications.cloche
@@ -20648,6 +20692,102 @@ class _Traductions$absenceEleve$notifications$ar extends Traductions$absenceElev
 	@override String presentQuand({required Object quand, required Object eleve, required Object classe}) => '⁨${quand}⁩: ⁨${eleve}⁩ منتظَر من جديد في الفصل ⁨${classe}⁩.';
 	@override String get corrigee => 'صُحّحت حصتكم: كان الطالب قد أبلغ، وحُذف الغياب من سجلكم.';
 	@override String corrigeeQuand({required Object quand, required Object classe}) => '⁨${quand}⁩، الفصل ⁨${classe}⁩: كان الطالب قد أبلغ. حُذف الغياب من سجلكم، ولا موعد جديد يُحدَّد لهذه الحصة.';
+}
+
+// Path: choisir.actions
+class _Traductions$choisir$actions$ar extends Traductions$choisir$actions$fr {
+	_Traductions$choisir$actions$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get exporter => 'تصدير';
+	@override String get ecrire => 'مراسلة';
+	@override String get classe => 'إضافة إلى فصل';
+	@override String get supprimer => 'حذف';
+	@override String get autres => 'إجراءات أخرى';
+}
+
+// Path: choisir.pourQui
+class _Traductions$choisir$pourQui$ar extends Traductions$choisir$pourQui$fr {
+	_Traductions$choisir$pourQui$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String faisables({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'سيشمل هذا الإجراء ⁨${n}⁩ شخصًا.',
+		one: 'سيشمل هذا الإجراء شخصًا واحدًا.',
+		two: 'سيشمل هذا الإجراء شخصين.',
+		few: 'سيشمل هذا الإجراء ⁨${n}⁩ أشخاص.',
+		many: 'سيشمل هذا الإجراء ⁨${n}⁩ شخصًا.',
+		other: 'سيشمل هذا الإجراء ⁨${n}⁩ شخص.',
+	);
+	@override String exclus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لن يشمل ⁨${n}⁩ شخصًا:',
+		one: 'لن يشمل شخصًا واحدًا:',
+		two: 'لن يشمل شخصين:',
+		few: 'لن يشمل ⁨${n}⁩ أشخاص:',
+		many: 'لن يشمل ⁨${n}⁩ شخصًا:',
+		other: 'لن يشمل ⁨${n}⁩ شخص:',
+	);
+	@override String get aucune => 'لا يمكن تنفيذ هذا الإجراء لأي ممن اخترت:';
+	@override String ligne({required Object noms, required Object raison}) => '⁨${noms}⁩: ⁨${raison}⁩';
+	@override String get continuer => 'متابعة';
+}
+
+// Path: choisir.raisons
+class _Traductions$choisir$raisons$ar extends Traductions$choisir$raisons$fr {
+	_Traductions$choisir$raisons$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get horsEquipe => 'ليس في قائمة الفريق.';
+	@override String get pasAcceptee => 'لم يُقبل الطلب بعد.';
+	@override String get sansFamille => 'لا عائلة مرتبطة بهذا الطالب، فلا عنوان نراسله.';
+	@override String get dejaEnClasse => 'في فصل بالفعل.';
+	@override String situation({required Object situation}) => '⁨${situation}⁩.';
+	@override String get demandeNonAcceptee => 'لا تصدر البطاقة إلا بعد قبول الطلب.';
+	@override String get sansTitulaire => 'لا نعرف صاحب الحساب.';
+	@override String get sansCompte => 'لا حساب معلم مرتبطًا بهذا الملف.';
+	@override String get sansDossier => 'لا ملف معلم مرتبطًا بهذا الحساب.';
+}
+
+// Path: choisir.ecrire
+class _Traductions$choisir$ecrire$ar extends Traductions$choisir$ecrire$fr {
+	_Traductions$choisir$ecrire$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'مراسلة ⁨${n}⁩ عائلة',
+		one: 'مراسلة عائلة واحدة',
+		two: 'مراسلة عائلتين',
+		few: 'مراسلة ⁨${n}⁩ عائلات',
+		many: 'مراسلة ⁨${n}⁩ عائلة',
+		other: 'مراسلة ⁨${n}⁩ عائلة',
+	);
+	@override String get contexte => 'تصل الرسالة نفسها إلى بريد صاحب الحساب في كل عائلة، عائلةً بعد أخرى.';
+	@override String envoi({required Object i, required Object n}) => 'الإرسال ⁨${i}⁩ من ⁨${n}⁩';
+	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم تُرسل أي رسالة.',
+		one: 'رسالة واحدة في طريقها إلى الإرسال.',
+		two: 'رسالتان في طريقهما إلى الإرسال.',
+		few: '⁨${n}⁩ رسائل في طريقها إلى الإرسال.',
+		many: '⁨${n}⁩ رسالة في طريقها إلى الإرسال.',
+		other: '⁨${n}⁩ رسالة في طريقها إلى الإرسال.',
+	);
+	@override String nonPartis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(n,
+		zero: 'لم نتمكّن من تأكيد ⁨${n}⁩ رسالة:',
+		one: 'لم نتمكّن من تأكيد رسالة واحدة:',
+		two: 'لم نتمكّن من تأكيد رسالتين:',
+		few: 'لم نتمكّن من تأكيد ⁨${n}⁩ رسائل:',
+		many: 'لم نتمكّن من تأكيد ⁨${n}⁩ رسالة:',
+		other: 'لم نتمكّن من تأكيد ⁨${n}⁩ رسالة:',
+	);
+	@override String get reessayer => 'إعادة المحاولة لهؤلاء';
 }
 
 // Path: notifications.evenements.individuel

@@ -33,7 +33,6 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/bandeau_attention.dart';
-import '../../core/widgets/barre_selection.dart';
 import '../../core/widgets/confirm_destructive.dart';
 import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../../core/widgets/menu_actions.dart';
@@ -142,81 +141,6 @@ List<EntreeAction> gestesDossierEtVille(
       ),
     ),
 ];
-
-/// La barre des comptes choisis : leur nombre (« dont N sur cette page »),
-/// « Supprimer », jamais au-dela du plafond.
-class BarreSuppressionComptes extends StatelessWidget {
-  /// Cree la barre.
-  const BarreSuppressionComptes({
-    required this.nombre,
-    required this.surLaPage,
-    required this.enCours,
-    required this.onRelacher,
-    required this.onSupprimer,
-    this.cleBarre,
-    this.cleSupprimer,
-    this.operationsAvant = const <Widget>[],
-    super.key,
-    this.titre,
-  });
-
-  /// Les autres operations de la selection, avant « Supprimer » : des
-  /// `ActionPrincipale` compactes.
-  final List<Widget> operationsAvant;
-
-  /// Le nombre de comptes choisis.
-  final int nombre;
-
-  /// Ceux de la page affichee.
-  final int surLaPage;
-
-  /// Une suppression est partie.
-  final bool enCours;
-
-  /// Relache la selection.
-  final VoidCallback onRelacher;
-
-  /// Supprime les comptes choisis.
-  final VoidCallback onSupprimer;
-
-  /// La cle de la barre elle-meme.
-  final Key? cleBarre;
-
-  /// La cle de « Supprimer ».
-  final Key? cleSupprimer;
-
-  /// Le titre de la barre, quand la page nomme ce qu'elle choisit (« 2 eleves
-  /// choisis » dans Eleves) ; par defaut, « n comptes choisis ».
-  final String? titre;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = t.admin.comptes.retrait;
-    return BarreSelection.compacte(
-      key: cleBarre,
-      titre:
-          titre ??
-          (surLaPage == nombre
-              ? r.retenus(n: nombre)
-              : r.retenusPage(n: nombre, p: '$surLaPage')),
-      onRelacher: onRelacher,
-      operations: <Widget>[
-        ...operationsAvant,
-        if (nombre <= plafondSuppressionComptes)
-          ActionPrincipale(
-            key: cleSupprimer,
-            libelle: r.supprimerSelection(n: nombre),
-            niveau: NiveauAction.destructive,
-            compacte: true,
-            pleineLargeur: false,
-            enCours: enCours,
-            // Un envoi en cours ignore le second toucher.
-            onPress: onSupprimer,
-          ),
-      ],
-    );
-  }
-}
 
 /// L2 des listes : une ligne « En attente » d'une demande d'admission porte
 /// l'action qui la debloque.

@@ -19,10 +19,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
+import '../../core/documents/liste_imprimee.dart'
+    show SourceListe, portListeImprimeeProvider;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/lecture_classes.dart';
 import '../../core/gestion_eleves/modeles_classes.dart';
+import '../../core/gestion_eleves/port_classes.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -30,6 +33,7 @@ import '../../core/reseau/service_reseau.dart' show horsLigneProvider;
 import '../../core/router/routes.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart' show LibellesGroupe;
 import '../../core/tc_horloge/creneau_chez_moi.dart' show nomFuseauClasse;
+import '../../core/tc_horloge/fuseaux_interlocuteurs.dart' show FuseauVu;
 import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
@@ -60,6 +64,10 @@ import '../../core/widgets/status_pill.dart';
 import '../admin_groupes/groupes_page.dart'
     show entreesGestesClasse, ouvrirCreationClasse;
 import '../creneaux/plages.dart' show jourCapitalise;
+import '../exporter/exporter.dart';
+import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/lien_exporter.dart';
 import 'libelles_classes.dart';
 import 'ligne_vers_classe.dart';
 import 'par_horaire_classes.dart';
@@ -138,6 +146,13 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   List<String?> _curseurs = <String?>[null];
   int _index = 0;
 
+  /// Les classes cochees, gardees d'une page a l'autre ; une autre liste les
+  /// relache.
+  final Map<String, LigneClasse> _choisies = <String, LigneClasse>{};
+
+  /// Les fuseaux des lignes affichees, lus au dernier rendu.
+  Map<String, FuseauVu?> _fuseaux = const <String, FuseauVu?>{};
+
   late final TextEditingController _saisie = TextEditingController(
     text: _recherche,
   );
@@ -173,6 +188,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
   }
 
   void _repartir() {
+    _choisies.clear();
     _curseurs = <String?>[null];
     _index = 0;
   }
@@ -749,8 +765,9 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
         : _pageListe(context, bureau);
     // Des la tablette, « Creer une classe » est dans la tete de la page : son
     // bouton flottant couvrait le menu d'une ligne.
-    if (!_telephone) return page;
-    // Au telephone, il flotte en bas, au bord de fin.
+    // Au telephone, il flotte en bas, au bord de fin ; pas sur la barre des
+    // classes cochees.
+    if (!_telephone || _choisies.isNotEmpty) return page;
     return Stack(
       children: <Widget>[
         page,
@@ -867,6 +884,7 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       // Le tableau porte son propre defilement (la tete de la page avec lui) ;
       // la grille defile avec la page : une seule barre de defilement.
       defilante: grille,
+      actions: grille || connue == null ? null : _barre(connue),
       child: grille
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -881,8 +899,81 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
     );
   }
 
+  /// La liste de l'ecran, a exporter : memes vue, recherche et filtres, et les
+  /// classes cochees.
+  SourceListe _source(PageListeClasses page) => sourceClasses(
+    lues: page.lignes,
+    total: page.total,
+    cochees: _choisies.values,
+    precision: libelleVueClasses(_vue),
+    horaire: (LigneClasse c) => horaireDeClasse(c, _fuseaux),
+    page: (String? curseur) => ref
+        .read(portClassesProvider)
+        .lister(
+          _vue,
+          recherche: _recherche.isEmpty ? null : _recherche,
+          filtre: _filtre,
+          curseur: curseur,
+          taille: 100,
+        ),
+  );
+
+  void _basculerPage(List<LigneClasse> lignes, {required bool cocher}) =>
+      setState(() {
+        for (final LigneClasse c in lignes) {
+          if (cocher) {
+            _choisies[c.id] = c;
+          } else {
+            _choisies.remove(c.id);
+          }
+        }
+      });
+
+  /// La barre des classes cochees. Une classe ne se supprime pas et ne recoit pas
+  /// de message en lot : elle s'exporte.
+  Widget? _barre(PageListeClasses page) {
+    if (_choisies.isEmpty) return null;
+    final int ici = page.lignes
+        .where((LigneClasse c) => _choisies.containsKey(c.id))
+        .length;
+    return BarreChoix(
+      compte: t.choisir.classes(n: _choisies.length),
+      nombre: _choisies.length,
+      surLaPage: ici,
+      nombreTout: page.lignes.length,
+      onToutCocher: ici == page.lignes.length
+          ? null
+          : () => _basculerPage(page.lignes, cocher: true),
+      onRelacher: () => setState(_choisies.clear),
+      actions: actionExporter(
+        context,
+        ref,
+        sujet: SujetExport.classe,
+        liste: () => _source(page),
+      ),
+    );
+  }
+
   Widget _corpsListe(PageListeClasses page, bool bureau, bool grille) {
-    final Widget tete = _tete(bureau, page.compteurs, page.facettes);
+    _fuseaux = fuseauxDesLignes(ref, page.lignes);
+    final Widget commandes = _tete(bureau, page.compteurs, page.facettes);
+    final Widget tete = page.lignes.isEmpty
+        ? commandes
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              commandes,
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: LienExporter(
+                  sujet: SujetExport.classe,
+                  liste: () => _source(page),
+                ),
+              ),
+              Ecart.vSm,
+            ],
+          );
     final bool reduit = _recherche.isNotEmpty || !_filtre.vide;
     if (page.lignes.isEmpty) {
       return SingleChildScrollView(
@@ -935,6 +1026,19 @@ class _ClassesPageState extends ConsumerState<ClassesPage> {
       pied: pied,
       cleTable: 'classes-table-${_vue.name}-$_recherche-$_index',
       onOuvrir: _ouvrir,
+      // Une case seulement si l'export existe : c'est lui qui en fait quelque
+      // chose.
+      selection: ref.watch(portListeImprimeeProvider) == null
+          ? null
+          : SelectionCollection<LigneClasse>(
+              estCochee: (LigneClasse c) => _choisies.containsKey(c.id),
+              onBasculer: (LigneClasse c) => setState(() {
+                if (_choisies.remove(c.id) == null) _choisies[c.id] = c;
+              }),
+              onBasculerPage: (bool cocher) =>
+                  _basculerPage(page.lignes, cocher: cocher),
+              libelleLigne: nomDeClasse,
+            ),
     );
   }
 
@@ -1055,12 +1159,14 @@ class _Tableau extends ConsumerWidget {
     required this.pied,
     required this.cleTable,
     required this.onOuvrir,
+    required this.selection,
   });
 
   final List<LigneClasse> lignes;
   final Widget tete;
   final Widget pied;
   final String cleTable;
+  final SelectionCollection<LigneClasse>? selection;
   final void Function(LigneClasse c) onOuvrir;
 
   @override
@@ -1079,6 +1185,7 @@ class _Tableau extends ConsumerWidget {
       lignes: lignes,
       cle: (LigneClasse c) => ClassesPage.cleLigne(c.id),
       onSelectionner: onOuvrir,
+      selection: selection,
       // Au telephone, la place du bouton flottant sous le pied.
       piedDePage: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

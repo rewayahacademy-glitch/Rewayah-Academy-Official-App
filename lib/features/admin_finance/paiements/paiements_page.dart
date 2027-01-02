@@ -50,6 +50,9 @@ import '../../../core/widgets/menu_actions.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/setting_row.dart';
 import '../../../core/widgets/status_pill.dart';
+import '../../exporter/exporter.dart';
+import '../../listes_imprimees/sources_liste.dart';
+import '../../selection_personnes/lien_exporter.dart';
 import '../a_valider/a_valider_page.dart'
     show CarteDemandeValidation, attendLaDirection, demandesValidationProvider;
 import '../a_valider/decision_validation.dart' show ouvrirDecisionValidation;
@@ -270,6 +273,18 @@ class _Liste extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: LienExporter(
+            sujet: SujetExport.paiement,
+            liste: () => sourcePaiements(
+              eleves: <ElevePourPaiement>[...dus, ...aVerifier, ...aJour],
+              cochees: const <String>{},
+              reste: _reste,
+            ),
+          ),
+        ),
+        Ecart.vMd,
         if (dus.isNotEmpty) ...<Widget>[
           SectionHeader(titre: p.aRegulariser, compteur: dus.length),
           lignes(dus),
@@ -293,6 +308,13 @@ class _Liste extends ConsumerWidget {
   }
 }
 
+/// Ce qui reste a payer, en mots : le meme sur la ligne et sur le papier.
+String _reste(ElevePourPaiement e) => e.aVerifier
+    ? t.admin.ficheEleve.paiement.aVerifier.pastille
+    : e.resteAPayer.mineur > 0
+    ? formaterMontant(e.resteAPayer)
+    : t.admin.finance.pai.aJourValeur;
+
 extension on _Liste {
   Widget _ligne(
     BuildContext context,
@@ -305,11 +327,7 @@ extension on _Liste {
       key: PaiementsBloc.cleEleve(e.profilId),
       title: nomElevePaiement(e),
       description: e.matricule,
-      value: e.aVerifier
-          ? t.admin.ficheEleve.paiement.aVerifier.pastille
-          : e.resteAPayer.mineur > 0
-          ? formaterMontant(e.resteAPayer)
-          : p.aJourValeur,
+      value: _reste(e),
       lien: true,
       onPress: () => _ouvrir(context, ref, e),
     );

@@ -25,6 +25,7 @@ import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/badge_nouveau.dart';
+import '../../core/widgets/case_a_cocher.dart';
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/status_pill.dart';
 import 'libelles_candidatures.dart';
@@ -32,70 +33,45 @@ import 'marque_propositions_praxis.dart';
 import 'marque_travail_praxis.dart';
 import 'messages_non_lus.dart';
 
-/// Ce que la page sait d'une ligne : retenue ou non, et en mode selection.
+/// Ce que la page sait d'une ligne : cochee ou non, et ses gestes.
 @immutable
 class GestesLigne {
   /// Cree les gestes.
   const GestesLigne({
-    required this.enSelection,
     required this.retenues,
     required this.basculer,
     this.ouvrir,
     this.menu,
   });
 
-  /// La page est en mode selection : la ligne coche sa case au lieu d'ouvrir.
-  final bool enSelection;
-
   /// Les identifiants retenus.
   final Set<String> retenues;
 
-  /// Retient ou relache la ligne.
+  /// Coche ou vide la case de la ligne.
   final void Function(LigneCandidature ligne) basculer;
 
   /// Ouvre la candidature, ou `null` tant qu'il n'y a pas de destination : la
-  /// ligne n'est alors pas pressable hors selection.
+  /// ligne n'est alors pas pressable.
   final void Function(LigneCandidature ligne)? ouvrir;
 
-  /// Le menu « ... » de la ligne, ou `null` : aucune action n'est offerte. Il
-  /// n'est pas rendu en mode selection (le toucher coche), ni quand il n'a
-  /// aucune entree.
+  /// Le menu « ... » de la ligne, ou `null` : aucune action n'est offerte.
   final Widget Function(BuildContext context, LigneCandidature ligne)? menu;
-
-  /// Le menu a rendre pour la ligne, ou `null`.
-  Widget Function(BuildContext context, LigneCandidature ligne)?
-  get menuRendu => enSelection ? null : menu;
 
   /// La ligne est-elle retenue ?
   bool estRetenue(LigneCandidature ligne) => retenues.contains(ligne.id);
-
-  /// Ce que fait le toucher de la ligne, ou `null` : rien a faire.
-  void Function(LigneCandidature ligne)? get auToucher =>
-      enSelection ? basculer : ouvrir;
 }
 
 /// La cle de la ligne ou de la carte d'une candidature, pour les tests.
 Key cleCandidature(String id) => ValueKey<String>('candidature-$id');
 
-/// La cle de l'indicateur de case d'une candidature.
+/// La cle de la case d'une candidature, sur sa carte.
 Key cleCase(String id) => ValueKey<String>('candidature-case-$id');
 
-/// Les colonnes du tableau dense (bureau), dans l'ordre : case en mode
-/// selection, nom, salle, etat, pays de residence, versement, derniere
+/// Les colonnes du tableau dense (bureau), dans l'ordre : nom, salle, etat, pays de residence, versement, derniere
 /// activite.
-List<ColonneDonnees<LigneCandidature>> colonnesCandidatures(
-  GestesLigne gestes,
-) {
+List<ColonneDonnees<LigneCandidature>> colonnesCandidatures() {
   final c = t.admin.candidatures.colonnes;
   return <ColonneDonnees<LigneCandidature>>[
-    if (gestes.enSelection)
-      ColonneDonnees<LigneCandidature>(
-        titre: '',
-        texte: (LigneCandidature l) => '',
-        flex: 1,
-        rendu: (BuildContext _, LigneCandidature l) =>
-            IndicateurCase(ligne: l, retenue: gestes.estRetenue(l)),
-      ),
     ColonneDonnees<LigneCandidature>(
       titre: c.nom,
       texte: nomAffiche,
@@ -136,33 +112,6 @@ List<ColonneDonnees<LigneCandidature>> colonnesCandidatures(
       tabulaire: true,
     ),
   ];
-}
-
-/// L'indicateur de case d'une ligne en selection : montre l'etat, ne se touche
-/// pas (la ligne entiere est la cible), muet pour le lecteur d'ecran qui lit
-/// l'etat sur la ligne.
-class IndicateurCase extends StatelessWidget {
-  /// Cree l'indicateur.
-  const IndicateurCase({required this.ligne, required this.retenue, super.key});
-
-  /// La ligne.
-  final LigneCandidature ligne;
-
-  /// Vrai quand la ligne est retenue.
-  final bool retenue;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: ExcludeFocus(
-      child: IgnorePointer(
-        child: Checkbox(
-          key: cleCase(ligne.id),
-          value: retenue,
-          onChanged: (bool? _) {},
-        ),
-      ),
-    ),
-  );
 }
 
 /// La cellule du nom : le nom, la reference, puis les marques.
@@ -264,7 +213,7 @@ class CarteCandidature extends StatelessWidget {
     final String? pays = libellePays(ligne.paysResidence);
     final String? detail = detailDate(ligne);
     final List<String> marques = marquesDeLigne(ligne);
-    final void Function(LigneCandidature)? toucher = gestes.auToucher;
+    final void Function(LigneCandidature)? toucher = gestes.ouvrir;
     // Une carte sans destination n'est pas pressable : ce n'est pas un bouton
     // grise, c'est une carte de lecture.
     final VoidCallback? appui = toucher == null ? null : () => toucher(ligne);
@@ -277,19 +226,19 @@ class CarteCandidature extends StatelessWidget {
       if (ligne.nouveau) t.commun.nouveau,
     ].join(', ');
 
-    final Widget? menu = gestes.menuRendu?.call(context, ligne);
+    final Widget? menu = gestes.menu?.call(context, ligne);
     final Widget carte = AppCard(
       key: cleCandidature(ligne.id),
       onPress: appui,
       libelleSemantique: semantique,
-      selectionnee: gestes.enSelection && retenue,
+      selectionnee: retenue,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (gestes.enSelection) ...<Widget>[
-            IndicateurCase(ligne: ligne, retenue: retenue),
-            Ecart.hSm,
-          ],
+          // La place de la case, posee au-dessus de la carte.
+          SizedBox(
+            width: AppMetriques.of(context).cibleTactile - AppSpacing.sm,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -360,17 +309,27 @@ class CarteCandidature extends StatelessWidget {
         ],
       ),
     );
-    if (menu == null) return carte;
-    // Superpose a la carte, **hors de sa cible** : le menu est un arret de
-    // tabulation a part, jamais un bouton dans un bouton.
+    // Superposes a la carte, **hors de sa cible** : la case et le menu sont deux
+    // arrets de tabulation a part, jamais un bouton dans un bouton.
     return Stack(
       children: <Widget>[
         carte,
         PositionedDirectional(
-          end: AppSpacing.sm,
-          top: AppSpacing.sm,
-          child: menu,
+          start: AppSpacing.xs,
+          top: AppSpacing.xs,
+          child: CaseACocher(
+            key: cleCase(ligne.id),
+            valeur: retenue,
+            libelle: t.commun.listes.cocherLigne(objet: nomAffiche(ligne)),
+            onChange: (bool _) => gestes.basculer(ligne),
+          ),
         ),
+        if (menu != null)
+          PositionedDirectional(
+            end: AppSpacing.sm,
+            top: AppSpacing.sm,
+            child: menu,
+          ),
       ],
     );
   }

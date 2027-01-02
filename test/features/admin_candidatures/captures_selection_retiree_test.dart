@@ -12,8 +12,6 @@ import '../../fixtures/candidature/faux_candidatures_direction.dart';
 import '../../support/monter_recrutement.dart';
 import 'hote_candidatures.dart';
 
-Finder _cle(String cle) => find.byKey(ValueKey<String>(cle));
-
 void main() {
   group('Capture : SELECTION-RETIREE', skip: sautSansCapture, () {
     setUpAll(chargerPolicesDuDepot);
@@ -38,11 +36,9 @@ void main() {
           largeur: largeur,
           hauteur: hauteur,
         );
-        await tester.tap(_cle('candidatures-selectionner'));
+        await tester.tap(caseCandidature('a1'));
         await laisser(tester);
-        await tester.tap(_cle('candidature-a1'));
-        await laisser(tester);
-        await tester.tap(_cle('candidature-b2'));
+        await tester.tap(caseCandidature('b2'));
         await laisser(tester);
         expect(find.byKey(CandidaturesPage.cleBarreLot), findsOneWidget);
         await ouvrirFeuilleFiltresDeTest(tester);

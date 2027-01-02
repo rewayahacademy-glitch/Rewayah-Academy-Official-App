@@ -167,6 +167,7 @@ class TraductionsEn extends Traductions with BaseTranslations<AppLocale, Traduct
 	@override late final _Traductions$programmeBases$en programmeBases = _Traductions$programmeBases$en._(_root);
 	@override late final _Traductions$passage$en passage = _Traductions$passage$en._(_root);
 	@override late final _Traductions$absenceEleve$en absenceEleve = _Traductions$absenceEleve$en._(_root);
+	@override late final _Traductions$choisir$en choisir = _Traductions$choisir$en._(_root);
 }
 
 // Path: commun
@@ -4049,6 +4050,37 @@ class _Traductions$absenceEleve$en extends Traductions$absenceEleve$fr {
 	@override late final _Traductions$absenceEleve$planning$en planning = _Traductions$absenceEleve$planning$en._(_root);
 	@override late final _Traductions$absenceEleve$notifications$en notifications = _Traductions$absenceEleve$notifications$en._(_root);
 	@override String get viendra => 'If the student comes anyway, we will let you know.';
+}
+
+// Path: choisir
+class _Traductions$choisir$en extends Traductions$choisir$fr {
+	_Traductions$choisir$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String toutCocher({required Object n}) => 'Select all (${n})';
+	@override String personnes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} person selected',
+		other: '${n} people selected',
+	);
+	@override String familles({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} family selected',
+		other: '${n} families selected',
+	);
+	@override String classes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} class selected',
+		other: '${n} classes selected',
+	);
+	@override String dontPage({required Object compte, required Object p}) => '${compte}, ${p} on this page';
+	@override late final _Traductions$choisir$actions$en actions = _Traductions$choisir$actions$en._(_root);
+	@override late final _Traductions$choisir$pourQui$en pourQui = _Traductions$choisir$pourQui$en._(_root);
+	@override late final _Traductions$choisir$raisons$en raisons = _Traductions$choisir$raisons$en._(_root);
+	@override String tropDeComptes({required Object max, required Object n}) => 'You can delete up to ${max} accounts at a time, and you selected ${n}. Remove some from the selection.';
+	@override String get lecture => 'Loading the people you selected.';
+	@override String get lectureEchec => 'We could not load the people you selected. Nothing was done. Please try again.';
+	@override late final _Traductions$choisir$ecrire$en ecrire = _Traductions$choisir$ecrire$en._(_root);
+	@override String get motifPlacer => 'Placed from the student list';
 }
 
 // Path: commun.langue
@@ -19816,6 +19848,82 @@ class _Traductions$absenceEleve$notifications$en extends Traductions$absenceElev
 	@override String presentQuand({required Object quand, required Object eleve, required Object classe}) => '${quand}: ${eleve} is expected again in class ${classe}.';
 	@override String get corrigee => 'Your session is corrected: the student had told us, and the absence is off your record.';
 	@override String corrigeeQuand({required Object quand, required Object classe}) => '${quand}, class ${classe}: the student had told us. The absence is off your record and there is no new date to set.';
+}
+
+// Path: choisir.actions
+class _Traductions$choisir$actions$en extends Traductions$choisir$actions$fr {
+	_Traductions$choisir$actions$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get exporter => 'Export';
+	@override String get ecrire => 'Write';
+	@override String get classe => 'Add to a class';
+	@override String get supprimer => 'Delete';
+	@override String get autres => 'More actions';
+}
+
+// Path: choisir.pourQui
+class _Traductions$choisir$pourQui$en extends Traductions$choisir$pourQui$fr {
+	_Traductions$choisir$pourQui$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String faisables({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'This will go ahead for ${n} person.',
+		other: 'This will go ahead for ${n} people.',
+	);
+	@override String exclus({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} person will be left out:',
+		other: '${n} people will be left out:',
+	);
+	@override String get aucune => 'This cannot be done for anyone you selected:';
+	@override String ligne({required Object noms, required Object raison}) => '${noms}: ${raison}';
+	@override String get continuer => 'Continue';
+}
+
+// Path: choisir.raisons
+class _Traductions$choisir$raisons$en extends Traductions$choisir$raisons$fr {
+	_Traductions$choisir$raisons$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get horsEquipe => 'this person is not on the team list.';
+	@override String get pasAcceptee => 'the request has not been accepted yet.';
+	@override String get sansFamille => 'no family is linked to this student, so there is no address to write to.';
+	@override String get dejaEnClasse => 'already in a class.';
+	@override String situation({required Object situation}) => '${situation}.';
+	@override String get demandeNonAcceptee => 'there is no profile sheet until the request is accepted.';
+	@override String get sansTitulaire => 'we do not know the account holder.';
+	@override String get sansCompte => 'no teacher account is linked to this file.';
+	@override String get sansDossier => 'no teacher file is linked to this account.';
+}
+
+// Path: choisir.ecrire
+class _Traductions$choisir$ecrire$en extends Traductions$choisir$ecrire$fr {
+	_Traductions$choisir$ecrire$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titre({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Write to ${n} family',
+		other: 'Write to ${n} families',
+	);
+	@override String get contexte => 'Each family\'s account holder receives the same e‑mail, sent one family at a time.';
+	@override String envoi({required Object i, required Object n}) => 'Sending ${i} of ${n}';
+	@override String partis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} e‑mail is queued.',
+		other: '${n} e‑mails are queued.',
+	);
+	@override String nonPartis({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'We could not confirm ${n} e‑mail:',
+		other: 'We could not confirm ${n} e‑mails:',
+	);
+	@override String get reessayer => 'Try these again';
 }
 
 // Path: commun.etats.recharge1

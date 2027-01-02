@@ -19,6 +19,15 @@ enum TypeListe {
 
   /// L'equipe de la direction.
   equipe,
+
+  /// Les familles (identifiants de foyer).
+  familles,
+
+  /// Les classes.
+  classes,
+
+  /// Les paiements des eleves (identifiants de profil).
+  paiements,
 }
 
 /// Ce qu'on fait de la liste.

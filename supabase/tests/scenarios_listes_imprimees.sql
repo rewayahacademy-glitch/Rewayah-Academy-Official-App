@@ -1,5 +1,5 @@
 -- LISTES-IMPRIMEES (migration 20261222700000) : 1. droits ; 2. demande invalide ; 3. élèves : trace, et contact du
--- titulaire ; 4. enseignants : périmètre de genre ; 5. équipe. Données fictives. Tout est annulé à la fin.
+-- titulaire ; 4. enseignants : périmètre de genre ; 5. équipe ; 6. familles, classes, paiements (20261226402800). Données fictives. Tout est annulé à la fin.
 \o /dev/null
 BEGIN;
 CREATE FUNCTION pg_temp.u(s text) RETURNS uuid LANGUAGE sql IMMUTABLE AS $$ SELECT md5('listes-' || s)::uuid $$;
@@ -43,11 +43,11 @@ SELECT pg_temp.vrai(NOT has_function_privilege('anon', 'public.preparer_liste(te
 SELECT pg_temp.qui(pg_temp.u('mere'));
 SELECT pg_temp.vrai(pg_temp.refus(format('SELECT public.preparer_liste(%L, ARRAY[%L]::uuid[], ARRAY[%L], %L)',
   q, pg_temp.u('e1'), 'matricule', 'pdf')) = '42501', '1. une famille n''imprime pas : ' || q)
-  FROM unnest(ARRAY['eleves', 'enseignants', 'equipe']) q;
+  FROM unnest(ARRAY['eleves', 'enseignants', 'equipe', 'familles', 'classes', 'paiements']) q;
 
 -- 2. Demande invalide.
 SELECT pg_temp.qui(pg_temp.u('adm'));
-SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.preparer_liste('familles', ARRAY[gen_random_uuid()], '{}', 'pdf')$s$) = '22023'
+SELECT pg_temp.vrai(pg_temp.refus($s$SELECT public.preparer_liste('inconnue', ARRAY[gen_random_uuid()], '{}', 'pdf')$s$) = '22023'
   AND pg_temp.refus($s$SELECT public.preparer_liste('eleves', '{}', '{}', 'pdf')$s$) = '22023'
   AND pg_temp.refus($s$SELECT public.preparer_liste('eleves', ARRAY[gen_random_uuid()], '{}', 'autre')$s$) = '22023'
   AND pg_temp.refus($s$SELECT public.preparer_liste('eleves', ARRAY[gen_random_uuid()], ARRAY['A b'], 'pdf')$s$) = '22023'
@@ -72,6 +72,14 @@ SELECT pg_temp.vrai(x ? pg_temp.u('c-elle')::text AND NOT x ? pg_temp.u('c-lui')
 -- 5. Équipe.
 SELECT pg_temp.vrai(public.preparer_liste('equipe', ARRAY[pg_temp.u('mere')], ARRAY['courriel'], 'pdf') = '{}'::jsonb,
   '5. une famille n''est jamais rendue comme membre de l''équipe');
+-- 6. Familles : le contact du titulaire ; classes et paiements : la trace seule, jamais de contact.
+SELECT pg_temp.vrai(public.preparer_liste('familles', ARRAY[pg_temp.u('f')], ARRAY['courriel', 'telephone'], 'pdf')
+  -> pg_temp.u('f')::text = '{"courriel": "li-mere@test.invalid", "telephone": "+33600000001"}'::jsonb,
+  '6. le contact d''une famille est celui de son titulaire');
+SELECT pg_temp.vrai(public.preparer_liste(q, ARRAY[pg_temp.u('e1')], ARRAY['courriel', 'telephone'], 'tableau') = '{}'::jsonb,
+  '6. aucun contact : ' || q) FROM unnest(ARRAY['classes', 'paiements']) q;
+SELECT pg_temp.vrai((SELECT count(*) = 3 FROM public.audit_logs WHERE action = 'liste_imprimee'
+  AND table_name IN ('familles', 'classes', 'paiements') AND actor = pg_temp.u('adm')), '6. trois traces au journal');
 \o
 SELECT 'LISTES-IMPRIMEES : tout est vert' AS resultat;
 ROLLBACK;

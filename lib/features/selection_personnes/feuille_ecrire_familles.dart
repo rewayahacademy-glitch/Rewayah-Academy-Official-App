@@ -1,0 +1,260 @@
+// « Ecrire » aux familles des personnes cochees : le meme e-mail, un envoi par
+// famille (le serveur n'a pas d'envoi groupe), et le bilan de chaque famille.
+// Une cle par famille : « Reessayer » ne fait pas partir deux fois le meme
+// e-mail.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../core/gestion_eleves/port_contact_famille.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
+import '../../core/i18n/strings.g.dart';
+import '../../core/reseau/service_reseau.dart';
+import '../../core/theme/app_palette.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/action_principale.dart';
+import '../../core/widgets/app_bottom_sheet.dart';
+import '../../core/widgets/champ_etiquete.dart';
+import '../admin_familles/feuille_ecrire_famille.dart'
+    show FeuilleEcrireFamille;
+import 'actions_groupees.dart';
+
+/// Une famille a qui l'on ecrit.
+typedef FamilleAEcrire = ({String foyer, String nom});
+
+/// Ouvre la feuille ; rend vrai si au moins un e-mail a ete mis en file.
+Future<bool> ecrireAuxFamilles(
+  BuildContext context, {
+  required List<FamilleAEcrire> familles,
+  List<Exclue> exclues = const <Exclue>[],
+}) async {
+  // Deux enfants de la meme famille : un seul e-mail.
+  final Map<String, FamilleAEcrire> uniques = <String, FamilleAEcrire>{
+    for (final FamilleAEcrire f in familles) f.foyer: f,
+  };
+  if (uniques.isEmpty) {
+    await annoncerExclues(
+      context,
+      titre: t.choisir.actions.ecrire,
+      faisables: 0,
+      exclues: exclues,
+    );
+    return false;
+  }
+  return await AppBottomSheet.ouvrir<bool>(
+        context,
+        titre: t.choisir.ecrire.titre(n: uniques.length),
+        constructeur: (BuildContext _) => FeuilleEcrireFamilles(
+          familles: uniques.values.toList(growable: false),
+          exclues: exclues,
+        ),
+      ) ??
+      false;
+}
+
+/// Le corps de la feuille.
+class FeuilleEcrireFamilles extends ConsumerStatefulWidget {
+  /// Cree la feuille.
+  const FeuilleEcrireFamilles({
+    required this.familles,
+    required this.exclues,
+    super.key,
+  });
+
+  /// Les familles, une seule fois chacune.
+  final List<FamilleAEcrire> familles;
+
+  /// Les personnes a qui l'on ne peut pas ecrire.
+  final List<Exclue> exclues;
+
+  /// La cle du bilan.
+  static const Key cleBilan = ValueKey<String>('ecrire-familles-bilan');
+
+  /// La cle de « Fermer », apres l'envoi.
+  static const Key cleFermer = ValueKey<String>('ecrire-familles-fermer');
+
+  /// La cle de « Reessayer ».
+  static const Key cleReessayer = ValueKey<String>('ecrire-familles-reessayer');
+
+  @override
+  ConsumerState<FeuilleEcrireFamilles> createState() => _EtatEcrireFamilles();
+}
+
+class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
+  final TextEditingController _sujet = TextEditingController();
+  final TextEditingController _message = TextEditingController();
+  final Map<String, String> _cles = <String, String>{};
+
+  /// Le rang de l'envoi en cours, 0 hors envoi.
+  int _rang = 0;
+  int _sur = 0;
+  String? _erreur;
+
+  /// Les familles dont l'e-mail est en file.
+  final Set<String> _partis = <String>{};
+
+  /// Celles dont l'e-mail n'est pas confirme, et pourquoi ; `null` avant le
+  /// premier envoi.
+  List<Exclue>? _refus;
+
+  @override
+  void dispose() {
+    _sujet.dispose();
+    _message.dispose();
+    super.dispose();
+  }
+
+  Future<void> _envoyer() async {
+    if (_rang > 0) return;
+    final e = t.ge.familles.ecrire;
+    final String sujet = _sujet.text.trim();
+    final String message = _message.text.trim();
+    if (sujet.isEmpty || message.isEmpty) {
+      setState(() => _erreur = e.champsRequis);
+      return;
+    }
+    if (ref.read(horsLigneProvider).value ?? false) {
+      setState(() => _erreur = t.admissions.horsLigne);
+      return;
+    }
+    final List<FamilleAEcrire> reste = <FamilleAEcrire>[
+      for (final FamilleAEcrire f in widget.familles)
+        if (!_partis.contains(f.foyer)) f,
+    ];
+    final List<Exclue> refus = <Exclue>[];
+    final PortContactFamille port = ref.read(portContactFamilleProvider);
+    for (int i = 0; i < reste.length; i++) {
+      if (!mounted) return;
+      setState(() {
+        _erreur = null;
+        _rang = i + 1;
+        _sur = reste.length;
+      });
+      final FamilleAEcrire f = reste[i];
+      try {
+        await port.ecrire(
+          f.foyer,
+          sujet: sujet,
+          message: message,
+          cle: _cles.putIfAbsent(f.foyer, () => const Uuid().v4()),
+        );
+        _partis.add(f.foyer);
+      } on GesteRefuse catch (x) {
+        refus.add((nom: f.nom, raison: phraseDuCode(t, x.code, x.params)));
+      } on CapaciteManquante {
+        // Le droit manque pour toutes : inutile d'insister.
+        refus.addAll(<Exclue>[
+          for (final FamilleAEcrire r in reste.skip(i))
+            (nom: r.nom, raison: e.sansDroit),
+        ]);
+        break;
+      } on Object {
+        // Ni parti ni refuse : « non confirme » (D5).
+        refus.add((nom: f.nom, raison: e.nonConfirme));
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _rang = 0;
+      _refus = refus;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme textes = Theme.of(context).textTheme;
+    final e = t.ge.familles.ecrire;
+    final k = t.choisir.ecrire;
+    final List<Exclue>? refus = _refus;
+    final String envoi = _rang > 0 ? k.envoi(i: '$_rang', n: '$_sur') : '';
+    if (refus != null) {
+      return Column(
+        key: FeuilleEcrireFamilles.cleBilan,
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            liveRegion: true,
+            child: Text(k.partis(n: _partis.length), style: textes.titleMedium),
+          ),
+          if (refus.isNotEmpty) ...<Widget>[
+            Ecart.vMd,
+            Text(k.nonPartis(n: refus.length), style: textes.titleSmall),
+            for (final Exclue r in refus) ...<Widget>[
+              Ecart.vXs,
+              Text(
+                t.choisir.pourQui.ligne(noms: r.nom, raison: r.raison),
+                style: AppPalette.of(context).inkAlert
+                    .applyTo(textes.bodyMedium ?? const TextStyle()),
+              ),
+            ],
+            Ecart.vLg,
+            ActionPrincipale(
+              key: FeuilleEcrireFamilles.cleReessayer,
+              libelle: _rang > 0 ? envoi : k.reessayer,
+              enCours: _rang > 0,
+              onPress: () => unawaited(_envoyer()),
+            ),
+          ],
+          Ecart.vMd,
+          ActionPrincipale(
+            key: FeuilleEcrireFamilles.cleFermer,
+            libelle: t.commun.fermer,
+            niveau: NiveauAction.secondaire,
+            onPress: () => Navigator.of(context).pop(_partis.isNotEmpty),
+          ),
+        ],
+      );
+    }
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(k.contexte, style: textes.bodyMedium),
+        if (widget.exclues.isNotEmpty) ...<Widget>[
+          Ecart.vMd,
+          ListeExclues(exclues: widget.exclues),
+        ],
+        Ecart.vMd,
+        ChampEtiquete(
+          cleChamp: FeuilleEcrireFamille.cleSujet,
+          libelle: e.sujet,
+          controller: _sujet,
+          obligatoire: true,
+          onChanged: (String _) => setState(() => _erreur = null),
+        ),
+        Ecart.vMd,
+        ChampEtiquete(
+          cleChamp: FeuilleEcrireFamille.cleMessage,
+          libelle: e.message,
+          controller: _message,
+          maxLines: 6,
+          obligatoire: true,
+          onChanged: (String _) => setState(() => _erreur = null),
+        ),
+        if (_erreur != null) ...<Widget>[
+          Ecart.vMd,
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _erreur!,
+              style: AppPalette.of(context).inkAlert
+                  .applyTo(textes.bodyMedium ?? const TextStyle()),
+            ),
+          ),
+        ],
+        Ecart.vLg,
+        ActionPrincipale(
+          key: FeuilleEcrireFamille.cleEnvoyer,
+          libelle: _rang > 0 ? envoi : e.envoyer,
+          enCours: _rang > 0,
+          onPress: () => unawaited(_envoyer()),
+        ),
+      ],
+    );
+  }
+}

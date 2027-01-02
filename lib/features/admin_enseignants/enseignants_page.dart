@@ -21,12 +21,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/candidature/gestes_candidature.dart';
 import '../../core/candidature/modeles_candidatures_direction.dart';
 import '../../core/candidature/modeles_lot_candidatures.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
+import '../../core/documents/liste_imprimee.dart' show SourceListe;
 import '../../core/enseignants/modeles_enseignants.dart';
 import '../../core/enseignants/port_enseignants.dart';
 import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
@@ -39,6 +41,7 @@ import '../../core/reseau/service_reseau.dart';
 import '../../core/router/routes.dart';
 import '../../core/router/routes_gestion_eleves.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
+import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_card.dart';
@@ -46,11 +49,11 @@ import '../../core/widgets/badge_nouveau.dart';
 import '../../core/widgets/barre_precedent_suivant.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/bouton_icone.dart';
+import '../../core/widgets/case_a_cocher.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/etat_systeme.dart';
-import '../../core/widgets/lien_fleche.dart';
 import '../../core/widgets/local_feedback.dart';
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
@@ -65,11 +68,17 @@ import '../admin_candidature/blocs_candidature.dart'
     show ecrireSurWhatsappCandidat;
 import '../admin_candidature/libelles_candidature.dart';
 import '../admin_candidatures/libelles_candidatures.dart';
-import '../admin_candidatures/lot_candidatures.dart';
 import '../admin_candidatures/menu_ligne_candidature.dart' show iconeDuGeste;
 import '../admin_candidatures/selection_lot.dart';
-import '../listes_imprimees/feuille_liste.dart';
+import '../admin_comptes/gestes_compte.dart'
+    show BilanSuppression, VueBilanSuppression;
+import '../exporter/exporter.dart';
 import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/actions_enseignants.dart';
+import '../selection_personnes/actions_groupees.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/lecture_personnes.dart';
+import '../selection_personnes/lien_exporter.dart';
 
 /// Le geste du moteur (nom du serveur) que l'ecran sait faire, ou `null`.
 /// « Choisir le responsable » n'y est pas : comme dans la liste des
@@ -101,14 +110,16 @@ List<GesteCandidature> gestesDuMenuEnseignant(LigneEnseignant ligne) {
   ];
 }
 
-/// Les gestes de lot que **toutes** les lignes retenues permettent : la barre
-/// de la selection ne propose que ce que le serveur annonce groupable pour
-/// chacune d'elles.
+/// Les gestes de lot proposes pour les lignes retenues : « Ecrire », et ceux que
+/// le serveur annonce groupables pour **au moins une** d'elles. Exiger que toutes
+/// les permettent vidait la barre ; la feuille du lot nomme ceux que le geste ne
+/// concernera pas, et pourquoi.
 List<GesteLot> gestesDeLot(Iterable<LigneEnseignant> retenues) {
   if (retenues.isEmpty) return const <GesteLot>[];
   return <GesteLot>[
+    GesteLot.ecrire,
     for (final GesteLot g in GesteLot.values)
-      if (retenues.every(
+      if (retenues.any(
         (LigneEnseignant l) => l.gestesGroupables.any(
           (String nom) => GesteLot.depuisSql(nom) == g,
         ),
@@ -277,9 +288,9 @@ class EnseignantsPage extends ConsumerStatefulWidget {
   /// La barre du traitement groupe.
   static const Key cleBarreLot = ValueKey<String>('enseignants-barre-lot');
 
-  /// Le lien « Selectionner ».
-  static const Key cleSelectionner = ValueKey<String>(
-    'enseignants-selectionner',
+  /// La cle de « Supprimer » dans la barre.
+  static const Key cleSupprimerSelection = ValueKey<String>(
+    'enseignants-supprimer-selection',
   );
 
   /// La note des comptes sans dossier.
@@ -299,7 +310,7 @@ class EnseignantsPage extends ConsumerStatefulWidget {
 }
 
 class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
-    with GesteDeLigneEtat<EnseignantsPage> {
+    with GesteDeLigneEtat<EnseignantsPage>, LectureDesChoisis<EnseignantsPage> {
   late final TextEditingController _recherche;
   Timer? _attenteSaisie;
   FiltreEnseignants _filtre = const FiltreEnseignants();
@@ -312,7 +323,8 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
   final SelectionLot<LigneEnseignant> _selection =
       SelectionLot<LigneEnseignant>();
 
-  bool get _enSelection => _selection.enSelection;
+  BilanSuppression? _bilan;
+  bool _suppressionEnCours = false;
   CompteursEnseignants _compteurs = const CompteursEnseignants();
 
   /// Le delai de la recherche saisie, comme la liste des candidatures.
@@ -374,10 +386,22 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
 
   void _allerAPage(int page) => setState(() => _page = page);
 
-  void _basculerSelection() => setState(_selection.basculerMode);
+  void _basculerLigne(LigneEnseignant ligne) => setState(() {
+    _bilan = null;
+    _selection.basculer(ligne.id, ligne);
+  });
 
-  void _basculerLigne(LigneEnseignant ligne) =>
-      setState(() => _selection.basculer(ligne.id, ligne));
+  void _basculerPage(List<LigneEnseignant> lignes, {required bool cocher}) =>
+      setState(() {
+        _bilan = null;
+        for (final LigneEnseignant l in lignes) {
+          if (cocher) {
+            _selection.retenir(l.id, l);
+          } else {
+            _selection.relacher(l.id);
+          }
+        }
+      });
 
   // --- Un geste depuis le menu d'une ligne --------------------------------
 
@@ -391,10 +415,10 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
   // --- Le traitement groupe -----------------------------------------------
 
   Future<void> _lancerLot(GesteLot geste, CapacitesCandidatures caps) =>
-      ouvrirFeuilleLot(
+      lancerLotDeLaSelection<LigneEnseignant>(
         context,
+        selection: _selection,
         geste: geste,
-        ids: _selection.ids.toList(),
         capacites: caps,
         onRapport: _apresLot,
       );
@@ -403,25 +427,83 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
     if (!mounted) return;
     _relire();
     setState(() {
-      retourLigne = _selection.apresRapport(rapport, toutRelacher: true);
+      retourLigne = _selection.apresRapport(rapport);
       natureRetourLigne = natureRapportLot(rapport);
     });
   }
 
-  /// La barre du lot (`BarreLot`) : seulement les gestes que toutes les
-  /// lignes retenues permettent.
-  Widget _barreLot(CapacitesCandidatures caps, bool horsLigne) => BarreLot(
-    cleBarre: EnseignantsPage.cleBarreLot,
-    nombre: _selection.nombre,
-    capacites: caps,
-    horsLigne: horsLigne,
-    gestes: gestesDeLot(_selection.lignes.values),
-    parTranches: false,
-    ecrire: false,
-    onRelacher: () => setState(_selection.vider),
-    onLancer: (GesteLot g) => unawaited(_lancerLot(g, caps)),
-    cleOperation: EnseignantsPage.cleOperationLot,
-  );
+  /// « Supprimer » : les comptes des enseignants coches, relus pour les
+  /// retrouver ; ceux qui n'en ont pas sont nommes.
+  Future<void> _supprimer() async {
+    if (_suppressionEnCours) return;
+    final List<LigneEnseignant> choisis = _selection.lignes.values.toList();
+    final ({List<CompteAdmin> comptes, List<Exclue> sans})? lus =
+        await lireLesChoisis(() => comptesDesEnseignants(ref, choisis));
+    if (lus == null || !mounted) return;
+    final BilanSuppression? bilan = await supprimerLesChoisis(
+      context,
+      ref,
+      comptes: lus.comptes,
+      exclues: lus.sans,
+      onDebut: () => setState(() => _suppressionEnCours = true),
+    );
+    if (bilan == null || !mounted) return;
+    setState(() {
+      _suppressionEnCours = false;
+      _bilan = bilan;
+      if (!bilan.avantEnvoi) _selection.vider();
+    });
+    _relire();
+  }
+
+  /// La barre des enseignants coches, avec les gestes que le serveur permet au
+  /// moins a l'un d'eux.
+  Widget _barreLot(
+    CapacitesCandidatures caps,
+    bool horsLigne,
+    PageEnseignants? reference,
+  ) {
+    final List<LigneEnseignant> page =
+        reference?.lignes ?? const <LigneEnseignant>[];
+    final int ici = page
+        .where((LigneEnseignant l) => _selection.contient(l.id))
+        .length;
+    return BarreLot(
+      cleBarre: EnseignantsPage.cleBarreLot,
+      compte: t.choisir.personnes(n: _selection.nombre),
+      nombre: _selection.nombre,
+      surLaPage: ici,
+      nombreTout: page.length,
+      onToutCocher: ici == page.length
+          ? null
+          : () => _basculerPage(page, cocher: true),
+      capacites: caps,
+      horsLigne: horsLigne,
+      lecture: lectureEnCours,
+      gestes: gestesDeLot(_selection.lignes.values),
+      avant: <ActionChoix>[
+        if (reference != null)
+          ...actionExporter(
+            context,
+            ref,
+            sujet: SujetExport.enseignant,
+            liste: () => _source(reference),
+          ),
+      ],
+      apres: <ActionChoix>[
+        ActionChoix(
+          cle: EnseignantsPage.cleSupprimerSelection,
+          libelle: t.choisir.actions.supprimer,
+          destructive: true,
+          enCours: _suppressionEnCours || lectureEnCours,
+          onPress: () => unawaited(_supprimer()),
+        ),
+      ],
+      onRelacher: () => setState(_selection.vider),
+      onLancer: (GesteLot g) => unawaited(_lancerLot(g, caps)),
+      cleOperation: EnseignantsPage.cleOperationLot,
+    );
+  }
 
   // --- Commandes ------------------------------------------------------------
 
@@ -515,9 +597,18 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
     }),
   );
 
-  Widget _ligneNombre(PageEnseignants page, {required bool selectionPossible}) {
+  /// La liste de l'ecran, a exporter : memes filtres, meme tri, et les
+  /// enseignants coches.
+  SourceListe _source(PageEnseignants page) => sourceEnseignants(
+    lue: page,
+    filtre: _filtre,
+    tri: _tri,
+    port: ref.read(portEnseignantsProvider)!,
+    cochees: _selection.lignes.values,
+  );
+
+  Widget _ligneNombre(PageEnseignants page) {
     final l = t.admin.listeEnseignants;
-    final r = t.admin.candidatures;
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
     return Wrap(
@@ -538,24 +629,9 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
           ),
         ),
         if (page.lignes.isNotEmpty)
-          LienImprimerListe(
-            source: () => sourceEnseignants(
-              lue: page,
-              filtre: _filtre,
-              tri: _tri,
-              port: ref.read(portEnseignantsProvider)!,
-            ),
-          ),
-        if (selectionPossible)
-          LienFleche(
-            key: EnseignantsPage.cleSelectionner,
-            libelle: _enSelection
-                ? r.selection.quitter
-                : r.selection.selectionner,
-            fleche: false,
-            legende: true,
-            alignerEnFin: true,
-            onPress: _basculerSelection,
+          LienExporter(
+            sujet: SujetExport.enseignant,
+            liste: () => _source(page),
           ),
       ],
     );
@@ -573,9 +649,7 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
         MediaQuery.textScalerOf(context).scale(1) <= 1;
     final void Function(LigneCandidature)? ouvrir = widget.ouvrirCandidature;
     Widget? menu(LigneEnseignant l) => _menuLigne(l, caps, horsLigne, ouvrir);
-    final void Function(LigneEnseignant)? toucher = _enSelection
-        ? _basculerLigne
-        : ouvrir == null
+    final void Function(LigneEnseignant)? toucher = ouvrir == null
         ? null
         : (LigneEnseignant l) => ouvrir(l.dossier);
     if (bureau) {
@@ -585,13 +659,15 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
         defileAvecLaPage: true,
         cle: (LigneEnseignant l) => cleEnseignant(l.id),
         onSelectionner: toucher,
-        estSelectionnee: _enSelection
-            ? (LigneEnseignant l) => _selection.contient(l.id)
-            : null,
-        actionsLigne: _enSelection
-            ? null
-            : (BuildContext _, LigneEnseignant l) =>
-                  menu(l) ?? const SizedBox.shrink(),
+        selection: SelectionCollection<LigneEnseignant>(
+          estCochee: (LigneEnseignant l) => _selection.contient(l.id),
+          onBasculer: _basculerLigne,
+          onBasculerPage: (bool cocher) =>
+              _basculerPage(page.lignes, cocher: cocher),
+          libelleLigne: (LigneEnseignant l) => nomAffiche(l.dossier),
+        ),
+        actionsLigne: (BuildContext _, LigneEnseignant l) =>
+            menu(l) ?? const SizedBox.shrink(),
       );
     }
     return PileCartes(
@@ -600,9 +676,9 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
           _CarteEnseignant(
             ligne: l,
             retenue: _selection.contient(l.id),
-            enSelection: _enSelection,
+            onBasculer: () => _basculerLigne(l),
             onToucher: toucher == null ? null : () => toucher(l),
-            menu: _enSelection ? null : menu(l),
+            menu: menu(l),
           ),
       ],
     );
@@ -690,14 +766,6 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
   List<ColonneDonnees<LigneEnseignant>> _colonnes() {
     final c = t.admin.listeEnseignants.colonnes;
     return <ColonneDonnees<LigneEnseignant>>[
-      if (_enSelection)
-        ColonneDonnees<LigneEnseignant>(
-          titre: '',
-          texte: (LigneEnseignant l) => '',
-          flex: 1,
-          rendu: (BuildContext _, LigneEnseignant l) =>
-              _CaseEnseignant(retenue: _selection.contient(l.id)),
-        ),
       ColonneDonnees<LigneEnseignant>(
         titre: c.nom,
         texte: (LigneEnseignant l) => nomAffiche(l.dossier),
@@ -860,12 +928,6 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
     final CapacitesCandidatures caps =
         ref.watch(capacitesCandidaturesProvider).asData?.value ??
         CapacitesCandidatures.aucune;
-    final bool selectionPossible =
-        caps.peutAgirEnLot &&
-        (reference?.lignes.any(
-              (LigneEnseignant x) => x.gestesGroupables.isNotEmpty,
-            ) ??
-            false);
     final int indexActif = indexDuDomaine(
       AdminDomaine.equipe,
       Routes.adminPersonnesEnseignants,
@@ -874,9 +936,10 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
 
     return PageShell(
       key: EnseignantsPage.clePage,
-      actions: _enSelection && !_selection.estVide
-          ? _barreLot(caps, horsLigne)
-          : null,
+      actionsCollees: true,
+      actions: _selection.estVide
+          ? null
+          : _barreLot(caps, horsLigne, reference),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -934,11 +997,18 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
             LocalFeedback(message: retourLigne, nature: natureRetourLigne),
             Ecart.vSm,
           ],
+          if (_bilan case final BilanSuppression bilan) ...<Widget>[
+            VueBilanSuppression(
+              bilan: bilan,
+              onFermer: () => setState(() => _bilan = null),
+            ),
+            Ecart.vSm,
+          ],
           if (commandes) ...<Widget>[
             _menuPhase(),
             Ecart.vMd,
             if (reference != null) ...<Widget>[
-              _ligneNombre(reference, selectionPossible: selectionPossible),
+              _ligneNombre(reference),
               if (reference.compteurs.sansDossier > 0) ...<Widget>[
                 Ecart.vSm,
                 TexteSansCoupure(
@@ -974,23 +1044,6 @@ class _EtatEnseignantsPage extends ConsumerState<EnseignantsPage>
       ),
     );
   }
-}
-
-/// L'indicateur de case d'une ligne en selection : montre l'etat, ne se touche
-/// pas (la ligne entiere est la cible).
-class _CaseEnseignant extends StatelessWidget {
-  const _CaseEnseignant({required this.retenue});
-
-  final bool retenue;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: ExcludeFocus(
-      child: IgnorePointer(
-        child: Checkbox(value: retenue, onChanged: (bool? _) {}),
-      ),
-    ),
-  );
 }
 
 /// La cellule du nom : le nom, la reference, le badge « Nouveau », puis le
@@ -1047,14 +1100,14 @@ class _CarteEnseignant extends StatelessWidget {
   const _CarteEnseignant({
     required this.ligne,
     required this.retenue,
-    required this.enSelection,
+    required this.onBasculer,
     required this.onToucher,
     required this.menu,
   });
 
   final LigneEnseignant ligne;
   final bool retenue;
-  final bool enSelection;
+  final VoidCallback onBasculer;
   final VoidCallback? onToucher;
   final Widget? menu;
 
@@ -1077,14 +1130,14 @@ class _CarteEnseignant extends StatelessWidget {
       key: cleEnseignant(ligne.id),
       onPress: onToucher,
       libelleSemantique: semantique,
-      selectionnee: enSelection && retenue,
+      selectionnee: retenue,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (enSelection) ...<Widget>[
-            _CaseEnseignant(retenue: retenue),
-            Ecart.hSm,
-          ],
+          // La place de la case, posee au-dessus de la carte.
+          SizedBox(
+            width: AppMetriques.of(context).cibleTactile - AppSpacing.sm,
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1123,17 +1176,26 @@ class _CarteEnseignant extends StatelessWidget {
         ],
       ),
     );
-    if (menu == null) return carte;
-    // Superpose a la carte, hors de sa cible : le menu est un arret de
-    // tabulation a part, jamais un bouton dans un bouton.
+    // Superposes a la carte, hors de sa cible : la case et le menu sont deux
+    // arrets de tabulation a part, jamais un bouton dans un bouton.
     return Stack(
       children: <Widget>[
         carte,
         PositionedDirectional(
-          end: AppSpacing.sm,
-          top: AppSpacing.sm,
-          child: menu!,
+          start: AppSpacing.xs,
+          top: AppSpacing.xs,
+          child: CaseACocher(
+            valeur: retenue,
+            libelle: t.commun.listes.cocherLigne(objet: nomAffiche(d)),
+            onChange: (bool _) => onBasculer(),
+          ),
         ),
+        if (menu != null)
+          PositionedDirectional(
+            end: AppSpacing.sm,
+            top: AppSpacing.sm,
+            child: menu!,
+          ),
       ],
     );
   }
