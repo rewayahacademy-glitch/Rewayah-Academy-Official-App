@@ -11,7 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rewayah_academy/core/admin/port_planning_direction.dart';
 import 'package:rewayah_academy/core/domain/enums.dart';
-import 'package:rewayah_academy/core/i18n/elision.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/session/session_controleur.dart';
@@ -90,9 +89,6 @@ Future<List<String>> _monter(WidgetTester tester, AppRole role) async {
   return ouvertes;
 }
 
-String _libelle(String classe) =>
-    t.admin.planning.o1.regarder(deClasse: deDevant(classe));
-
 void main() {
   testWidgets('la direction regarde la salle d\'une seance en direct', (
     WidgetTester tester,
@@ -110,8 +106,8 @@ void main() {
     await tester.ensureVisible(menu);
     await tester.tap(menu);
     await tester.pumpAndSettle();
-    expect(find.text(_libelle('Alif')), findsOneWidget);
-    await tester.tap(find.text(_libelle('Alif')));
+    expect(find.text(t.coursDirect.regarder), findsOneWidget);
+    await tester.tap(find.text(t.coursDirect.regarder));
     await tester.pumpAndSettle();
     expect(ouvertes, <String>[RoutesTcG.versObservation('s-direct')]);
   });

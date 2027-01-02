@@ -82,7 +82,7 @@ abstract final class LibellesGroupe {
     final String? titre = switch (enseignant.titre) {
       TitreEnseignant.sayyid => sayyid,
       TitreEnseignant.sayyida => sayyida,
-      null => null,
+      TitreEnseignant.direction || null => null,
     };
     return titre == null
         ? enseignant.nomAffichage

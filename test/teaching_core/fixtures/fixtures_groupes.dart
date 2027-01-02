@@ -27,7 +27,7 @@ String libelleEnseignant(EnseignantVM enseignant) {
   final String titre = switch (enseignant.titre) {
     TitreEnseignant.sayyid => 'Sayyid',
     TitreEnseignant.sayyida => 'Sayyida',
-    null => '',
+    TitreEnseignant.direction || null => '',
   };
   return '$titre ${enseignant.nomAffichage}';
 }

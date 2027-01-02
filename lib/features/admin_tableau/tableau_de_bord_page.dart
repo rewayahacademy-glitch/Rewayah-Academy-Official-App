@@ -38,6 +38,7 @@ import '../../core/widgets/page_shell.dart';
 import '../../core/widgets/skeleton.dart';
 import '../alertes/section_alertes.dart';
 import '../com_messages/non_lus_messages.dart';
+import '../cours_direct/carte_cours_direct.dart';
 import 'activite_recente.dart';
 import 'bento_vivant.dart';
 import 'dernier_non_lu.dart';
@@ -492,7 +493,9 @@ class _EtatTableauDeBord extends ConsumerState<TableauDeBordPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          // Une alerte urgente va en tete, avant tout.
+          // Un cours qui se tient passe avant tout : ses gestes sont la.
+          const SectionCoursDirect(),
+          // Une alerte urgente va en tete.
           if (urgence) ...<Widget>[sectionAlertes, Ecart.vXxl],
           vivant,
           // Le tableau de bord parle des eleves, avec les nombres de la page

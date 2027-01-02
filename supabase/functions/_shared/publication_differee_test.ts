@@ -1,5 +1,6 @@
 import { assertEquals } from 'jsr:@std/assert@1'
 import {
+  anciensEnseignants,
   doitDifferer,
   droitsEnVigueur,
   elevesAFermerPourPause,
@@ -8,6 +9,7 @@ import {
   lireMetadonnees,
   metadonneesDuJeton,
   type ParticipantVu,
+  profilDeLIdentite,
 } from './publication_differee.ts'
 
 const PARLE = { can_publish: true, can_publish_video: false }
@@ -196,4 +198,40 @@ Deno.test('P6 : a la fin de la pause, la regle ordinaire rend le micro', () => {
   // Pendant la pause l'eleve est ferme (peutPublier false) : `elevesARetablir`
   // le rend des que la pause n'est plus lue.
   assertEquals(elevesARetablir([enseignant, eleve('a', PARLE, false)]).map((e) => e.identity), ['a'])
+})
+
+// COURS EN DIRECT (directeur, 01/01/2027).
+const ID = '0a1b2c3d-0000-4000-8000-000000000001'
+
+Deno.test('la direction visible rend aux eleves le droit de parler ; la visite invisible, jamais', () => {
+  const direction = (role: string): ParticipantVu => ({
+    identity: `direction-${ID}`,
+    metadata: metadonneesDuJeton(role, PARLE_ET_MONTRE),
+  })
+  assertEquals(elevesARetablir([direction('admin_visible'), eleve('a')]).map((e) => e.identity), ['a'])
+  assertEquals(elevesARetablir([direction('admin_masked'), eleve('a')]), [])
+})
+
+Deno.test('l\'identite de la direction se lit comme son profil ; une autre chaine, comme rien', () => {
+  assertEquals(profilDeLIdentite(`direction-${ID}`), ID)
+  assertEquals(profilDeLIdentite(ID), ID)
+  assertEquals(profilDeLIdentite('Administration Rewayah'), null)
+  assertEquals(profilDeLIdentite(null), null)
+})
+
+Deno.test('celui que la direction a remplace sort, et lui seul', () => {
+  const nouveau: ParticipantVu = { ...enseignant, identity: 'nouveau' }
+  const direction: ParticipantVu = {
+    identity: `direction-${ID}`,
+    metadata: metadonneesDuJeton('admin_visible', PARLE_ET_MONTRE),
+  }
+  const salle = [enseignant, nouveau, direction, eleve('a')]
+  assertEquals(anciensEnseignants(salle, 'nouveau'), ['ens'])
+  assertEquals(anciensEnseignants([nouveau, eleve('a')], 'nouveau'), [])
+  assertEquals(anciensEnseignants([{ ...enseignant, deconnecte: true }], 'nouveau'), [])
+})
+
+Deno.test('la direction qui donne le cours garde son nom : « direction » dans les metadonnees', () => {
+  assertEquals(JSON.parse(metadonneesDuJeton('teacher', PARLE_ET_MONTRE, true)).direction, true)
+  assertEquals('direction' in JSON.parse(metadonneesDuJeton('teacher', PARLE_ET_MONTRE)), false)
 })

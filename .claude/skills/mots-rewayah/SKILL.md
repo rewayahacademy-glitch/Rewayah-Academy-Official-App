@@ -68,6 +68,7 @@ Sources : les décisions du directeur (annexe 10 du dossier maître, spécificat
 | La présentation publique d'un enseignant, ouverte depuis « Nos enseignants » : la « fiche » (« Voir ma fiche ») ; le texte qu'il écrit lui-même, à la première personne : « Ma bio » ; la ligne de son profil qui y mène : « Ma bio et ma fiche » (H21, directeur 18/12/2026 : « tu permets à l'enseignant accepté de le modifier dans son profil, la bio ») | « Ce que les familles voient de vous », « profil public », « CV » montrés à l'enseignant ou à une famille |
 | Signet (l'endroit gardé dans le Moushaf : « Poser un signet », « Retirer le signet », onglet « Signets » ; ruban sur la page ; en arabe « علامة », en anglais « bookmark » ; directeur, 23/12/2026) | marque-page |
 | Le rang d'un inscrit dans sa famille, en toutes lettres : « deuxième inscrit », « troisième inscrit » ; « 1er » si un nombre est nécessaire (H24, 18/12/2026 : la lettre en exposant ne s'affiche pas dans les polices de l'application) | « 2ᵉ », « 3ᵉ », « 1ᵉʳ » et toute lettre en exposant |
+| Le cours qui se tient, vu par la direction (01/01/2027) : « Cours en direct » (الدروس المباشرة, la carte) · « Rejoindre » · « Remplacer l'enseignant » · « Rendre le cours à {nom} » · « Je donne ce cours » · « Regarder sans être vu » ; « tient le cours » dit qui enseigne en ce moment ; son nom dans la salle : « Direction » (الإدارة, Management) | entrer en admin, superviseur, administrateur, prendre la main, mode discret |
 
 ## 3. Les mots du programme
 

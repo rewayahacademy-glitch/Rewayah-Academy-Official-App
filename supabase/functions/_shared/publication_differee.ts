@@ -19,6 +19,10 @@
 //     effectif de la seance (l'attitre, ou le remplacant designe). C'est la
 //     base qui pose ce role, et le serveur qui le signe dans les metadonnees :
 //     un participant ne peut pas se le donner ;
+//     La direction VISIBLE (role `admin_visible`) compte aussi comme un adulte
+//     dans la salle (directeur, 01/01/2027 : elle entre parler aux eleves que
+//     leur enseignant a laisses) : les micros restent ouverts tant qu'elle y
+//     est. Un visiteur invisible ne compte jamais ;
 //   * **qui attend** : le role `student`, enfant comme adulte. La decision
 //     parle des enfants ; l'appliquer a tous les eleves est plus simple et
 //     plus sur (point a confirmer par le directeur) ;
@@ -28,6 +32,37 @@
 
 /// Le role qui conduit la seance : sa presence ouvre les micros.
 export const ROLE_QUI_CONDUIT = 'teacher'
+
+/// La direction, entree visible : un adulte que les eleves voient. Sa presence
+/// garde les micros ouverts ; elle ne conduit pas la seance pour autant.
+export const ROLE_DIRECTION_VISIBLE = 'admin_visible'
+
+/// Le prefixe de l'identite LiveKit de la direction (`autoriser_jeton_video`) :
+/// `direction-<profile_id>`, une par personne.
+const PREFIXE_DIRECTION = 'direction-'
+
+/// Le profil que porte une identite LiveKit, ou `null` si elle n'en porte pas.
+export function profilDeLIdentite(identite: string | null | undefined): string | null {
+  if (!identite) return null
+  const brut = identite.startsWith(PREFIXE_DIRECTION)
+    ? identite.slice(PREFIXE_DIRECTION.length)
+    : identite
+  return /^[0-9a-f-]{36}$/i.test(brut) ? brut : null
+}
+
+/// Ceux qui sont encore dans la salle a la place de l'enseignant alors que la
+/// direction a confie le cours a [enseignant].
+export function anciensEnseignants(
+  participants: readonly ParticipantVu[],
+  enseignant: string,
+): string[] {
+  return participants
+    .filter((p) =>
+      p.deconnecte !== true && lireMetadonnees(p.metadata).role === ROLE_QUI_CONDUIT &&
+      p.identity !== enseignant
+    )
+    .map((p) => p.identity)
+}
 
 /// Le role dont la publication attend l'enseignant.
 export const ROLE_QUI_ATTEND = 'student'
@@ -78,9 +113,15 @@ export interface EleveARetablir {
 
 /// Les metadonnees d'un jeton : le role toujours, et pour un eleve les droits
 /// de publication que la base lui a donnes (`pub`).
-export function metadonneesDuJeton(role: string, capacites: CapacitesPublication): string {
+/// [direction] : la direction donne elle-meme le cours ; la salle la nomme
+/// « Direction », jamais par son prenom.
+export function metadonneesDuJeton(
+  role: string,
+  capacites: CapacitesPublication,
+  direction = false,
+): string {
   if (role !== ROLE_QUI_ATTEND) {
-    return JSON.stringify({ role })
+    return JSON.stringify(direction ? { role, direction: true } : { role })
   }
   return JSON.stringify({
     role,
@@ -153,11 +194,14 @@ export function permissionDePublication(
   return { canPublish: sources.length > 0, sources }
 }
 
-/// Vrai quand celui qui conduit la seance est dans la salle.
+/// Vrai quand un adulte responsable est dans la salle : celui qui conduit la
+/// seance, ou la direction visible.
 export function enseignantPresent(participants: readonly ParticipantVu[]): boolean {
-  return participants.some(
-    (p) => p.deconnecte !== true && lireMetadonnees(p.metadata).role === ROLE_QUI_CONDUIT,
-  )
+  return participants.some((p) => {
+    if (p.deconnecte === true) return false
+    const { role } = lireMetadonnees(p.metadata)
+    return role === ROLE_QUI_CONDUIT || role === ROLE_DIRECTION_VISIBLE
+  })
 }
 
 /// La decision du jeton : faut-il le signer sans droit de publier ?
