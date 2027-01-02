@@ -6,3 +6,5 @@
 [data-langue=ar] :is(.invoc .tr,.invoc .fr,.liste-m .ar){display:none}
 [data-langue=ar] :is(.bulle .dit,.consigne,.murmure,.depart p,.depart h1,.buts li,.cloture,.attend,.quand-i,.tiroir-m button,.choix){line-height:1.62}
 [data-langue=ar] .liste-m .nb{justify-self:start;margin:0;text-align:right}
+/* Les trois quais : le nom de la lettre et son mot tiennent dans l'arche. */
+[data-langue=ar] .quais .t{font-size:calc(var(--u)*8.5)}[data-langue=ar] .quais .sous{font-size:calc(var(--u)*4)}

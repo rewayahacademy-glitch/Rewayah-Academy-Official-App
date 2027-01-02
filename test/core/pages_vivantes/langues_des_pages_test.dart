@@ -22,11 +22,9 @@ final RegExp _interdit = RegExp(
 
 typedef _Objet = Map<String, Object?>;
 
-_Objet _phrases(String page, String langue) =>
-    jsonDecode(
-          File('web/supports/langues/$page-$langue.json').readAsStringSync(),
-        )
-        as _Objet;
+_Objet _phrases(String page, String langue) => jsonDecode(
+  File('web/supports/langues/$page-$langue.json').readAsStringSync(),
+) as _Objet;
 
 _Objet _lecon(String page) {
   final String html = File('web/supports/$page.html').readAsStringSync();
