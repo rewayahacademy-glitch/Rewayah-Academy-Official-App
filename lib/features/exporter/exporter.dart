@@ -27,7 +27,6 @@ import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
-import '../../core/widgets/rangee_filtres.dart';
 import '../fiches_personnes/imprimer_fiches.dart';
 import '../fiches_personnes/lecture_fiches.dart';
 import '../listes_imprimees/feuille_liste.dart' show ouvrirFeuilleListe;
@@ -504,9 +503,12 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (_papiers.isNotEmpty)
-          RangeeFiltres(
-            replier: false,
-            filtres: <Widget>[
+          // Tous les papiers se voient : rien a faire defiler pour en trouver
+          // un.
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[
               for (final PapierPret p in _papiers)
                 FilterPill(
                   key: ValueKey<String>('exporter-papier-${p.cle}'),
@@ -529,9 +531,10 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
           Text(papier.service.nom(t), style: textes.bodyMedium),
           Ecart.vSm,
           // La langue du papier, celle du destinataire d'abord.
-          RangeeFiltres(
-            replier: false,
-            filtres: <Widget>[
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: <Widget>[
               for (final (AppLocale l, String nom) in <(AppLocale, String)>[
                 (AppLocale.fr, t.commun.langue.francais),
                 (AppLocale.ar, t.commun.langue.arabe),

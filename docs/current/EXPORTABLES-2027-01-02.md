@@ -67,6 +67,9 @@ Famille et élève adulte : les leurs. Enfant : sa carte et son emploi du temps,
 - « Envoyer dans l’application » : il faut côté serveur une fonction de la direction qui reçoit le PDF, le range dans un seau privé, crée la notification et écrit sur l’objet « Envoyé à ... le ... ». Rien n’est branché.
 - Pas fait : famille, classe, équipe, candidat, paiements, relevés, boutons des espaces famille, élève et enseignant, retrait de la page « Fiche à partager » (elle porte l’envoi WhatsApp), anciens papiers rhabillés, langue du destinataire (le papier suit la langue de l’écran).
 
-### Tranche 1 (état au 02/01, non prouvée en production)
-- Fait : « Exporter » sur La semaine (enseignant, famille, adulte) avec l’emploi du temps tel que l’écran le montre ; sur la page « carte et documents » de chacun (emploi du temps ; l’enfant a le sien) ; dossiers élève et enseignant (direction). Langue du papier au choix ; « Envoyer » masqué.
-- Pas fait de la tranche 1 : « Votre enseignant » côté famille, « Votre nouvel élève » côté enseignant, reçus et revenus depuis la feuille, retrait de la page « Fiche à partager » et de son envoi WhatsApp.
+### Tranche 1 (état au 02/01, codée et essayée sur la branche, rien d’installé, non prouvée en production)
+
+- Fait : emploi du temps imprimé avec le jour et la date, la période et la ville des heures (jamais « aujourd’hui » ni « cet appareil » ; sans ville connue, aucun papier) ; « Votre enseignant » depuis La semaine de la famille et de l’élève adulte ou enfant ; « Votre nouvel élève » depuis la fiche de l’élève chez l’enseignant ; reçus, certificat et revenus du mois dans la feuille ; page « Fiche à partager » retirée, son adresse mène au dossier, son envoi WhatsApp est dans la feuille ; langue préréglée sur celle de la famille quand elle est connue ; droits de chaque lecture prouvés par `supabase/tests/scenarios_papiers_droits.sql`.
+- Perdu avec l’ancienne page : l’image au format « story » de la fiche d’un élève.
+- À installer après fusion : la lecture de la fiche d’un enseignant par la direction (migration `20261226402600`) ; sans elle, ce papier dit qu’il n’est pas encore disponible.
+- Limites : la langue préréglée ne vaut que pour les papiers ouverts depuis le dossier d’un élève ; le relevé des revenus garde son ancien dessin et la langue de l’écran (tranche 2).
