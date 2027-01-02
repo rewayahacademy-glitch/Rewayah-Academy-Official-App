@@ -28,6 +28,8 @@ import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/documents/liste_imprimee.dart';
 import '../../core/domain/enums.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
+import '../../core/gestion_eleves/capacites_direction.dart';
+import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
 import '../../core/gestion_eleves/modeles_eleves_familles.dart';
 import '../../core/gestion_eleves/modeles_personnes.dart';
@@ -59,6 +61,7 @@ import '../../core/widgets/data_collection.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/filter_pill.dart';
 import '../../core/widgets/lien_fleche.dart';
+import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
 import '../../core/widgets/menu_actions.dart';
 import '../../core/widgets/menu_filtre.dart';
 import '../../core/widgets/page_shell.dart';
@@ -73,19 +76,21 @@ import '../../core/widgets/status_pill.dart';
 import '../admin_admissions/ligne_whatsapp_direction.dart'
     show ecrireSurWhatsapp, entreeEcrireWhatsapp, whatsappDansLesListes;
 import '../admin_comptes/gestes_compte.dart'
-    show
-        BarreSuppressionComptes,
-        BilanSuppression,
-        VueBilanSuppression,
-        plafondSuppressionComptes,
-        supprimerComptes;
+    show BilanSuppression, VueBilanSuppression;
 import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
 import '../admin_familles/familles_donnees.dart';
+import '../admin_inscriptions/panneaux_groupes.dart' show PanneauPlacerGroupe;
+import '../admin_inscriptions/selecteur_classes.dart' show SujetAPlacer;
 import '../admin_personnes/dossier/feuille_confirmation.dart'
     show messageDeRefus;
+import '../exporter/exporter.dart';
 import '../foyer/photo_eleve.dart';
-import '../listes_imprimees/feuille_liste.dart';
 import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/actions_groupees.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/feuille_ecrire_familles.dart';
+import '../selection_personnes/lien_exporter.dart';
+import '../selection_personnes/ligne_cochable.dart';
 import 'libelles_eleves.dart';
 import 'noms_a_verifier_ui.dart';
 import 'requete_eleves.dart';
@@ -192,9 +197,14 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   BilanSuppression? _bilan;
   bool _suppressionEnCours = false;
 
-  /// Les eleves coches pour une suppression groupee (la case n'existe que
-  /// parce que l'operation est reelle : LISTES-1).
+  /// Les eleves coches (`BarreChoix` : ce qu'on en fait).
   final Map<String, LigneEleve> _choisis = <String, LigneEleve>{};
+
+  /// « Ajouter a une classe » ouvert sur ces eleves, ou `null`.
+  List<SujetAPlacer>? _aPlacer;
+
+  /// Un eleve au moins a ete place : la liste est perimee meme sans « Fermer ».
+  bool _placementEcrit = false;
   String? _classe;
   String? _foyer;
   String? _signal;
@@ -366,10 +376,12 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   /// meme double verification que la suppression d'un seul compte.
   Future<void> _supprimerSelection(RequeteEleves requete) async {
     if (_suppressionEnCours || _choisis.isEmpty) return;
-    final BilanSuppression? bilan = await supprimerComptes(
+    final BilanSuppression? bilan = await supprimerLesChoisis(
       context,
       ref,
-      <CompteAdmin>[for (final LigneEleve e in _choisis.values) _compteDe(e)],
+      comptes: <CompteAdmin>[
+        for (final LigneEleve e in _choisis.values) _compteDe(e),
+      ],
       onDebut: () => setState(() {
         _suppressionEnCours = true;
         _bilan = null;
@@ -442,6 +454,183 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       avis.dire(t.ge.eleves.relance.echec(cause: messageDeRefus(e)));
       if (mounted) setState(() => _relanceEnCours = false);
     }
+  }
+
+  void _basculer(LigneEleve e) => setState(() {
+    _bilan = null;
+    if (_choisis.remove(e.id) == null) _choisis[e.id] = e;
+  });
+
+  void _basculerTous(List<LigneEleve> lignes, {required bool cocher}) =>
+      setState(() {
+        _bilan = null;
+        for (final LigneEleve e in lignes) {
+          if (cocher) {
+            _choisis[e.id] = e;
+          } else {
+            _choisis.remove(e.id);
+          }
+        }
+      });
+
+  static String _nomDe(LigneEleve e) => nomComplet(e.prenom, e.nom);
+
+  Future<void> _ecrireAuxFamilles() async {
+    final bool ecrit = await ecrireAuxFamilles(
+      context,
+      familles: <FamilleAEcrire>[
+        for (final LigneEleve e in _choisis.values)
+          if (e.famille case final MarqueFamille m)
+            (foyer: m.id, nom: t.ge.eleves.familleNom(nom: m.nom)),
+      ],
+      exclues: <Exclue>[
+        for (final LigneEleve e in _choisis.values)
+          if (e.famille == null)
+            (nom: _nomDe(e), raison: t.choisir.raisons.sansFamille),
+      ],
+    );
+    if (ecrit && mounted) setState(_choisis.clear);
+  }
+
+  /// « Ajouter a une classe » : les eleves acceptes et sans classe ; les
+  /// autres sont nommes, avec leur situation.
+  Future<void> _ouvrirPlacement() async {
+    final List<LigneEleve> possibles = <LigneEleve>[
+      for (final LigneEleve e in _choisis.values)
+        if (e.phase == PhaseEleve.accepteSansClasse) e,
+    ];
+    final bool oui = await annoncerExclues(
+      context,
+      titre: t.choisir.actions.classe,
+      faisables: possibles.length,
+      exclues: <Exclue>[
+        for (final LigneEleve e in _choisis.values)
+          if (e.phase != PhaseEleve.accepteSansClasse)
+            (
+              nom: _nomDe(e),
+              raison: e.phase == PhaseEleve.enClasse
+                  ? t.choisir.raisons.dejaEnClasse
+                  : '${libellePhase(e.phase).toLowerCase()}.',
+            ),
+      ],
+    );
+    if (!oui || !mounted) return;
+    setState(() {
+      _placementEcrit = false;
+      _aPlacer = <SujetAPlacer>[
+        for (final LigneEleve e in possibles)
+          SujetAPlacer(
+            cle: e.id,
+            prenom: e.prenom,
+            eleveId: e.id,
+            enfant: e.mineur,
+            photo: e.photo,
+          ),
+      ];
+    });
+  }
+
+  void _fermerPlacement(RequeteEleves requete, {bool fait = false}) {
+    final bool ecrit = fait || _placementEcrit;
+    setState(() {
+      _aPlacer = null;
+      _placementEcrit = false;
+      if (!ecrit) return;
+      _choisis.clear();
+      _suite = <LigneEleve>[];
+      _curseur = null;
+    });
+    if (ecrit) ref.invalidate(elevesPremierePageProvider(requete));
+  }
+
+  Widget _pagePlacement(RequeteEleves requete, List<SujetAPlacer> sujets) =>
+      PageShell(
+        titre: t.ge.placement.titreGroupe(n: sujets.length),
+        onRetour: () => _fermerPlacement(requete),
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppPage.largeurReglages,
+            ),
+            child: PanneauPlacerGroupe(
+              sujets: sujets,
+              motif: t.choisir.motifPlacer,
+              onEcrit: () => _placementEcrit = true,
+              onFait: (RetourAvis r) {
+                final AvisEphemereControleur avis = ref.read(
+                  avisEphemereProvider.notifier,
+                );
+                if (r.nature == NatureAvis.reussite) {
+                  avis.reussite(r.message);
+                } else {
+                  avis.echec(r.message);
+                }
+                _fermerPlacement(requete, fait: true);
+              },
+            ),
+          ),
+        ),
+      );
+
+  /// La barre des eleves coches ; [lignes] : ceux qui sont a l'ecran.
+  Widget? _barre(RequeteEleves requete, List<LigneEleve> lignes) {
+    if (_choisis.isEmpty) return null;
+    final CapacitesDirection cap =
+        ref.watch(capacitesEffectivesProvider).value ??
+        CapacitesDirection.aucune;
+    final verbes = t.choisir.actions;
+    final int ici = lignes
+        .where((LigneEleve e) => _choisis.containsKey(e.id))
+        .length;
+    return BarreChoix(
+      cleBarre: ElevesPage.cleBarreSelection,
+      compte: t.ge.eleves.choisis(n: _choisis.length),
+      nombre: _choisis.length,
+      surLaPage: ici,
+      nombreTout: lignes.length,
+      onToutCocher: ici == lignes.length
+          ? null
+          : () => _basculerTous(lignes, cocher: true),
+      onRelacher: () => setState(_choisis.clear),
+      actions: <ActionChoix>[
+        ...actionExporter(
+          context,
+          ref,
+          sujet: SujetExport.eleve,
+          liste: () => _sourceImprimee(requete, lignes, lignes.length),
+        ),
+        if (cap.a(CapaciteDirection.messagesEcrireFamilles))
+          ActionChoix(
+            libelle: verbes.ecrire,
+            onPress: () => unawaited(_ecrireAuxFamilles()),
+          ),
+        if (cap.a(CapaciteDirection.classesPlacer))
+          ActionChoix(
+            libelle: verbes.classe,
+            onPress: () => unawaited(_ouvrirPlacement()),
+          ),
+        // La relance groupee, seulement quand tous les eleves choisis sont
+        // « A placer ».
+        if (_choisis.length <= ElevesPage.plafondRelance &&
+            _choisis.values.every(
+              (LigneEleve e) => situationDe(e) == SituationEleve.aPlacer,
+            ))
+          ActionChoix(
+            cle: ElevesPage.cleRelancer,
+            libelle: t.ge.eleves.relance.envoyer,
+            enCours: _relanceEnCours,
+            onPress: () => unawaited(_relancer(requete)),
+          ),
+        ActionChoix(
+          cle: ElevesPage.cleSupprimerSelection,
+          libelle: verbes.supprimer,
+          destructive: true,
+          enCours: _suppressionEnCours,
+          onPress: () => unawaited(_supprimerSelection(requete)),
+        ),
+      ],
+    );
   }
 
   /// Ouvre « Mes vues » (ligne 86).
@@ -555,6 +744,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         _responsablesVus[id] = nom;
       }
     }
+    if (_aPlacer case final List<SujetAPlacer> sujets) {
+      return _pagePlacement(requete, sujets);
+    }
     final Widget barre = BarreRechargement(actif: _lecture.recharge);
     final bool bureau = DataCollection.enTableau(context);
     final List<Widget> menus = _menus();
@@ -593,6 +785,13 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       // le regroupement par famille, lui, defile avec la page : une seule
       // barre de defilement par ecran.
       defilante: _parFamille,
+      // La barre des personnes cochees reste a l'ecran : posee en tete de la
+      // liste, elle poussait les lignes sous le doigt puis partait en defilant.
+      actionsCollees: true,
+      actions: _barre(requete, <LigneEleve>[
+        ...?premiere.value?.lignes,
+        ..._suite,
+      ]),
       child: _parFamille
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -771,10 +970,11 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
   /// La liste de l'ecran, a imprimer : memes filtres, meme ordre.
   SourceListe _sourceImprimee(
     RequeteEleves requete,
-    PageCurseur<LigneEleve> page,
+    List<LigneEleve> lues,
+    int total,
   ) => sourceEleves(
-    lues: <LigneEleve>[...page.lignes, ..._suite],
-    total: page.total,
+    lues: lues,
+    total: total,
     cochees: _choisis.values,
     precision: requete.vue == VueEleves.tous ? null : _libelleVue(requete.vue),
     page: (String? curseur) => ref
@@ -844,7 +1044,13 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
     // Une liste vide ne s'imprime pas.
     final Widget imprimer = page.lignes.isEmpty
         ? const SizedBox.shrink()
-        : LienImprimerListe(source: () => _sourceImprimee(requete, page));
+        : LienExporter(
+            sujet: SujetExport.eleve,
+            liste: () => _sourceImprimee(requete, <LigneEleve>[
+              ...page.lignes,
+              ..._suite,
+            ], page.total),
+          );
     if (!telephone) {
       // Au bureau, la ligne du titre garde les menus (avec la recherche, la
       // coque ecrasait le titre a 1280 et debordait a 1440) ; sur une tablette,
@@ -942,52 +1148,9 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
         }
       }
     }
-    final int surLaPage = lignes
-        .where((LigneEleve e) => _choisis.containsKey(e.id))
-        .length;
     final Widget commandes = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (_choisis.isNotEmpty && !_parFamille) ...<Widget>[
-          BarreSuppressionComptes(
-            cleBarre: ElevesPage.cleBarreSelection,
-            cleSupprimer: ElevesPage.cleSupprimerSelection,
-            nombre: _choisis.length,
-            surLaPage: surLaPage,
-            titre: surLaPage == _choisis.length
-                ? t.ge.eleves.choisis(n: _choisis.length)
-                : t.ge.eleves.choisisPage(n: _choisis.length, p: '$surLaPage'),
-            enCours: _suppressionEnCours,
-            onRelacher: () => setState(_choisis.clear),
-            onSupprimer: () => unawaited(_supprimerSelection(requete)),
-            // La relance groupee, seulement quand tous les eleves choisis sont
-            // « A placer ».
-            operationsAvant: <Widget>[
-              if (_choisis.length <= ElevesPage.plafondRelance &&
-                  _choisis.values.every(
-                    (LigneEleve e) => situationDe(e) == SituationEleve.aPlacer,
-                  ))
-                ActionPrincipale(
-                  key: ElevesPage.cleRelancer,
-                  libelle: t.ge.eleves.relance.envoyer,
-                  compacte: true,
-                  pleineLargeur: false,
-                  enCours: _relanceEnCours,
-                  onPress: () => unawaited(_relancer(requete)),
-                ),
-            ],
-          ),
-          if (_choisis.length > plafondSuppressionComptes) ...<Widget>[
-            Ecart.vSm,
-            Text(
-              t.admin.comptes.retrait.tropGrand(
-                n: '$plafondSuppressionComptes',
-              ),
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-          ],
-          Ecart.vMd,
-        ],
         if (_bilan case final BilanSuppression bilan) ...<Widget>[
           VueBilanSuppression(
             bilan: bilan,
@@ -1048,24 +1211,11 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
       cle: (LigneEleve e) => ElevesPage.cleLigne(e.id),
       colonnes: _colonnes(noms),
       onSelectionner: _ouvrir,
-      // La suppression groupee : une case par ligne, « Cocher la page » =
-      // la page lue seulement.
+      // Une case par ligne ; « Cocher la page » = la page lue seulement.
       selection: SelectionCollection<LigneEleve>(
         estCochee: (LigneEleve e) => _choisis.containsKey(e.id),
-        onBasculer: (LigneEleve e) => setState(() {
-          _bilan = null;
-          if (_choisis.remove(e.id) == null) _choisis[e.id] = e;
-        }),
-        onBasculerPage: (bool cocher) => setState(() {
-          _bilan = null;
-          for (final LigneEleve e in lignes) {
-            if (cocher) {
-              _choisis[e.id] = e;
-            } else {
-              _choisis.remove(e.id);
-            }
-          }
-        }),
+        onBasculer: _basculer,
+        onBasculerPage: (bool cocher) => _basculerTous(lignes, cocher: cocher),
         libelleLigne: (LigneEleve e) => nomComplet(e.prenom, e.nom),
       ),
       // « Supprimer ce compte » : le geste de l'ancienne page Comptes, avec sa
@@ -1243,6 +1393,8 @@ class _ElevesPageState extends ConsumerState<ElevesPage> {
             noms: noms,
             onOuvrir: _ouvrir,
             onOuvrirFamille: _ouvrirFamille,
+            estCoche: (LigneEleve e) => _choisis.containsKey(e.id),
+            onBasculer: _basculer,
           ),
       ],
     );
@@ -1402,8 +1554,13 @@ class _CarteFamille extends StatelessWidget {
     required this.noms,
     required this.onOuvrir,
     required this.onOuvrirFamille,
+    required this.estCoche,
+    required this.onBasculer,
     super.key,
   });
+
+  final bool Function(LigneEleve) estCoche;
+  final void Function(LigneEleve) onBasculer;
 
   final MarqueFamille? marque;
   final List<LigneEleve> eleves;
@@ -1430,11 +1587,16 @@ class _CarteFamille extends StatelessWidget {
             onPress: () => onOuvrirFamille(m),
           ),
         for (final LigneEleve e in eleves)
-          _LigneEleveCarte(
-            key: ElevesPage.cleLigne(e.id),
-            eleve: e,
-            nom: noms[e.id],
-            onOuvrir: () => onOuvrir(e),
+          LigneCochable(
+            cochee: estCoche(e),
+            nom: nomComplet(e.prenom, e.nom),
+            onBasculer: () => onBasculer(e),
+            child: _LigneEleveCarte(
+              key: ElevesPage.cleLigne(e.id),
+              eleve: e,
+              nom: noms[e.id],
+              onOuvrir: () => onOuvrir(e),
+            ),
           ),
       ],
     );

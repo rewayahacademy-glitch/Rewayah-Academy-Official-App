@@ -25,7 +25,6 @@ import 'package:rewayah_academy/core/widgets/action_principale.dart';
 import 'package:rewayah_academy/core/widgets/local_feedback.dart'
     show NatureAvis;
 import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.dart';
-import 'package:rewayah_academy/features/admin_candidatures/ligne_candidature.dart';
 import 'package:rewayah_academy/features/admin_candidatures/lot_candidatures.dart';
 import 'package:rewayah_academy/features/admin_candidatures/selection_lot.dart'
     show SelectionLot, natureRapportLot;
@@ -64,18 +63,8 @@ Future<FauxCandidaturesDirection> _monter(
 }
 
 Future<void> _cocher(WidgetTester tester, List<String> ids) async {
-  // Sur main, les cases n'apparaissent qu'en mode selection (« Selectionner »).
-  if (find.byKey(cleCase(ids.first)).evaluate().isEmpty) {
-    final Finder entrer = find.byKey(
-      const ValueKey<String>('candidatures-selectionner'),
-    );
-    await tester.ensureVisible(entrer);
-    await tester.pump();
-    await tester.tap(entrer);
-    await laisser(tester);
-  }
   for (final String id in ids) {
-    final Finder f = find.byKey(cleCase(id));
+    final Finder f = caseCandidature(id);
     await tester.ensureVisible(f);
     await tester.pump();
     await tester.tap(f);

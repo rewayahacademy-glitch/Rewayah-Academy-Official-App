@@ -26,6 +26,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
+import '../../core/documents/liste_imprimee.dart'
+    show portListeImprimeeProvider;
 import '../../core/equipe/port_equipe.dart' show portEquipeProvider;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
@@ -54,8 +56,11 @@ import '../../core/widgets/setting_row.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart' show TonEtat;
 import '../admin_equipe/feuilles_equipe.dart' show FeuilleAMotif, GesteAMotif;
-import '../listes_imprimees/feuille_liste.dart';
+import '../exporter/exporter.dart';
 import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/lien_exporter.dart';
+import '../selection_personnes/ligne_cochable.dart';
 import 'feuilles_equipe_direction.dart';
 import 'libelles_equipe_direction.dart';
 import 'section_missions.dart';
@@ -83,6 +88,11 @@ class EquipeDirectionPage extends ConsumerStatefulWidget {
   /// La cle de « Inviter un collaborateur ».
   static const Key cleInviter = ValueKey<String>('equipe-direction-inviter');
 
+  /// La barre des collaborateurs coches.
+  static const Key cleBarreSelection = ValueKey<String>(
+    'equipe-direction-barre-selection',
+  );
+
   /// La cle de la section des collaborateurs.
   static const Key cleCollaborateurs = ValueKey<String>(
     'equipe-direction-collaborateurs',
@@ -103,6 +113,46 @@ class EquipeDirectionPage extends ConsumerStatefulWidget {
 
 class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
   String? _message;
+
+  /// Les collaborateurs coches, par identifiant de profil.
+  final Set<String> _choisis = <String>{};
+
+  /// La barre des collaborateurs coches : leurs fiches, leur liste. Un compte de
+  /// la direction ne se supprime pas et n'a pas d'envoi groupe : rien d'autre
+  /// n'est propose.
+  Widget? _barre() {
+    final List<LigneCollaborateur> tous =
+        ref.watch(equipeDirectionProvider).value?.collaborateurs ??
+        const <LigneCollaborateur>[];
+    // Une personne sortie de l'equipe sort de la selection.
+    final List<String> ids = <String>[
+      for (final LigneCollaborateur p in tous)
+        if (_choisis.contains(p.id)) p.id,
+    ];
+    if (ids.isEmpty || ref.watch(portListeImprimeeProvider) == null) {
+      return null;
+    }
+    return BarreChoix(
+      cleBarre: EquipeDirectionPage.cleBarreSelection,
+      compte: t.choisir.personnes(n: ids.length),
+      nombre: ids.length,
+      nombreTout: tous.length,
+      onToutCocher: ids.length == tous.length
+          ? null
+          : () => setState(
+              () => _choisis.addAll(tous.map((LigneCollaborateur p) => p.id)),
+            ),
+      onRelacher: () => setState(_choisis.clear),
+      actions: <ActionChoix>[
+        ...actionExporter(
+          context,
+          ref,
+          sujet: SujetExport.equipe,
+          liste: () => sourceEquipe(tous, cochees: ids.toSet()),
+        ),
+      ],
+    );
+  }
 
   /// Vrai quand la feuille ouverte a l'arrivee l'a ete (une seule fois).
   bool _departFait = false;
@@ -181,6 +231,8 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
         chemin: RoutesGestionEleves.equipe,
       ),
       listeBureau: true,
+      actionsCollees: true,
+      actions: _barre(),
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: BlocAsynchrone<CapacitesDirection>(
@@ -300,8 +352,10 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
                 Ecart.vMd,
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: LienImprimerListe(
-                    source: () => sourceEquipe(e.collaborateurs),
+                  child: LienExporter(
+                    sujet: SujetExport.equipe,
+                    liste: () =>
+                        sourceEquipe(e.collaborateurs, cochees: _choisis),
                   ),
                 ),
               ],
@@ -411,34 +465,51 @@ class _EtatEquipeDirection extends ConsumerState<EquipeDirectionPage> {
 
   Widget _listeCollaborateurs(List<LigneCollaborateur> l) {
     final r = t.ge.equipe.collaborateurs;
+    // Une case seulement si l'export existe : c'est lui qui en fait quelque
+    // chose.
+    final bool cases = ref.watch(portListeImprimeeProvider) != null;
+    Widget ligne(LigneCollaborateur p, Widget enfant) => cases
+        ? LigneCochable(
+            cochee: _choisis.contains(p.id),
+            nom: nomAffiche(p),
+            onBasculer: () => setState(() {
+              if (!_choisis.remove(p.id)) _choisis.add(p.id);
+            }),
+            child: enfant,
+          )
+        : enfant;
     return CarteLignes(
       lignes: <Widget>[
         for (final LigneCollaborateur p in l)
-          SettingRow(
-            key: ValueKey<String>('equipe-collaborateur-${p.id}'),
-            title: nomAffiche(p),
-            description: <String>[
-              libelleRoleCollaborateur(p.role),
-              r.capacites(n: p.capacites),
-              r.dossiers(n: p.dossiers),
-              // Les porteurs de mission sont dans cette liste, avec le nom de
-              // leurs missions.
-              if (p.missionsNoms.isNotEmpty)
-                t.ge.equipe.uneEntree.mission.ligne(
-                  noms: p.missionsNoms.join(', '),
-                )
-              else if (p.missions > 0)
-                r.missions(n: p.missions),
-              if (p.missionNonDonnee case final MissionNonDonnee m)
-                phraseMissionNonDonnee(m),
-              if (p.compte.isNotEmpty && p.compte != 'active') r.compteInactif,
-              if (p.depuisLe != null) r.depuis(date: dateCourte(p.depuisLe!)),
-            ].join(' · '),
-            lien: true,
-            // H19-G (direction S2-13) : la fiche s'empile ; le retour rend
-            // la liste de l'equipe, filtres gardes.
-            onPress: () => unawaited(
-              context.push<void>(RoutesGestionEleves.collaborateurPour(p.id)),
+          ligne(
+            p,
+            SettingRow(
+              key: ValueKey<String>('equipe-collaborateur-${p.id}'),
+              title: nomAffiche(p),
+              description: <String>[
+                libelleRoleCollaborateur(p.role),
+                r.capacites(n: p.capacites),
+                r.dossiers(n: p.dossiers),
+                // Les porteurs de mission sont dans cette liste, avec le nom de
+                // leurs missions.
+                if (p.missionsNoms.isNotEmpty)
+                  t.ge.equipe.uneEntree.mission.ligne(
+                    noms: p.missionsNoms.join(', '),
+                  )
+                else if (p.missions > 0)
+                  r.missions(n: p.missions),
+                if (p.missionNonDonnee case final MissionNonDonnee m)
+                  phraseMissionNonDonnee(m),
+                if (p.compte.isNotEmpty && p.compte != 'active')
+                  r.compteInactif,
+                if (p.depuisLe != null) r.depuis(date: dateCourte(p.depuisLe!)),
+              ].join(' · '),
+              lien: true,
+              // H19-G (direction S2-13) : la fiche s'empile ; le retour rend
+              // la liste de l'equipe, filtres gardes.
+              onPress: () => unawaited(
+                context.push<void>(RoutesGestionEleves.collaborateurPour(p.id)),
+              ),
             ),
           ),
       ],

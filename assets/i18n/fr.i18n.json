@@ -25679,5 +25679,68 @@
       "familleCorrigeeQuand": "{quand}\u00a0: pas de cours, l'absence était annoncée. Aucune nouvelle date n'est à attendre."
     },
     "viendra": "Si l'élève vient quand même, nous vous préviendrons."
+  },
+  "choisir": {
+    "toutCocher": "Tout cocher ({n})",
+    "personnes(param=n)": {
+      "one": "{n} personne choisie",
+      "other": "{n} personnes choisies"
+    },
+    "familles(param=n)": {
+      "one": "{n} famille choisie",
+      "other": "{n} familles choisies"
+    },
+    "dontPage": "{compte}, dont {p} sur cette page",
+    "actions": {
+      "exporter": "Exporter",
+      "ecrire": "Écrire",
+      "classe": "Ajouter à une classe",
+      "supprimer": "Supprimer",
+      "autres": "Autres actions"
+    },
+    "pourQui": {
+      "faisables(param=n)": {
+        "one": "Ce sera fait pour {n} personne.",
+        "other": "Ce sera fait pour {n} personnes."
+      },
+      "exclus(param=n)": {
+        "one": "{n} personne ne sera pas concernée :",
+        "other": "{n} personnes ne seront pas concernées :"
+      },
+      "aucune": "Cette action ne peut se faire pour aucune des personnes choisies :",
+      "ligne": "{noms} : {raison}",
+      "continuer": "Continuer"
+    },
+    "raisons": {
+      "horsEquipe": "cette personne n'est pas dans la liste de l'équipe.",
+      "pasAcceptee": "la demande n'est pas encore acceptée.",
+      "sansFamille": "aucune famille n'est liée à cet élève, il n'y a pas d'adresse où écrire.",
+      "dejaEnClasse": "déjà en classe.",
+      "demandeNonAcceptee": "la fiche existe une fois la demande acceptée.",
+      "sansTitulaire": "le compte du titulaire n'est pas connu.",
+      "sansCompte": "aucun compte d'enseignant n'est relié à ce dossier.",
+      "sansDossier": "aucun dossier d'enseignant n'est lié à ce compte."
+    },
+    "tropDeComptes": "Une suppression porte sur {max} comptes au plus, et vous en avez choisi {n}. Retirez-en de la sélection.",
+    "lecture": "Lecture des personnes choisies.",
+    "lectureEchec": "Les personnes choisies n'ont pas pu être lues. Rien n'a été fait. Réessayez.",
+    "ecrire": {
+      "titre(param=n)": {
+        "one": "Écrire à {n} famille",
+        "other": "Écrire à {n} familles"
+      },
+      "contexte": "Le même e‑mail part à l'adresse du titulaire de chaque famille, une famille à la fois.",
+      "envoi": "Envoi {i} sur {n}",
+      "partis(param=n)": {
+        "one": "{n} e‑mail est mis en file.",
+        "other": "{n} e‑mails sont mis en file."
+      },
+      "nonPartis(param=n)": {
+        "one": "{n} e‑mail n'est pas confirmé :",
+        "other": "{n} e‑mails ne sont pas confirmés :"
+      },
+      "reessayer": "Réessayer pour ceux-là"
+    },
+    "motifPlacer": "Placement depuis la liste des élèves"
   }
 }

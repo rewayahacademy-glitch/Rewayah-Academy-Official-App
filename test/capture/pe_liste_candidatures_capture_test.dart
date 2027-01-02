@@ -34,6 +34,7 @@ import 'package:rewayah_academy/core/recrutement/port_invitations_enseignant.dar
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.dart';
 import 'package:rewayah_academy/features/admin_candidatures/lot_candidatures.dart';
 import 'package:rewayah_academy/features/admin_import_formulaires/routes_candidats_flux.dart';
@@ -41,8 +42,10 @@ import 'package:rewayah_academy/features/admin_tableau/adresses_vivant.dart';
 import 'package:rewayah_academy/features/admin_tableau/dernier_non_lu.dart';
 import 'package:rewayah_academy/features/admin_tableau/tableau_de_bord_page.dart';
 import 'package:rewayah_academy/features/com_messages/non_lus_messages.dart';
+import 'package:rewayah_academy/features/selection_personnes/barre_choix.dart';
 
 import '../fixtures/candidature/faux_candidatures_direction.dart';
+import '../support/barre_choix.dart';
 import '../support/barre_lot.dart';
 import '../support/demo/recrutement_demo.dart';
 import '../support/harnais.dart';
@@ -224,28 +227,20 @@ void main() {
     ]) {
       testWidgets('liste ${g.$1}', (WidgetTester tester) async {
         await _monterListe(tester, g.$2, g.$3);
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selectionner')),
-        );
-        await stabiliser(tester);
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selection-page')),
-        );
+        // Au telephone, pas d'en-tete : une case, puis « Tout cocher ».
+        if (caseDeLaPage().evaluate().isNotEmpty) {
+          await tester.tap(caseDeLaPage());
+        } else {
+          await tester.tap(find.byType(CaseACocher).first);
+          await stabiliser(tester);
+          await tester.tap(find.byKey(BarreChoix.cleToutCocher));
+        }
         await stabiliser(tester);
         debugPrint('PNG ${await capturer(tester, '1_page_retenue_${g.$1}')}');
-        await tester.tap(
-          find.byKey(const ValueKey<String>('candidatures-selection-tous')),
-        );
+        await tester.tap(find.byKey(BarreChoix.cleToutCocher));
         await stabiliser(tester);
-        expect(
-          find.text(t.admin.candidatures.selection.tousRetenus(n: 260)),
-          findsOneWidget,
-        );
+        expect(find.byKey(BarreChoix.cleToutCocher), findsNothing);
         debugPrint('PNG ${await capturer(tester, '2_tous_retenus_${g.$1}')}');
-        // La barre de la selection est dans le fil de la page, apres la liste :
-        // on y descend.
-        await tester.ensureVisible(find.byKey(CandidaturesPage.cleBarreLot));
-        await stabiliser(tester);
         expect(
           find.text(t.admin.candidatures.lot.parTranche(n: 200, reste: 60)),
           findsOneWidget,
