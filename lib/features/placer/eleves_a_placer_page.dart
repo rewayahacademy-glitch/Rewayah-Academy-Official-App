@@ -187,6 +187,17 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
             t.placer.reunir.erreur,
             encre: AppPalette.of(context).inkAlert,
           ),
+          Ecart.vSm,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: ActionPrincipale(
+              key: const ValueKey<String>('placer-reunir-relire'),
+              libelle: t.commun.reessayer,
+              niveau: NiveauAction.tertiaire,
+              pleineLargeur: false,
+              onPress: relire,
+            ),
+          ),
           Ecart.vLg,
         ] else if (!_reunions.vide) ...<Widget>[
           SectionReunir(

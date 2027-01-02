@@ -40424,8 +40424,8 @@ class Traductions$placer$reunir$fr {
 	/// fr: '{noms} : la famille garde ses heures. Rien n'a changé.'
 	String refusee({required Object noms}) => '${noms} : la famille garde ses heures. Rien n\'a changé.';
 
-	/// fr: 'Les élèves à réunir ne se lisent pas pour le moment.'
-	String get erreur => 'Les élèves à réunir ne se lisent pas pour le moment.';
+	/// fr: 'Les élèves à réunir ne se lisent pas pour le moment. Réessayez.'
+	String get erreur => 'Les élèves à réunir ne se lisent pas pour le moment. Réessayez.';
 }
 
 // Path: placer.reunion

@@ -25291,7 +25291,7 @@
       "oui": "La famille a dit oui : {noms}.",
       "retirer": "Retirer la demande",
       "refusee": "{noms} : la famille garde ses heures. Rien n'a changé.",
-      "erreur": "Les élèves à réunir ne se lisent pas pour le moment."
+      "erreur": "Les élèves à réunir ne se lisent pas pour le moment. Réessayez."
     },
     "reunion": {
       "titre": "Une autre heure pour {prenom} ?",

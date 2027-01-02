@@ -20407,7 +20407,7 @@ class _Traductions$placer$reunir$ar extends Traductions$placer$reunir$fr {
 	@override String oui({required Object noms}) => 'وافقت الأسرة: ⁨${noms}⁩.';
 	@override String get retirer => 'سحب الطلب';
 	@override String refusee({required Object noms}) => '⁨${noms}⁩: فضّلت الأسرة موعدها الحالي، ولم يتغير شيء.';
-	@override String get erreur => 'تعذّر الآن عرض الطلاب الذين يمكن جمعهم.';
+	@override String get erreur => 'تعذّر الآن عرض الطلاب الذين يمكن جمعهم. أعيدوا المحاولة.';
 }
 
 // Path: placer.reunion

@@ -19714,7 +19714,7 @@ class _Traductions$placer$reunir$en extends Traductions$placer$reunir$fr {
 	@override String oui({required Object noms}) => 'The family said yes: ${noms}.';
 	@override String get retirer => 'Withdraw the request';
 	@override String refusee({required Object noms}) => '${noms}: the family is keeping the current times. Nothing has changed.';
-	@override String get erreur => 'We can’t load the students to bring together right now.';
+	@override String get erreur => 'We can’t load the students to bring together right now. Try again.';
 }
 
 // Path: placer.reunion
