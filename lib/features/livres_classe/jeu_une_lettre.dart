@@ -1135,10 +1135,10 @@ class _Scene extends StatelessWidget {
 
   Widget _tracer(BuildContext context) {
     final int i = partie.entiere ? 0 : partie.reponse;
+    // Qui ne peut pas tracer du doigt touche « Me montrer », juste dessous.
     return Semantics(
-      button: onToucher != null,
+      image: true,
       label: t.livresClasse.uneLettre.tracer,
-      onTap: onToucher == null ? null : () => onToucher!(i),
       child: TraceLettre(
         lettre: partie.lettre,
         faits: partie.trouves.length,
@@ -1171,15 +1171,21 @@ class _Avance extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               for (final EtapeLettre e in EtapeLettre.values)
-                Container(
-                  width: e == etape ? AppSpacing.xxxl : AppSpacing.lg,
-                  height: AppSpacing.xs,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  decoration: BoxDecoration(
-                    color: encre.withValues(
-                      alpha: e.index <= etape.index ? 1 : 0.28,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xs / 2,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: encre.withValues(
+                        alpha: e.index <= etape.index ? 1 : 0.28,
+                      ),
+                      borderRadius: AppRadius.arrondiFull,
                     ),
-                    borderRadius: AppRadius.arrondiFull,
+                    child: SizedBox(
+                      width: e == etape ? AppSpacing.xxxl : AppSpacing.lg,
+                      height: AppSpacing.xs,
+                    ),
                   ),
                 ),
             ],

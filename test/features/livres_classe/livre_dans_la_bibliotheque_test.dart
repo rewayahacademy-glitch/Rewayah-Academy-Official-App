@@ -47,7 +47,6 @@ import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/libelles_b
     show libelleType;
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
-import 'package:rewayah_academy/features/livres_classe/jeu_lettres.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_une_lettre.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';

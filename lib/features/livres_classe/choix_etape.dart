@@ -110,9 +110,7 @@ class BoutonEtape extends StatelessWidget {
               '${t.livresClasse.jeuLettres.etape(rang: etape.rang + 1)}',
           arrondiFocus: AppRadius.arrondiFull,
           child: ExcludeSemantics(
-            child: Container(
-              height: AppTouchTarget.standard,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 color: couleurs.surfaceOverlay.background,
                 borderRadius: AppRadius.arrondiFull,
@@ -120,30 +118,38 @@ class BoutonEtape extends StatelessWidget {
                   couleurs.borderHairline.asBorderSide(),
                 ),
               ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: _Lettres(
-                        // Huit lettres ne se liraient pas ici : la premiere et
-                        // la derniere.
-                        texte: lettres.length > 4
-                            ? '${lettres[0]} … ${lettres[lettres.length - 1]}'
-                            : _lettres(lettres),
-                        arabe: lettres.isNotEmpty,
-                        taille: 20,
-                        couleur: couleurs.surfaceOverlay.onBackground,
+              child: SizedBox(
+                height: AppTouchTarget.standard,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: _Lettres(
+                            // Huit lettres ne se liraient pas ici : la premiere et
+                            // la derniere.
+                            texte: lettres.length > 4
+                                ? '${lettres[0]} … ${lettres[lettres.length - 1]}'
+                                : _lettres(lettres),
+                            arabe: lettres.isNotEmpty,
+                            taille: 20,
+                            couleur: couleurs.surfaceOverlay.onBackground,
+                          ),
+                        ),
                       ),
-                    ),
+                      Ecart.hXs,
+                      Icon(
+                        AppIcons.deplier.repos,
+                        size: AppSpacing.lg,
+                        color: couleurs.surfaceOverlay.onBackground,
+                      ),
+                    ],
                   ),
-                  Ecart.hXs,
-                  Icon(
-                    AppIcons.deplier.repos,
-                    size: AppSpacing.lg,
-                    color: couleurs.surfaceOverlay.onBackground,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -312,9 +318,7 @@ class _Case extends StatelessWidget {
             : libelle,
         arrondiFocus: AppRadius.arrondiMd,
         child: ExcludeSemantics(
-          child: Container(
-            height: AppTouchTarget.standard + AppSpacing.sm,
-            padding: const EdgeInsets.all(AppSpacing.xs / 2),
+          child: DecoratedBox(
             decoration: BoxDecoration(
               color: paire.background,
               borderRadius: AppRadius.arrondiMd,
@@ -322,25 +326,31 @@ class _Case extends StatelessWidget {
                 couleurs.borderHairline.asBorderSide(),
               ),
             ),
-            child: Stack(
-              children: <Widget>[
-                Positioned.fill(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: enfant(couleurs.surfaceCanvas.onBackground),
-                  ),
-                ),
-                if (apprise)
-                  PositionedDirectional(
-                    end: 0,
-                    top: 0,
-                    child: Icon(
-                      AppIcons.pageOuverte.repos,
-                      size: AppSpacing.lg,
-                      color: couleurs.surfaceCanvas.onBackground,
+            child: SizedBox(
+              height: AppTouchTarget.standard + AppSpacing.sm,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xs / 2),
+                child: Stack(
+                  children: <Widget>[
+                    Positioned.fill(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: enfant(couleurs.surfaceCanvas.onBackground),
+                      ),
                     ),
-                  ),
-              ],
+                    if (apprise)
+                      PositionedDirectional(
+                        end: 0,
+                        top: 0,
+                        child: Icon(
+                          AppIcons.pageOuverte.repos,
+                          size: AppSpacing.lg,
+                          color: couleurs.surfaceCanvas.onBackground,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
