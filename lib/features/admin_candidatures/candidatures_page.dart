@@ -35,6 +35,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/admin_domaine.dart';
+import '../../core/admin/service_comptes.dart' show CompteAdmin;
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/candidature/attentes_recrutement.dart';
 import '../../core/candidature/gestes_candidature.dart';
@@ -44,6 +45,8 @@ import '../../core/candidature/modeles_lot_candidatures.dart';
 import '../../core/candidature/port_candidatures_direction.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/permission_insuffisante.dart';
+import '../../core/documents/liste_imprimee.dart' show SourceListe;
+import '../../core/enseignants/modeles_enseignants.dart' show LigneEnseignant;
 import '../../core/fraicheur/ecran_garde.dart' show valeurGardee;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -73,6 +76,15 @@ import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/blocs_candidature.dart'
     show ecrireSurWhatsappCandidat;
 import '../admin_candidature/entretiens_du_jour.dart';
+import '../admin_comptes/gestes_compte.dart'
+    show BilanSuppression, VueBilanSuppression;
+import '../exporter/exporter.dart';
+import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/actions_enseignants.dart';
+import '../selection_personnes/actions_groupees.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/lecture_personnes.dart';
+import '../selection_personnes/lien_exporter.dart';
 import 'adresse_candidatures.dart';
 import 'entretiens_premier.dart';
 import 'feuille_filtres.dart';
@@ -91,9 +103,8 @@ class CandidaturesPage extends ConsumerStatefulWidget {
   /// [ouvrirCandidature] mene au detail d'une candidature ; sans lui, la ligne
   /// n'est pas pressable hors selection.
   ///
-  /// Le traitement groupe vit dans la page : le mode selection est offert des
-  /// que le serveur ouvre l'action en lot (`peutAgirEnLot`), et la barre
-  /// propose les gestes du lot que les capacites ouvrent (mettre en pause,
+  /// Le traitement groupe vit dans la page : chaque ligne a sa case, et la barre
+  /// propose l'export, puis les gestes du lot que les capacites ouvrent (mettre en pause,
   /// lever la pause, refuser), chacun dans la feuille `ouvrirFeuilleLot`.
   ///
   /// [requete] est la requete d'adresse (BE-LISTE) : filtre, tri, page et
@@ -112,6 +123,11 @@ class CandidaturesPage extends ConsumerStatefulWidget {
 
   /// La cle de la barre du traitement groupe.
   static const Key cleBarreLot = ValueKey<String>('candidatures-barre-lot');
+
+  /// La cle de « Supprimer » dans la barre.
+  static const Key cleSupprimerSelection = ValueKey<String>(
+    'candidatures-supprimer-selection',
+  );
 
   /// Le retour de la page apres un lot : le compte rendu par le serveur.
   static const Key cleRetourLot = ValueKey<String>('candidatures-retour-lot');
@@ -152,7 +168,9 @@ class CandidaturesPage extends ConsumerStatefulWidget {
 }
 
 class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
-    with GesteDeLigneEtat<CandidaturesPage> {
+    with
+        GesteDeLigneEtat<CandidaturesPage>,
+        LectureDesChoisis<CandidaturesPage> {
   /// Le filtre courant : recherche, etape, etat, issue, pause, versement, pays.
   late FiltreCandidatures _filtre;
 
@@ -207,7 +225,8 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
 
   Set<String> get _retenues => _selection.ids;
 
-  bool get _enSelection => _selection.enSelection;
+  BilanSuppression? _bilan;
+  bool _suppressionEnCours = false;
 
   @override
   void initState() {
@@ -363,22 +382,20 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     });
   }
 
-  void _basculerLigne(LigneCandidature ligne) =>
-      setState(() => _selection.basculer(ligne.id));
+  void _basculerLigne(LigneCandidature ligne) => setState(() {
+    _bilan = null;
+    _selection.basculer(ligne.id, ligne);
+  });
 
   void _relacherTout() => setState(_selection.relacherTout);
 
-  void _basculerSelection() => setState(() {
-    retourLigne = null;
-    _selection.basculerMode();
-  });
-
   /// « Selectionner la page » : les lignes de la page lue s'ajoutent.
-  void _retenirPage(PageCandidatures page) => setState(
-    () => _selection.retenirPage(<String>[
-      for (final LigneCandidature l in page.lignes) l.id,
-    ]),
-  );
+  void _retenirPage(PageCandidatures page) => setState(() {
+    for (final LigneCandidature l in page.lignes) {
+      _selection.retenir(l.id, l);
+    }
+    _selection.oublierTous();
+  });
 
   /// « Selectionner les N resultats » (`retenirTousLesResultats`).
   Future<void> _retenirTous() async {
@@ -441,44 +458,154 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
     });
   }
 
-  /// La barre du lot (`BarreLot`).
+  /// Les dossiers coches, relus par la liste des enseignants, qui porte aussi
+  /// les candidats.
+  Future<List<LigneEnseignant>?> _lireChoisis() {
+    final Set<String> ids = _retenues.toSet();
+    return lireLesChoisis(() => lireEnseignants(ref, ids: ids));
+  }
+
+  /// La liste de l'ecran, a exporter : memes filtres, meme tri.
+  SourceListe _source(
+    PageCandidatures page,
+    Iterable<LigneCandidature> cochees,
+  ) {
+    final PortCandidaturesDirection port = ref.read(
+      portCandidaturesDirectionProvider,
+    )!;
+    return sourceCandidatures(
+      lue: page,
+      cochees: cochees,
+      page: (int n) => port.lister(filtre: _filtre, tri: _tri, page: n),
+    );
+  }
+
+  /// La meme, avec les candidatures cochees ; celles qu'aucune page n'a montrees
+  /// (« Tout cocher » tous les resultats) se lisent d'abord.
+  Future<SourceListe?> _sourceCochee(PageCandidatures page) async {
+    final Map<String, LigneCandidature> connues = _selection.lignes;
+    if (_retenues.every(connues.containsKey)) {
+      return _source(page, <LigneCandidature>[
+        for (final String id in _retenues) connues[id]!,
+      ]);
+    }
+    final List<LigneEnseignant>? lus = await _lireChoisis();
+    return lus == null
+        ? null
+        : _source(page, <LigneCandidature>[
+            for (final LigneEnseignant l in lus) l.dossier,
+          ]);
+  }
+
+  /// « Supprimer » : les comptes des candidats coches ; ceux qui n'en ont pas
+  /// sont nommes.
+  Future<void> _supprimer() async {
+    if (_suppressionEnCours) return;
+    // Une page deja lue porte la reference du dossier : rien a relire.
+    final Map<String, LigneCandidature> connues = _selection.lignes;
+    final List<LigneCandidature>? choisis = _retenues.every(connues.containsKey)
+        ? <LigneCandidature>[for (final String id in _retenues) connues[id]!]
+        : (await _lireChoisis())
+              ?.map((LigneEnseignant l) => l.dossier)
+              .toList();
+    if (choisis == null || !mounted) return;
+    final ({List<CompteAdmin> comptes, List<Exclue> sans})? lus =
+        await lireLesChoisis(() => comptesDesEnseignants(ref, choisis));
+    if (lus == null || !mounted) return;
+    final BilanSuppression? bilan = await supprimerLesChoisis(
+      context,
+      ref,
+      comptes: lus.comptes,
+      exclues: lus.sans,
+      onDebut: () => setState(() => _suppressionEnCours = true),
+    );
+    if (bilan == null || !mounted) return;
+    setState(() {
+      _suppressionEnCours = false;
+      _bilan = bilan;
+      if (!bilan.avantEnvoi) _selection.relacherTout();
+    });
+    _relire();
+  }
+
+  /// La barre des candidatures cochees (`BarreLot`). « Tout cocher » coche la
+  /// page ; la page cochee et d'autres resultats au-dela, il coche tous les
+  /// resultats, avec leur nombre exact rendu par le serveur.
   Widget _barreLot(
     PageCandidatures? page,
     CapacitesCandidatures caps,
     bool horsLigne,
-  ) => BarreLot(
-    cleBarre: CandidaturesPage.cleBarreLot,
-    nombre: _retenues.length,
-    surLaPage: page?.lignes
+  ) {
+    final s = t.admin.candidatures.selection;
+    final List<LigneCandidature> lignes =
+        page?.lignes ?? const <LigneCandidature>[];
+    final int ici = lignes
         .where((LigneCandidature x) => _retenues.contains(x.id))
-        .length,
-    capacites: caps,
-    horsLigne: horsLigne,
-    onRelacher: _relacherTout,
-    onLancer: (GesteLot g) => unawaited(_lancerLot(g, caps)),
-    cleOperation: CandidaturesPage.cleOperationLot,
-  );
+        .length;
+    final int total = page?.total ?? 0;
+    final bool pageCochee = ici == lignes.length;
+    final int? totalTous = _selection.totalTous;
+    return BarreLot(
+      cleBarre: CandidaturesPage.cleBarreLot,
+      nombre: _retenues.length,
+      surLaPage: ici,
+      nombreTout: pageCochee ? total : lignes.length,
+      onToutCocher: page == null || _selection.lectureTous
+          ? null
+          : !pageCochee
+          ? () => _retenirPage(page)
+          : total > lignes.length && !_selection.tousRetenus
+          ? () => unawaited(_retenirTous())
+          : null,
+      phrase: _selection.lectureTous
+          ? s.lectureTous
+          : _selection.echecTous
+          ? s.echecTous
+          : _selection.tousRetenus &&
+                totalTous != null &&
+                _retenues.length < totalTous
+          ? s.tousPlafond(plafond: _retenues.length, n: totalTous)
+          : '',
+      capacites: caps,
+      horsLigne: horsLigne,
+      lecture: lectureEnCours,
+      avant: <ActionChoix>[
+        if (page != null)
+          ...actionExporter(
+            context,
+            ref,
+            sujet: SujetExport.candidat,
+            enCours: lectureEnCours && !_suppressionEnCours,
+            liste: () => _sourceCochee(page),
+          ),
+      ],
+      apres: <ActionChoix>[
+        ActionChoix(
+          cle: CandidaturesPage.cleSupprimerSelection,
+          libelle: t.choisir.actions.supprimer,
+          destructive: true,
+          enCours: _suppressionEnCours,
+          onPress: () => unawaited(_supprimer()),
+        ),
+      ],
+      onRelacher: _relacherTout,
+      onLancer: (GesteLot g) => unawaited(_lancerLot(g, caps)),
+      cleOperation: CandidaturesPage.cleOperationLot,
+    );
+  }
 
   // --- Rangees -------------------------------------------------------------
 
-  /// La ligne de texte sous les files, « 383 candidatures » a gauche, «
-  /// Selectionner » a droite, alignes sur la meme ligne. Plus de bouton « Trier
-  /// » ici : le tri est l'icone de la rangee de la recherche.
-  Widget _ligneNombre(
-    PageCandidatures page, {
-    required bool selectionPossible,
-  }) {
+  /// La ligne de texte sous les files : « 383 candidatures ». Le tri est l'icone
+  /// de la rangee de la recherche.
+  Widget _ligneNombre(PageCandidatures page) {
     final r = t.admin.candidatures;
     final TextTheme textes = Theme.of(context).textTheme;
     final AppPalette palette = AppPalette.of(context);
-    // Une seule ligne tant qu'elle tient (le nombre a gauche, « Selectionner » a
-    // droite) ; a texte agrandi elle passe a la ligne plutot que de deborder.
     return Wrap(
       key: _cleListe,
-      alignment: WrapAlignment.spaceBetween,
+      spacing: AppSpacing.lg,
       crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.sm,
       children: <Widget>[
         Semantics(
           header: true,
@@ -491,31 +618,15 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
             ),
           ),
         ),
-        if (selectionPossible)
-          LienFleche(
-            key: const ValueKey<String>('candidatures-selectionner'),
-            libelle: _enSelection
-                ? r.selection.quitter
-                : r.selection.selectionner,
-            fleche: false,
-            legende: true,
-            alignerEnFin: true,
-            onPress: _basculerSelection,
+        if (page.lignes.isNotEmpty)
+          LienExporter(
+            sujet: SujetExport.candidat,
+            // Coche par « Tout cocher », hors de la page : lu d'abord.
+            liste: () => _sourceCochee(page),
           ),
       ],
     );
   }
-
-  Widget _ligneSelectionTous(PageCandidatures page) =>
-      LigneSelectionTous<LigneCandidature>(
-        selection: _selection,
-        idsDeLaPage: <String>[
-          for (final LigneCandidature l in page.lignes) l.id,
-        ],
-        total: page.total,
-        onRetenirPage: () => _retenirPage(page),
-        onRetenirTous: () => unawaited(_retenirTous()),
-      );
 
   /// Les files : **un seul menu deroulant « File »**. Il dit la file choisie et
   /// son nombre (« En examen · 176 ») et s'ouvre sur toutes les files avec
@@ -697,13 +808,25 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         MediaQuery.textScalerOf(context).scale(1) <= 1;
     if (bureau) {
       return DataCollection<LigneCandidature>(
-        colonnes: colonnesCandidatures(gestes),
+        colonnes: colonnesCandidatures(),
         lignes: page.lignes,
         defileAvecLaPage: true,
         cle: (LigneCandidature l) => cleCandidature(l.id),
-        onSelectionner: gestes.auToucher,
-        estSelectionnee: gestes.enSelection ? gestes.estRetenue : null,
-        actionsLigne: gestes.menuRendu,
+        onSelectionner: gestes.ouvrir,
+        selection: SelectionCollection<LigneCandidature>(
+          estCochee: gestes.estRetenue,
+          onBasculer: gestes.basculer,
+          onBasculerPage: (bool cocher) => cocher
+              ? _retenirPage(page)
+              : setState(() {
+                  for (final LigneCandidature l in page.lignes) {
+                    _selection.relacher(l.id);
+                  }
+                  _selection.oublierTous();
+                }),
+          libelleLigne: nomAffiche,
+        ),
+        actionsLigne: gestes.menu,
       );
     }
     return PileCartes(
@@ -853,19 +976,12 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
         valeur.hasValue && valeur.requireValue.total == 0 && _filtre.estVide;
     final bool commandes = reference != null && !porteeVide;
 
-    // Le mode selection n'existe que s'il peut aboutir : le serveur ouvre
-    // l'action en lot (capacite lue). Sans elle, ni le lien « Selectionner »
-    // ni la barre ne sont rendus : une selection sur laquelle on ne peut rien
-    // faire n'est pas offerte.
-    final bool selectionPossible = caps.peutAgirEnLot;
-
     final void Function(LigneCandidature)? ouvrir = widget.ouvrirCandidature;
     // Hors ligne : seul le dossier s'ouvre, aucun geste n'est propose.
     final CapacitesCandidatures capsMenu = horsLigne
         ? CapacitesCandidatures.aucune
         : caps;
     final GestesLigne gestes = GestesLigne(
-      enSelection: _enSelection && selectionPossible,
       retenues: _retenues,
       basculer: _basculerLigne,
       ouvrir: ouvrir,
@@ -916,10 +1032,10 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
       key: CandidaturesPage.clePage,
       // La page n'a pas de grand titre : le selecteur de section en tient lieu
       // (sur ordinateur, le panneau porte deja les sections).
-      // La barre du lot, seulement avec une selection, collee en bas. Ses
-      // operations sont compactes et non pleines (K-56) : sans selection,
-      // aucun bouton plein.
-      actions: gestes.enSelection && _retenues.isNotEmpty
+      // La barre des personnes cochees, collee en bas. Ses operations sont
+      // compactes et non pleines (K-56).
+      actionsCollees: true,
+      actions: _retenues.isNotEmpty
           ? _barreLot(_derniere, caps, horsLigne)
           : null,
       child: Column(
@@ -1061,6 +1177,13 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
             ),
             Ecart.vSm,
           ],
+          if (_bilan case final BilanSuppression bilan) ...<Widget>[
+            VueBilanSuppression(
+              bilan: bilan,
+              onFermer: () => setState(() => _bilan = null),
+            ),
+            Ecart.vSm,
+          ],
           if (echecLigne != null) ...<Widget>[
             BandeauAttention(
               key: CandidaturesPage.cleEchecLigne,
@@ -1088,12 +1211,8 @@ class _CandidaturesPageEtat extends ConsumerState<CandidaturesPage>
             ),
             Ecart.vMd,
             if (!_vueEntretiens) ...<Widget>[
-              _ligneNombre(reference, selectionPossible: selectionPossible),
+              _ligneNombre(reference),
               Ecart.vMd,
-              if (gestes.enSelection) ...<Widget>[
-                _ligneSelectionTous(reference),
-                Ecart.vMd,
-              ],
             ],
           ],
           // OF-E0 : la vue « Entretiens a faire en premier » prend la place de

@@ -12,8 +12,10 @@ import 'package:rewayah_academy/core/recrutement/port_invitations_comptable.dart
 import 'package:rewayah_academy/core/recrutement/port_invitations_enseignant.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/features/admin_candidatures/candidatures_page.dart';
+import 'package:rewayah_academy/features/admin_candidatures/ligne_candidature.dart';
 import 'package:rewayah_academy/features/admin_import_formulaires/routes_candidats_flux.dart';
 
+import '../../support/barre_choix.dart';
 import '../../support/demo/recrutement_demo.dart';
 import '../../support/monter_recrutement.dart';
 
@@ -132,4 +134,12 @@ Future<void> choisirTri(WidgetTester tester, String libelle) async {
   await laisser(tester);
   await tester.tap(find.text(libelle).last);
   await laisser(tester);
+}
+
+/// La case d'une candidature : sur sa carte, ou dans sa ligne du tableau.
+Finder caseCandidature(String id) {
+  final Finder carte = find.byKey(cleCase(id));
+  return carte.evaluate().isNotEmpty
+      ? carte
+      : caseDeLaLigne(cleCandidature(id));
 }

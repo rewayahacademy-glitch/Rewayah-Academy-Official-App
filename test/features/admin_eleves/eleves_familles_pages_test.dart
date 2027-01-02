@@ -68,6 +68,7 @@ import '../../capture/outil_capture.dart'
         masquerRubanDebug,
         sautSansCapture;
 import '../../support/aucun_mot_coupe.dart';
+import '../../support/barre_choix.dart';
 import '../../support/faux_whatsapp_direction.dart';
 import '../../support/gestion_eleves/faux_capacites.dart';
 import '../../support/gestion_eleves/faux_eleves_familles.dart';
@@ -931,7 +932,11 @@ void main() {
         await tester.tap(caseDe(lignes[1]));
         await laisser(tester);
         expect(find.byKey(ElevesPage.cleBarreSelection), findsOneWidget);
-        await tester.tap(find.byKey(ElevesPage.cleSupprimerSelection));
+        await toucherActionDeLaBarre(
+          tester,
+          ElevesPage.cleSupprimerSelection,
+          t.choisir.actions.supprimer,
+        );
         await laisser(tester);
         expect(port.envois, isEmpty);
         await tester.tap(
@@ -958,7 +963,11 @@ void main() {
       await laisser(tester);
       await tester.tap(caseDe(lignes[3]));
       await laisser(tester);
-      await tester.tap(find.byKey(ElevesPage.cleSupprimerSelection));
+      await toucherActionDeLaBarre(
+        tester,
+        ElevesPage.cleSupprimerSelection,
+        t.choisir.actions.supprimer,
+      );
       await laisser(tester);
       expect(port.appels, 0);
       await tester.tap(
@@ -1004,9 +1013,15 @@ void main() {
         await laisser(tester);
         const int n = 60;
         expect(find.text(t.ge.eleves.choisis(n: n)), findsOneWidget);
+        // « Supprimer » porte sur ces soixante : la confirmation dit le nombre.
+        await toucherActionDeLaBarre(
+          tester,
+          ElevesPage.cleSupprimerSelection,
+          t.choisir.actions.supprimer,
+        );
         expect(
-          find.text(t.admin.comptes.retrait.supprimerSelection(n: n)),
-          findsOneWidget,
+          find.text(t.admin.comptes.retrait.questionPlusieurs(n: n)),
+          findsWidgets,
         );
       },
     );
@@ -1714,7 +1729,11 @@ void main() {
       await tester.tap(caseDeF(lignes[2]));
       await laisser(tester);
       expect(find.byKey(FamillesPage.cleBarreSelection), findsOneWidget);
-      await tester.tap(find.byKey(FamillesPage.cleSupprimerSelection));
+      await toucherActionDeLaBarre(
+        tester,
+        FamillesPage.cleSupprimerSelection,
+        t.choisir.actions.supprimer,
+      );
       await laisser(tester);
       expect(port.appels, 0);
       await tester.tap(

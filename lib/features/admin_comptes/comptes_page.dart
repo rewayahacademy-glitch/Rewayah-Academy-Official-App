@@ -7,7 +7,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/admin/port_fondateurs.dart';
 import '../../core/admin/service_comptes.dart';
+import '../../core/candidature/modeles_candidatures_direction.dart';
+import '../../core/candidature/modeles_lot_candidatures.dart';
+import '../../core/candidature/port_candidatures_direction.dart';
+import '../../core/documents/liste_imprimee.dart'
+    show SourceListe, portListeImprimeeProvider;
 import '../../core/domain/enums.dart';
+import '../../core/enseignants/modeles_enseignants.dart';
+import '../../core/enseignants/port_enseignants.dart';
+import '../../core/gestion_eleves/modeles_equipe_direction.dart';
+import '../../core/gestion_eleves/port_equipe_direction.dart';
 import '../../core/i18n/identifiant_insecable.dart';
 import '../../core/i18n/pays_iso.dart' show nomDuPays;
 import '../../core/i18n/strings.g.dart';
@@ -15,11 +24,9 @@ import '../../core/icons/app_icons.dart';
 import '../../core/lieu/lieu_direction.dart';
 import '../../core/tc_groupe/libelles_tc_groupe.dart';
 import '../../core/theme/app_metriques.dart';
-import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/avatar_nom.dart';
 import '../../core/widgets/bandeau_attention.dart';
-import '../../core/widgets/barre_selection.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/bouton_icone.dart';
 import '../../core/widgets/champ_recherche.dart';
@@ -38,7 +45,13 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_candidature/references_dossiers.dart';
+import '../admin_candidatures/lot_candidatures.dart';
+import '../exporter/exporter.dart';
 import '../foyer/photo_eleve.dart';
+import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/actions_groupees.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/lecture_personnes.dart';
 import 'apercu_compte.dart';
 import 'changements_heure.dart';
 import 'gestes_compte.dart';
@@ -132,7 +145,8 @@ const List<String> _clesAdresse = <String>[
 /// deja toute en memoire).
 const List<int> _taillesPage = <int>[25, 50, 100];
 
-class _ComptesPageEtat extends ConsumerState<ComptesPage> {
+class _ComptesPageEtat extends ConsumerState<ComptesPage>
+    with LectureDesChoisis<ComptesPage> {
   /// La vue choisie, ou nulle tant que personne n'en a choisi : la page ouvre
   /// alors celle qui contient une decision en attente.
   VueComptes? _vueChoisie;
@@ -166,10 +180,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   /// message. Gardes par identifiant, avec leur nom pour la confirmation et le
   /// resultat.
   final Map<String, CompteAdmin> _choisis = <String, CompteAdmin>{};
-
-  /// Le serveur supprime au plus 200 comptes par appel
-  /// (`direction_supprimer_comptes`).
-  static const int _plafondSuppression = plafondSuppressionComptes;
 
   /// Une suppression est partie et n'a pas encore de reponse.
   bool _suppressionEnCours = false;
@@ -411,7 +421,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
           const <IncoherenceLieu>[];
     }
 
-    final bool barreCollee = _barreCollee(context);
     return PageShell(
       titre: t.admin.comptes.titre,
       // La tete de la page (retour, « Comptes ▾ », actions) defile avec la
@@ -433,7 +442,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       ],
       // `DataCollection` porte son propre defilement.
       defilante: false,
-      actions: barreCollee ? _zoneSuppression() : null,
+      actions: _barre(),
       child: ColonneCorps(
         children: <Widget>[
           Expanded(
@@ -527,6 +536,7 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       (String id, CompteAdmin _) =>
           !visibles.any((CompteAdmin c) => c.profilId == id),
     );
+    _lignesPage = lignesPage;
     _choisisSurLaPage = lignesPage
         .where((CompteAdmin c) => _choisis.containsKey(c.profilId))
         .length;
@@ -674,18 +684,12 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
         if (synthese != null) ...<Widget>[Ecart.vSm, synthese],
         _filtresActifs(filtre),
         Ecart.vSm,
-        // Ce qui se dit de la suppression et, sous 640 px, la barre de
-        // selection sont en tete de la liste ET defilent avec elle : rien
-        // d'epingle au-dessus des lignes, aucune ligne cachee.
+        // Ce qui se dit de la suppression est en tete de la liste et defile avec
+        // elle ; la barre des comptes coches, elle, reste sous la liste.
         if (_avisSuppression() case final Widget avis) ...<Widget>[
           avis,
           Ecart.vMd,
         ],
-        if (!_barreCollee(context))
-          if (_zoneSuppression() case final Widget barre) ...<Widget>[
-            barre,
-            Ecart.vMd,
-          ],
       ],
     );
 
@@ -736,13 +740,14 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       // une, jugee sur toute la liste (la largeur ne saute pas d'une page a
       // l'autre).
       actionsLigne: visibles.any(_aUneAction) ? _actions : null,
-      // SUPPRIMER : l'operation groupee existe (`direction_supprimer_comptes`),
-      // la case aussi. Seule la page visible se coche ; un compte de la
-      // direction n'a pas de case.
-      selection: lignesPage.any(_supprimableIci)
+      // Une case par compte, direction comprise : ses fiches s'exportent. «
+      // Supprimer », lui, ne touche jamais un compte de la direction.
+      selection:
+          _suppressionOfferte &&
+              (ref.watch(portListeImprimeeProvider) != null ||
+                  lignesPage.any(compteSupprimable))
           ? SelectionCollection<CompteAdmin>(
               estCochee: (CompteAdmin c) => _choisis.containsKey(c.profilId),
-              estCochable: compteSupprimable,
               onBasculer: (CompteAdmin c) => setState(() {
                 _bilan = null;
                 if (_choisis.remove(c.profilId) == null) {
@@ -754,7 +759,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
               onBasculerPage: (bool cocher) => setState(() {
                 _bilan = null;
                 for (final CompteAdmin c in lignesPage) {
-                  if (!_supprimableIci(c)) continue;
                   if (cocher) {
                     _choisis[c.profilId] = c;
                   } else {
@@ -987,12 +991,6 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
       ],
     );
   }
-
-  /// Vrai a partir de 640 px : la barre de selection tient sur une ligne et
-  /// reste collee sous la liste ; sous ce seuil, elle vient en tete de la liste
-  /// et defile avec elle.
-  static bool _barreCollee(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= BarreSelection.largeurCoteACote;
 
   /// Vrai quand la loupe a ouvert la recherche (rangee etroite).
   bool _rechercheOuverte = false;
@@ -1242,6 +1240,9 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   /// Les comptes choisis sur la page affichee, compte au dernier rendu.
   int _choisisSurLaPage = 0;
 
+  /// Les comptes de la page affichee, au dernier rendu.
+  List<CompteAdmin> _lignesPage = const <CompteAdmin>[];
+
   /// Un filtre, une recherche ou une vue qui change retire la selection, et
   /// le dit (DECISION-LISTES §6 : elle ne change pas en silence).
   void _relacherAvecMessage() {
@@ -1253,55 +1254,189 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
     );
   }
 
-  /// La barre des comptes choisis est la seule chose collee en bas, et
-  /// **seulement pendant une selection** ; une seule ligne (56 dp au plus) ;
-  /// elle disparait des que rien n'est choisi. Le resultat d'une suppression et
-  /// la limite (« tropGrand ») vont dans le fil, au-dessus de la liste
-  /// ([_avisSuppression]).
-  Widget? _zoneSuppression() {
-    final int n = _choisis.length;
-    if (n == 0) return null;
+  /// Les dossiers d'enseignant des comptes coches, et les comptes sans dossier.
+  Future<({List<LigneEnseignant> lus, List<Exclue> sans})?>
+  _dossiersChoisis() async {
     final List<CompteAdmin> choisis = _choisis.values.toList();
-    return BarreSuppressionComptes(
-      cleBarre: ComptesPage.barreSuppressionKey,
-      cleSupprimer: ComptesPage.supprimerSelectionKey,
-      nombre: n,
-      surLaPage: _choisisSurLaPage,
-      enCours: _suppressionEnCours,
-      onRelacher: () => setState(_choisis.clear),
-      onSupprimer: () => unawaited(_supprimer(choisis)),
+    final Map<String, String> references = _references;
+    final List<LigneEnseignant>? lus = await lireLesChoisis(
+      () => lireEnseignants(
+        ref,
+        references: <String>{
+          for (final CompteAdmin c in choisis) ?references[c.profilId],
+        },
+      ),
+    );
+    if (lus == null) return null;
+    final Set<String> trouves = <String>{
+      for (final LigneEnseignant l in lus) l.dossier.reference,
+    };
+    return (
+      lus: lus,
+      sans: <Exclue>[
+        for (final CompteAdmin c in choisis)
+          if (!trouves.contains(references[c.profilId]))
+            (nom: c.libelle, raison: t.choisir.raisons.sansDossier),
+      ],
     );
   }
 
-  /// Ce qui se dit de la suppression, dans le fil, au-dessus de la liste :
-  /// le resultat de la derniere suppression, et, pendant une selection trop
-  /// grande, pourquoi « Supprimer » n'est pas propose ; rien sinon.
-  Widget? _avisSuppression() {
-    final r = t.admin.comptes.retrait;
+  /// Les comptes coches, a exporter : par leur dossier d'enseignant, ou par la
+  /// liste de l'equipe dans la vue de la direction. Ceux qui n'y sont pas sont
+  /// nommes ([_exclues]).
+  Future<SourceListe?> _sourceCochee() async {
+    _exclues = const <Exclue>[];
+    if (_vue == VueComptes.direction) {
+      final List<CompteAdmin> choisis = _choisis.values.toList();
+      final EquipeDirection? e = await lireLesChoisis(
+        () => ref.read(equipeDirectionProvider.future),
+      );
+      if (e == null) return null;
+      final Set<String> connus = <String>{
+        for (final LigneCollaborateur p in e.collaborateurs) p.id,
+      };
+      _exclues = <Exclue>[
+        for (final CompteAdmin c in choisis)
+          if (!connus.contains(c.profilId))
+            (nom: c.libelle, raison: t.choisir.raisons.horsEquipe),
+      ];
+      return sourceEquipe(
+        e.collaborateurs,
+        cochees: <String>{for (final CompteAdmin c in choisis) c.profilId},
+      );
+    }
+    final ({List<LigneEnseignant> lus, List<Exclue> sans})? d =
+        await _dossiersChoisis();
+    if (d == null || !mounted) return null;
+    _exclues = d.sans;
+    return sourceEnseignants(
+      lue: PageEnseignants(
+        lignes: d.lus,
+        total: d.lus.length,
+        page: 1,
+        taillePage: 50,
+        compteurs: const CompteursEnseignants(),
+      ),
+      filtre: const FiltreEnseignants(),
+      tri: TriEnseignants.nom,
+      port: ref.read(portEnseignantsProvider)!,
+      cochees: d.lus,
+    );
+  }
+
+  List<Exclue> _exclues = const <Exclue>[];
+
+  Future<void> _ecrire(CapacitesCandidatures caps) async {
+    final ({List<LigneEnseignant> lus, List<Exclue> sans})? d =
+        await _dossiersChoisis();
+    if (d == null || !mounted) return;
+    final bool trop = d.lus.length > plafondLotCandidatures;
+    final bool oui = await annoncerExclues(
+      context,
+      titre: t.choisir.actions.ecrire,
+      faisables: trop ? 0 : d.lus.length,
+      exclues: trop ? const <Exclue>[] : d.sans,
+      note: trop
+          ? t.choisir.tropDeMessages(
+              max: '$plafondLotCandidatures',
+              n: '${d.lus.length}',
+            )
+          : null,
+    );
+    if (!oui || !mounted) return;
+    final Map<String, String> profils = <String, String>{
+      for (final MapEntry<String, String> r in _references.entries)
+        r.value: r.key,
+    };
+    await ouvrirFeuilleLot(
+      context,
+      geste: GesteLot.ecrire,
+      ids: <String>[for (final LigneEnseignant l in d.lus) l.id],
+      capacites: caps,
+      // Seuls ceux qui ont recu le message se decochent.
+      onRapport: (RapportLot rapport) {
+        if (!mounted) return;
+        final Set<String> servis = <String>{
+          for (final LigneRapportLot l in rapport.lignes)
+            if (l.issue == IssueLigneLot.reussie) l.id,
+        };
+        setState(() {
+          for (final LigneEnseignant l in d.lus) {
+            if (servis.contains(l.id)) {
+              _choisis.remove(profils[l.dossier.reference]);
+            }
+          }
+        });
+      },
+    );
+  }
+
+  /// La barre des comptes coches, collee sous la liste a toutes les largeurs,
+  /// et seulement pendant une selection. Le resultat d'une suppression va dans
+  /// le fil, au-dessus de la liste ([_avisSuppression]).
+  Widget? _barre() {
     final int n = _choisis.length;
-    final BilanSuppression? bilan = _bilan;
-    final bool tropGrand = n > _plafondSuppression;
-    if (bilan == null && !tropGrand) return null;
-    final AppPalette palette = AppPalette.of(context);
-    return Column(
-      key: ComptesPage.avisSuppressionKey,
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (bilan != null)
-          VueBilanSuppression(
-            bilan: bilan,
-            onFermer: () => setState(() => _bilan = null),
+    if (n == 0) return null;
+    final List<CompteAdmin> choisis = _choisis.values.toList();
+    final verbes = t.choisir.actions;
+    final r = t.admin.comptes.retrait;
+    final CapacitesCandidatures? caps = _vue == VueComptes.enseignants
+        ? ref.watch(capacitesCandidaturesProvider).value
+        : null;
+    return BarreChoix(
+      cleBarre: ComptesPage.barreSuppressionKey,
+      compte: r.retenus(n: n),
+      nombre: n,
+      surLaPage: _choisisSurLaPage,
+      nombreTout: _lignesPage.length,
+      onToutCocher: _choisisSurLaPage == _lignesPage.length
+          ? null
+          : () => setState(() {
+              _bilan = null;
+              for (final CompteAdmin c in _lignesPage) {
+                _choisis[c.profilId] = c;
+              }
+            }),
+      onRelacher: () => setState(_choisis.clear),
+      phrase: lectureEnCours ? t.choisir.lecture : '',
+      actions: <ActionChoix>[
+        ...actionExporter(
+          context,
+          ref,
+          sujet: _vue == VueComptes.direction
+              ? SujetExport.equipe
+              : SujetExport.enseignant,
+          liste: _sourceCochee,
+          exclues: () => _exclues,
+        ),
+        if (caps != null && caps.peutAgirEnLot)
+          ActionChoix(
+            libelle: verbes.ecrire,
+            onPress: () => unawaited(_ecrire(caps)),
           ),
-        if (bilan != null && tropGrand) Ecart.vSm,
-        if (tropGrand)
-          Text(
-            r.tropGrand(n: '$_plafondSuppression'),
-            style: palette.inkMuted.applyTo(
-              Theme.of(context).textTheme.bodySmall ?? const TextStyle(),
-            ),
+        if (choisis.any(compteSupprimable))
+          ActionChoix(
+            cle: ComptesPage.supprimerSelectionKey,
+            libelle: verbes.supprimer,
+            destructive: true,
+            enCours: _suppressionEnCours,
+            onPress: () => unawaited(_supprimer(choisis)),
           ),
       ],
+    );
+  }
+
+  /// Le resultat de la derniere suppression, dans le fil, au-dessus de la
+  /// liste ; rien sinon.
+  Widget? _avisSuppression() {
+    final BilanSuppression? bilan = _bilan;
+    if (bilan == null) return null;
+    return KeyedSubtree(
+      key: ComptesPage.avisSuppressionKey,
+      child: VueBilanSuppression(
+        bilan: bilan,
+        onFermer: () => setState(() => _bilan = null),
+      ),
     );
   }
 
@@ -1309,10 +1444,10 @@ class _ComptesPageEtat extends ConsumerState<ComptesPage> {
   /// ([supprimerComptes], le meme geste que la page « Personnes »).
   Future<void> _supprimer(List<CompteAdmin> comptes) async {
     if (_suppressionEnCours || comptes.isEmpty) return;
-    final BilanSuppression? bilan = await supprimerComptes(
+    final BilanSuppression? bilan = await supprimerLesChoisis(
       context,
       ref,
-      comptes,
+      comptes: comptes,
       onDebut: () => setState(() {
         _suppressionEnCours = true;
         _bilan = null;

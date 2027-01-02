@@ -50,6 +50,8 @@ class BarreSelection extends StatelessWidget {
     this.avantActions,
     super.key,
   }) : operations = const <Widget>[],
+       toutCocher = null,
+       croix = false,
        uneLigne = false,
        compacte = false;
 
@@ -73,6 +75,8 @@ class BarreSelection extends StatelessWidget {
     this.libelleRelacher = '',
     this.phrase = '',
     this.uneLigne = false,
+    this.toutCocher,
+    this.croix = false,
     super.key,
   }) : libelleAction = null,
        onAction = null,
@@ -83,6 +87,14 @@ class BarreSelection extends StatelessWidget {
   /// relache tout sur une seule rangee (une operation, par exemple un menu),
   /// au lieu de deux rangees. Faux par defaut : rien ne change ailleurs.
   final bool uneLigne;
+
+  /// Barre compacte : « Tout cocher », juste apres le compte.
+  final Widget? toutCocher;
+
+  /// Barre compacte, a l'etroit : le compte, [toutCocher] et la croix qui
+  /// relache tout tiennent une rangee ; les operations ont la leur dessous.
+  /// Faux : rien ne change.
+  final bool croix;
 
   /// Vrai pour la barre sur une ligne ([BarreSelection.compacte]).
   final bool compacte;
@@ -249,7 +261,11 @@ class BarreSelection extends StatelessWidget {
                             crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: AppSpacing.md,
                             runSpacing: AppSpacing.xs,
-                            children: <Widget>[compte, ...operations],
+                            children: <Widget>[
+                              compte,
+                              ?toutCocher,
+                              ...operations,
+                            ],
                           ),
                         ),
                         if (phrase.isNotEmpty) ...<Widget>[
@@ -295,6 +311,24 @@ class BarreSelection extends StatelessWidget {
                             ),
                           ],
                         )
+                      else if (croix && !agrandi)
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: AppSpacing.xs,
+                                children: <Widget>[compte, ?toutCocher],
+                              ),
+                            ),
+                            BoutonIcone(
+                              key: cleRelacher,
+                              icone: AppIcons.fermer,
+                              libelle: relacher,
+                              onPress: onRelacher,
+                            ),
+                          ],
+                        )
                       else
                         Wrap(
                           crossAxisAlignment: WrapCrossAlignment.center,
@@ -302,6 +336,7 @@ class BarreSelection extends StatelessWidget {
                           runSpacing: AppSpacing.xs,
                           children: <Widget>[
                             compte,
+                            ?toutCocher,
                             // Texte agrandi : tout passe a la ligne, rien ne
                             // deborde.
                             if (uneLigne) ...operations,

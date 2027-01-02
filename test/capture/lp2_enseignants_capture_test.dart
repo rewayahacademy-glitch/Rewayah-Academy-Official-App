@@ -23,6 +23,7 @@ import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/reseau/service_reseau.dart';
 import 'package:rewayah_academy/core/router/routes.dart';
 import 'package:rewayah_academy/core/theme/app_theme.dart';
+import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
 import 'package:rewayah_academy/features/admin_enseignants/enseignants_page.dart';
 
 import '../fixtures/candidature/faux_candidatures_direction.dart';
@@ -195,11 +196,14 @@ void main() {
         debugPrint('PNG ${await capturer(tester, '3_menu_ligne_${g.$1}')}');
         await tester.tapAt(const Offset(2, 2));
         await stabiliser(tester);
-        await tester.tap(find.byKey(EnseignantsPage.cleSelectionner));
+        // La case d'une ligne : pas celle de l'en-tete du tableau.
+        final Finder cases = find.byWidgetPredicate(
+          (Widget w) =>
+              w is CaseACocher && w.libelle != t.commun.listes.cocherPage,
+        );
+        await tester.tap(cases.at(0));
         await stabiliser(tester);
-        await tester.tap(find.byKey(cleEnseignant('a1')));
-        await stabiliser(tester);
-        await tester.tap(find.byKey(cleEnseignant('b2')));
+        await tester.tap(cases.at(1));
         await stabiliser(tester);
         debugPrint('PNG ${await capturer(tester, '4_selection_${g.$1}')}');
         expect(tester.takeException(), isNull);

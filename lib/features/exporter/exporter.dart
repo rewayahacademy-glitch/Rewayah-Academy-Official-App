@@ -31,6 +31,7 @@ import '../../core/widgets/lien_fleche.dart';
 import '../fiches_personnes/imprimer_fiches.dart';
 import '../fiches_personnes/lecture_fiches.dart';
 import '../listes_imprimees/feuille_liste.dart' show ouvrirFeuilleListe;
+import '../selection_personnes/actions_groupees.dart' show annoncerExclues;
 import 'catalogue.dart';
 import 'envoi_whatsapp.dart';
 import 'papiers_prets.dart';
@@ -57,20 +58,37 @@ Future<void> ouvrirExporter(
   List<PapierPret> papiers = const <PapierPret>[],
   List<LienPapier> liens = const <LienPapier>[],
   AppLocale? langue,
-}) => AppBottomSheet.ouvrir<void>(
-  context,
-  titre: t.exporter.titre,
-  libelleFermer: t.commun.fermer,
-  constructeur: (BuildContext _) => FeuilleExporter(
-    sujet: sujet,
-    ids: ids.take(plafondListe).toList(),
-    liste: liste,
-    exclues: exclues,
-    papiers: papiers,
-    liens: liens,
-    langue: langue,
-  ),
-);
+}) async {
+  // Rien d'autre que la liste a proposer (aucune case cochee, ou un sujet sans
+  // papier par personne) : sa feuille s'ouvre tout de suite.
+  if (liste != null &&
+      papiers.isEmpty &&
+      liens.isEmpty &&
+      (ids.isEmpty || PapierExport.pour(sujet).isEmpty)) {
+    final bool oui = await annoncerExclues(
+      context,
+      titre: t.exporter.titre,
+      faisables: ids.isEmpty && exclues.isEmpty ? 1 : ids.length,
+      exclues: exclues,
+    );
+    if (oui && context.mounted) await ouvrirFeuilleListe(context, liste);
+    return;
+  }
+  await AppBottomSheet.ouvrir<void>(
+    context,
+    titre: t.exporter.titre,
+    libelleFermer: t.commun.fermer,
+    constructeur: (BuildContext _) => FeuilleExporter(
+      sujet: sujet,
+      ids: ids.take(plafondListe).toList(),
+      liste: liste,
+      exclues: exclues,
+      papiers: papiers,
+      liens: liens,
+      langue: langue,
+    ),
+  );
+}
 
 /// Le bouton « Exporter » en haut de la page d'un sujet.
 class BoutonExporter extends ConsumerWidget {

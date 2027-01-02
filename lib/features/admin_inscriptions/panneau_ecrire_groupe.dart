@@ -4,7 +4,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../core/admission/port_admissions_direction.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
@@ -15,6 +14,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
+import '../selection_personnes/feuille_ecrire_familles.dart'
+    show ClesEnvois, clesEnvoisProvider;
 import 'libelles_inscriptions.dart';
 
 /// Ecrire un e-mail a plusieurs familles : le meme message, un envoi par
@@ -24,6 +25,8 @@ class PanneauEcrireGroupe extends ConsumerStatefulWidget {
   const PanneauEcrireGroupe({
     required this.demandes,
     required this.onFait,
+    this.onServie,
+    this.onEnvoi,
     super.key,
   });
 
@@ -33,6 +36,12 @@ class PanneauEcrireGroupe extends ConsumerStatefulWidget {
   /// Appele une fois l'envoi fini : la phrase a dire sur la liste et sa
   /// nature (un envoi non fait, meme un seul, n'est jamais une reussite).
   final ValueChanged<RetourAvis> onFait;
+
+  /// Une demande a recu son e-mail : elle ne reste pas cochee.
+  final ValueChanged<String>? onServie;
+
+  /// Vrai pendant l'envoi : la page ne se quitte pas au milieu.
+  final ValueChanged<bool>? onEnvoi;
 
   /// La cle du bouton d'envoi (tests).
   static const ValueKey<String> cleEnvoyer = ValueKey<String>('groupe-ecrire');
@@ -44,7 +53,6 @@ class PanneauEcrireGroupe extends ConsumerStatefulWidget {
 class _EtatEcrireGroupe extends ConsumerState<PanneauEcrireGroupe> {
   final TextEditingController _sujet = TextEditingController();
   final TextEditingController _message = TextEditingController();
-  final Map<String, String> _cles = <String, String>{};
   bool _envoi = false;
   String? _erreur;
   List<({String nom, String? echec})>? _bilan;
@@ -71,25 +79,31 @@ class _EtatEcrireGroupe extends ConsumerState<PanneauEcrireGroupe> {
       _envoi = true;
       _erreur = null;
     });
+    widget.onEnvoi?.call(true);
     final PortAdmissionsDirection port = ref.read(
       portAdmissionsDirectionProvider,
     );
+    final ClesEnvois cles = ref.read(clesEnvoisProvider);
     final List<({String nom, String? echec})> bilan =
         <({String nom, String? echec})>[];
-    for (final LigneArrivee l in widget.demandes) {
+    for (final LigneArrivee l in List<LigneArrivee>.of(widget.demandes)) {
+      if (!mounted) return;
       try {
         await port.contacter(
           l.aDemande(),
           sujet: sujet,
           message: message,
-          cle: _cles.putIfAbsent(l.id, () => const Uuid().v4()),
+          cle: cles.cle(l.id, sujet: sujet, message: message),
         );
+        cles.confirmer(l.id, sujet: sujet, message: message);
+        widget.onServie?.call(l.id);
         bilan.add((nom: l.nom, echec: null));
       } on Object catch (e) {
         bilan.add((nom: l.nom, echec: phraseEchec(e)));
       }
     }
     if (!mounted) return;
+    widget.onEnvoi?.call(false);
     setState(() {
       _envoi = false;
       _bilan = bilan;

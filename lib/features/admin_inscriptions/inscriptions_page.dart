@@ -19,9 +19,12 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/admission/port_admissions_direction.dart';
+import '../../core/documents/liste_imprimee.dart'
+    show SourceListe, portListeImprimeeProvider;
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/capacites_effectives.dart';
 import '../../core/gestion_eleves/derniere_lecture.dart';
+import '../../core/gestion_eleves/modeles_eleves_familles.dart' show LigneEleve;
 import '../../core/gestion_eleves/page_curseur.dart';
 import '../../core/gestion_eleves/port_arrivees.dart';
 import '../../core/gestion_eleves/port_compteurs.dart';
@@ -31,8 +34,6 @@ import '../../core/theme/app_gabarit.dart';
 import '../../core/theme/app_metriques.dart';
 import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../core/widgets/action_principale.dart';
-import '../../core/widgets/barre_selection.dart';
 import '../../core/widgets/bloc_asynchrone.dart';
 import '../../core/widgets/champ_recherche.dart';
 import '../../core/widgets/controle_segmente.dart' show Segment;
@@ -50,6 +51,11 @@ import '../../core/widgets/selecteur_section.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
 import '../admin_demandes_creneaux/ligne_creneau_choisi.dart';
+import '../exporter/exporter.dart';
+import '../listes_imprimees/sources_liste.dart';
+import '../selection_personnes/actions_groupees.dart';
+import '../selection_personnes/barre_choix.dart';
+import '../selection_personnes/lecture_personnes.dart';
 import 'etat_inscriptions.dart';
 import 'libelles_inscriptions.dart';
 import 'panneau_ecrire_groupe.dart';
@@ -89,7 +95,8 @@ class InscriptionsPage extends ConsumerStatefulWidget {
   ConsumerState<InscriptionsPage> createState() => _InscriptionsPageState();
 }
 
-class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
+class _InscriptionsPageState extends ConsumerState<InscriptionsPage>
+    with LectureDesChoisis<InscriptionsPage> {
   /// La largeur de la recherche dans le panneau des filtres, au bureau.
   static const double _largeurRecherche = 320;
 
@@ -126,6 +133,12 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   /// Un placement groupe a deja ecrit (au moins un eleve place) : revenir a
   /// la liste, meme sans « Fermer », la relit et retire la selection.
   bool _groupeEcrit = false;
+
+  /// Les demandes dont l'e-mail est parti : elles ne restent pas cochees.
+  final Set<String> _servies = <String>{};
+
+  /// Un envoi groupe est en cours : la page ne se quitte pas au milieu.
+  bool _envoiGroupe = false;
 
   @override
   void didUpdateWidget(InscriptionsPage ancien) {
@@ -225,9 +238,9 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   /// partiel) ou un envoi non fait est un echec, jamais une coche.
   void _apresGeste(RetourAvis retour) {
     setState(() {
+      _relacherServies(tout: _mode == _Mode.placer);
       _mode = _Mode.liste;
       _groupeEcrit = false;
-      _choisies.clear();
       _numeroRetour++;
       _retour = retour.message;
       _natureRetour = retour.nature;
@@ -238,12 +251,18 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
   /// Le retour de la page d'une operation groupee. Si un placement a deja
   /// ete ecrit, la liste et la selection d'avant sont perimees : on relit et
   /// on retire la selection ; sinon la selection reste, rien n'a change.
+  /// Seules les demandes qui n'ont rien recu restent cochees.
+  void _relacherServies({required bool tout}) {
+    tout ? _choisies.clear() : _servies.forEach(_choisies.remove);
+    _servies.clear();
+  }
+
   void _revenirALaListe() {
     final bool ecrit = _groupeEcrit;
     setState(() {
       _mode = _Mode.liste;
       _groupeEcrit = false;
-      if (ecrit) _choisies.clear();
+      _relacherServies(tout: ecrit);
     });
     if (ecrit) relireInscriptions(ref);
   }
@@ -291,6 +310,11 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       ],
       // `DataCollection` porte son propre defilement.
       defilante: false,
+      // La barre des demandes cochees reste a l'ecran, sous la liste.
+      actions: _barreSelection(
+        cap,
+        lecture.value?.lignes ?? const <LigneArrivee>[],
+      ),
       child: ColonneCorps(
         children: <Widget>[
           BarreRechargement(actif: _lecture.recharge),
@@ -474,7 +498,6 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
           ],
           onToutEffacer: _toutEffacer,
         ),
-        if (_choisies.isNotEmpty) ...<Widget>[Ecart.vSm, _barreSelection(cap)],
         Ecart.vSm,
       ],
     );
@@ -486,31 +509,119 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     (int n, LigneArrivee l) => n + l.aPlacer.length,
   );
 
-  Widget _barreSelection(CapacitesDirection cap) {
-    final int aPlacer = _aPlacerRetenus;
-    return BarreSelection.compacte(
-      titre: t.ge.inscriptions.selection.titre(n: _choisies.length),
-      libelleRelacher: t.ge.inscriptions.selection.relacher,
+  void _basculerPage(List<LigneArrivee> lignes, {required bool cocher}) =>
+      setState(() {
+        _retour = null;
+        for (final LigneArrivee l in lignes) {
+          if (cocher) {
+            _choisies[l.id] = l;
+          } else {
+            _choisies.remove(l.id);
+          }
+        }
+      });
+
+  /// Les eleves des demandes cochees qui ont deja leur compte : leur fiche
+  /// existe. Les autres sont nommes.
+  ({List<String> ids, List<Exclue> sans}) _elevesDesDemandes() {
+    final List<String> ids = <String>[];
+    final List<Exclue> sans = <Exclue>[];
+    for (final LigneArrivee l in _choisies.values) {
+      if (l.apprenants.isEmpty) {
+        sans.add((nom: l.nom, raison: t.choisir.raisons.demandeNonAcceptee));
+      }
+      for (final ApprenantArrivee a in l.apprenants) {
+        if (a.eleveId case final String id) {
+          ids.add(id);
+        } else {
+          sans.add((
+            nom: '${a.detail.prenom} (${l.nom})',
+            raison: t.choisir.raisons.demandeNonAcceptee,
+          ));
+        }
+      }
+    }
+    return (ids: ids, sans: sans);
+  }
+
+  /// Les eleves des demandes cochees, relus par la liste des eleves.
+  Future<SourceListe?> _sourceCochee() async {
+    final List<LigneEleve>? lus = await lireLesChoisis(
+      () => lireEleves(ref, _elevesDesDemandes().ids),
+    );
+    if (lus == null) return null;
+    return sourceEleves(
+      lues: lus,
+      total: lus.length,
+      cochees: lus,
+      page: (String? _) async => PageCurseur<LigneEleve>(
+        lignes: lus,
+        total: lus.length,
+        suivant: null,
+        taille: lus.length,
+      ),
+    );
+  }
+
+  /// « Ajouter a une classe » : les eleves acceptes et sans classe des demandes
+  /// cochees ; les demandes qui n'en ont pas sont nommees.
+  Future<void> _placer() async {
+    final bool oui = await annoncerExclues(
+      context,
+      titre: t.choisir.actions.classe,
+      faisables: _aPlacerRetenus,
+      exclues: <Exclue>[
+        for (final LigneArrivee l in _choisies.values)
+          if (l.aPlacer.isEmpty)
+            (
+              nom: l.nom,
+              raison:
+                  l.apprenants.any((ApprenantArrivee a) => a.eleveId != null)
+                  ? t.choisir.raisons.dejaEnClasse
+                  : t.choisir.raisons.pasAcceptee,
+            ),
+      ],
+    );
+    if (oui && mounted) setState(() => _mode = _Mode.placer);
+  }
+
+  /// La barre des demandes cochees ; [lignes] : celles de la page.
+  Widget? _barreSelection(CapacitesDirection cap, List<LigneArrivee> lignes) {
+    if (_choisies.isEmpty) return null;
+    final verbes = t.choisir.actions;
+    final int ici = lignes
+        .where((LigneArrivee l) => _choisies.containsKey(l.id))
+        .length;
+    return BarreChoix(
+      compte: t.ge.inscriptions.selection.titre(n: _choisies.length),
+      nombre: _choisies.length,
+      surLaPage: ici,
+      nombreTout: lignes.length,
+      onToutCocher: ici == lignes.length
+          ? null
+          : () => _basculerPage(lignes, cocher: true),
       onRelacher: () => setState(_choisies.clear),
-      operations: <Widget>[
-        // Une operation que la selection ne permet pas n'est pas rendue.
-        if (aPlacer > 0 && cap.a(CapaciteDirection.classesPlacer))
-          ActionPrincipale(
-            key: const ValueKey<String>('inscriptions-selection-placer'),
-            libelle: t.ge.inscriptions.selection.placer(n: aPlacer),
-            niveau: NiveauAction.secondaire,
-            compacte: true,
-            pleineLargeur: false,
-            onPress: () => setState(() => _mode = _Mode.placer),
-          ),
+      phrase: lectureEnCours ? t.choisir.lecture : '',
+      actions: <ActionChoix>[
+        ...actionExporter(
+          context,
+          ref,
+          sujet: SujetExport.eleve,
+          enCours: lectureEnCours,
+          liste: _sourceCochee,
+          exclues: () => _elevesDesDemandes().sans,
+        ),
         if (cap.a(CapaciteDirection.inscriptionsContacter))
-          ActionPrincipale(
-            key: const ValueKey<String>('inscriptions-selection-ecrire'),
-            libelle: t.ge.inscriptions.selection.ecrire,
-            niveau: NiveauAction.secondaire,
-            compacte: true,
-            pleineLargeur: false,
+          ActionChoix(
+            cle: const ValueKey<String>('inscriptions-selection-ecrire'),
+            libelle: verbes.ecrire,
             onPress: () => setState(() => _mode = _Mode.ecrire),
+          ),
+        if (cap.a(CapaciteDirection.classesPlacer))
+          ActionChoix(
+            cle: const ValueKey<String>('inscriptions-selection-placer'),
+            libelle: verbes.classe,
+            onPress: () => unawaited(_placer()),
           ),
       ],
     );
@@ -536,7 +647,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
     }
     final bool selectionnable =
         cap.a(CapaciteDirection.inscriptionsContacter) ||
-        cap.a(CapaciteDirection.classesPlacer);
+        cap.a(CapaciteDirection.classesPlacer) ||
+        ref.watch(portListeImprimeeProvider) != null;
     final int debut = _page * taillePageInscriptions + 1;
     final int fin = debut + page.lignes.length - 1;
     return DataCollection<LigneArrivee>(
@@ -549,8 +661,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
       cle: (LigneArrivee l) => InscriptionsPage.cleLigne(l.reference),
       colonnes: _colonnes(),
       onSelectionner: _ouvrir,
-      // Une case seulement s'il existe une operation groupee reelle : placer
-      // plusieurs, ou ecrire.
+      // Une case des qu'il existe une operation groupee : exporter, ecrire ou
+      // placer.
       selection: selectionnable
           ? SelectionCollection<LigneArrivee>(
               estCochee: (LigneArrivee l) => _choisies.containsKey(l.id),
@@ -558,16 +670,8 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
                 _retour = null;
                 if (_choisies.remove(l.id) == null) _choisies[l.id] = l;
               }),
-              onBasculerPage: (bool cocher) => setState(() {
-                _retour = null;
-                for (final LigneArrivee l in page.lignes) {
-                  if (cocher) {
-                    _choisies[l.id] = l;
-                  } else {
-                    _choisies.remove(l.id);
-                  }
-                }
-              }),
+              onBasculerPage: (bool cocher) =>
+                  _basculerPage(page.lignes, cocher: cocher),
               libelleLigne: (LigneArrivee l) =>
                   t.ge.inscriptions.selection.cocher(nom: l.nom),
             )
@@ -723,24 +827,31 @@ class _InscriptionsPageState extends ConsumerState<InscriptionsPage> {
 
   Widget _pageGroupe(CapacitesDirection cap) {
     final List<LigneArrivee> lignes = _choisies.values.toList();
-    return PageShell(
+    final Widget page = PageShell(
       titre: _mode == _Mode.placer
           ? t.ge.placement.titreGroupe(n: _aPlacerRetenus)
           : t.ge.inscriptions.ecrire.groupe(n: lignes.length),
-      onRetour: _revenirALaListe,
+      onRetour: _envoiGroupe ? null : _revenirALaListe,
       child: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: AppPage.largeurReglages),
           child: _mode == _Mode.placer
-              ? PanneauPlacerGroupe(
+              ? PanneauPlacerGroupe.desDemandes(
                   demandes: lignes,
                   onFait: _apresGeste,
                   onEcrit: () => _groupeEcrit = true,
                 )
-              : PanneauEcrireGroupe(demandes: lignes, onFait: _apresGeste),
+              : PanneauEcrireGroupe(
+                  demandes: lignes,
+                  onFait: _apresGeste,
+                  onServie: _servies.add,
+                  onEnvoi: (bool enCours) =>
+                      setState(() => _envoiGroupe = enCours),
+                ),
         ),
       ),
     );
+    return _envoiGroupe ? PopScope<Object?>(canPop: false, child: page) : page;
   }
 }

@@ -83,28 +83,6 @@ abstract final class ClesListeImprimee {
   static Key donnee(String cle) => ValueKey<String>('liste-imprimer-d-$cle');
 }
 
-/// « Imprimer la liste », au-dessus d'une liste de la direction. Absent tant que
-/// le serveur ne sait pas noter l'impression, et sur une liste vide.
-class LienImprimerListe extends ConsumerWidget {
-  /// Cree le lien.
-  const LienImprimerListe({required this.source, super.key});
-
-  /// Ce qui s'imprime.
-  final SourceListe Function() source;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      ref.watch(portListeImprimeeProvider) == null
-      ? const SizedBox.shrink()
-      : LienFleche(
-          key: ClesListeImprimee.lien,
-          libelle: t.listesImprimees.lien,
-          icone: AppIcons.fichierPdf,
-          fleche: false,
-          onPress: () => unawaited(ouvrirFeuilleListe(context, source())),
-        );
-}
-
 /// Ouvre la feuille d'impression de [source].
 Future<void> ouvrirFeuilleListe(BuildContext context, SourceListe source) =>
     AppBottomSheet.ouvrir<void>(
@@ -201,6 +179,8 @@ class _EtatFeuilleListe extends ConsumerState<FeuilleListe> {
         TypeListe.eleves => EspaceCarte.eleve,
         TypeListe.enseignants => EspaceCarte.enseignant,
         TypeListe.equipe => EspaceCarte.equipe,
+        TypeListe.familles => EspaceCarte.tuteur,
+        TypeListe.classes || TypeListe.paiements => EspaceCarte.direction,
       },
       avecPhotos: _photos,
       photos: <String, ui.Image>{

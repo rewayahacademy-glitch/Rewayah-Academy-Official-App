@@ -22,6 +22,8 @@ import 'package:rewayah_academy/features/admin_comptes/comptes_page.dart';
 import 'package:rewayah_academy/features/mfa_controleur/double_verification.dart';
 import 'package:rewayah_academy/features/mfa_controleur/port_mfa.dart';
 
+import '../capture/outil_capture.dart' show chargerPolicesDuDepot;
+import '../support/barre_choix.dart';
 import '../support/garde_interface.dart';
 import '../support/harnais.dart';
 
@@ -108,7 +110,9 @@ Future<(_Service, _Port)> _monter(
     hote(
       MediaQuery(
         data: MediaQueryData(size: taille),
-        child: const ComptesPage(requete: <String, String>{'vue': 'enseignants'}),
+        child: const ComptesPage(
+          requete: <String, String>{'vue': 'enseignants'},
+        ),
       ),
       surcharges: <Override>[
         serviceComptesProvider.overrideWithValue(service),
@@ -138,58 +142,17 @@ Future<void> _cocher(WidgetTester tester, String nom) async {
 }
 
 void main() {
-  // La barre des comptes choisis est la seule chose collee en bas, et seulement
-  // pendant une selection : une ligne de 56 dp au plus, absente sans selection,
-  // sans jamais cacher le dernier compte de la liste.
-  testWidgets('SANS-BARRE-FIXE 390 px : la barre de selection est dans le '
-      'fil, en tete de la liste, rien de colle', (tester) async {
-    await _monter(
-      tester,
-      (List<String> _) async => <ResultatRetrait>[],
-      taille: const Size(390, 844),
-      // Assez de lignes pour que la liste defile sous la barre.
-      comptes: <CompteAdmin>[
-        ..._trois,
-        for (int i = 1; i <= 12; i++) _eleve('x$i', 'Prenom', 'Eleve $i'),
-      ],
-    );
-    await _cocher(tester, 'Lina Diallo');
-    expect(find.byKey(ComptesPage.barreSuppressionKey), findsOneWidget);
-    expect(find.byKey(PageShell.zoneActionKey), findsNothing);
-    // En tete de la liste : au-dessus du premier compte.
-    expect(
-      tester.getRect(find.byKey(ComptesPage.barreSuppressionKey)).bottom,
-      lessThanOrEqualTo(tester.getRect(find.textContaining('Lina').first).top),
-    );
-    // Rien d'epingle : la barre defile avec la liste, et reste au-dessus de sa
-    // premiere ligne ; elle n'en cache aucune.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
-    await tester.pumpAndSettle();
-    // Partie avec la liste : hors de l'arbre (lignes construites a la
-    // demande) ou au-dessus de la vue ; jamais restee en place.
-    final Finder barre = find.byKey(ComptesPage.barreSuppressionKey);
-    expect(
-      barre.evaluate().isEmpty ||
-          tester.getRect(barre).bottom <=
-              tester.getTopLeft(find.byType(Scrollable).first).dy,
-      isTrue,
-      reason: 'la barre defile avec la liste, elle n est pas epinglee',
-    );
-    // La premiere ligne encore visible n'est sous aucune barre.
-    expect(barre.hitTestable(), findsNothing);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 600));
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(ComptesPage.barreSuppressionKey),
-        matching: find.byKey(BarreSelection.cleRelacher),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byKey(ComptesPage.barreSuppressionKey), findsNothing);
-  });
+  setUpAll(chargerPolicesDuDepot);
 
-  for (final Size taille in <Size>[const Size(1440, 900)]) {
+  // La barre des comptes choisis est la seule chose collee en bas, et seulement
+  // pendant une selection, a toutes les largeurs (directeur, 02/01/2027 :
+  // « quand tu coches, rien ne passe » ; au telephone elle partait avec la
+  // liste). Une rangee a l'ordinateur, deux au telephone ; jamais le dernier
+  // compte cache.
+  for (final Size taille in <Size>[
+    const Size(1440, 900),
+    const Size(390, 844),
+  ]) {
     testWidgets('SANS-BARRE-FIXE ${taille.width.toInt()} px : la barre de '
         'selection, une ligne, seulement pendant la selection', (tester) async {
       await _monter(
@@ -202,7 +165,11 @@ void main() {
       final Finder zone = find.byKey(PageShell.zoneActionKey);
       expect(zone, findsOneWidget);
       final Rect barre = tester.getRect(zone);
-      expect(barre.height, lessThanOrEqualTo(56), reason: 'une ligne, 56 dp');
+      expect(
+        barre.height,
+        lessThanOrEqualTo(taille.width < 640 ? 112 : 56),
+        reason: 'une rangee de 56 dp, deux au telephone',
+      );
       // Le dernier compte, amene au bas de la liste, reste au-dessus de la
       // barre : elle ne le cache jamais.
       final Finder dernier = find.textContaining('Sara').last;
@@ -255,7 +222,11 @@ void main() {
         expect(find.text('2 comptes choisis'), findsOneWidget);
         verifierUnSeulBoutonPlein(tester);
 
-        await tester.tap(find.byKey(ComptesPage.supprimerSelectionKey));
+        await toucherActionDeLaBarre(
+          tester,
+          ComptesPage.supprimerSelectionKey,
+          'Supprimer',
+        );
         await tester.pumpAndSettle();
         expect(find.text('Supprimer ces 2 comptes ?'), findsWidgets);
         // Renoncer : rien ne part.
@@ -263,7 +234,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(port.envois, isEmpty);
 
-        await tester.tap(find.byKey(ComptesPage.supprimerSelectionKey));
+        await toucherActionDeLaBarre(
+          tester,
+          ComptesPage.supprimerSelectionKey,
+          'Supprimer',
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Supprimer 2 comptes').last);
         await tester.pumpAndSettle();
@@ -326,7 +301,11 @@ void main() {
       (List<String> _) async => throw const PermissionInsuffisante('SUPPRIMER'),
     );
     await _cocher(tester, 'Lina Diallo');
-    await tester.tap(find.byKey(ComptesPage.supprimerSelectionKey));
+    await toucherActionDeLaBarre(
+      tester,
+      ComptesPage.supprimerSelectionKey,
+      'Supprimer',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Supprimer le compte').last);
     await tester.pumpAndSettle();
@@ -343,7 +322,11 @@ void main() {
       horsLigne: true,
     );
     await _cocher(tester, 'Lina Diallo');
-    await tester.tap(find.byKey(ComptesPage.supprimerSelectionKey));
+    await toucherActionDeLaBarre(
+      tester,
+      ComptesPage.supprimerSelectionKey,
+      'Supprimer',
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Supprimer le compte').last);
     await tester.pumpAndSettle();
@@ -456,7 +439,11 @@ void main() {
         ],
       );
       await _cocher(tester, 'Lina Diallo');
-      await tester.tap(find.byKey(ComptesPage.supprimerSelectionKey));
+      await toucherActionDeLaBarre(
+        tester,
+        ComptesPage.supprimerSelectionKey,
+        'Supprimer',
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Supprimer le compte').last);
       // « Supprimer le compte » reste en attente (attente vivante, qui boucle)
