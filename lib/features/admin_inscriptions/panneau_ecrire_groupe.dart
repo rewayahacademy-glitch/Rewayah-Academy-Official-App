@@ -14,7 +14,8 @@ import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/champ_etiquete.dart';
 import '../../core/widgets/local_feedback.dart' show NatureAvis, RetourAvis;
-import '../selection_personnes/feuille_ecrire_familles.dart' show cleEnvoi;
+import '../selection_personnes/feuille_ecrire_familles.dart'
+    show ClesEnvois, clesEnvoisProvider;
 import 'libelles_inscriptions.dart';
 
 /// Ecrire un e-mail a plusieurs familles : le meme message, un envoi par
@@ -82,6 +83,7 @@ class _EtatEcrireGroupe extends ConsumerState<PanneauEcrireGroupe> {
     final PortAdmissionsDirection port = ref.read(
       portAdmissionsDirectionProvider,
     );
+    final ClesEnvois cles = ref.read(clesEnvoisProvider);
     final List<({String nom, String? echec})> bilan =
         <({String nom, String? echec})>[];
     for (final LigneArrivee l in List<LigneArrivee>.of(widget.demandes)) {
@@ -91,8 +93,9 @@ class _EtatEcrireGroupe extends ConsumerState<PanneauEcrireGroupe> {
           l.aDemande(),
           sujet: sujet,
           message: message,
-          cle: cleEnvoi(ref, l.id, sujet: sujet, message: message),
+          cle: cles.cle(l.id, sujet: sujet, message: message),
         );
+        cles.confirmer(l.id, sujet: sujet, message: message);
         widget.onServie?.call(l.id);
         bilan.add((nom: l.nom, echec: null));
       } on Object catch (e) {

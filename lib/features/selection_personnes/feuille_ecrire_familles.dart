@@ -26,24 +26,38 @@ import 'actions_groupees.dart';
 /// Une famille a qui l'on ecrit.
 typedef FamilleAEcrire = ({String foyer, String nom});
 
-/// La cle de chaque envoi deja tente : la meme personne, le meme texte, la meme
-/// cle, meme si l'ecran a ete ferme entre-temps. Le serveur rend alors le
-/// premier envoi au lieu d'en faire un second.
-final Provider<Map<String, String>> _clesEnvoisProvider =
-    Provider<Map<String, String>>((Ref _) => <String, String>{});
+/// Les cles des envois pas encore confirmes : la meme personne, le meme texte,
+/// la meme cle, meme si l'ecran a ete ferme entre-temps. Le serveur rend alors
+/// le premier envoi au lieu d'en faire un second. Un envoi confirme oublie sa
+/// cle : le meme texte, renvoye expres un autre jour, part vraiment.
+class ClesEnvois {
+  final Map<String, String> _cles = <String, String>{};
 
-/// La cle de l'envoi de ce texte a [destinataire].
-String cleEnvoi(
-  WidgetRef ref,
-  String destinataire, {
-  required String sujet,
-  required String message,
-}) => ref
-    .read(_clesEnvoisProvider)
-    .putIfAbsent(
-      <String>[destinataire, sujet, message].join('\n'),
-      () => const Uuid().v4(),
-    );
+  static String _envoi(String destinataire, String sujet, String message) =>
+      <String>[destinataire, sujet, message].join('\n');
+
+  /// La cle de l'envoi de ce texte a [destinataire].
+  String cle(
+    String destinataire, {
+    required String sujet,
+    required String message,
+  }) => _cles.putIfAbsent(
+    _envoi(destinataire, sujet, message),
+    () => const Uuid().v4(),
+  );
+
+  /// Le serveur a pris cet envoi.
+  void confirmer(
+    String destinataire, {
+    required String sujet,
+    required String message,
+  }) => _cles.remove(_envoi(destinataire, sujet, message));
+}
+
+/// Les cles, gardees tant que l'application est ouverte.
+final Provider<ClesEnvois> clesEnvoisProvider = Provider<ClesEnvois>(
+  (Ref _) => ClesEnvois(),
+);
 
 /// Ce qui est parti, garde hors de la feuille : elle peut disparaitre, jamais
 /// ce qu'elle a envoye.
@@ -166,6 +180,7 @@ class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
     ];
     final List<Exclue> refus = <Exclue>[];
     final PortContactFamille port = ref.read(portContactFamilleProvider);
+    final ClesEnvois cles = ref.read(clesEnvoisProvider);
     for (int i = 0; i < reste.length; i++) {
       if (!mounted) return;
       setState(() {
@@ -181,9 +196,12 @@ class _EtatEcrireFamilles extends ConsumerState<FeuilleEcrireFamilles> {
               f.foyer,
               sujet: sujet,
               message: message,
-              cle: cleEnvoi(ref, f.foyer, sujet: sujet, message: message),
+              cle: cles.cle(f.foyer, sujet: sujet, message: message),
             )
-            .then((_) => suivi.servis.add(f.foyer));
+            .then((_) {
+              suivi.servis.add(f.foyer);
+              cles.confirmer(f.foyer, sujet: sujet, message: message);
+            });
         await suivi.enVol;
       } on GesteRefuse catch (x) {
         refus.add((nom: f.nom, raison: phraseDuCode(t, x.code, x.params)));
