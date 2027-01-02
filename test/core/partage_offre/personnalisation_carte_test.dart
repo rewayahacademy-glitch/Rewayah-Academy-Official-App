@@ -44,11 +44,12 @@ void main() {
   tearDown(() => LocaleSettings.setLocale(AppLocale.fr));
 
   group('les langues de la carte', () {
-    test('quatre langues, dans l\'ordre des puces, et pas une de plus', () {
+    test('cinq langues, dans l\'ordre des puces, et pas une de plus', () {
       expect(LangueCarte.values.map((LangueCarte l) => l.code), <String>[
         'fr',
         'en',
         'pt',
+        'es',
         'ar',
       ]);
     });
