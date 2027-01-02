@@ -73,6 +73,38 @@ void main() {
     );
   });
 
+  test('un eleve a prevenu : son enseignant lit qui, et s il y a cours', () {
+    const Map<String, dynamic> params = <String, dynamic>{
+      'geste': 'absent',
+      'eleve': 'Amina',
+      'classe': 'Classe du jasmin',
+      'debut_local': '2027-01-03T18:00:00',
+    };
+    final String avecCours = _titre('eleve_absent_annonce', params);
+    expect(avecCours, contains('Amina'));
+    expect(
+      _titre('eleve_absent_annonce', <String, dynamic>{
+        ...params,
+        'sans_cours': true,
+      }),
+      allOf(contains('Classe du jasmin'), isNot(avecCours)),
+    );
+  });
+
+  test('le titulaire a qui son cours est rendu le lit ainsi', () {
+    for (final bool rendu in <bool>[true, false]) {
+      expect(
+        _titre('remplacement_pris', <String, dynamic>{
+          'portee': 'remplacant_maintenant',
+          if (rendu) 'rendu': true,
+        }),
+        rendu
+            ? t.notifications.evenements.remplacementRendu
+            : t.notifications.evenements.remplacementConfieMaintenant,
+      );
+    }
+  });
+
   test('une fermeture dit ses dates et la premiere seance', () {
     final String titre = _titre('fermeture_annoncee', <String, dynamic>{
       'du': '2026-12-28',

@@ -1,7 +1,7 @@
 -- COURS EN DIRECT (01/01/2027) : la direction entre dans toutes les salles et remplace l'enseignant pendant le cours.
 -- Migration 20261227100000 ; plan et chaines : docs/current/COURS-EN-DIRECT-2027-01-01.md.
 -- Personnes : TA, TF (femme), TB, TC enseignants ; D1, D2 direction (hommes) ; E1 (classe A), E2 (classe F), E3 (classe L).
--- Classes : A (titulaire TA), F (titulaire TF), commencees il y a dix minutes ; L (titulaire TC), il y a 32 minutes.
+-- Classes : M (titulaire TD, eleve E4), A (titulaire TA), F (titulaire TF), commencees il y a dix minutes ; L (titulaire TC), il y a 32 minutes.
 -- Rejeu : stub_auth.sql, toutes les migrations, puis ce fichier (ROLLBACK), psql -v ON_ERROR_STOP=1.
 BEGIN;
 SET CONSTRAINTS ALL IMMEDIATE;
@@ -70,18 +70,22 @@ CREATE FUNCTION pg_temp.avis(p_qui text, p_evenement text, p_seance text) RETURN
 
 INSERT INTO auth.users (id, email)
 SELECT pg_temp.u(q), 'cd-' || q || '@test.invalid'
-  FROM unnest(ARRAY['a1','a2','a3','a4','d1','d2','e1','e2','e3','b1','b2','b3']) q;
-INSERT INTO public.households (id, timezone) SELECT pg_temp.u(f), 'Europe/Paris' FROM unnest(ARRAY['f1','f2','f3']) f;
+  FROM unnest(ARRAY['a1','a2','a3','a4','a5','a6','d1','d2','e1','e2','e3','e4','b1','b2','b3','b4']) q;
+INSERT INTO public.households (id, timezone) SELECT pg_temp.u(f), 'Europe/Paris' FROM unnest(ARRAY['f1','f2','f3','f4']) f;
 INSERT INTO public.profiles (id, immutable_id, role, household_id, first_name, last_name, account_status, gender) VALUES
  (pg_temp.u('a1'), 'CD-TA', 'teacher', NULL, 'Alpha', 'Un', 'provisional_active', 'male'),
  (pg_temp.u('a2'), 'CD-TF', 'teacher', NULL, 'Fatou', 'Deux', 'provisional_active', 'female'),
  (pg_temp.u('a3'), 'CD-TB', 'teacher', NULL, 'Bara', 'Trois', 'provisional_active', 'male'),
  (pg_temp.u('a4'), 'CD-TC', 'teacher', NULL, 'Cheikh', 'Quatre', 'provisional_active', 'male'),
+ (pg_temp.u('a5'), 'CD-TD', 'teacher', NULL, 'Demba', 'Cinq', 'provisional_active', 'male'),
+ (pg_temp.u('a6'), 'CD-TE', 'teacher', NULL, 'Elimane', 'Six', 'provisional_active', 'male'),
  (pg_temp.u('d1'), 'CD-D1', 'admin', NULL, 'Dir', 'Un', 'active', 'male'),
  (pg_temp.u('d2'), 'CD-D2', 'admin', NULL, 'Dir', 'Deux', 'active', 'male'),
  (pg_temp.u('b1'), 'CD-P1', 'guardian', pg_temp.u('f1'), 'Parent', 'Un', 'active', 'female'),
  (pg_temp.u('b2'), 'CD-P2', 'guardian', pg_temp.u('f2'), 'Parent', 'Deux', 'active', 'female'),
  (pg_temp.u('b3'), 'CD-P3', 'guardian', pg_temp.u('f3'), 'Parent', 'Trois', 'active', 'female'),
+ (pg_temp.u('b4'), 'CD-P4', 'guardian', pg_temp.u('f4'), 'Parent', 'Quatre', 'active', 'female'),
+ (pg_temp.u('e4'), 'CD-E4', 'student', pg_temp.u('f4'), 'Eleve', 'Quatre', 'active', 'male'),
  (pg_temp.u('e1'), 'CD-E1', 'student', pg_temp.u('f1'), 'Eleve', 'Un', 'active', 'male'),
  (pg_temp.u('e2'), 'CD-E2', 'student', pg_temp.u('f2'), 'Eleve', 'Deux', 'active', 'female'),
  (pg_temp.u('e3'), 'CD-E3', 'student', pg_temp.u('f3'), 'Eleve', 'Trois', 'active', 'male');
@@ -107,18 +111,19 @@ END $contrats$;
 INSERT INTO public.groupes (id, teacher_id, type_public, seuil_max, libelle, weekday, hour_local, timezone_iana, genre_public, created_at)
 SELECT pg_temp.u(x.g), pg_temp.u(x.t), 'enfant', 5, x.nom,
        extract(isodow FROM (now() AT TIME ZONE 'Europe/Paris') + interval '3 days')::int, x.h, 'Europe/Paris', x.genre, now() - interval '1 day'
-  FROM (VALUES ('c1','a1','CD classe A',18,'hommes'), ('c2','a2','CD classe F',19,'femmes'), ('c4','a4','CD classe L',16,'hommes')) x(g, t, nom, h, genre);
+  FROM (VALUES ('c1','a1','CD classe A',18,'hommes'), ('c2','a2','CD classe F',19,'femmes'), ('c4','a4','CD classe L',16,'hommes'), ('c5','a5','CD classe M',15,'hommes')) x(g, t, nom, h, genre);
 INSERT INTO public.groupe_membres (groupe_id, student_id, joined_at) VALUES
  (pg_temp.u('c1'), pg_temp.u('e1'), now() - interval '1 day'), (pg_temp.u('c2'), pg_temp.u('e2'), now() - interval '1 day'),
-  (pg_temp.u('c4'), pg_temp.u('e3'), now() - interval '1 day');
+  (pg_temp.u('c4'), pg_temp.u('e3'), now() - interval '1 day'), (pg_temp.u('c5'), pg_temp.u('e4'), now() - interval '1 day');
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id) VALUES
  (pg_temp.u('51'), pg_temp.u('a1'), date_trunc('second', now()) - interval '10 minutes', date_trunc('second', now()) + interval '50 minutes', 'planned', 'standard', pg_temp.u('c1')),
  (pg_temp.u('52'), pg_temp.u('a2'), date_trunc('second', now()) - interval '10 minutes', date_trunc('second', now()) + interval '50 minutes', 'planned', 'standard', pg_temp.u('c2')),
  (pg_temp.u('54'), pg_temp.u('a4'), date_trunc('second', now()) - interval '32 minutes', date_trunc('second', now()) + interval '28 minutes', 'planned', 'standard', pg_temp.u('c4')),
+ (pg_temp.u('56'), pg_temp.u('a5'), date_trunc('second', now()) - interval '10 minutes', date_trunc('second', now()) + interval '50 minutes', 'planned', 'standard', pg_temp.u('c5')),
  (pg_temp.u('55'), pg_temp.u('a1'), date_trunc('second', now()) + interval '7 days', date_trunc('second', now()) + interval '7 days 1 hour', 'planned', 'standard', pg_temp.u('c1'));
 UPDATE public.sessions SET created_at = now() - interval '1 day' WHERE id::text LIKE 'cd000000-%';
-UPDATE public.sessions SET status = 'preflight' WHERE id IN (pg_temp.u('51'), pg_temp.u('52'), pg_temp.u('54'));
-UPDATE public.sessions SET status = 'in_progress' WHERE id IN (pg_temp.u('51'), pg_temp.u('52'), pg_temp.u('54'));
+UPDATE public.sessions SET status = 'preflight' WHERE id IN (pg_temp.u('51'), pg_temp.u('52'), pg_temp.u('54'), pg_temp.u('56'));
+UPDATE public.sessions SET status = 'in_progress' WHERE id IN (pg_temp.u('51'), pg_temp.u('52'), pg_temp.u('54'), pg_temp.u('56'));
 
 -- ===== Les portes =====
 SELECT pg_temp.vrai(
@@ -207,6 +212,23 @@ UPDATE public.salle_exclusions SET readmis_le = now(), readmis_par = pg_temp.u('
 SELECT pg_temp.vrai(pg_temp.confie('54', 'a3', p_ok => true) = 'SeanceIndisponible', 'T+30 : une salle vide ne se confie plus');
 SELECT pg_temp.entre_direction('54', 'd1'); SELECT pg_temp.jeton('54', 'd1');
 SELECT pg_temp.ev('54', 'd1', 'joined'); SELECT pg_temp.ev('54', 'e3', 'joined');
+
+-- ===== 13. Reuni avec l'absence annoncee (20261226402200) et le nomme pendant le cours (20261226402300) =====
+SELECT pg_temp.vrai(pg_temp.fait('d1', 'admin', 'public.cours_en_direct()')::text LIKE '%CD classe M%', '13 : sans enseignant, la classe M est sur la carte');
+INSERT INTO public.absences_eleve (eleve_id, du, au, fuseau, debut_le, fin_le, notee_par)
+VALUES (pg_temp.u('e4'), current_date - 1, current_date + 1, 'Europe/Paris', now() - interval '1 day', now() + interval '1 day', pg_temp.u('d1'));
+SELECT pg_temp.vrai(pg_temp.fait('d1', 'admin', 'public.cours_en_direct()')::text NOT LIKE '%CD classe M%'
+  AND pg_temp.fait('d1', 'admin', format('public.cours_en_direct(NULL, %L)', pg_temp.u('56')))::text LIKE '%CD classe M%',
+  '13 : tous ses eleves ont prevenu, aucune alerte ; la direction peut encore ouvrir la salle');
+UPDATE public.absences_eleve SET annulee_le = now(), annulee_par = pg_temp.u('d1') WHERE eleve_id = pg_temp.u('e4');
+SELECT pg_temp.vrai(NOT (pg_temp.fait('d1', 'admin', format('public.changer_enseignant_classe(%L,%L,%L,gen_random_uuid())',
+    pg_temp.u('c5'), pg_temp.u('a6'), 'Essai')) ? 'refus') AND pg_temp.tient('56') = pg_temp.u('a6')
+  AND coalesce(pg_temp.jeton('56', 'a5') ->> 'role', '') <> 'teacher',
+  '13 : la classe changee pendant le cours vacant, Elimane le tient et Demba ne rentre pas');
+SELECT pg_temp.ev('56', 'a5', 'joined', now() - interval '5 minutes'); SELECT pg_temp.ev('56', 'a5', 'left', now() - interval '4 minutes');
+SELECT pg_temp.vrai(pg_temp.tient('56') = pg_temp.u('a6'), '13 : l''ancien ne reprend pas le cours de lui-meme');
+SELECT pg_temp.vrai(pg_temp.confie('56', 'a5', p_ok => true) = 'confie' AND pg_temp.tient('56') = pg_temp.u('a5')
+  AND pg_temp.jeton('56', 'a5') ->> 'role' = 'teacher', '13 : la direction rend ce cours a Demba, il rentre');
 
 -- ===== 2, 8 et 5. Personne ne tient le cours F : la direction entre, donne le cours =====
 SELECT pg_temp.vrai(pg_temp.donne('52', 'd2') = 'DirectionHorsDeLaSalle', '5 : "Je donne ce cours" se fait depuis la salle');

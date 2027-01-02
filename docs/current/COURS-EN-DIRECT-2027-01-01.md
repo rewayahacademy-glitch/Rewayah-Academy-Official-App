@@ -41,14 +41,15 @@ cours » la changent.
 
 ## Mise en ligne, dans cet ordre
 
-1. Après `20261226402200` et `20261226402300` (branche `claude/absence-annoncee`), **jamais pendant un cours**.
+1. `20261226402200`, `402300` et `402400` sont en production (lu le 02/01/2027) ; les 29 fonctions, la vue et la partie 10 du guide
+   que ce lot retouche y sont identiques à la base d'essai. **Jamais pendant un cours.**
 2. Les cinq fichiers `20261227100000`, `100010`, `100020`, `100030`, `100100`, dans cet ordre, puis les trois fonctions Edge, puis l'application. L'application d'avant marche avec la base d'après.
 3. `supabase/tests/scenarios_cours_en_direct.sql` est rejoué par la CI (`scenarios_rattrapes.txt`, seul sur une copie).
 
 ## Les preuves (pile locale, 01/01/2027)
 
 `tool/salle/direction_en_direct.mjs` joue les douze situations du plan avec l'application construite et un vrai serveur vidéo.
-Base : `supabase/tests/scenarios_cours_en_direct.sql` (42 contrôles). Écrans : `captures/E2E/COURS-EN-DIRECT/`.
+Base : `supabase/tests/scenarios_cours_en_direct.sql` (47 contrôles). Écrans : `captures/E2E/COURS-EN-DIRECT/`.
 
 | Situation | Ce qui est vérifié |
 | :-- | :-- |

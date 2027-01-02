@@ -106,6 +106,18 @@ $f$;
 REVOKE ALL ON FUNCTION private.cours_nom(uuid) FROM PUBLIC, anon, authenticated;
 
 -- 3. Qui tient le cours : la decision de la direction passe avant le premier entre.
+-- Apres un changement d'enseignant pendant le cours (20261226402300), la derniere decision fait foi : la direction peut
+-- rendre ce cours a l'ancien, qui rentre alors dans la salle.
+CREATE OR REPLACE FUNCTION private.ecarte_par_changement(p_session uuid, p_enseignant uuid)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT EXISTS (SELECT 1 FROM public.remplacements_seance c
+                  WHERE c.session_id = p_session AND c.origine = 'changement_classe')
+     AND coalesce((SELECT r.enseignant_remplacant_id <> p_enseignant
+                     FROM public.remplacements_seance r
+                    WHERE r.session_id = p_session AND (r.origine = 'changement_classe' OR r.decision_direction)
+                    ORDER BY r.cree_le DESC, r.id DESC LIMIT 1), false);
+$$;
 CREATE OR REPLACE FUNCTION private.a3bis_premier_entre(p_session_id uuid, p_titulaire uuid, p_remplacant uuid, p_depuis timestamp with time zone)
  RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $function$
   SELECT CASE WHEN EXISTS (SELECT 1 FROM public.remplacements_seance r
@@ -121,7 +133,8 @@ CREATE OR REPLACE FUNCTION private.a3bis_premier_entre(p_session_id uuid, p_titu
          -- Le remplacant ne recoit un jeton enseignant qu'une fois la seance
          -- prise : tous les siens comptent. Ceux du titulaire, seulement depuis
          -- la prise (emis_le vaut now() de la demande, cree_le clock_timestamp()).
-         AND (g.profile_id = p_remplacant OR g.emis_le >= p_depuis)
+         AND (g.profile_id = p_remplacant
+              OR (g.emis_le >= p_depuis AND NOT private.ecarte_par_changement(p_session_id, g.profile_id)))
        ORDER BY g.emis_le, g.id
        LIMIT 1)
   END;
@@ -188,4 +201,4 @@ BEGIN
      AND v_secondes * 100 >= v_seuil * extract(epoch FROM (v_repere - v_s.started_at));
 END;
 $function$;
-$charge$; BEGIN IF pg_catalog.md5(t) <> 'ac490e844d2af4f7c737d71570c2eb41' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '5400cabe1defdb7f05c732a892f6293b' THEN RAISE EXCEPTION 'morceau 1 : texte abime, rien n''est installe'; END IF; EXECUTE t; END $m$;

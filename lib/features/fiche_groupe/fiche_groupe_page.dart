@@ -6,10 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/texte_sans_coupure.dart';
 import '../../core/admin/service_groupes.dart' show TypePublicGroupe;
+import '../../core/calendrier/libelles_calendrier.dart' show jourEnMots;
 import '../../core/communications/modeles_communication.dart';
 import '../../core/domain/enums.dart' show StatutSeance;
 import '../../core/enseignant/absence_remplacement.dart';
 import '../../core/enseignant/cta_seance.dart' show pointSelonStatut;
+import '../../core/enseignant/eleves_a_savoir.dart'
+    show AbsenceDansLaClasse, absencesDeMaClasseProvider;
 import '../../core/enseignant/modeles_enseignant.dart';
 import '../../core/enseignant/port_remplacements.dart';
 import '../../core/enseignant/service_enseignant.dart';
@@ -310,6 +313,9 @@ class _CorpsState extends ConsumerState<_Corps> {
     final Widget eleves = _Membres(
       membres: membres.requireValue,
       projections: ref.watch(projectionElevesProvider(groupe.id)),
+      absences:
+          ref.watch(absencesDeMaClasseProvider(groupe.id)).value ??
+          const <String, AbsenceDansLaClasse>{},
       noeud: _noeud,
       onOuvrirEleve: onOuvrirEleve == null
           ? null
@@ -1265,6 +1271,7 @@ class _Membres extends StatelessWidget {
   const _Membres({
     required this.membres,
     required this.projections,
+    this.absences = const <String, AbsenceDansLaClasse>{},
     this.onRevue,
     this.onOuvrirEleve,
     this.noeud,
@@ -1272,6 +1279,9 @@ class _Membres extends StatelessWidget {
 
   final List<MembreSeance> membres;
   final Map<String, ProjectionEleve> projections;
+
+  /// Les absences annoncees, par eleve.
+  final Map<String, AbsenceDansLaClasse> absences;
 
   /// « Ouvrir la revue de la classe » ; nul chez le remplacant (H23), qui
   /// n'a que la seance qu'il assure.
@@ -1309,6 +1319,7 @@ class _Membres extends StatelessWidget {
                 _ligneMembre(
                   membre,
                   projections[membre.studentId],
+                  absences[membre.studentId],
                   onOuvrirEleve,
                   noeud?.call(membre.studentId),
                   Directionality.of(context),
@@ -1336,6 +1347,13 @@ class _Membres extends StatelessWidget {
   }
 }
 
+/// « Absent, prévenu jusqu'au 3 janvier 2027 », « … le 5 janvier 2027 ».
+String phraseAbsenceEleve(AbsenceDansLaClasse a) => a.enCours
+    ? t.absenceEleve.jusquau(jour: jourEnMots(a.au))
+    : a.du == a.au
+    ? t.absenceEleve.leJour(jour: jourEnMots(a.du))
+    : t.absenceEleve.duAu(du: jourEnMots(a.du), au: jourEnMots(a.au));
+
 /// Un eleve, une ligne : sa photo (`PhotoEleve`, initiales en repli ; E5,
 /// K-44), son prenom en titre, puis une seule ligne secondaire « niveau ·
 /// reprise ». Aucun indicateur par eleve. En texte neutre : rien de ce que R15
@@ -1349,6 +1367,7 @@ class _Membres extends StatelessWidget {
 LigneRubrique _ligneMembre(
   MembreSeance membre,
   ProjectionEleve? projection,
+  AbsenceDansLaClasse? absence,
   void Function(String studentId)? onOuvrirEleve,
   FocusNode? focusNode,
   TextDirection sens,
@@ -1362,6 +1381,8 @@ LigneRubrique _ligneMembre(
   // de l'interface et rien ne se melange. Ordre des segments : celui de
   // l'interface, niveau d'abord.
   final String legende = <String>[
+    // L'absence annoncee d'abord : elle dit qui ne sera pas la.
+    if (absence != null) phraseAbsenceEleve(absence),
     if (niveau != null && niveau.isNotEmpty) isolerSiAutreSens(niveau, sens),
     if (page != null && page.isNotEmpty)
       isolerSiAutreSens(

@@ -39,8 +39,14 @@ BilanRemplacements bilanDepuisJson(Object? reponse) {
       'sans_eleve' => switch (s['motif']) {
         'aucun_eleve' => EtatRemplacementSeance.sansEleveAucun,
         'acces_suspendu' => EtatRemplacementSeance.sansEleveAccesSuspendu,
+        'absence_annoncee' => EtatRemplacementSeance.sansEleveAbsence,
         _ => null,
       },
+      // Migration 20261226402200 : les absences annoncees des eleves.
+      'eleves_absents' =>
+        s['tous'] == true
+            ? EtatRemplacementSeance.absencesAnnoncees
+            : EtatRemplacementSeance.elevesAbsents,
       _ => null,
     };
     if (etat == null) continue;
@@ -50,6 +56,7 @@ BilanRemplacements bilanDepuisJson(Object? reponse) {
       etat: etat,
       remplacant: s['remplacant'] as String?,
       horsGenre: s['hors_genre'] == true,
+      absents: (s['absents'] as num?)?.toInt() ?? 0,
     );
   }
   return BilanRemplacements(parTitulaire: titulaires, seances: seances);

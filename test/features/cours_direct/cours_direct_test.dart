@@ -315,6 +315,36 @@ void main() {
     },
   );
 
+  // Le serveur dit ce que devient le cours en cours (20261226402300).
+  for (final (String cas, String Function() phrase)
+      in <(String, String Function())>[
+        (
+          'maintenant',
+          () => t.admin.groupes.affecter.enCoursMaintenantLimite(
+            heure: heureChezMoi(DateTime(2027, 1, 8, 18, 30)),
+          ),
+        ),
+        ('trop_tard', () => t.admin.groupes.affecter.enCoursTropTard),
+        ('tenue', () => t.admin.groupes.affecter.enCoursTenue),
+        ('occupe', () => t.admin.groupes.affecter.enCoursOccupe),
+      ]) {
+    _essai('les prochains, cours en cours ($cas) : ce qu il devient se lit', (
+      WidgetTester tester,
+    ) async {
+      final MondeCarte m = await monterCarte(tester);
+      m.placement
+        ..seanceEnCours = cas
+        ..peutEntrerJusqua = cas == 'maintenant'
+            ? DateTime(2027, 1, 8, 18, 30)
+            : null;
+      await ouvrirFeuille(tester);
+      await choisirPortee(tester, f.prochains);
+      await appuyerCarte(tester, find.text('Bilal D.').last);
+      await confirmerFeuille(tester, f.envoyerClasse);
+      await ditEnHaut(tester, phrase());
+    });
+  }
+
   _essai('les deux : la moitie faite se dit, puis se finit seule', (
     WidgetTester tester,
   ) async {

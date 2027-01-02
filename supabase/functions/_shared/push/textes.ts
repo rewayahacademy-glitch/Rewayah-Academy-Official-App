@@ -578,6 +578,12 @@ export const TEXTES: Record<string, Ligne> = {
     en: 'A refund did not go through: see the details in the app.',
   },
   // ALERTES-SERVEUR (11/12/2026) : a la direction, poses par le serveur. Ni nom ni montant sur l'ecran verrouille.
+  // ABSENCE-ELEVE (01/01/2027) : a l'enseignant. Ni le nom de l'eleve, ni le motif.
+  eleve_absent_annonce: {
+    fr: 'Une absence d\'élève change un de vos cours : voyez votre journée dans l\'application.',
+    ar: 'غياب طالب يغيّر أحد دروسكم: اطّلعوا على يومكم في التطبيق.',
+    en: 'A student absence changes one of your lessons: see your day in the app.',
+  },
   enseignant_sorti_salle: {
     fr: 'Un enseignant est sorti de sa salle pendant son cours : voyez le planning dans l\'application.',
     ar: 'خرج معلّم من قاعته أثناء درسه: اطّلعوا على الجدول في التطبيق.',

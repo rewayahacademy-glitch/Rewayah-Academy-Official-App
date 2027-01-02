@@ -1141,6 +1141,10 @@ List<Override> _surchargesAppReelle() => <Override>[
   lectureElevesASavoirProvider.overrideWithValue(
     LectureElevesASavoirSupabase(Supabase.instance.client),
   ),
+  lectureAbsencesDeMaClasseProvider.overrideWithValue(
+    (String groupeId) =>
+        absencesDeMaClasseSupabase(Supabase.instance.client, groupeId),
+  ),
   reponseRemplacementProvider.overrideWithValue(
     ReponseRemplacementSupabase(Supabase.instance.client),
   ),

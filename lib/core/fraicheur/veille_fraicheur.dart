@@ -50,6 +50,10 @@ import '../accessibilite/port_reponse_presentation.dart'
     show demandesPresentationProvider;
 import '../admin/fiche_eleve_direction.dart' show ficheEleveDirectionProvider;
 import '../admin/port_classes_admin.dart' show pageClassesAdminProvider;
+import '../admin/port_planning_direction.dart' show planningSemaineProvider;
+import '../admin/port_remplacements_direction.dart'
+    show remplacementsSemaineProvider;
+import '../admin/port_seances_reportees.dart' show seancesReporteesProvider;
 import '../admin/service_groupes.dart'
     show groupesProvider, membresGroupeProvider;
 import '../admin/service_plan_classe.dart' show placementsAFaireProvider;
@@ -77,6 +81,7 @@ import '../enseignant/eleves_a_savoir.dart';
 import '../enseignant/port_remplacements.dart' show offresCommunesProvider;
 import '../enseignant/service_enseignant.dart';
 import '../foyer/selection_eleve.dart' show profilsElevesFoyerProvider;
+import '../gestion_eleves/absences_eleve.dart';
 import '../gestion_eleves/corrections_dossier.dart' show relanceFamilleProvider;
 import '../gestion_eleves/dossier_classe.dart' show dossierClasseProvider;
 import '../gestion_eleves/lecture_classes.dart'
@@ -191,6 +196,10 @@ lecturesVeillees = <FamilleLecture, List<void Function(Ref)>>{
     // pas quel evenement est arrive : toute notification le relit. Sans
     // ecran qui l'ecoute, l'invalidation ne lit rien.
     (Ref ref) => ref.invalidate(offresCommunesProvider),
+    // L'enseignant nomme ou designe pendant un cours lit ce cours et
+    // « Rejoindre la salle » sans recharger (01/01/2027).
+    (Ref ref) => ref.invalidate(seancesEnseignantProvider),
+    (Ref ref) => ref.invalidate(groupesEnseignantProvider),
     // La famille l'apprend de meme (`remplacement_pris`) : l'enseignant de la
     // seance se relit.
     (Ref ref) => ref.invalidate(seancesProvider),
@@ -605,6 +614,11 @@ final List<ProviderOrFamily> lecturesApresGeste = <ProviderOrFamily>[
   horairesClassesProvider,
   dossierClasseProvider,
   membresGroupeProvider,
+  // Les absences annoncees des eleves, et le planning qui les dit.
+  absencesEleveProvider,
+  planningSemaineProvider,
+  remplacementsSemaineProvider,
+  seancesReporteesProvider,
   placementsAFaireProvider,
   // Demandes de creneaux et choix de classe de la vitrine.
   demandesCreneauxProvider,

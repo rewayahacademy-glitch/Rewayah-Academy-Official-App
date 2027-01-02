@@ -388,9 +388,9 @@ SELECT pg_temp.vrai(NOT EXISTS (
       JOIN private.lettre_candidats_parties a ON a.langue = n.langue AND a.code = n.code
        AND a.version = (SELECT max(x.version) FROM private.lettre_candidats_parties x
                          WHERE x.langue = n.langue AND x.version < '2026-12-18')
-     WHERE n.version = '2026-12-18' AND n.code NOT IN ('p7', 'p13')
+     WHERE n.version = '2026-12-18' AND n.code NOT IN ('p7', 'p10', 'p13') -- p10 : la direction dans la salle (20261227100100)
        AND (n.corps IS DISTINCT FROM a.corps OR n.titre IS DISTINCT FROM a.titre OR n.rang IS DISTINCT FROM a.rang)),
-  'D4 les douze autres parties sont identiques a la version precedente');
+  'D4 les onze autres parties sont identiques a la version precedente');
 
 -- =====================================================================================================================
 -- E. Les CHECK des notifications

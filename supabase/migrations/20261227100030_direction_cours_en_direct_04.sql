@@ -21,6 +21,10 @@ BEGIN
            AND (p_session IS NULL OR s.id = p_session)
            AND NOT private.session_en_fermeture(s.started_at, s.groupe_id)
            AND NOT EXISTS (SELECT 1 FROM public.seances_reportees r WHERE r.session_id = s.id)
+           -- Tous les eleves ont prevenu (20261226402200) : pas de cours, donc pas d'alerte, sauf si quelqu'un est la.
+           AND (p_session IS NOT NULL OR private.seance_sans_eleve(s.id) IS DISTINCT FROM 'absence_annoncee'
+                OR private.direction_en_salle(s.id, v_maintenant)
+                OR private.enseignant_present(s.id, private.salle_enseignant_effectif(s.id), v_maintenant))
            AND v_maintenant >= private.salle_ouverture_enseignant(s.session_type::text, s.started_at,
                  private.salle_ouverture(s.session_type::text, s.started_at, s.join_opens_at, v_fenetre))
          LIMIT 50) x), '[]'::jsonb);
@@ -83,7 +87,7 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO '' AS $f$
 $f$;
 REVOKE ALL ON FUNCTION public.enseignant_du_cours(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.enseignant_du_cours(uuid) TO service_role;
-$charge$; BEGIN IF pg_catalog.md5(t) <> '8649fac5b5c5b51b7741a96aa9a4a8f7' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
+$charge$; BEGIN IF pg_catalog.md5(t) <> '2dd17f27241988812518fcd6c46fdf59' THEN RAISE EXCEPTION 'morceau 4 : texte abime, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('private.cours_en_direct_json(uuid,timestamp with time zone)')) IS DISTINCT FROM '4d7f75e9b86cde171b044fb1b0b0ce1c' THEN
   RAISE EXCEPTION 'morceau 4 : le morceau 3 n''est pas installe, rien n''est installe'; END IF;
 IF (SELECT pg_catalog.md5(p.prosrc) FROM pg_catalog.pg_proc p WHERE p.oid = pg_catalog.to_regprocedure('public.enseignant_du_cours(uuid)')) = '61eabc2fccb095cab0903c0f8ab81116' THEN

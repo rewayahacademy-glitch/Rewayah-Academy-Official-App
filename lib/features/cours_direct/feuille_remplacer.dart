@@ -23,6 +23,7 @@ import '../../core/formulaires/motifs_proposes.dart';
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/gestion_eleves/capacites_direction.dart';
 import '../../core/gestion_eleves/port_placement.dart';
+import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/theme/app_spacing.dart';
@@ -31,7 +32,8 @@ import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_personne.dart';
 import '../../core/widgets/selecteur_section.dart';
-import '../admin_groupes/affecter_enseignant_classe.dart' show phraseEchecGeste;
+import '../admin_groupes/affecter_enseignant_classe.dart'
+    show phraseCoursEnCours, phraseEchecGeste;
 import '../admin_groupes/bas_de_feuille.dart';
 import '../admin_regroupements/feuille_classe_regroupement.dart'
     show nouvelleCleEnvoi;
@@ -337,8 +339,9 @@ class _FeuilleRemplacerEtat extends ConsumerState<FeuilleRemplacer> {
         _message = null;
       });
     }
+    final ReponseGeste reponse;
     try {
-      await portee
+      reponse = await portee
           .read(portPlacementProvider)
           .changerEnseignantClasse(
             classeId,
@@ -370,7 +373,14 @@ class _FeuilleRemplacerEtat extends ConsumerState<FeuilleRemplacer> {
     );
     _fini(
       portee,
-      coursConfie ? f.faitDeux(nom: choisi.nom) : f.faitClasse(nom: choisi.nom),
+      // « Les prochains » : le serveur dit ce que devient le cours en cours.
+      coursConfie
+          ? f.faitDeux(nom: choisi.nom)
+          : phraseCoursEnCours(
+                  reponse.donnees['seanceEnCours'] as String?,
+                  DateTime.tryParse('${reponse.donnees['peutEntrerJusqua']}'),
+                ) ??
+                f.faitClasse(nom: choisi.nom),
     );
   }
 
