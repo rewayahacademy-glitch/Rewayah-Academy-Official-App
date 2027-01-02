@@ -2,7 +2,7 @@
 -- Plan : docs/current/CLASSES-EN-CE-MOMENT-2027-01-02.md, parties 2 et 3. Apres 20261227100410.
 --
 -- Meme porte, memes cours qu'avant ; s'y ajoutent les cours dont l'heure est passee et dont la salle est encore occupee.
--- Mesure, 50 cours et 250 eleves : de 29 s (l'essai local, compilation comprise) a environ 0,3 s.
+-- Chaque cours n'est plus lu qu'une fois par lecture (deux avant). Mesure : supabase/tests/mesure_cours_en_ce_moment.sql.
 
 -- cause_commune : {salles, depuis} sur chaque cours dont la salle s'est videe en meme temps que d'autres.
 INSERT INTO public.app_config (key, value) VALUES

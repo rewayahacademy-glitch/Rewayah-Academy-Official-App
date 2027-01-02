@@ -11,8 +11,8 @@
 --   pris_en_main : enseignant_designe ou remplacant_cherche ; le geste n'est alors pas repropose.
 -- Les reglages cours.* et la cause commune : 20261227100420 (d'ici la, les valeurs par defaut).
 -- Une absence annoncee n'est jamais un probleme. La qualite du lien n'est lue pour personne.
--- jit = off (comme les moteurs de 20261210151000) : sinon Postgres compile la lecture a chaque cours, environ 350 ms par cours
--- pour moins de 5 ms de travail.
+-- jit = off (comme les moteurs de 20261210151000) : la production l'a deja eteint (lu le 02/01/2027) ; la ou il est allume,
+-- Postgres compile la lecture a chaque cours, environ 350 ms par cours pour moins de 10 ms de travail.
 -- Le motif d'argent ne sort que d'ici, et cette lecture est fermee a qui n'est pas la direction.
 
 CREATE OR REPLACE FUNCTION private.cours_en_direct_json(p_session uuid, p_maintenant timestamptz) RETURNS jsonb

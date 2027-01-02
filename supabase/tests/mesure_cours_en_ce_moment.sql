@@ -2,17 +2,16 @@
 -- 20261227100400 a 100430. Ce n'est pas un essai : il affiche des durees. psql -f supabase/tests/mesure_cours_en_ce_moment.sql
 BEGIN;
 \ir _cours_en_ce_moment_fixtures.sql
-SET LOCAL jit TO off; -- pour semer seulement : la mesure se fait au reglage de la base
+SET LOCAL jit TO off; -- comme en production (lu le 02/01/2027)
 SELECT pg_temp.semer(50, 5);
 SELECT pg_temp.ev(c, k, e, k * 0.1 + m) FROM generate_series(1, 50) c, generate_series(0, 5) k,
   (VALUES ('joined', 0), ('left', 3), ('joined', 4), ('left', 14), ('joined', 15)) v(e, m);
 ANALYZE;
-SET LOCAL jit TO DEFAULT;
 DO $$
 DECLARE a timestamptz; i integer; n integer; t numeric[]; l numeric[] := '{}';
 BEGIN
   PERFORM pg_temp.qui(pg_temp.d(), 'admin');
-  FOR i IN 1..4 LOOP
+  FOR i IN 1..12 LOOP
     a := clock_timestamp(); n := jsonb_array_length(public.cours_en_direct());
     l := l || round(extract(epoch FROM clock_timestamp() - a) * 1000, 1);
   END LOOP;
