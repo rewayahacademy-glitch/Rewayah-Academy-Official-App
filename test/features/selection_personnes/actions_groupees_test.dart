@@ -9,7 +9,6 @@ import 'package:rewayah_academy/core/documents/liste_imprimee.dart';
 import 'package:rewayah_academy/core/finance/montant.dart';
 import 'package:rewayah_academy/core/i18n/strings.g.dart';
 import 'package:rewayah_academy/core/widgets/case_a_cocher.dart';
-import 'package:rewayah_academy/features/admin_eleves/eleves_page.dart';
 import 'package:rewayah_academy/features/admin_familles/familles_page.dart';
 import 'package:rewayah_academy/features/admin_familles/feuille_ecrire_famille.dart';
 import 'package:rewayah_academy/features/admin_finance/paiements/paiements_page.dart';
