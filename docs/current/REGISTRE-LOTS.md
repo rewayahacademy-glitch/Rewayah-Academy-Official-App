@@ -4,6 +4,14 @@ Ordre urgent du directeur du 11/11, relayé par le garde-cap puis par le pilote 
 Ce registre recense tout lot qui existe hors de `main` : une branche distante, une PR ouverte, une dette nommée.
 Chaque ligne a **un seul statut et sa preuve** :
 
+- **PLACER UN ÉLÈVE** (directeur, 02/01/2027 : « le moteur et le style d'assignation des élèves. Il faut en finir maintenant ») : À LIVRER,
+  branche `claude/placer-un-eleve`, trois migrations à installer dans l'ordre : `20261226402700`, `402710`, `402720` (un CHECK réécrit,
+  aucun effacement). Un seul chemin : d'abord une classe qui convient (le moteur `moteur.classes.*`), sinon un enseignant libre, qui accepte
+  ou dit pourquoi non ; la famille lit son enseignant et les heures chez elle ; « Pas encore d'enseignant » garde les heures. Il remplace
+  « Nouvelle classe », « Placer ici », « Ajouter un élève », « Accepter et placer » et « Demandes de créneaux », supprimés
+  (`GESTION-CLASSES/UN-SEUL-CHEMIN-2027-01-02.md`). Réglages : « Classes et placement ». Images : `captures/E2E/PLACER-UN-ELEVE/`.
+  **Reste** : réunir de petites classes et le placement sans la direction (second temps), « Changer l'heure » côté famille, l'emploi du
+  temps à imprimer, les scénarios à ajouter à `ci.yml`, la preuve en production.
 - **LA SEMAINE** (directeur, 02/01/2027 : « D'accord pour les maquettes ») : À LIVRER, branche `claude/la-semaine`, aucune
   migration : l'absence annoncée se lit dans `mes_seances_v.absence_annoncee` (#1235). Une seule page de la semaine pour l'enseignant, la famille et
   l'adulte qui étudie : cette semaine, puis la suivante, l'heure de chacun. Elle remplace le planning par classe de la famille,

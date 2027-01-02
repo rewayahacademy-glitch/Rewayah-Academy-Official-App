@@ -45,12 +45,13 @@ CREATE TABLE IF NOT EXISTS private.propositions_placement (
   demande_id uuid REFERENCES public.demandes_horaires_famille(id),
   -- Ce qui est propose, fige : format, public, langue, niveau, fuseau, creneaux, prix (individuel seulement).
   voeu jsonb NOT NULL CHECK (pg_catalog.jsonb_typeof(voeu) = 'object'),
-  etat text NOT NULL DEFAULT 'en_attente' CHECK (etat IN ('en_attente', 'acceptee', 'refusee', 'annulee')),
-  proposee_par uuid NOT NULL REFERENCES public.profiles(id),
+  etat text NOT NULL DEFAULT 'en_attente' CHECK (etat IN ('en_attente', 'acceptee', 'refusee', 'annulee', 'expiree')),
+  -- Nul : l'application l'a proposee elle-meme (reglage placement.automatique, second temps, eteint).
+  proposee_par uuid REFERENCES public.profiles(id),
   proposee_le timestamptz NOT NULL DEFAULT pg_catalog.clock_timestamp(),
   close_par uuid REFERENCES public.profiles(id),
   close_le timestamptz,
-  raison text CHECK (raison IS NULL OR raison IN ('heure', 'charge', 'niveau', 'autre', 'perimee', 'direction')),
+  raison text CHECK (raison IS NULL OR raison IN ('heure', 'charge', 'niveau', 'autre', 'perimee', 'direction', 'sans_reponse')),
   mot text CHECK (mot IS NULL OR pg_catalog.length(mot) BETWEEN 1 AND 500),
   classe_id uuid REFERENCES public.groupes(id),
   CHECK ((etat = 'en_attente') = (close_le IS NULL)),
@@ -478,7 +479,7 @@ BEGIN
     IF NOT FOUND THEN v_code := 'demande_changee'; END IF;
   END IF;
   IF v_code IS NULL THEN
-    r := private.pla_tenter(v_p.eleve_id, v_moi, v_p.voeu, v_p.proposee_par, 'accepte par l''enseignant', false);
+    r := private.pla_tenter(v_p.eleve_id, v_moi, v_p.voeu, coalesce(v_p.proposee_par, v_moi), 'accepte par l''enseignant', false);
     v_code := r ->> 'code';
   END IF;
   INSERT INTO private.ge_journal (geste, acteur_id, cible_type, cible_id, foyer_id, issue, code, details)
