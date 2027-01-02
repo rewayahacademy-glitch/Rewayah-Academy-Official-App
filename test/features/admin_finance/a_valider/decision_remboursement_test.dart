@@ -1404,8 +1404,10 @@ void main() {
     testWidgets('320 px, texte x2, ${langue.languageCode} : rien ne deborde', (
       WidgetTester tester,
     ) async {
-      LocaleSettings.setLocaleSync(langue);
-      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.fr));
+      await tester.runAsync(() => LocaleSettings.setLocale(langue));
+      addTearDown(
+        () => tester.runAsync(() => LocaleSettings.setLocale(AppLocale.fr)),
+      );
       final ServeurDirection serveur = ServeurDirection(
         demandes: <Map<String, dynamic>>[demandeDirection(autreALaMain)],
       );
