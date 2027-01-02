@@ -22249,7 +22249,7 @@ class _Traductions$admin$reglages$unites$en extends Traductions$admin$reglages$u
 		other: '${n} a week',
 	);
 	@override String fois({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'once',
+		one: '${n} time',
 		other: '${n} times',
 	);
 	@override String visites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,

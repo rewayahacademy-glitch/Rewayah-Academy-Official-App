@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/reglages/reglage.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_politique_revue_kyc.dart';
 import '../../core/capacites/port_revue_dossiers.dart';
@@ -116,6 +118,10 @@ class _PolitiqueRevueKycPageState extends ConsumerState<PolitiqueRevueKycPage> {
       }
       return PageShell(
         titre: t.admin.politiqueRevueKyc.titre,
+        entete: const SousNavigationDuDomaine(
+          domaine: AdminDomaine.configuration,
+          chemin: Routes.adminConfigurationPolitiqueRevueKyc,
+        ),
         onRetour: () => retourBureau(
           context,
           repli: Routes.reglagesRubrique(RubriqueReglages.securite.name),

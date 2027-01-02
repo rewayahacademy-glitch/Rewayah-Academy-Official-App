@@ -7928,18 +7928,18 @@ class _Traductions$admin$reglages$ar extends Traductions$admin$reglages$fr {
 	@override String get renoncer => 'الإبقاء كما هو';
 	@override String get argent => 'هذا الإعداد يمسّ المال. راجعوه قبل التأكيد.';
 	@override String get droits => 'هذا الإعداد يمسّ حقوق الأشخاص. راجعوه قبل التأكيد.';
-	@override String bornes({required Object min, required Object max}) => 'من ${min} إلى ${max}.';
-	@override String enregistre({required Object titre, required Object valeur}) => '${titre}: ${valeur}';
+	@override String bornes({required Object min, required Object max}) => 'من ⁨${min}⁩ إلى ⁨${max}⁩.';
+	@override String enregistre({required Object titre, required Object valeur}) => '⁨${titre}⁩: ⁨${valeur}⁩';
 	@override String get refus => 'لم تُقبل هذه القيمة، فربما تغيّر إعداد آخر في هذه الأثناء. أغلقوا النافذة ثم أعيدوا فتح السطر.';
 	@override String get echec => 'لم يتغيّر شيء. تحقّقوا من الاتصال ثم أعيدوا المحاولة.';
-	@override String dernier({required Object qui, required Object quand, required Object avant, required Object apres}) => 'غيّره ${qui} ${quand}: كان ${avant} فصار ${apres}.';
-	@override String dernierSansNom({required Object quand, required Object avant, required Object apres}) => 'تغيّر ${quand}: كان ${avant} فصار ${apres}.';
-	@override String revenir({required Object valeur}) => 'الرجوع إلى ${valeur}';
+	@override String dernier({required Object qui, required Object quand, required Object avant, required Object apres}) => 'غيّره ⁨${qui}⁩ ⁨${quand}⁩: كان ⁨${avant}⁩ فصار ⁨${apres}⁩.';
+	@override String dernierSansNom({required Object quand, required Object avant, required Object apres}) => 'تغيّر ⁨${quand}⁩: كان ⁨${avant}⁩ فصار ⁨${apres}⁩.';
+	@override String revenir({required Object valeur}) => 'الرجوع إلى ⁨${valeur}⁩';
 	@override String get sectionTitre => 'الإعدادات';
 	@override String get commePartout => 'كما في كل مكان';
 	@override String get classeSeulement => 'لهذا الفصل فقط.';
 	@override String get personneSeulement => 'لهذا الشخص فقط.';
-	@override String revenirPartout({required Object valeur}) => 'الرجوع إلى ${valeur} كما في كل مكان';
+	@override String revenirPartout({required Object valeur}) => 'الرجوع إلى ⁨${valeur}⁩ كما في كل مكان';
 	@override String get propre => 'خاص';
 	@override String get voirReglage => 'عرض الإعداد';
 	@override String get exceptions => 'مضبوط بشكل مختلف في';
@@ -24766,8 +24766,8 @@ class _Traductions$admin$reglages$unites$ar extends Traductions$admin$reglages$u
 		other: '⁨${n}⁩ طلب',
 	);
 	@override String nombre({required Object n}) => '⁨${n}⁩';
-	@override String pourcent({required Object n}) => '⁨${n}%⁩';
-	@override String heureDuJour({required Object n}) => '⁨${n}:00⁩';
+	@override String pourcent({required Object n}) => '⁨${n}⁩٪';
+	@override String heureDuJour({required Object n}) => 'الساعة ⁨${n}⁩:00';
 	@override String get premierDuMois => 'يوم ⁨1⁩';
 	@override String jourDuMois({required Object n}) => 'يوم ⁨${n}⁩';
 }

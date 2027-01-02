@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/reglages/reglage.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/contrats/contrats.dart';
 import '../../core/documents/carte_membre.dart' show LangueCarte;
 import '../../core/fraicheur/avis_ephemere.dart';
@@ -84,6 +86,10 @@ class ContratsDirectionPage extends ConsumerWidget {
     void relire() => ref.invalidate(contratsDirectionProvider);
     return PageShell(
       titre: t.contrats.direction.titre,
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.configuration,
+        chemin: Routes.adminConfigurationContrats,
+      ),
       onRetour: () => retourBureau(
         context,
         repli: Routes.reglagesRubrique(RubriqueReglages.enseignants.name),

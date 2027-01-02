@@ -5077,7 +5077,7 @@
           "other": "{n} a week"
         },
         "fois": {
-          "one": "once",
+          "one": "{n} time",
           "other": "{n} times"
         },
         "visites": {

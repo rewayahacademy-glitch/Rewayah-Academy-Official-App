@@ -414,28 +414,31 @@ class _FeuilleReglageEtat extends ConsumerState<FeuilleReglage> {
         ],
         if (change) ...<Widget>[
           Ecart.vLg,
+          // Un seul bouton : il enregistre, ou il fait relire, puis confirme.
+          ActionPrincipale(
+            key: _relit
+                ? FeuilleReglage.cleConfirmer
+                : FeuilleReglage.cleEnvoyer,
+            libelle: _relit
+                ? k.confirmer
+                : sensible == null
+                ? k.enregistrer
+                : k.continuer,
+            enCours: _envoi,
+            onPress: () => _relit || sensible == null
+                ? unawaited(_envoyer(valeurs, apres))
+                : setState(() => _relit = true),
+          ),
           if (_relit) ...<Widget>[
-            ActionPrincipale(
-              key: FeuilleReglage.cleConfirmer,
-              libelle: k.confirmer,
-              enCours: _envoi,
-              onPress: () => unawaited(_envoyer(valeurs, apres)),
-            ),
             Ecart.vSm,
             ActionPrincipale(
               libelle: k.renoncer,
               niveau: NiveauAction.secondaire,
-              onPress: _envoi ? null : () => Navigator.of(context).pop(),
+              onPress: () {
+                if (!_envoi) Navigator.of(context).pop();
+              },
             ),
-          ] else
-            ActionPrincipale(
-              key: FeuilleReglage.cleEnvoyer,
-              libelle: sensible == null ? k.enregistrer : k.continuer,
-              enCours: _envoi,
-              onPress: () => sensible == null
-                  ? unawaited(_envoyer(valeurs, apres))
-                  : setState(() => _relit = true),
-            ),
+          ],
         ],
       ],
     );

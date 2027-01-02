@@ -128,9 +128,9 @@ const Map<String, int> _domaines = <String, int>{
   // I1 « Inviter quelqu'un ».
   'i1': 40,
   // Remplacement sans perte de seance, page Regles.
-  'a3bis': 13,
+  'a3bis': 8,
   // SNT : seance non tenue, reportee.
-  'snt': 32,
+  'snt': 29,
   // Messages de l'academie a la famille.
   'd1ter': 8,
   'payUx': 5,

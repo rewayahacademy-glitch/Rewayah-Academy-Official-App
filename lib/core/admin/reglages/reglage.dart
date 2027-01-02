@@ -8,6 +8,7 @@ import '../../finance/format_montant.dart';
 import '../../finance/montant.dart';
 import '../../i18n/strings.g.dart';
 import '../../priere/libelle_priere.dart';
+import '../../tc_groupe/libelles_tc_groupe.dart';
 import 'catalogue_reglages.dart';
 
 /// Les rubriques de la page des reglages, dans l'ordre de l'ecran.
@@ -244,13 +245,13 @@ class Reglage {
   String _nombre(int n) {
     final u = t.admin.reglages.unites;
     return switch (unite) {
-      UniteReglage.minutes => u.minutes(n: n),
-      UniteReglage.heures => u.heures(n: n),
-      UniteReglage.secondes => u.secondes(n: n),
-      UniteReglage.jours => u.jours(n: n),
-      UniteReglage.semaines => u.semaines(n: n),
+      UniteReglage.minutes => LibellesGroupe.insecable(u.minutes(n: n)),
+      UniteReglage.heures => LibellesGroupe.insecable(u.heures(n: n)),
+      UniteReglage.secondes => LibellesGroupe.insecable(u.secondes(n: n)),
+      UniteReglage.jours => LibellesGroupe.insecable(u.jours(n: n)),
+      UniteReglage.semaines => LibellesGroupe.insecable(u.semaines(n: n)),
       UniteReglage.mois => u.mois(n: n),
-      UniteReglage.ans => u.ans(n: n),
+      UniteReglage.ans => LibellesGroupe.insecable(u.ans(n: n)),
       UniteReglage.eleves => u.eleves(n: n),
       UniteReglage.personnes => u.personnes(n: n),
       UniteReglage.classes => u.classes(n: n),

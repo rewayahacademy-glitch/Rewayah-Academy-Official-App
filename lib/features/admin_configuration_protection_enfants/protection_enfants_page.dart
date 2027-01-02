@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/reglages/reglage.dart';
 import '../../core/admin/service_configuration.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/conformite/representant_ue.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
@@ -77,6 +79,10 @@ class ProtectionEnfantsPage extends ConsumerWidget {
 
     return PageShell(
       titre: t.admin.protectionEnfants.titre,
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.configuration,
+        chemin: Routes.adminConfigurationProtectionEnfants,
+      ),
       onRetour: () => retourBureau(
         context,
         repli: Routes.reglagesRubrique(RubriqueReglages.securite.name),

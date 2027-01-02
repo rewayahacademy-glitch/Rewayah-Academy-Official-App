@@ -9,9 +9,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/reglages/catalogue_reglages.dart';
 import '../../core/admin/reglages/port_reglages.dart';
 import '../../core/admin/reglages/reglage.dart';
+import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/i18n/dates_appareil.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -72,6 +74,10 @@ class _ReglagesPageEtat extends ConsumerState<ReglagesPage> {
     return PageShell(
       titre: k.titre,
       sousTitre: k.intro,
+      entete: const SousNavigationDuDomaine(
+        domaine: AdminDomaine.configuration,
+        chemin: Routes.adminConfiguration,
+      ),
       mentionHorsLigne: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

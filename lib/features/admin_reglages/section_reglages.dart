@@ -129,8 +129,8 @@ class _SectionReglagesEtat extends ConsumerState<SectionReglages> {
           ),
         ),
         if (_ouverte) ...<Widget>[
-          Ecart.vSm,
-          if (_erreur case final String e) ...<Widget>[_Refus(e), Ecart.vSm],
+          Ecart.vLg,
+          if (_erreur case final String e) ...<Widget>[_Refus(e), Ecart.vLg],
           BlocAsynchrone<ValeursReglages>(
             valeur: ref.watch(valeursReglagesProvider),
             squelette: const Skeleton.liste(lignes: 3),
@@ -371,7 +371,9 @@ class _FeuillePlacesEtat extends State<_FeuillePlaces> {
         key: const ValueKey<String>('reglage-places-enregistrer'),
         libelle: t.admin.reglages.enregistrer,
         enCours: _envoi,
-        onPress: _choisie == widget.places ? null : () => unawaited(_envoyer()),
+        onPress: () => _choisie == widget.places
+            ? Navigator.of(context).pop()
+            : unawaited(_envoyer()),
       ),
     ],
   );
