@@ -19,7 +19,7 @@ export const annonce = (u: Unite, n: number) => {
   const p = u.page as PageDite, k = Number(u.code.slice(1)), X = p.signe!.split(" "), [s, z] = annoncer(`Chapitre ${k}`, u.titre!, p.dit!, 128, { ou: 42, nom: u.titre!.length > 30 ? 66 : 88, dit: 42 });
   const y = z + 70, h = PIED - y, l = Math.min(780, h * 0.92), x = 500 - l / 2, b = 34; let d = rect(0, 0, LARGE, PIED, c.lavis) + points(k, PORTES, 78, c.accent, c.regle) + s + porte(x, y, l, h, c.fort) + porte(x + b, y + b, l - 2 * b, h - b, c.fond);
   if (X[0][0] === "۝") return d + rosace(500, y + h * 0.58, l * 0.56, 1) + pied(n);
-  const e = 0.3, T = X.reduce((a, m) => a + large(m), 0) + (X.length - 1) * e, em = Math.min(430, (h * 0.56) / haute(X), (l - 2 * b - 90) / T), base = milieu(y + h * 0.24, h * 0.72, em, X); let v = 500 + (T * em) / 2;
+  const e = 0.3, T = X.reduce((a, m) => a + large(m), 0) + (X.length - 1) * e, em = Math.min(430, (h * 0.56) / haute(X), (l - 2 * b - (X.length > 1 ? 180 : 90)) / T), base = milieu(y + h * 0.24, h * 0.72, em, X); let v = 500 + (T * em) / 2;
   for (const m of X) { const w = large(m) * em; d += lettre(m, v - w / 2, base, em, c.surLavis); v -= w + e * em; } return d + pied(n);
 };
 

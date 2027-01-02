@@ -160,9 +160,9 @@ void main() {
     WidgetTester tester,
   ) async {
     _son.entend = false;
-    await _ouvrir(tester, 'L2');
+    await _ouvrir(tester, 'L4');
     await _commencer(tester);
-    final String nom = nomDe(_pareille('L2').question!.lettre);
+    final String nom = nomDe(_pareille('L4').question!.lettre);
     expect(
       find.textContaining(t.livresClasse.jeuLettres.tu.sansSon(nom: nom)),
       findsOneWidget,
@@ -244,7 +244,7 @@ void main() {
   });
 
   test('un jeu different sert ce que la lecon apprend', () {
-    expect(jeuDeLaLecon('L4'), JeuDuChapitre.points);
+    expect(jeuDeLaLecon('L3'), JeuDuChapitre.points);
     expect(jeuDeLaLecon(null), JeuDuChapitre.points);
   });
 }

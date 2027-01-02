@@ -920,6 +920,7 @@ class _Entete extends ConsumerWidget {
             lu,
             version,
             lu.page(version, page! - volet.etat.premier + 1),
+            etroit: true,
           );
     // Telephone couche : aucune rangee sous la page, son numero se dit ici.
     final String? numero =

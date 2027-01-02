@@ -40,14 +40,14 @@ const Map<String, Size> _largeurs = <String, Size>{
 /// le code d'une lecon, ou le titre d'une page qui n'est pas une lecon.
 const List<(String, PartieLivre, String)> _pagesACapturer =
     <(String, PartieLivre, String)>[
-      ('01-ouverture-du-livre', PartieLivre.lettres, 'Avant de commencer'),
+      ('01-ouverture-du-livre', PartieLivre.lettres, 'Le livre'),
       (
-        '02-annonce-du-chapitre-2',
+        '02-annonce-du-chapitre-3',
         PartieLivre.voyelles,
-        'Chapitre 2 : Les allongements',
+        'Chapitre 3 : Les allongements',
       ),
       ('03-lecon-les-lettres', PartieLivre.lettres, 'L1'),
-      ('04-lecon-une-voyelle', PartieLivre.lettres, 'L2'),
+      ('04-lecon-une-voyelle', PartieLivre.lettres, 'L4'),
       ('05-lecon-des-mots', PartieLivre.lettres, 'L5'),
       ('06-lecon-des-phrases', PartieLivre.lettres, 'L6'),
       ('07-lecon-ecriture-de-tous-les-jours', PartieLivre.voyelles, 'L14'),
@@ -58,11 +58,11 @@ const List<(String, PartieLivre, String)> _pagesACapturer =
       ('12-petit-texte', PartieLivre.voyelles, 'Texte à lire : Notre maison'),
       ('13-fin-du-chapitre-1', PartieLivre.lettres, 'Fin du chapitre 1'),
       (
-        '18-annonce-du-chapitre-8',
-        PartieLivre.sourates,
-        'Chapitre 8 : Les sourates courtes',
+        '18-lecon-les-lettres-qui-ouvrent-des-sourates',
+        PartieLivre.lecture,
+        'L48',
       ),
-      ('21-lecon-48-la-suite', PartieLivre.sourates, 'L48'),
+      ('21-fin-du-livre', PartieLivre.lecture, 'Fin du chapitre 8'),
     ];
 
 void main() {
@@ -191,7 +191,7 @@ void main() {
             (
               '20-petit-telephone-annonce',
               PartieLivre.lecture,
-              "Chapitre 7 : L'écriture du Mushaf et l'écriture de tous les "
+              "Chapitre 8 : L'écriture du Mushaf et l'écriture de tous les "
                   'jours',
             ),
           ]) {
@@ -210,9 +210,8 @@ void main() {
     testWidgets('les noms arabes des regles', (WidgetTester tester) async {
       for (final (String nom, PartieLivre partie, String lecon, int ligne)
           in const <(String, PartieLivre, String, int)>[
-            ('15-lecon-4-le-premier-nom', PartieLivre.lettres, 'L4', 8),
+            ('15-lecon-4-le-premier-nom', PartieLivre.lettres, 'L4', 16),
             ('16-lecon-43-deux-noms', PartieLivre.lecture, 'L43', 8),
-            ('23-la-fin-du-verset', PartieLivre.sourates, 'N8', 9),
           ]) {
         await ouvrirA(
           tester,

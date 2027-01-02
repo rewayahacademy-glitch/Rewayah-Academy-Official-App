@@ -31,28 +31,28 @@ const Map<String, (String, int)> fichiersAutresLangues =
         219900,
       ),
       'lettres-enfants-en': (
-        '5aba4a56bbc934d1e23f1a0743f979d38691c77ca8e3ca4cc814ccd2a7e25e88',
-        98908,
+        '75dba4e0573c45089440107cdb3c0c0be4c11e15b268e1e07929df5d99241ccd',
+        98907,
       ),
       'lettres-enfants-ar': (
-        '2ec682a064083302f167e98a65ec042c19fa0ae7ac8b67c0dafc3747841d8d58',
-        102768,
+        'a9349ef4f4e5fa037f5b2be45214db02124a9eb5dd4854f4a51dde172c1ffac6',
+        102767,
       ),
       'lettres-adolescents-en': (
-        'd75134a8c101f62f17d258e9b5e22848ed31d4553034f2e3d49d720b066a7764',
-        95743,
+        '9e9e93df500fd2d772303b41288e4119901b02a10503e1afc733f8f6bf8cb7fc',
+        95742,
       ),
       'lettres-adolescents-ar': (
-        'da47763a22e245d474c6dab491afe3156a94bac18087e082bf2f33b539088854',
-        99251,
+        'b55b86f54d27cb9b977ed5a65a773b9439dc74287caae0430d8a652a174df894',
+        99250,
       ),
       'lettres-adultes-en': (
-        'e2ceacf4a03046dfe15900a47927e751ec4188e35def3436d146a9992d0d3496',
-        91427,
+        'cce9e6650d0b7ad33710c1611b089c322156c1ff5be3b7712dfbefc4a680a1bb',
+        91426,
       ),
       'lettres-adultes-ar': (
-        'cadb030f148eb5d2887a8c72392245e56fcae6c6da22b3fea7e154d04ee92696',
-        94930,
+        'b67f1d9b519167e66ca9c742ee3246b6cf363fec7682a5f474b0b947a9298763',
+        94929,
       ),
       'voyelles-enfants-en': (
         'f8cf02b565a4e3575fc04771169ad7934b245d1e8238b6cd9fa9f4d2cb4f6640',
@@ -79,28 +79,28 @@ const Map<String, (String, int)> fichiersAutresLangues =
         153512,
       ),
       'lecture-enfants-en': (
-        '86e2c8b1ccf94c4c0eacea572385289aa576e7e8aa53577324b8b55ca093c49c',
-        75513,
+        'be76662b742a6c7817f450dbed6a9c3f331eda3387924f333bf395808812c4b8',
+        75507,
       ),
       'lecture-enfants-ar': (
-        'f6d8f5128d3432005984f6438de06a89edf4a4a428e7ec9fb4c6565de0fd59e3',
-        81807,
+        '6c6f220838981b6c4dd2f5dbee8cf9b5763fc26d5ad42c99961b18f2041bb6af',
+        81801,
       ),
       'lecture-adolescents-en': (
-        '792c7ee24967090d54743627dc151b6362dc139fbfe6b09f3ebbc696b1e2a7fd',
-        75337,
+        '57e8fcbfe6a7dbde77c20afaf6f09cb19ad55ee75ccb4149182553773c8725b9',
+        75331,
       ),
       'lecture-adolescents-ar': (
-        '1f894ef65c533970f04120bcc15713d13447a0f3736c89f2daa0d4dfb9fcc364',
-        81334,
+        '2aadc02a37d4f80b56cd6bbf26874247d41c2e850a52e278a3cd7339f02037d3',
+        81328,
       ),
       'lecture-adultes-en': (
-        '28408247be4b82e15c6df66ae2209b2d5b93ec9c64639bb54eacd0dc963dda22',
-        74164,
+        '291498328dc784993b698a16c14e66d20ccd685d4488c76c7f8145a5f5a168bf',
+        74158,
       ),
       'lecture-adultes-ar': (
-        'e0c0b13c57dd322ae547cb5f5f8da0be8c13a7b56a505adc07fcd377eeebee0c',
-        79842,
+        '5c19cd2c2b7d9216a09e842d951b95ddcbb066b2e96cfaf9b27e95518ed92117',
+        79836,
       ),
       'ablutions-enfants-h-en': (
         '60e6dd5ddbed8bfd5f51d34ce861483e5dac8b1f7abca6f837b9b0352513c42d',

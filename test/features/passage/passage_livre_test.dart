@@ -112,7 +112,7 @@ void main() {
       WidgetTester tester,
     ) async {
       await ouvrir(tester, lecon);
-      expect(find.text('Page 35, Leçon 12'), findsOneWidget);
+      expect(find.text('Page 36, Leçon 12'), findsOneWidget);
       expect(bout(tester, Bout.debut), 'A commencé à | Ligne 3');
       expect(bout(tester, Bout.fin), 'S\'est arrêté à | Ligne 8');
       // Chaque case montre sa ligne, telle que le livre la dessine.
@@ -184,7 +184,7 @@ void main() {
     ) async {
       final EtatCarte carte = await ouvrir(tester, lecon);
       final TestGesture doigt = await tournerAuBord(tester, Bout.fin);
-      expect(find.text('Page 36, Leçon 13'), findsOneWidget);
+      expect(find.text('Page 37, Leçon 13'), findsOneWidget);
       expect(bout(tester, Bout.fin), contains('Leçon 13, ligne 1'));
       await lever(tester, doigt);
       expect(carte.donnes, <Passage>[lire(('L12', 3), ('L13', 1))]);
@@ -239,7 +239,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final EtatCarte carte = await ouvrir(tester, lire(('L12', 3), null));
-      expect(find.text('Page 34, Leçon 12'), findsOneWidget);
+      expect(find.text('Page 35, Leçon 12'), findsOneWidget);
       expect(
         find.text('Touchez la ligne où l\'élève s\'est arrêté.'),
         findsOneWidget,
@@ -259,9 +259,9 @@ void main() {
       expect(find.text('Où l\'élève a-t-il commencé\u00A0?'), findsOneWidget);
       // La premiere entree d'une partie est son annonce : le passage commence a
       // sa premiere lecon.
-      await tester.tap(find.byKey(FeuilleAllerALivre.cleEntree(33)));
+      await tester.tap(find.byKey(FeuilleAllerALivre.cleEntree(34)));
       await stabiliser(tester);
-      expect(find.text('Page 34, Leçon 12'), findsOneWidget);
+      expect(find.text('Page 35, Leçon 12'), findsOneWidget);
       expect(bout(tester, Bout.debut), contains('Ligne 1'));
       expect(
         carte.donnes,
@@ -310,25 +310,6 @@ void main() {
   });
 
   group('une sourate, verset par verset', () {
-    testWidgets('la deuxieme lecon d\'une sourate dit ses vrais versets', (
-      WidgetTester tester,
-    ) async {
-      final EtatCarte carte = await ouvrir(
-        tester,
-        lire(('L60', 1), ('L60', 2)),
-      );
-      expect(bout(tester, Bout.debut), contains('Verset 7'));
-      expect(bout(tester, Bout.fin), contains('Verset 8'));
-      expect(
-        find.text('Glissez un des deux ronds, ou touchez un verset.'),
-        findsOneWidget,
-      );
-      await tester.tapAt(bandes(tester, l('L60', 3)).first.center);
-      await tester.pump();
-      expect(carte.garde, lire(('L60', 1), ('L60', 3)));
-      expect(bout(tester, Bout.fin), contains('Verset 9'));
-    });
-
     testWidgets('en grands mots, un verset sur deux pages : un rond de chaque '
         'cote', (WidgetTester tester) async {
       // Le premier verset qui commence sur une page et finit sur la suivante.
@@ -557,10 +538,16 @@ void main() {
     testWidgets('au lecteur d\'ecran, chaque geste se lit seul, et un rond dit '
         'lequel il montre', (WidgetTester tester) async {
       final SemanticsHandle handle = tester.ensureSemantics();
-      await ouvrir(
+      final EtatCarte carte = await ouvrir(
         tester,
         passage(LivreClasse.priere, ('takbir', 1), ('ouverture-2', 1)),
       );
+      carte.defilement.jumpTo(
+        carte.defilement.offset +
+            bandes(tester, l('takbir', 1)).single.center.dy -
+            500,
+      );
+      await tester.pumpAndSettle();
       expect(
         tester.getSemantics(rondDe(Bout.fin)),
         matchesSemantics(
@@ -792,7 +779,7 @@ void main() {
     final EtatCarte carte = await ouvrir(tester, lecon, marque: false);
     expect(legende(tester, Bout.debut), 'Début : ligne 3');
     expect(legende(tester, Bout.fin), 'Fin : ligne 8');
-    expect(find.text('Page 34, Leçon 12'), findsOneWidget);
+    expect(find.text('Page 35, Leçon 12'), findsOneWidget);
     expect(rondDe(Bout.debut), findsNothing);
     expect(find.bySemanticsLabel('Page précédente'), findsNothing);
     await tester.tapAt(bandes(tester, l('L12', 5)).single.center);
@@ -800,7 +787,7 @@ void main() {
     expect(carte.garde, lecon);
     await tester.tap(find.bySemanticsLabel('Page suivante'));
     await stabiliser(tester);
-    expect(find.text('Page 35, Leçon 12'), findsOneWidget);
+    expect(find.text('Page 36, Leçon 12'), findsOneWidget);
     expect(find.bySemanticsLabel('Page suivante'), findsNothing);
   });
 
@@ -936,12 +923,12 @@ void main() {
       final EtatCarte carte = await ouvrir(tester, autre(lecon, -1));
       await tester.tap(find.text('Choisir un autre endroit'));
       await stabiliser(tester);
-      final Finder entree = find.byKey(FeuilleAllerALivre.cleEntree(33));
+      final Finder entree = find.byKey(FeuilleAllerALivre.cleEntree(34));
       await tester.ensureVisible(entree);
       await stabiliser(tester);
       await tester.tap(entree);
       await stabiliser(tester);
-      expect(find.text('Page 34, Leçon 12'), findsOneWidget);
+      expect(find.text('Page 35, Leçon 12'), findsOneWidget);
       await tester.tapAt(bandes(tester, l('L12', 4)).single.center);
       await tester.pump();
       expect(carte.donnes, <Passage>[lire(('L12', 1), ('L12', 4))]);
@@ -960,6 +947,12 @@ void main() {
       await tester.tap(find.byKey(FeuilleAllerALivre.cleEntree(ruku)));
       await stabiliser(tester);
       expect(bout(tester, Bout.debut), 'A commencé à | L\'inclinaison');
+      carte.defilement.jumpTo(
+        carte.defilement.offset +
+            bandes(tester, l('leve', 1)).single.center.dy -
+            500,
+      );
+      await tester.pump();
       await tester.tapAt(bandes(tester, l('leve', 1)).single.center);
       await tester.pump();
       expect(carte.donnes, <Passage>[
@@ -1024,7 +1017,7 @@ void main() {
       find.byKey(const ValueKey<String>('page-livre-reessayer')),
     );
     await stabiliser(tester);
-    expect(find.text('Page 35, Leçon 12'), findsOneWidget);
+    expect(find.text('Page 36, Leçon 12'), findsOneWidget);
     expect(rondDe(Bout.fin), findsOneWidget);
   });
 

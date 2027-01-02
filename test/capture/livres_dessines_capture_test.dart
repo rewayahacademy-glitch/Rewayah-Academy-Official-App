@@ -62,12 +62,12 @@ List<(String, ReglageLivre, String)> _pagesACapturer(LivreClasse livre) {
     _ => (2, 2, 3),
   };
   return <(String, ReglageLivre, String)>[
-    ('01-ouverture-enfants', _garcon, 'Avant de commencer'),
+    ('01-ouverture-enfants', _garcon, 'Le livre'),
     ('02-annonce-partie-$partie-adolescents', _adolescente, 'Partie $partie'),
     ('03-revision-$dessins-enfants', _garcon, 'Révision $dessins'),
     ('04-revision-$paroles-adultes', _homme, 'Révision $paroles'),
     ('05-pratique-enfants', _fille, 'La pratique complète'),
-    ('06-ouverture-adultes', _femme, 'Avant de commencer'),
+    ('06-ouverture-adultes', _femme, 'Le livre'),
   ];
 }
 

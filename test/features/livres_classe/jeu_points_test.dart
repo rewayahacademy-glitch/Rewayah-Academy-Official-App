@@ -419,7 +419,7 @@ void main() {
     // Kha est la derniere, et n'a qu'un point : mal pose, il n'en reste aucun
     // de libre, et la main ne venait jamais.
     for (final bool calme in <bool>[false, true]) {
-      await _ouvrir(tester, lecon: 'L2', calme: calme);
+      await _ouvrir(tester, lecon: 'L4', calme: calme);
       await _jusquaSeul(tester);
       await _passer(tester, 700);
       final MoteurPoints m = _moteur(tester);
@@ -899,7 +899,7 @@ void main() {
   testWidgets('une lettre sans point : on le dit, et on n\'en met pas', (
     WidgetTester tester,
   ) async {
-    await _ouvrir(tester, lecon: 'L2');
+    await _ouvrir(tester, lecon: 'L4');
     expect(_moteur(tester).partie.lettres, <String>['ج', 'ح', 'خ']);
     await tester.tap(find.byKey(JeuPointsPage.vuKey));
     await _passer(tester, 2700);
@@ -1002,7 +1002,7 @@ void main() {
           in <(String, String, double)>[
             ('tout-petit', 'A', 1),
             ('tout-petit', 'A', 2),
-            ('tout-petit', 'L3', 1),
+            ('tout-petit', 'L2', 1),
             ('tablette-768', 'A', 1),
             ('telephone', 'L1', 1),
           ]) {
@@ -1192,7 +1192,7 @@ void main() {
           ),
           (
             AgeLivre.adultes,
-            'L2',
+            'L4',
             'jîm, un point dans son ventre. ḥâ, sans point. '
                 'khâ, un point dessus',
             <String>[
@@ -1332,7 +1332,7 @@ void main() {
     for (final String ecran in _ecrans.keys) {
       if (ecran.contains('couche') && !ecran.startsWith('tablette')) continue;
       for (final double texte in <double>[1, 2]) {
-        await _ouvrir(tester, ecran: ecran, lecon: 'L2', echelleTexte: texte);
+        await _ouvrir(tester, ecran: ecran, lecon: 'L4', echelleTexte: texte);
         final RenderParagraph p = tester.renderObject<RenderParagraph>(
           find.descendant(
             of: find.textContaining('الدرس'),
@@ -1341,7 +1341,7 @@ void main() {
         );
         expect(_lignes(p), 1, reason: '$ecran, texte x $texte');
         // Le numero se voit, sur la meme ligne que le mot.
-        final int ou = p.text.toPlainText().indexOf('2');
+        final int ou = p.text.toPlainText().indexOf('4');
         final List<ui.TextBox> numero = p.getBoxesForSelection(
           TextSelection(baseOffset: ou, extentOffset: ou + 1),
         );
@@ -1365,7 +1365,7 @@ void main() {
     ]) {
       await tester.runAsync(() => LocaleSettings.setLocale(langue));
       for (final AgeLivre age in AgeLivre.values) {
-        await _ouvrir(tester, age: age, lecon: 'L2');
+        await _ouvrir(tester, age: age, lecon: 'L4');
         final MoteurPoints m = _moteur(tester);
         expect(m.partie.lettres, <String>['ج', 'ح', 'خ']);
         expect(m.nommees, <int>{0, 1, 2}, reason: 'il regarde');
@@ -1394,7 +1394,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         // Sans une erreur : la lettre sans point garde son secret jusqu'a la
         // fin, et tous les noms y sont.
-        await _ouvrir(tester, age: age, lecon: 'L2');
+        await _ouvrir(tester, age: age, lecon: 'L4');
         final MoteurPoints n = _moteur(tester);
         await _jusquaSeul(tester);
         await _remplir(tester, 0);
@@ -1700,7 +1700,7 @@ void main() {
   });
 
   group('images des autres lecons', skip: sautSansCapture, () {
-    for (final String lecon in <String>['A', 'L6', 'L8', 'L10', 'L4', 'L11']) {
+    for (final String lecon in <String>['A', 'L6', 'L8', 'L10', 'L3', 'L11']) {
       for (final String ecran in <String>[
         'telephone',
         'couche',

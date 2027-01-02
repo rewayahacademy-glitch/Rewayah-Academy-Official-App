@@ -87,7 +87,7 @@ void main() {
       expect(lettresDites, contains(l));
     }
     for (final MapEntry<String, String> e in contenuDuJeu.entries) {
-      if (!<String>['L1', 'L2', 'L7', 'L10'].contains(e.key)) continue;
+      if (!<String>['L1', 'L4', 'L7', 'L10'].contains(e.key)) continue;
       for (final String s in e.value.split(' ')) {
         expect(lettresDites, contains(sansVoyelle(s)), reason: '${e.key} $s');
       }

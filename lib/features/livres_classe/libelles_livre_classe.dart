@@ -106,14 +106,16 @@ String lieuDeLaPage(
 
 /// Le meme endroit, du plus complet au plus court : la partie, la lecon et ses
 /// lignes ; la lecon et ses lignes ; la lecon seule. Ce qui ne tient pas dans
-/// l'en-tete se lit en haut de la page.
+/// l'en-tete se lit en haut de la page. [etroit] : avec, en dernier, la seule
+/// partie d'un livre dessine.
 List<String> lieuxDeLaPage(
   WidgetRef ref,
   PartieLivre partie,
   LivreLu livre,
   String version,
-  PageLue page,
-) {
+  PageLue page, {
+  bool etroit = false,
+}) {
   final (String lieu, String court) = _lieu(ref, livre, version, page);
   final String? volet = nomDuVolet(partie);
   return <String>[
@@ -121,7 +123,30 @@ List<String> lieuxDeLaPage(
       t.livresClasse.dansLaPartie(partie: volet, lieu: lieu),
     lieu,
     if (court != lieu) court,
+    if (etroit) ?_partieDuMoment(livre, version, page, court),
   ];
+}
+
+final RegExp _deuxPoints = RegExp(r'\s?: ');
+
+/// « Partie 7 », pour une page d'un livre dessine dont le moment est trop long
+/// pour un petit telephone.
+String? _partieDuMoment(
+  LivreLu livre,
+  String version,
+  PageLue page,
+  String court,
+) {
+  if (version.isEmpty) return null;
+  final String? annonce = livre
+      .chapitres(version)
+      .take(page.lieu.chapitre + 1)
+      .where((ChapitreLivre c) => c.titre.contains(_deuxPoints))
+      .lastOrNull
+      ?.titre
+      .split(_deuxPoints)
+      .first;
+  return annonce == court ? null : annonce;
 }
 
 /// Ce qu'une lecon contient, dans la table du livre. Une sourate apprise en deux
@@ -165,7 +190,7 @@ String _versets(String sourate, int debut, int fin) => debut == fin
   // grand sur la page.
   if (code == null) {
     final String titre = ici?.titre ?? '';
-    return (titre, titre.split(RegExp(r'\s?: ')).first);
+    return (titre, titre.split(_deuxPoints).first);
   }
   // Une lecon qui apprend une sourate se dit comme dans le Coran : la sourate,
   // avec le nom que la page ecrit, et ses versets.

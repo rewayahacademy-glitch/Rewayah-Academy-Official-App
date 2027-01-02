@@ -50,10 +50,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lettres-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-enfants-fc3cd5f8.json'),
+      source: SourceWeb('livres/classe-lettres-enfants-19cd2aea.json'),
       empreinte:
-          'fc3cd5f87d7a215df3db2092f7a5439f4dcbd874fb14a132763ae50212f5ed14',
-      taille: 99258,
+          '19cd2aea3c7181c4fc619ee36a463a4224b6bad012b8183ffe489db5b5e3831f',
+      taille: 99257,
     ),
   ),
   'lettres-adolescents': FichierLivre(
@@ -62,10 +62,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lettres-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-adolescents-7e567d47.json'),
+      source: SourceWeb('livres/classe-lettres-adolescents-698481f9.json'),
       empreinte:
-          '7e567d474d20a88152227d54694c1614f0da543685d43cf2f971d5975de1d5f3',
-      taille: 96092,
+          '698481f98505f78479d60e003d8fefc4b422e9326fd1f03849ed9874c5ecee92',
+      taille: 96091,
     ),
   ),
   'lettres-adultes': FichierLivre(
@@ -74,10 +74,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lettres-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lettres-adultes-e6e3377e.json'),
+      source: SourceWeb('livres/classe-lettres-adultes-cc407647.json'),
       empreinte:
-          'e6e3377ec329756cc0b5a850beab131bae72253190f8d9162ff2f81640841193',
-      taille: 91774,
+          'cc4076474c353f75f862e01a1112257338ef327d71c77e629f1b9abcdd54d6e1',
+      taille: 91773,
     ),
   ),
   'voyelles-enfants': FichierLivre(
@@ -122,10 +122,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lecture-enfants',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-enfants-06471852.json'),
+      source: SourceWeb('livres/classe-lecture-enfants-42b6d3d8.json'),
       empreinte:
-          '06471852c1ca3f40974170df96f2d7c30c645d4864c5e058b20252411b263bc2',
-      taille: 76143,
+          '42b6d3d87910df1cc4b2edfae805cbe08f861cc26f3ec57b0fdb0c9e30f03d75',
+      taille: 76137,
     ),
   ),
   'lecture-adolescents': FichierLivre(
@@ -134,10 +134,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lecture-adolescents',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adolescents-fb7e560d.json'),
+      source: SourceWeb('livres/classe-lecture-adolescents-89d4987f.json'),
       empreinte:
-          'fb7e560d2f7e0b2171fa04e966c3f2cd8a412d43d382cb7d95888a15903d96f4',
-      taille: 75966,
+          '89d4987fd4f090dd5b9ccbbdd230dda3ab163f56aca77160929b206796751d5b',
+      taille: 75960,
     ),
   ),
   'lecture-adultes': FichierLivre(
@@ -146,10 +146,10 @@ const Map<String, FichierLivre> fichiersLivresClasse = <String, FichierLivre>{
     ressource: RessourceLivre(
       id: 'classe/lecture-adultes',
       nature: NatureRessource.donnees,
-      source: SourceWeb('livres/classe-lecture-adultes-a0900ee6.json'),
+      source: SourceWeb('livres/classe-lecture-adultes-d6684322.json'),
       empreinte:
-          'a0900ee68ea25f8238b3ed9fc83cff7774437fc12fea1e981de52e175472f676',
-      taille: 74775,
+          'd66843223060d0de097f576db9fda31c5d641e166a5192e8093114c0d678871a',
+      taille: 74769,
     ),
   ),
   'ablutions-enfants-h': FichierLivre(
@@ -448,8 +448,8 @@ const List<PlanDAvant> plansDAvant = <PlanDAvant>[
         13: (PartieLivre.lecture, 19, false),
         14: (PartieLivre.lecture, 10, false),
         15: (PartieLivre.lecture, 10, false),
-        16: (PartieLivre.lecture, 21, false),
-        17: (PartieLivre.lecture, 21, false),
+        16: (PartieLivre.lecture, 3, false),
+        17: (PartieLivre.lecture, 4, false),
       },
       'sourates': <int, (PartieLivre, int, bool)>{
         1: (PartieLivre.lecture, 21, false),
@@ -795,7 +795,14 @@ pagesDAvant = <PartieLivre, List<({Set<String> empreintes, List<int> pages})>>{
       ],
     ),
     (
-      empreintes: <String>{'bd9a6bec', 'a4e379c0', '38a6265b', '698e81cd'},
+      empreintes: <String>{
+        'bd9a6bec',
+        'a4e379c0',
+        '2bf3179a',
+        '21ea8b22',
+        '38a6265b',
+        '698e81cd',
+      },
       pages: <int>[
         1,
         2,

@@ -27,12 +27,13 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 
 /// Chaque chose a apprendre, et la lecon qui l'apprend : l'ordre de la methode
 /// de reference (docs/current/SUPPORTS-BIBLIOTHEQUE/
-/// STRUCTURE-METHODE-LECTURE-2026-12-24.md).
+/// STRUCTURE-METHODE-LECTURE-2026-12-24.md) ; la lettre dans le mot avant la
+/// premiere voyelle depuis le 02/01/2027.
 const Map<String, int> _lecons = <String, int>{
   'une lettre seule': 1,
-  'la fatha': 2,
-  'une lettre attachee': 3,
-  'le ta rond': 3,
+  'une lettre attachee': 2,
+  'le ta rond': 2,
+  'la fatha': 4,
   'un mot de plusieurs syllabes': 5,
   'la kasra': 7,
   'la damma': 10,
@@ -69,11 +70,12 @@ const Map<String, int> _lecons = <String, int>{
   'un signe d arret': 44,
   'une lettre ecrite qui ne se dit pas': 45,
   'la hamza posee sur un waw ou un ya': 46,
+  'les lettres qui ouvrent une sourate': 48,
 };
 
 /// La seule exception, nommee (pilote, 24/12/2026 : « le nom arabe d'une regle
 /// est un titre, pas un exercice de lecture ») : le nom arabe du point de sortie
-/// des lettres, au-dessus de la ligne 8 de la lecon 4. Il est la pour
+/// des lettres, au-dessus de la ligne 16 de la lecon 4. Il est la pour
 /// l'enseignant, avant que l'eleve sache le lire ; les huit autres noms viennent
 /// quand l'eleve sait les lire.
 const (PartieLivre, String) _titreSeul = (PartieLivre.lettres, 'L4');
@@ -114,6 +116,12 @@ const String _escaliers = '\u08F0\u08F1\u08F2';
 const String _soukoun = '\u06E1', _rond = '\u0652', _double = '\u0651';
 const String _petitAlif = '\u0670', _madda = '\u0653', _hamza = '\u0654\u0655';
 
+/// Les lettres qui ouvrent des sourates, sans leurs signes.
+const Set<String> _ouvrent = <String>{
+  'الم', 'الر', 'المص', 'المر', 'كهيعص', 'طه', 'طسم', //
+  'طس', 'يس', 'ص', 'حم', 'عسق', 'ق', 'ن',
+};
+
 /// Une lettre, et les signes qu'elle porte.
 typedef _Lettre = ({String lettre, String signes});
 
@@ -148,6 +156,14 @@ Map<String, int> _demandes(String mot, {required bool jours}) {
     return vues;
   }
   final List<_Lettre> l = _lettres(mot);
+  // « Alif, lam, mim » : chaque lettre se dit par son nom.
+  if (!jours &&
+      _ouvrent.contains(l.map((_Lettre x) => x.lettre).join()) &&
+      !mot.contains(RegExp('[\u064B-\u0650\u0652\u06E1]')) &&
+      (l.length > 1 || mot.contains(_madda))) {
+    voir('les lettres qui ouvrent une sourate');
+    return vues;
+  }
   voir('une lettre seule');
   if (l.length > 1 || mot.contains('\u200D')) voir('une lettre attachee');
   final RegExp voyelle = RegExp('[$_a$_i$_ou$_an$_in$_oun$_escaliers]');
@@ -354,8 +370,7 @@ List<({String mot, bool jours, String ligne})> _mots(LivreLu lu, PageLue page) {
   ];
 }
 
-/// Les trois parties qui apprennent a lire ; « Les sourates courtes » viennent
-/// apres la derniere lecon.
+/// Les trois parties du livre.
 const List<PartieLivre> _parties = <PartieLivre>[
   PartieLivre.lettres,
   PartieLivre.voyelles,
@@ -416,6 +431,7 @@ void main() {
       verifier('وَلَهُم', 'le mim sans signe');
       verifier('أَرَدتُّمۡ', 'une lettre fondue dans sa voisine');
       verifier('لِلَّهِ', 'le nom d Allah');
+      verifier('يسٓ', 'les lettres qui ouvrent une sourate');
       verifier('جَمِيعًاۚ', 'un signe d arret');
       verifier('ٱلصَّلَوٰةَ', 'une lettre ecrite qui ne se dit pas');
       verifier('كَانُوا', 'une lettre ecrite qui ne se dit pas', jours: true);
@@ -502,8 +518,8 @@ void main() {
         expect(fautes, isEmpty);
         // L'exception sert, et ne couvre que ce qu'elle dit.
         expect(duTitreSeul, _demandesDuTitreSeul);
-        // Tout le livre a ete relu : ses 47 lecons, et chaque sorte de page.
-        expect(apprise, 47);
+        // Tout le livre a ete relu : ses 48 lecons, et chaque sorte de page.
+        expect(apprise, 48);
         expect(pages, greaterThan(120));
         expect(
           sortes.keys,
@@ -511,8 +527,8 @@ void main() {
             'ouverture', 'annonce', 'A', 'L', 'R', 'texte', 'fin', //
           ]),
         );
-        expect(sortes['annonce'], 7);
-        expect(sortes['fin'], 7);
+        expect(sortes['annonce'], 8);
+        expect(sortes['fin'], 8);
         expect(sortes['texte'], greaterThanOrEqualTo(10));
         // Chaque chose se voit, et la premiere fois dans sa propre lecon : la
         // regle ci-dessus ne passe donc pas faute de rien chercher.

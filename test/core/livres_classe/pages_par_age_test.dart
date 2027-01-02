@@ -106,7 +106,7 @@ void main() {
     // sont celles du 23/12, presque les memes a tout age. La demande qui le
     // refait apporte sa table, et les deux essais le prennent alors.
     final ({Set<String> empreintes, List<int> pages})? table =
-        pagesDAvant[partie];
+        pagesDAvant[partie]?.first;
     for (final bool femme in <bool>[false, true]) {
       final String nom = '${livre.name}${femme ? ', dessins de femme' : ''}';
       List<LivreLu> lire() => <LivreLu>[
@@ -197,9 +197,13 @@ void main() {
                   );
                 }
                 if (avant.phrase > 0) {
+                  // Le nom du livre, en tete de sa premiere page, est deja aussi
+                  // large qu'elle quand il est long.
                   expect(
                     ici.phrase,
-                    lessThan(avant.phrase),
+                    p == 1
+                        ? lessThanOrEqualTo(avant.phrase)
+                        : lessThan(avant.phrase),
                     reason: '$ou, phrase',
                   );
                 }

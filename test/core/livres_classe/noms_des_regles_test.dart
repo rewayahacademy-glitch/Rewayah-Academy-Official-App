@@ -63,7 +63,6 @@ const List<PartieLivre> _parties = <PartieLivre>[
   PartieLivre.lettres,
   PartieLivre.voyelles,
   PartieLivre.lecture,
-  PartieLivre.sourates,
 ];
 
 String _chemin(RessourceLivre r) => 'web/${(r.source as SourceWeb).chemin}';
@@ -189,12 +188,12 @@ void main() {
           expect(ici.length, greaterThanOrEqualTo(attendus), reason: ou);
         }
       }
-      // Les onze places de la liste, toutes vues.
+      // Les neuf places de la liste, toutes vues.
       expect(vus, <(_Place, String)>{
         for (final _Nom n in _noms)
           for (final _Place p in n.places) (p, n.nom),
       });
-      expect(vus, hasLength(11));
+      expect(vus, hasLength(9));
     });
   }
 

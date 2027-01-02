@@ -12,14 +12,17 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart'
 import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
 import 'package:rewayah_academy/features/livres_classe/livres_en_salle.dart';
 
-/// Une edition d'avant, inventee : cinq pages, deux fichiers. La page 5 se lit
-/// maintenant page 9.
+/// Deux editions d'avant, inventees. La premiere : cinq pages, deux fichiers, la
+/// page 5 se lit maintenant page 9. La seconde : six pages, un fichier.
 const EditionsDAvant _editions =
-    <PartieLivre, ({Set<String> empreintes, List<int> pages})>{
-      PartieLivre.ablutions: (
-        empreintes: <String>{'0a1b2c3d', '4e5f6071'},
-        pages: <int>[3, 4, 5, 6, 9],
-      ),
+    <PartieLivre, List<({Set<String> empreintes, List<int> pages})>>{
+      PartieLivre.ablutions: <({Set<String> empreintes, List<int> pages})>[
+        (
+          empreintes: <String>{'0a1b2c3d', '4e5f6071'},
+          pages: <int>[3, 4, 5, 6, 9],
+        ),
+        (empreintes: <String>{'8899aabb'}, pages: <int>[1, 3, 4, 8, 9, 10]),
+      ],
     };
 
 PlaceLivre _place(PartieLivre partie, String pages, int page) => PlaceLivre(
@@ -47,6 +50,12 @@ void main() {
     test('une place d un ancien fichier suit sa page', () {
       expect(ici('ablutions-enfants-h@0a1b2c3d', 5), 9);
       expect(ici('ablutions-enfants-h@4e5f6071', 1), 3);
+    });
+
+    test('chaque edition a sa table', () {
+      expect(ici('ablutions-enfants-h@8899aabb', 4), 8);
+      expect(ici('ablutions-enfants-h@8899aabb', 6), 10);
+      expect(ici('ablutions-enfants-h@8899aabb', 7), isNull);
     });
 
     test('une place d avant les empreintes est de la premiere edition', () {
@@ -114,7 +123,7 @@ void main() {
 
   test('un livre dont le plan n a pas change garde ses numeros', () {
     const EditionsDAvant aucune =
-        <PartieLivre, ({Set<String> empreintes, List<int> pages})>{};
+        <PartieLivre, List<({Set<String> empreintes, List<int> pages})>>{};
     expect(ici('ablutions-enfants-h', 5, editions: aucune), 5);
     expect(ici('ablutions-enfants-h@0a1b2c3d', 5, editions: aucune), isNull);
   });
@@ -123,11 +132,10 @@ void main() {
       'table', () {
     const LivreClasse coran = LivreClasse.coran;
     const EditionsDAvant table =
-        <PartieLivre, ({Set<String> empreintes, List<int> pages})>{
-          PartieLivre.coran: (
-            empreintes: <String>{'0a1b2c3d'},
-            pages: <int>[8],
-          ),
+        <PartieLivre, List<({Set<String> empreintes, List<int> pages})>>{
+          PartieLivre.coran: <({Set<String> empreintes, List<int> pages})>[
+            (empreintes: <String>{'0a1b2c3d'}, pages: <int>[8]),
+          ],
         };
     for (final String pages in <String>['coran-enfants', 'x@0a1b2c3d']) {
       expect(
@@ -150,7 +158,10 @@ void main() {
   });
 
   // Les vraies tables, le jour ou un livre en a une.
-  for (final MapEntry<PartieLivre, ({Set<String> empreintes, List<int> pages})>
+  for (final MapEntry<
+        PartieLivre,
+        List<({Set<String> empreintes, List<int> pages})>
+      >
       e
       in pagesDAvant.entries) {
     test('${e.key.name} : aucun fichier d aujourd hui ne passe pour un ancien, '
@@ -171,16 +182,18 @@ void main() {
         }
       }
       final VoletLivre v = _volet(l);
-      for (int page = 1; page <= e.value.pages.length; page++) {
-        for (final String garde in <String>[
-          '${e.key.name}-enfants-h',
-          for (final String x in e.value.empreintes)
-            '${e.key.name}-enfants-h@$x',
-        ]) {
-          expect(
-            _place(e.key, garde, page).pageDans(l, v),
-            e.value.pages[page - 1],
-          );
+      for (final ({Set<String> empreintes, List<int> pages}) avant in e.value) {
+        for (int page = 1; page <= avant.pages.length; page++) {
+          for (final String garde in <String>[
+            if (avant == e.value.first) '${e.key.name}-enfants-h',
+            for (final String x in avant.empreintes)
+              '${e.key.name}-enfants-h@$x',
+          ]) {
+            expect(
+              _place(e.key, garde, page).pageDans(l, v),
+              avant.pages[page - 1],
+            );
+          }
         }
       }
     });

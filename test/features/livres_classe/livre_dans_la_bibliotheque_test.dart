@@ -630,7 +630,7 @@ void main() {
     final GoRouter r = await _monter(
       tester,
       AppRole.student,
-      RoutesTcB.versJeu(_livre.ressourceId, lecon: 'L4', age: AgeLivre.adultes),
+      RoutesTcB.versJeu(_livre.ressourceId, lecon: 'L3', age: AgeLivre.adultes),
       _bibliotheque(),
     );
     await attendreLeJeu(tester);
@@ -779,7 +779,7 @@ void main() {
           AppRole.admin,
         ]) ...<(AppRole, LivreClasse, String)>[
           (r, LivreClasse.ablutions, 'Partie 1\u00a0: Du début au visage'),
-          (r, LivreClasse.priere, 'Partie 1\u00a0: Debout'),
+          (r, LivreClasse.priere, 'Partie 2\u00a0: Debout'),
         ],
       ]) {
     testWidgets('${role.name} : du livre « ${livre.name} » a sa lecon jouee, '
@@ -794,8 +794,13 @@ void main() {
           cadrePageVivanteProvider.overrideWithValue(cadre),
         ],
       );
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.pumpAndSettle();
+      // La premiere page qui a son jeu : l'ouverture du livre et l'appel a la
+      // priere n'en ont pas.
+      for (int i = 0; i < 25; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+        await tester.pumpAndSettle();
+        if (find.byKey(LecteurLivrePage.jouerKey).evaluate().isNotEmpty) break;
+      }
       await tester.tap(find.byKey(LecteurLivrePage.jouerKey));
       await attendreLeJeu(tester);
       expect(find.byType(PageVivanteLivre), findsOneWidget);

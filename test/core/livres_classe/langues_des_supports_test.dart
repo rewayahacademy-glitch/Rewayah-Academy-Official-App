@@ -7,6 +7,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
+import 'dart:ui' show RRect;
 
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ import 'package:rewayah_academy/core/livres/ressource_livre.dart';
 import 'package:rewayah_academy/core/livres_classe/catalogue_classe.g.dart';
 import 'package:rewayah_academy/core/livres_classe/feuille_enseignant.dart';
 import 'package:rewayah_academy/core/livres_classe/feuille_enseignant_donnees.g.dart';
+import 'package:rewayah_academy/core/livres_classe/lignes_page.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_classe.dart';
 import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart';
@@ -45,11 +47,32 @@ List<(String police, OrdreTexte ordre)> _textes(LivreLu l, PageLue page) {
   return lus;
 }
 
-/// Les paroles arabes, signe pour signe.
+/// Les paroles du Coran, et les mots a lire, signe pour signe. En arabe, les
+/// phrases de l'academie ont la meme ecriture que les mots a lire : on compare
+/// alors ce qui est commun ([_reste]).
 Iterable<OrdreTexte> _paroles(LivreLu l, PageLue page) => <OrdreTexte>[
   for (final (String police, OrdreTexte o) in _textes(l, page))
     if (police == 'UthmanicHafs' || police == 'Taha') o,
 ];
+
+/// Les mots du Coran d'une page, dans l'ordre.
+List<String> _coran(LivreLu l, PageLue page) => <String>[
+  for (final (String police, OrdreTexte o) in _textes(l, page))
+    if (police == 'UthmanicHafs') o.texte,
+];
+
+/// Les mots a lire d'une page, hors ceux qui se lisent dans une phrase.
+List<String> _mots(LivreLu l, PageLue page) => <String>[
+  for (final OrdreTexte o in _paroles(l, page))
+    if (!const <String>{'ي', 'ب'}.contains(o.texte)) o.texte,
+];
+
+/// Ce que [a] a de plus que [b].
+List<String> _reste(List<String> a, List<String> b) {
+  final List<String> r = <String>[...a];
+  b.forEach(r.remove);
+  return r;
+}
 
 /// Une parole, et sa place sur la page.
 String _place(OrdreTexte o) =>
@@ -60,7 +83,7 @@ String _place(OrdreTexte o) =>
 /// d'une regle a cote de son titre, et la parole courte ecrite a cote de sa
 /// phrase (« Sans lever les mains, on dit : », « A une femme, on dit : »).
 bool _dansUnePhrase(OrdreTexte o, String langue) =>
-    const <String>{'ﷺ', 'ي', 'ب'}.contains(o.texte) ||
+    const <String>{'ﷺ', 'ي', 'ب', '۩'}.contains(o.texte) ||
     langue == 'ar' &&
         (_nomsDesRegles.contains(o.texte) || _paroleCourte.contains(o.texte));
 
@@ -149,15 +172,42 @@ void main() {
                 (a.lieu.chapitre, a.lieu.debut, a.lieu.fin),
                 reason: page,
               );
-              expect(
-                <String>[for (final OrdreTexte o in _paroles(lu, b)) o.texte]
-                  ..removeWhere(const <String>{'ي', 'ب'}.contains)
-                  ..sort(),
-                <String>[for (final OrdreTexte o in _paroles(fr, a)) o.texte]
-                  ..removeWhere(const <String>{'ي', 'ب'}.contains)
-                  ..sort(),
-                reason: page,
-              );
+              expect(_coran(lu, b), _coran(fr, a), reason: page);
+              // Pas une parole en moins ; en plus, rien en anglais, et en arabe
+              // les seules phrases de l'academie.
+              expect(_reste(_mots(fr, a), _mots(lu, b)), isEmpty, reason: page);
+              if (langue == 'en') {
+                expect(
+                  _reste(_mots(lu, b), _mots(fr, a)),
+                  isEmpty,
+                  reason: page,
+                );
+              }
+              // Une ligne, un verset se montrent au meme endroit dans chaque
+              // langue : la marque de l'enseignant tombe sur les memes mots.
+              // (Une annonce n'a ni l'un ni l'autre.)
+              if (version.isEmpty) {
+                final PageALire ici = PageALire.de(lu, version, b);
+                final PageALire la = PageALire.de(fr, version, a);
+                if (la.lignes.isNotEmpty || la.versets.isNotEmpty) {
+                  expect(
+                    <String>[for (final RRect r in ici.lignes) '$r'],
+                    <String>[for (final RRect r in la.lignes) '$r'],
+                    reason: page,
+                  );
+                  expect(
+                    <String>[
+                      for (final VersetLu v in ici.versets)
+                        '${v.numero} ${v.mots} ${v.bandes}',
+                    ],
+                    <String>[
+                      for (final VersetLu v in la.versets)
+                        '${v.numero} ${v.mots} ${v.bandes}',
+                    ],
+                    reason: page,
+                  );
+                }
+              }
               final Set<String> places = <String>{
                 for (final OrdreTexte o in _paroles(lu, b)) _place(o),
               };

@@ -44,10 +44,9 @@ void main() {
             final PageALire lire = PageALire.de(lu, '', page);
             final Rect papier = Offset.zero & Size(lu.largeur, lu.hauteur);
             if (lire.versets.isNotEmpty) {
-              final int premier = souratesDesLecons[ou]?.$2 ?? 1;
               expect(
                 <int>[for (final VersetLu v in lire.versets) v.numero],
-                <int>[for (int v = l.debut; v <= l.fin; v++) v + premier - 1],
+                <int>[for (int v = l.debut; v <= l.fin; v++) v],
                 reason: ici,
               );
               for (final VersetLu v in lire.versets) {
@@ -57,13 +56,12 @@ void main() {
                 for (final Rect b in v.bandes) {
                   expect(papier.contains(b.center), isTrue, reason: ici);
                 }
-                final Borne repere = Borne(v.numero - premier + 1, ou: ou);
+                final Borne repere = Borne(v.numero, ou: ou);
                 // Un long verset, en grands mots, va parfois sur deux pages.
                 if (vus.lastOrNull != repere) vus.add(repere);
               }
               continue;
             }
-            expect(souratesDesLecons.containsKey(ou), isFalse, reason: ici);
             expect(lire.lignes, isNotEmpty, reason: ici);
             double bas = 0;
             for (final RRect r in lire.lignes) {

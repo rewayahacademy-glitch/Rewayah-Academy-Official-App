@@ -39,6 +39,8 @@ import 'package:rewayah_academy/core/livres_classe/livre_lu.dart';
 import 'package:rewayah_academy/core/livres_classe/livres_classe_providers.dart'
     show livreLuProvider;
 import 'package:rewayah_academy/core/livres_classe/place_livre.dart';
+import 'package:rewayah_academy/core/passage/reperes_livres.g.dart'
+    show codesDesLecons;
 import 'package:rewayah_academy/core/planning/service_planning.dart';
 import 'package:rewayah_academy/core/preferences/preferences_locales.dart'
     show StockagePreferencesMemoire;
@@ -1127,39 +1129,42 @@ void main() {
     // elle s'etait arretee, a son nouveau numero.
     for (final MapEntry<
           PartieLivre,
-          ({Set<String> empreintes, List<int> pages})
+          List<({Set<String> empreintes, List<int> pages})>
         >
         e
         in pagesDAvant.entries) {
-      testWidgets(
-        '${e.key.name} : la Classe rouvre la meme page, a son nouveau '
-        'numero',
-        (WidgetTester tester) async {
-          final LivreClasse livre = LivreClasse.values.singleWhere(
-            (LivreClasse l) => l.parties.contains(e.key),
-          );
-          final int page = e.value.pages.length ~/ 2;
-          final int attendue = e.value.pages[page - 1];
-          final String avant =
-              'enfants-h-${e.value.empreintes.first.substring(0, 4)}';
-          final _Reprise reprise = _Reprise(<String, PageRetenue>{
-            livre.ressourceId: (page: page, version: avant),
-          });
-          final FauxMoteurSalle moteur = await _monter(
-            tester,
-            role: 'teacher',
-            taille: _ordinateur,
-            reprise: reprise,
-          );
-          expect(
-            find.text(t.salle.etagere.reprise(page: attendue)),
-            findsWidgets,
-          );
-          await _toucher(tester, _reprendre(livre));
-          expect(moteur.contenusPresentesDemandes.last.page, attendue);
-          expect(reprise.ecrites.last.page, attendue);
-        },
-      );
+      for (final (int n, ({Set<String> empreintes, List<int> pages}) avant)
+          in e.value.indexed) {
+        testWidgets(
+          '${e.key.name}, edition ${n + 1} : la Classe rouvre la meme page, a son nouveau '
+          'numero',
+          (WidgetTester tester) async {
+            final LivreClasse livre = LivreClasse.values.singleWhere(
+              (LivreClasse l) => l.parties.contains(e.key),
+            );
+            final int page = avant.pages.length ~/ 2;
+            final int attendue = avant.pages[page - 1];
+            final String version =
+                'enfants-h-${avant.empreintes.first.substring(0, 4)}';
+            final _Reprise reprise = _Reprise(<String, PageRetenue>{
+              livre.ressourceId: (page: page, version: version),
+            });
+            final FauxMoteurSalle moteur = await _monter(
+              tester,
+              role: 'teacher',
+              taille: _ordinateur,
+              reprise: reprise,
+            );
+            expect(
+              find.text(t.salle.etagere.reprise(page: attendue)),
+              findsWidgets,
+            );
+            await _toucher(tester, _reprendre(livre));
+            expect(moteur.contenusPresentesDemandes.last.page, attendue);
+            expect(reprise.ecrites.last.page, attendue);
+          },
+        );
+      }
     }
 
     test('une page retenue dans l ancien plan se rouvre a la lecon qui '
@@ -1187,19 +1192,27 @@ void main() {
         expect(lu.chapitres('')[ici.chapitre - 1].code, 'L15');
         expect(ici.debut, 1);
       }
-      // Les sourates courtes ont avance d'un rang, avec les memes versets ; un
-      // livre d'aujourd'hui ne bouge pas.
+      // « Les sourates courtes », de l'un ou l'autre plan, rouvrent la derniere
+      // page du livre, qui dit ou elles se lisent ; un livre d'aujourd'hui ne
+      // bouge pas.
+      final int fin = codesDesLecons[PartieLivre.lecture]!.length;
+      expect(codesDesLecons[PartieLivre.lecture]!.last, 'F8');
       for (final (String garde, PartieLivre partie, List<int> ou)
           in <(String, PartieLivre, List<int>)>[
             (
               'enfants-2dbb488901c5@sourates.6.5.8',
-              PartieLivre.sourates,
-              <int>[7, 5, 8],
+              PartieLivre.lecture,
+              <int>[fin, 1, 1],
             ),
             (
-              '${livre.version}@sourates.6.5.8',
-              PartieLivre.sourates,
-              <int>[6, 5, 8],
+              'enfants-e0be@sourates.6.5.8',
+              PartieLivre.lecture,
+              <int>[fin, 1, 1],
+            ),
+            (
+              'enfants-e0be@voyelles.4.3.6',
+              PartieLivre.voyelles,
+              <int>[4, 3, 6],
             ),
             (
               '${livre.version}@lecture.4.3.6',
@@ -1217,7 +1230,8 @@ void main() {
       }
       // Aucun fichier d'aujourd'hui ne commence comme un fichier d'avant.
       final Set<String> avant = <String>{
-        for (final String e in empreintesDuPlanDAvant) e.substring(0, 4),
+        for (final PlanDAvant p in plansDAvant)
+          for (final String e in p.empreintes) e.substring(0, 4),
       };
       for (final FichierLivre f in fichiersLivresClasse.values) {
         expect(avant, isNot(contains(f.ressource?.empreinte.substring(0, 4))));

@@ -37,10 +37,10 @@ void main() {
       },
       <String, JeuDuChapitre>{
         'L1': JeuDuChapitre.ecouter,
-        'L2': JeuDuChapitre.ecouter,
+        'L2': JeuDuChapitre.assembler,
+        'L3': JeuDuChapitre.points,
         'A': JeuDuChapitre.points,
-        'L3': JeuDuChapitre.assembler,
-        'L4': JeuDuChapitre.points,
+        'L4': JeuDuChapitre.ecouter,
         'L5': JeuDuChapitre.assembler,
         'L6': JeuDuChapitre.assembler,
         'L7': JeuDuChapitre.ecouter,
