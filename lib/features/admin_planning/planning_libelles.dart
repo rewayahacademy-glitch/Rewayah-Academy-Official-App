@@ -50,6 +50,15 @@ String? libelleRemplacementSeance(
     t.admin.planning.remplacement.sansEleveAccesSuspendu,
   RemplacementSeanceDirection(etat: EtatRemplacementSeance.sansEleveAucun) =>
     t.admin.planning.remplacement.sansEleveAucun,
+  RemplacementSeanceDirection(etat: EtatRemplacementSeance.sansEleveAbsence) =>
+    t.absenceEleve.planning.pasDeCours,
+  RemplacementSeanceDirection(etat: EtatRemplacementSeance.absencesAnnoncees) =>
+    t.absenceEleve.planning.aVenir,
+  RemplacementSeanceDirection(
+    etat: EtatRemplacementSeance.elevesAbsents,
+    :final int absents,
+  ) =>
+    t.absenceEleve.planning.plusieurs(n: absents),
   RemplacementSeanceDirection(
     :final String? remplacant,
     :final bool horsGenre,
@@ -83,7 +92,8 @@ String libelleStatutPlanning(
   StatutSeance.incidentTechnique => t.admin.planning.statutIncident,
   StatutSeance.enseignantAbsent => switch (r?.etat) {
     EtatRemplacementSeance.sansEleveAccesSuspendu ||
-    EtatRemplacementSeance.sansEleveAucun => t.snt.regles.nonTenue,
+    EtatRemplacementSeance.sansEleveAucun ||
+    EtatRemplacementSeance.sansEleveAbsence => t.snt.regles.nonTenue,
     _ => t.admin.planning.statutReportee,
   },
   StatutSeance.eleveAbsent => t.admin.planning.statutEleveAbsent,

@@ -34,6 +34,16 @@ enum EtatRemplacementSeance {
 
   /// La meme annulation, pour une classe qui n'avait aucun eleve.
   sansEleveAucun,
+
+  /// La meme annulation : tous les eleves avaient prevenu (01/01/2027).
+  sansEleveAbsence,
+
+  /// Seance a venir ou en cours : tous ses eleves ont prevenu, pas de cours.
+  absencesAnnoncees,
+
+  /// Un eleve ou plusieurs ont prevenu, le cours a lieu
+  /// ([RemplacementSeanceDirection.absents]).
+  elevesAbsents,
 }
 
 /// Une seance concernee par un remplacement.
@@ -45,7 +55,11 @@ class RemplacementSeanceDirection {
     required this.etat,
     this.remplacant,
     this.horsGenre = false,
+    this.absents = 0,
   });
+
+  /// Combien d'eleves ont prevenu de leur absence.
+  final int absents;
 
   /// La seance.
   final String seanceId;

@@ -150,12 +150,12 @@ void main() {
           TonEtat.alerte,
         ),
         (
-          'excuse par la direction',
+          'absence annoncee, personne n a corrige',
           'excusee',
           'excusee',
           0,
           null,
-          'Absence excusée',
+          'Absent, prévenu',
           TonEtat.neutre,
         ),
       ]) {

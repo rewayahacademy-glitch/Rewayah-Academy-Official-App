@@ -55,6 +55,7 @@ import '../../core/widgets/selecteur_motif.dart';
 import '../../core/widgets/selecteur_personne.dart';
 import '../../core/widgets/skeleton.dart';
 import '../../core/widgets/status_pill.dart';
+import '../absences_eleve/feuille_absence_eleve.dart';
 import '../admin_admissions/ligne_whatsapp_direction.dart'
     show ecrireSurWhatsapp, entreeEcrireWhatsapp, whatsappDansLesListes;
 import '../admin_classes/ligne_vers_classe.dart' show classeListeDeLigne;
@@ -1646,6 +1647,12 @@ class _FeuilleDetail extends ConsumerWidget {
     );
     // La famille de chaque membre, numero lu au toucher.
     final bool whatsapp = whatsappDansLesListes(ref);
+    final bool gereSeances =
+        ref
+            .watch(capacitesDirectionProvider)
+            .value
+            ?.a(CapaciteDirection.seancesGerer) ??
+        false;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1709,6 +1716,19 @@ class _FeuilleDetail extends ConsumerWidget {
                                       ),
                                 ),
                               ),
+                              if (gereSeances)
+                                EntreeAction(
+                                  libelle: t.absenceEleve.section.noter,
+                                  onChoix: () => unawaited(
+                                    ouvrirFeuilleAbsenceEleve(
+                                      context,
+                                      cible: (
+                                        eleveId: membre.studentId,
+                                        seanceId: null,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               if (whatsapp)
                                 entreeEcrireWhatsapp(
                                   () => unawaited(
