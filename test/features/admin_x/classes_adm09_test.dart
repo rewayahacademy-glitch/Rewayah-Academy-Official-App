@@ -361,32 +361,22 @@ void main() {
     expect(find.byKey(FicheClasseAdminPage.cleFiche), findsOneWidget);
   });
 
-  testWidgets('aucun texte visible ne dit « groupe », liste, fiche, creation', (
+  testWidgets('aucun texte visible ne dit « groupe », liste, fiche', (
     WidgetTester tester,
   ) async {
     await _monter(tester, const Size(1440, 900));
-    expect(find.text(t.ge.classes.creer), findsOneWidget);
-    expect(t.ge.classes.creer, 'Créer une classe');
+    // Une classe nait d'un eleve place : le bouton mene a « Élèves à placer ».
+    expect(
+      find.descendant(
+        of: find.byKey(ClassesPage.cleCreer),
+        matching: find.text(t.placer.titre),
+      ),
+      findsOneWidget,
+    );
     expect(
       _textesVisibles(tester).where((String x) => x.contains('groupe')),
       isEmpty,
     );
-
-    // La feuille de creation non plus.
-    await tester.tap(find.byKey(ClassesPage.cleCreer));
-    await tester.pumpAndSettle();
-    // La feuille ne demande plus de nom ; sa phrase « nom choisi
-    // automatiquement » sert de repere.
-    final Finder repere = find.byKey(
-      const ValueKey<String>('classe-nom-automatique'),
-    );
-    expect(repere, findsOneWidget);
-    expect(
-      _textesVisibles(tester).where((String x) => x.contains('groupe')),
-      isEmpty,
-    );
-    Navigator.of(tester.element(repere)).pop();
-    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Classe An-Nour'));
     await tester.pumpAndSettle();

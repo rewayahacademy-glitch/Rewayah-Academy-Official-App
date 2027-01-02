@@ -923,7 +923,7 @@ void main() {
       expect(
         find.text(
           t.admin.tableau.eleves.effectif(
-            tous: '14',
+            tous: '17',
             enClasse: '10',
             enPause: '1',
           ),

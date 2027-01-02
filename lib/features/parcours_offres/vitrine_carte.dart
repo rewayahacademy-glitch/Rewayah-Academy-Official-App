@@ -71,7 +71,13 @@ List<(AppIcon, String, String)> lignesCarteVitrine({
   final int? duree = carte.creneaux.firstOrNull?.duree;
   return <(AppIcon, String, String)>[
     if (langue != null)
-      (AppIcons.langue, 'langue', t.vitrine.enLangue(langue: langue)),
+      (
+        AppIcons.langue,
+        'langue',
+        carte.deuxiemeLangue
+            ? t.placer.langue.carteSeconde(langue: langue)
+            : t.vitrine.enLangue(langue: langue),
+      ),
     (
       AppIcons.eleves,
       'public',

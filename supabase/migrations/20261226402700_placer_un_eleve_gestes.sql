@@ -104,13 +104,14 @@ DECLARE
   v_d public.demandes_horaires_famille%ROWTYPE;
   v_sp public.student_profiles%ROWTYPE;
   v_g public.groupes%ROWTYPE;
-  v_fz text; v_type text; v_format text; v_duree integer; v_prix bigint; v_c jsonb; v_code text;
+  v_fz text; v_type text; v_format text; v_duree integer; v_prix bigint; v_c jsonb; v_code text; v_l jsonb;
 BEGIN
   -- Deja dans une classe qui attend son enseignant : ce sont les heures de la classe, pour elle et pour tous ses eleves.
   SELECT g.* INTO v_g FROM public.groupes g JOIN public.groupe_membres m ON m.groupe_id = g.id AND m.left_at IS NULL
    WHERE m.student_id = p_eleve AND g.ended_at IS NULL AND g.teacher_id IS NULL ORDER BY m.joined_at DESC LIMIT 1;
   IF FOUND THEN
-    RETURN pg_catalog.jsonb_build_object('code', NULL, 'demande', NULL, 'classe', v_g.id, 'format', v_g.format, 'type_public', v_g.type_public,
+    v_l := private.pla_langues_classe(v_g.id);
+    RETURN v_l || pg_catalog.jsonb_build_object('code', NULL, 'demande', NULL, 'classe', v_g.id, 'format', v_g.format, 'type_public', v_g.type_public,
       'langue', v_g.langue_code, 'niveau', v_g.niveau, 'fuseau', v_g.timezone_iana, 'capacite', v_g.seuil_max,
       'creneaux', (SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('jour', c.jour, 'heure', c.heure, 'minute', c.minute, 'duree', c.duree) ORDER BY c.jour, c.heure)
                      FROM app_private.creneaux_de_classe_minutes(v_g.id) c));
@@ -148,8 +149,11 @@ BEGIN
   IF v_code IS NULL AND v_d.contre_proposition IS NOT NULL AND v_d.contre_proposition_reponse IS NULL THEN
     v_code := 'famille_reflechit';
   END IF;
-  RETURN pg_catalog.jsonb_build_object('code', v_code, 'demande', v_d.id, 'format', v_format, 'type_public', v_type,
-    'langue', coalesce(v_d.langue_code, v_sp.langue_cours), 'niveau', coalesce(v_d.niveau_declare, v_sp.niveau_declare),
+  -- Ses deux langues (20261226402705) : la classe prendra celle qui le relie vraiment a son enseignant.
+  v_l := private.pla_langues(p_eleve);
+  IF v_code IS NULL AND pg_catalog.jsonb_array_length(v_l -> 'langues') = 0 THEN v_code := 'langue_inconnue'; END IF;
+  RETURN v_l || pg_catalog.jsonb_build_object('code', v_code, 'demande', v_d.id, 'format', v_format, 'type_public', v_type,
+    'langue', v_l -> 'langues' -> 0, 'niveau', coalesce(v_d.niveau_declare, v_sp.niveau_declare),
     'fuseau', v_fz, 'creneaux', v_c, 'prix_mineur', v_prix,
     'capacite', CASE WHEN v_format = 'individuel' THEN 1 ELSE private.cy_taille(v_type, coalesce(v_d.niveau_declare, v_sp.niveau_declare)) END);
 END $$;
@@ -183,14 +187,20 @@ DECLARE
   v_genre text;
   v_r text[];
 BEGIN
+  -- La langue promise a l'enseignant est toujours une langue de l'eleve (de tous, pour une classe).
+  IF p_enseignant IS NOT NULL AND p_v ->> 'langue' IS NOT NULL AND NOT (CASE WHEN p_v ->> 'classe' IS NOT NULL THEN private.pla_langues_classe((p_v ->> 'classe')::uuid)
+       ELSE private.pla_langues(p_eleve) END -> 'langues') ? (p_v ->> 'langue') THEN
+    RAISE EXCEPTION 'pla:langue_changee';
+  END IF;
   IF p_v ->> 'classe' IS NOT NULL THEN
     v_id := (p_v ->> 'classe')::uuid;
     PERFORM private.ge_verrouiller('classe', v_id);
     IF p_enseignant IS NULL OR NOT EXISTS (SELECT 1 FROM public.groupes g WHERE g.id = v_id AND g.ended_at IS NULL AND g.teacher_id IS NULL) THEN
       RAISE EXCEPTION 'pla:classe_plus_en_attente';
     END IF;
+    UPDATE public.groupes g SET langue_code = p_v ->> 'langue' WHERE g.id = v_id AND p_v ->> 'langue' IS NOT NULL AND g.langue_code IS DISTINCT FROM p_v ->> 'langue';
     PERFORM private.pla_donner_enseignant(v_id, p_enseignant);
-    PERFORM public.log_sensitive_access('enseignant_affecte_classe', 'groupes', v_id::text, pg_catalog.jsonb_build_object('teacher_id', p_enseignant, 'par', 'placer_un_eleve'));
+    PERFORM public.log_sensitive_access('enseignant_affecte_classe', 'groupes', v_id::text, pg_catalog.jsonb_build_object('teacher_id', p_enseignant, 'langue', p_v ->> 'langue', 'par', 'placer_un_eleve'));
     RETURN v_id;
   END IF;
   SELECT CASE p.gender::text WHEN 'male' THEN 'hommes' WHEN 'female' THEN 'femmes' END INTO v_genre
@@ -340,6 +350,12 @@ BEGIN
   END IF;
   IF v_v ->> 'code' IS NOT NULL THEN
     RETURN pg_catalog.jsonb_build_object('fin', private.ge_refuser(p_geste, v_o, v_v ->> 'code', '{}'::jsonb, 'eleve', p_eleve));
+  END IF;
+  IF p_enseignant IS NOT NULL THEN
+    v_v := private.pla_avec_langue(p_eleve, v_v, p_enseignant);
+    IF v_v ->> 'code' IS NOT NULL THEN
+      RETURN pg_catalog.jsonb_build_object('fin', private.ge_refuser(p_geste, v_o, v_v ->> 'code', '{}'::jsonb, 'eleve', p_eleve));
+    END IF;
   END IF;
   -- Un prix se pose : la direction seule, comme creer_cours_individuel_depuis_demande.
   IF v_v ->> 'format' = 'individuel' AND NOT private.ind_direction() THEN

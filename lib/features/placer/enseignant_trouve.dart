@@ -92,6 +92,8 @@ class _Trouve extends StatelessWidget {
                 : dateEtHeureLisible(premier),
           ),
         ),
+        if (phraseLangue(trouve.langue, seconde: trouve.seconde)
+            case final String l) ...<Widget>[Ecart.vMd, PhrasePlacer(l)],
         Ecart.vXxl,
         SectionHeader(titre: t.placer.famille.semaine),
         Ecart.vMd,

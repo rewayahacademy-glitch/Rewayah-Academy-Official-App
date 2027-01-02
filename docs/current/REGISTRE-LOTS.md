@@ -5,7 +5,7 @@ Ce registre recense tout lot qui existe hors de `main` : une branche distante, u
 Chaque ligne a **un seul statut et sa preuve** :
 
 - **PLACER UN ÉLÈVE** (directeur, 02/01/2027 : « le moteur et le style d'assignation des élèves. Il faut en finir maintenant ») : À LIVRER,
-  branche `claude/placer-un-eleve`, trois migrations à installer dans l'ordre : `20261226402700`, `402710`, `402720` (un CHECK réécrit,
+  branche `claude/placer-un-eleve`, quatre migrations à installer dans l'ordre : `20261226402700`, `402705` (les deux langues, `DECISION-LANGUES-PLACEMENT-2027-01-02.md`), `402710`, `402720` (un CHECK réécrit,
   aucun effacement). Un seul chemin : d'abord une classe qui convient (le moteur `moteur.classes.*`), sinon un enseignant libre, qui accepte
   ou dit pourquoi non ; la famille lit son enseignant et les heures chez elle ; « Pas encore d'enseignant » garde les heures. Il remplace
   « Nouvelle classe », « Placer ici », « Ajouter un élève », « Accepter et placer » et « Demandes de créneaux », supprimés

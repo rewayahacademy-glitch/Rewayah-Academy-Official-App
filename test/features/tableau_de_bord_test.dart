@@ -782,7 +782,7 @@ void main() {
                       comptes: 5,
                     ),
                 ),
-                _compteurs(demandes: 4),
+                _compteurs(aPlacer: 3, demandes: 4),
                 _voitClasses(),
                 serviceValidationProvider.overrideWithValue(
                   FauxServiceValidation()
@@ -799,7 +799,6 @@ void main() {
                       _dossier(id: 'd3', prenom: 'Ibrahima'),
                     ],
                 ),
-                _compteurs(aPlacer: 3),
               ],
               child: TranslationProvider(
                 child: MaterialApp(

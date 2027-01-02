@@ -236,6 +236,13 @@ class _EtatElevesProposes extends ConsumerState<ElevesProposes> {
               duree: dureeMinutes(e.chezVous.firstOrNull?.duree ?? 0),
             ),
           ),
+          if (phraseLangue(
+                e.langue,
+                seconde: e.seconde,
+                plusieurs: e.eleves.length > 1,
+              )
+              case final String l)
+            PhrasePlacer(l, forte: e.seconde),
           if (voisin != null) ...<Widget>[
             Ecart.vMd,
             PhrasePlacer(
