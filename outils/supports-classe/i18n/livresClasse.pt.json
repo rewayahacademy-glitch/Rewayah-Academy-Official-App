@@ -70,7 +70,6 @@
     "jouer": "Jogar",
     "jeu": "Jogo",
     "montrerLeJeu": "Mostrar o jogo",
-    "jouerDetail": "Jogar: {jeu}",
     "creditVoix": "Vozes das lições e dos jogos: Bilal e Khadija falam com Kyutai TTS (1.6B, Pocket; kyutai.org, CC BY 4.0); os nomes das letras são ditos por Rima Bitar (archive.org, CC0).",
     "jouerLivre": "Jogar com Bilal e Khadija: {livre}",
     "ecouter": "Ouvir",
@@ -79,6 +78,21 @@
       "etranger": "Essa palavra não está nesta frase.",
       "titreEcouter": "Ouve e toca",
       "titreEcouterVous": "Ouça e toque",
+      "signes(map)": {
+        "fatha": "Que letra tem um tracinho por cima?",
+        "kasra": "Que letra tem um tracinho por baixo?",
+        "damma": "Que letra tem uma voltinha por cima?",
+        "alif": "Que letra tem a seguir um traço alto e direito?",
+        "ya": "Que letra tem a seguir uma curva grande com dois pontos por baixo?",
+        "waw": "Que letra tem a seguir uma volta grande?",
+        "soukoun": "Que letra tem um ganchinho por cima?",
+        "deuxFathas": "Que letra tem dois tracinhos por cima?",
+        "deuxKasras": "Que letra tem dois tracinhos por baixo?",
+        "deuxDammas": "Que letra tem uma voltinha dupla por cima?",
+        "chaddaFatha": "Onde estão os três dentinhos com um tracinho por cima?",
+        "chaddaKasra": "Onde estão os três dentinhos com um tracinho por baixo da letra?",
+        "chaddaDamma": "Onde estão os três dentinhos com uma voltinha por cima?"
+      },
       "titreAssembler": "Por ordem",
       "reecouter": "Ouvir outra vez",
       "couperSon": "Desligar o som",
@@ -139,6 +153,52 @@
         "finDeux": "Duas rondas sem ajuda. Jogue outra vez para a terceira.",
         "finUne": "Uma ronda sem ajuda. Jogue outra vez para as outras duas.",
         "finAucune": "Ainda não foi sem ajuda. Jogue outra vez: vai conseguir."
+      }
+    },
+    "niveaux": {
+      "titre": "O jogo das letras",
+      "description": "Primeiro as letras, depois as vogais e, por fim, palavras a sério: um nível de cada vez.",
+      "ouvrir": "Jogar: o jogo das letras, nesta lição",
+      "avancee": "{faits} de {total} níveis concluídos",
+      "niveau": "Nível {rang}",
+      "commencer": "Começar",
+      "continuerDans": "Continuar ({secondes})",
+      "ferme": "Este nível abre quando o anterior estiver concluído.",
+      "termine": "Concluído",
+      "ici": "A seguir",
+      "toutFini": "Todos os níveis estão concluídos. Qualquer um pode ser repetido.",
+      "voir": "Ver os níveis",
+      "garde": "O progresso fica guardado neste dispositivo.",
+      "lecon": "A lição animada",
+      "leconDetail": "O Bilal e a Khadija apresentam as letras.",
+      "genres(map)": {
+        "ensemble": "As quatro juntas",
+        "toutes": "Todo o alfabeto",
+        "ressemblent": "Letras parecidas",
+        "formes": "Sozinha ou ligada",
+        "signe": "Encontrar o sinal",
+        "mots": "Formar palavras",
+        "phrases": "Formar frases"
+      },
+      "mondes(map)": {
+        "lettres": "As letras",
+        "fatha": "A fatha",
+        "kasra": "A kasra",
+        "damma": "A damma",
+        "allongements": "As vogais longas",
+        "soukoun": "O sukun",
+        "tanwin": "O tanwin",
+        "chadda": "A shadda"
+      },
+      "catalogue": {
+        "rayon": "Jogos",
+        "type": "Jogo",
+        "lecon": "Conhecer as letras",
+        "leconDetail": "Uma forma, três letras: a história é contada pelo Bilal e pela Khadija.",
+        "ablutions": "O jogo das abluções",
+        "ablutionsDetail": "Cada passo das abluções, por ordem, com o Bilal e a Khadija.",
+        "priere": "O jogo da oração",
+        "priereDetail": "Os movimentos da oração, um após outro, com o Bilal e a Khadija."
       }
     },
     "uneLettre": {

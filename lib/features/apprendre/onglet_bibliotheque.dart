@@ -34,6 +34,7 @@ import '../../core/widgets/skeleton.dart';
 import '../livres_classe/libelles_livre_classe.dart' show pageEnMots;
 import '../tc_catalogue/carte_reprendre.dart';
 import '../tc_catalogue/document_habille.dart';
+import '../tc_catalogue/jeux_bibliotheque.dart';
 
 /// Les cles des tests.
 abstract final class ClesBibliotheque {
@@ -163,6 +164,11 @@ class _OngletEtat extends ConsumerState<OngletBibliotheque> {
           etats[d.id],
           lecture: pageEnMots(ref, places[ressourceDuDocument(d)]),
         ),
+      // Un jeu vient du livre qu'on a : sans le livre, pas de jeu.
+      ...jeuxDeLaBibliotheque(<String>{
+        for (final DocumentPlanche d in documents.requireValue) d.id,
+        ...dansLaClasse,
+      }),
     ];
     final bool sansReseau = ref.watch(horsLigneProvider).value ?? false;
     // Un document qui a son lecteur s'ouvre aussi sans reseau ; un fichier, s'il

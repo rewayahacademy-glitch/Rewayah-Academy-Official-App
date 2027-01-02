@@ -27,9 +27,12 @@ enum TypeDocumentPlanche {
 
   /// Un lien externe : une petite carte avec sa description.
   lienExterne,
+
+  /// Un jeu de l'application, tire d'un livre de l'academie.
+  jeu,
 }
 
-/// Les deux rayons de la Bibliotheque (charte, partie 11).
+/// Les rayons de la Bibliotheque (charte, partie 11).
 enum RayonPlanche {
   /// Tout en haut, seulement quand l'eleve vient de sa classe (`?groupe=`) :
   /// « Pour cette classe », les documents epingles ou assignes a cette classe.
@@ -39,6 +42,10 @@ enum RayonPlanche {
   /// En haut : « Documents des cours », fournis par l'academie, sans limite
   /// de nombre. Le Coran en est un.
   documentsDesCours,
+
+  /// « Jeux » : chacun a sa carte, a part du livre dont il vient (directeur,
+  /// 02/01/2027). Disparait quand la personne n'en a aucun.
+  jeux,
 
   /// En bas : « Pour aller plus loin ». Rien n'y est vendu : apres ses
   /// documents, les emplacements des livres a venir, sans prix ni date.
@@ -56,7 +63,15 @@ sealed class OuvertureDocument {
 @immutable
 class OuvrirDansLApplication extends OuvertureDocument {
   /// Cree l'ouverture.
-  const OuvrirDansLApplication(this.chemin, {this.version});
+  const OuvrirDansLApplication(
+    this.chemin, {
+    this.version,
+    this.pardessus = false,
+  });
+
+  /// Vrai pour un jeu : il se pose par-dessus l'ecran ouvert, et son retour y
+  /// ramene, a la meme place.
+  final bool pardessus;
 
   /// La version lue d'un seul toucher ; `null` quand le document s'ouvre par
   /// [chemin] (le Coran, une image, un lien qui quitte l'application).

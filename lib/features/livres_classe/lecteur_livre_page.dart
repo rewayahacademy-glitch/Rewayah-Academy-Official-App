@@ -439,7 +439,7 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
   _Geste? _geste(EndroitDuLecteur ici, int page) {
     final void Function(String, AgeLivre)? jouer = widget.onJouer;
     final void Function(LieuLivre, AgeLivre)? ecouter = widget.onEcouter;
-    final bool joue = _livre.seJoue || ici.partie == PartieLivre.lettres;
+    final bool joue = _livre.seJoue || ici.partie != PartieLivre.lecture;
     if (ecouter == null && (jouer == null || !joue)) return null;
     final VoletLivre volet = ici.volet;
     final LivreLu? lu = _fichier(volet.fichier).value;
@@ -481,23 +481,12 @@ class _LecteurLivrePageEtat extends ConsumerState<LecteurLivrePage>
     return _Geste(
       cle: LecteurLivrePage.jouerKey,
       libelle: t.livresClasse.jouer,
-      detail: lecon == leconOuverture
-          ? t.livresClasse.jouerLivre(livre: titreLivreClasse(_livre))
-          : t.livresClasse.jouerDetail(jeu: _titreDuJeu(lecon, age)),
+      // Le jeu est a part du livre : il s'ouvre sur ses niveaux, a celui de cette
+      // lecon.
+      detail: t.livresClasse.niveaux.ouvrir,
       onPress: () => jouer!(lecon, age),
     );
   }
-
-  /// Le nom du jeu que cette lecon ouvre.
-  static String _titreDuJeu(String lecon, AgeLivre age) =>
-      switch (jeuDeLaLecon(lecon)) {
-        JeuDuChapitre.points => t.livresClasse.jeuPoints.titre,
-        JeuDuChapitre.assembler => t.livresClasse.jeuLettres.titreAssembler,
-        JeuDuChapitre.ecouter =>
-          age == AgeLivre.adultes
-              ? t.livresClasse.jeuLettres.titreEcouterVous
-              : t.livresClasse.jeuLettres.titreEcouter,
-      };
 
   /// Garde la page restee sous les yeux ([AppDelais.pageLue]), ou celle ou l'on
   /// quitte le livre : pas celles qu'on ne fait que passer. Une page pas encore

@@ -139,7 +139,7 @@ CoursFini _fini(int jours, StatutSeance statut) {
 
 void main() {
   final Finder livre = find.text(t.cartesEleve.tonLivre);
-  final Finder jeu = find.text(t.cartesEleve.jeuAvec);
+  final Finder jeu = find.text(t.livresClasse.niveaux.titre);
   final Finder cours = find.text(t.cartesEleve.tesProchainsCours);
 
   testWidgets('avant son premier cours, aux lettres : ses cours, son livre, '
@@ -157,10 +157,16 @@ void main() {
     expect(heures, hasLength(1));
   });
 
+  testWidgets('aux voyelles, le jeu continue', (WidgetTester tester) async {
+    await _monter(tester, rang: 1);
+    expect(livre, findsOneWidget);
+    expect(jeu, findsOneWidget);
+  });
+
   testWidgets('a une autre etape : le livre, sans le jeu des lettres', (
     WidgetTester tester,
   ) async {
-    await _monter(tester, rang: 1);
+    await _monter(tester, rang: 2);
     expect(livre, findsOneWidget);
     expect(jeu, findsNothing);
   });
@@ -245,12 +251,7 @@ void main() {
   ]) {
     testWidgets('$cohorte : le jeu de son age', (WidgetTester tester) async {
       await _monter(tester, rang: 0, cohorte: cohorte);
-      final bool enfant = age == AgeLivre.enfants;
-      expect(jeu, enfant ? findsOneWidget : findsNothing);
-      expect(
-        find.text(t.livresClasse.jeuPoints.titre),
-        enfant ? findsNothing : findsOneWidget,
-      );
+      expect(jeu, findsOneWidget);
       await tester.tap(find.text(t.livresClasse.jouer));
       await stabiliser(tester);
       expect(

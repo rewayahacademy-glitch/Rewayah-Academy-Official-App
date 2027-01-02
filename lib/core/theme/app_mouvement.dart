@@ -466,6 +466,10 @@ abstract final class AppMouvement {
   /// Un eleve qui ne touche rien : la consigne se dit a voix haute, une fois.
   static const Duration jeuConsigne = Duration(seconds: 7);
 
+  /// Un niveau fini : le suivant commence tout seul apres ces secondes, comptees
+  /// sur le bouton, sauf si la personne touche l'ecran.
+  static const Duration jeuEnchaine = Duration(seconds: 5);
+
   /// Un second toucher pendant une phrase, apres ce temps, la coupe ; avant,
   /// elle finit et le jeu avance tout seul.
   static const Duration jeuPasser = Duration(seconds: 1);

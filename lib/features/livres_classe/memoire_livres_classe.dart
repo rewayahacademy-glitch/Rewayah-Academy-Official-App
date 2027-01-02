@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/domain/enums.dart' show AppRole;
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/preferences/preferences_locales.dart'
     show StockagePreferences;
 import '../../core/session/session_controleur.dart';
 import '../../core/session/session_state.dart';
+import '../../core/tc_bibliotheque/carnet_lecture.dart' show lecteurProvider;
 import '../../core/tc_bibliotheque/library_resource.dart' show PolitiqueAcces;
 import '../tc_mushaf/preferences_mushaf.dart' show stockageMushafProvider;
 
@@ -101,15 +103,25 @@ class MemoireLivresClasse {
     List<String> aRevoir = const <String>[],
   ]) => _ecrire(_cleJeu(lecon), '$etape|${aRevoir.join(' ')}');
 
-  /// Les lettres que la personne a apprises en entier, une par une.
-  Future<Set<String>> lettresApprises() async =>
-      (await _lire(_cleLettres) ?? '').split('').toSet();
+  /// Ou en est la personne dans le jeu des lettres : les niveaux finis
+  /// (`NiveauDuJeu.cle`), et les lettres qui demandent encore de l'aide.
+  Future<({Set<String> finis, List<String> aRevoir})> avanceeDuJeu() async {
+    final List<String> garde = (await _lire(_cleNiveaux) ?? '|').split('|');
+    List<String> mots(String s) => <String>[
+      for (final String m in s.split(' '))
+        if (m.isNotEmpty) m,
+    ];
+    return (
+      finis: mots(garde.first).toSet(),
+      aRevoir: garde.length < 2 ? const <String>[] : mots(garde[1]),
+    );
+  }
 
-  /// Retient qu'elle a fini [lettre].
-  Future<void> garderLettreApprise(String lettre) async =>
-      _ecrire(_cleLettres, <String>{...await lettresApprises(), lettre}.join());
+  /// Retient les niveaux [finis] et les lettres [aRevoir].
+  Future<void> garderAvanceeDuJeu(Set<String> finis, List<String> aRevoir) =>
+      _ecrire(_cleNiveaux, '${finis.join(' ')}|${aRevoir.join(' ')}');
 
-  String get _cleLettres => 'livresClasse.lettresApprises.$_profil';
+  String get _cleNiveaux => 'livresClasse.niveaux.$_profil';
 
   String _cleJeu(String lecon) => 'livresClasse.jeu.$lecon.$_profil';
 
@@ -127,6 +139,31 @@ final Provider<String?> profilDesLivresProvider = Provider<String?>((Ref ref) {
     return null;
   }
 });
+
+/// Vrai quand tous les niveaux d'un jeu sont ouverts : l'enseignant montre celui
+/// qu'il veut, le parent et la direction regardent. Un eleve les ouvre l'un apres
+/// l'autre (directeur, 02/01/2027 : « pour les eleves, bloquer les parties
+/// suivantes si on n'a pas fini l'autre »).
+final Provider<bool> niveauxLibresProvider = Provider<bool>((Ref ref) {
+  try {
+    return ref.watch(sessionProvider.select((SessionState s) => s.role)) !=
+        AppRole.student;
+  } on Object {
+    return false;
+  }
+});
+
+/// La memoire du jeu pour qui lit : un parent qui joue avec son enfant garde
+/// l'avancee de l'enfant ([lecteurProvider]).
+final Provider<MemoireLivresClasse> memoireDuJeuProvider =
+    Provider<MemoireLivresClasse>(
+      (Ref ref) => MemoireLivresClasse(
+        ref.watch(stockageMushafProvider),
+        ref.watch(lecteurProvider) ??
+            ref.watch(profilDesLivresProvider) ??
+            'anonyme',
+      ),
+    );
 
 /// La memoire des livres de classe de la personne connectee.
 final Provider<MemoireLivresClasse> memoireLivresClasseProvider =

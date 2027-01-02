@@ -3649,7 +3649,6 @@ class _Traductions$cartesEleve$en extends Traductions$cartesEleve$fr {
 	@override String get tesProchainsCours => 'Your next classes';
 	@override String get separateur => ', ';
 	@override String get tonLivre => 'Your book';
-	@override String get jeuAvec => 'With Bilal and Khadija';
 	@override String get premierCours => 'Your first class';
 	@override String premiereEtape({required Object etape}) => 'You start with the stage “${etape}”.';
 	@override String get votreChemin => 'Your journey';
@@ -3948,12 +3947,12 @@ class _Traductions$livresClasse$en extends Traductions$livresClasse$fr {
 	@override String get jouer => 'Play';
 	@override String get jeu => 'Game';
 	@override String get montrerLeJeu => 'Show the game';
-	@override String jouerDetail({required Object jeu}) => 'Play: ${jeu}';
 	@override String get creditVoix => 'Voices in the lessons and games: Bilal and Khadija speak with Kyutai TTS (1.6B, Pocket; kyutai.org, CC BY 4.0); the letter names are spoken by Rima Bitar (archive.org, CC0).';
 	@override String jouerLivre({required Object livre}) => 'Play with Bilal and Khadija: ${livre}';
 	@override String get ecouter => 'Listen';
 	@override String ecouterDetail({required Object livre}) => 'Listen and repeat: ${livre}';
 	@override late final _Traductions$livresClasse$jeuLettres$en jeuLettres = _Traductions$livresClasse$jeuLettres$en._(_root);
+	@override late final _Traductions$livresClasse$niveaux$en niveaux = _Traductions$livresClasse$niveaux$en._(_root);
 	@override late final _Traductions$livresClasse$uneLettre$en uneLettre = _Traductions$livresClasse$uneLettre$en._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$en jeuPoints = _Traductions$livresClasse$jeuPoints$en._(_root);
 }
@@ -19558,6 +19557,21 @@ class _Traductions$livresClasse$jeuLettres$en extends Traductions$livresClasse$j
 	@override String get etranger => 'That word isn\'t in this sentence.';
 	@override String get titreEcouter => 'Listen and tap';
 	@override String get titreEcouterVous => 'Listen and tap';
+	@override Map<String, String> get signes => {
+		'fatha': 'Which letter has a small stroke above it?',
+		'kasra': 'Which letter has a small stroke below it?',
+		'damma': 'Which letter has a small curl above it?',
+		'alif': 'Which letter is followed by a tall, straight line?',
+		'ya': 'Which letter is followed by a big curve with two dots below?',
+		'waw': 'Which letter is followed by a big loop?',
+		'soukoun': 'Which letter has a small hook above it?',
+		'deuxFathas': 'Which letter has two small strokes above it?',
+		'deuxKasras': 'Which letter has two small strokes below it?',
+		'deuxDammas': 'Which letter has a double curl above it?',
+		'chaddaFatha': 'Where are the three little teeth with a stroke above them?',
+		'chaddaKasra': 'Where are the three little teeth with a stroke below the letter?',
+		'chaddaDamma': 'Where are the three little teeth with a curl above them?',
+	};
 	@override String get titreAssembler => 'In order';
 	@override String get reecouter => 'Listen again';
 	@override String get couperSon => 'Turn sound off';
@@ -19577,6 +19591,50 @@ class _Traductions$livresClasse$jeuLettres$en extends Traductions$livresClasse$j
 	@override String cest({required Object nom}) => 'It\'s ${nom}.';
 	@override late final _Traductions$livresClasse$jeuLettres$tu$en tu = _Traductions$livresClasse$jeuLettres$tu$en._(_root);
 	@override late final _Traductions$livresClasse$jeuLettres$vous$en vous = _Traductions$livresClasse$jeuLettres$vous$en._(_root);
+}
+
+// Path: livresClasse.niveaux
+class _Traductions$livresClasse$niveaux$en extends Traductions$livresClasse$niveaux$fr {
+	_Traductions$livresClasse$niveaux$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'The letters game';
+	@override String get description => 'First the letters, then the vowels, then real words: one level at a time.';
+	@override String get ouvrir => 'Play: the letters game, at this lesson';
+	@override String avancee({required Object faits, required Object total}) => '${faits} of ${total} levels done';
+	@override String niveau({required Object rang}) => 'Level ${rang}';
+	@override String get commencer => 'Start';
+	@override String continuerDans({required Object secondes}) => 'Continue (${secondes})';
+	@override String get ferme => 'This level opens once the one before it is done.';
+	@override String get termine => 'Done';
+	@override String get ici => 'Play next';
+	@override String get toutFini => 'Every level is done. Play any of them again whenever you like.';
+	@override String get voir => 'See the levels';
+	@override String get garde => 'Progress is saved on this device.';
+	@override String get lecon => 'The animated lesson';
+	@override String get leconDetail => 'Bilal and Khadija introduce the letters.';
+	@override Map<String, String> get genres => {
+		'ensemble': 'All four together',
+		'toutes': 'The whole alphabet',
+		'ressemblent': 'Look-alikes',
+		'formes': 'Alone or joined',
+		'signe': 'Spot the sign',
+		'mots': 'Build words',
+		'phrases': 'Build sentences',
+	};
+	@override Map<String, String> get mondes => {
+		'lettres': 'The letters',
+		'fatha': 'Fatha',
+		'kasra': 'Kasra',
+		'damma': 'Damma',
+		'allongements': 'Long vowels',
+		'soukoun': 'Sukun',
+		'tanwin': 'Tanwin',
+		'chadda': 'Shadda',
+	};
+	@override late final _Traductions$livresClasse$niveaux$catalogue$en catalogue = _Traductions$livresClasse$niveaux$catalogue$en._(_root);
 }
 
 // Path: livresClasse.uneLettre
@@ -35082,6 +35140,23 @@ class _Traductions$livresClasse$jeuLettres$vous$en extends Traductions$livresCla
 	@override String get finDeux => 'Two rounds without help. Play again for the third.';
 	@override String get finUne => 'One round without help. Play again for the other two.';
 	@override String get finAucune => 'Not without help yet. Play again, it will come.';
+}
+
+// Path: livresClasse.niveaux.catalogue
+class _Traductions$livresClasse$niveaux$catalogue$en extends Traductions$livresClasse$niveaux$catalogue$fr {
+	_Traductions$livresClasse$niveaux$catalogue$en._(TraductionsEn root) : this._root = root, super.internal(root);
+
+	final TraductionsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get rayon => 'Games';
+	@override String get type => 'Game';
+	@override String get lecon => 'Meet the letters';
+	@override String get leconDetail => 'One shape, three letters: a story told by Bilal and Khadija.';
+	@override String get ablutions => 'The wudu game';
+	@override String get ablutionsDetail => 'Every step of wudu, in order, with Bilal and Khadija.';
+	@override String get priere => 'The prayer game';
+	@override String get priereDetail => 'The movements of the prayer, one after another, with Bilal and Khadija.';
 }
 
 // Path: livresClasse.uneLettre.tu

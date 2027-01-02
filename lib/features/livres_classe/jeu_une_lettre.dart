@@ -102,7 +102,8 @@ class JeuUneLettre extends ConsumerStatefulWidget {
   ConsumerState<JeuUneLettre> createState() => _JeuUneLettreEtat();
 }
 
-class _JeuUneLettreEtat extends ConsumerState<JeuUneLettre> {
+class _JeuUneLettreEtat extends ConsumerState<JeuUneLettre>
+    with Enchainement<JeuUneLettre> {
   static final Map<String, PartieUneLettre> _commencees =
       <String, PartieUneLettre>{};
 
@@ -547,9 +548,7 @@ class _JeuUneLettreEtat extends ConsumerState<JeuUneLettre> {
   Future<void> _finir() async {
     if (widget.salle == null) _commencees.remove(widget.lettre);
     widget.etape.onFin?.call(
-      EtapeLettre.values.every(_partie.sue)
-          ? const <String>[]
-          : <String>[widget.lettre],
+      _toutSu ? const <String>[] : <String>[widget.lettre],
     );
     setState(() {
       _moment = _Moment.fin;
@@ -560,10 +559,14 @@ class _JeuUneLettreEtat extends ConsumerState<JeuUneLettre> {
       _dis((x) => x.fini, (x) => x.fini),
       DessinJeu.khadijaBravo,
     );
+    if (mounted && _moment == _Moment.fin && _toutSu) enchainer(widget.etape);
   }
+
+  bool get _toutSu => EtapeLettre.values.every(_partie.sue);
 
   void _rejouer() {
     if (_suivi case final SuiviDuJeu s) return s.rejouer();
+    resterIci();
     _partie = _neuve();
     _presentee = null;
     setState(() => _moment = _Moment.debut);
@@ -616,7 +619,10 @@ class _JeuUneLettreEtat extends ConsumerState<JeuUneLettre> {
       final PlanPoints plan = _planDe(c.biggest);
       return Listener(
         // Un iPad n'ouvre le son que dans un toucher.
-        onPointerDown: (_) => _voix.reveiller(),
+        onPointerDown: (_) {
+          _voix.reveiller();
+          resterIci();
+        },
         onPointerUp: (_) => _voix.reveiller(),
         child: Stack(
           clipBehavior: Clip.none,
@@ -738,7 +744,8 @@ class _JeuUneLettreEtat extends ConsumerState<JeuUneLettre> {
             when b.isNotEmpty)
           widget.boutons(plan, b),
       widget.entete(plan, _t.titre),
-      if (!_regarde) BoutonEtape(etape: widget.etape, plan: plan),
+      if (!_regarde && widget.etape.suite == null)
+        BoutonEtape(etape: widget.etape, plan: plan),
       BoutonDuSon(voix: _voix, plan: plan),
     ];
   }
@@ -786,22 +793,17 @@ class _JeuUneLettreEtat extends ConsumerState<JeuUneLettre> {
         ],
         _ => const <ActionPrincipale>[],
       },
-      _Moment.fin => <ActionPrincipale>[
-        if (apres != null)
-          bouton(
-            JeuLettres.suivanteKey,
-            widget.etape.lettresDe(apres).length == 1
-                ? _t.suivante
-                : t.commun.continuer,
-            () => widget.etape.onChoisir?.call(apres),
-          ),
-        bouton(
-          JeuLettres.rejouerKey,
-          t.livresClasse.jeuPoints.rejouer,
-          _rejouer,
-          niveau: NiveauAction.secondaire,
-        ),
-      ],
+      _Moment.fin => boutonsDeFin(
+        plan: plan,
+        etape: widget.etape,
+        onRejouer: _rejouer,
+        aRenforcer: !_toutSu,
+        compte: compte,
+        libelleSuivant:
+            apres != null && widget.etape.lettresDe(apres).length == 1
+            ? _t.suivante
+            : t.commun.continuer,
+      ),
       _Moment.attendre => const <ActionPrincipale>[],
     };
   }

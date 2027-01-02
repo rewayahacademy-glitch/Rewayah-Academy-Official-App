@@ -3764,7 +3764,6 @@ class _Traductions$cartesEleve$ar extends Traductions$cartesEleve$fr {
 	@override String get tesProchainsCours => 'حصصك القادمة';
 	@override String get separateur => '، ';
 	@override String get tonLivre => 'كتابك';
-	@override String get jeuAvec => 'مع بلال وخديجة';
 	@override String get premierCours => 'حصتك الأولى';
 	@override String premiereEtape({required Object etape}) => 'البداية بمرحلة «⁨${etape}⁩».';
 	@override String get votreChemin => 'مسيرتك';
@@ -4087,12 +4086,12 @@ class _Traductions$livresClasse$ar extends Traductions$livresClasse$fr {
 	@override String get jouer => 'العب';
 	@override String get jeu => 'لعبة';
 	@override String get montrerLeJeu => 'اعرض اللعبة';
-	@override String jouerDetail({required Object jeu}) => 'العب: ⁨${jeu}⁩';
 	@override String get creditVoix => 'أصوات الدروس والألعاب: صوتا بلال وخديجة من Kyutai TTS 1.6B (kyutai.org، رخصة CC BY 4.0)، وأسماء الحروف بصوت ريما بيطار (archive.org، رخصة CC0).';
 	@override String jouerLivre({required Object livre}) => 'العب مع بلال وخديجة: ⁨${livre}⁩';
 	@override String get ecouter => 'استمع';
 	@override String ecouterDetail({required Object livre}) => 'استمع وكرّر: ⁨${livre}⁩';
 	@override late final _Traductions$livresClasse$jeuLettres$ar jeuLettres = _Traductions$livresClasse$jeuLettres$ar._(_root);
+	@override late final _Traductions$livresClasse$niveaux$ar niveaux = _Traductions$livresClasse$niveaux$ar._(_root);
 	@override late final _Traductions$livresClasse$uneLettre$ar uneLettre = _Traductions$livresClasse$uneLettre$ar._(_root);
 	@override late final _Traductions$livresClasse$jeuPoints$ar jeuPoints = _Traductions$livresClasse$jeuPoints$ar._(_root);
 }
@@ -20374,6 +20373,21 @@ class _Traductions$livresClasse$jeuLettres$ar extends Traductions$livresClasse$j
 	@override String get etranger => 'هذه الكلمة ليست في هذه الجملة.';
 	@override String get titreEcouter => 'اسمع والمس';
 	@override String get titreEcouterVous => 'اسمعوا والمسوا';
+	@override Map<String, String> get signes => {
+		'fatha': 'أين الحرف الذي عليه فتحة؟',
+		'kasra': 'أين الحرف الذي تحته كسرة؟',
+		'damma': 'أين الحرف الذي عليه ضمة؟',
+		'alif': 'أين الحرف الممدود بالألف؟',
+		'ya': 'أين الحرف الممدود بالياء؟',
+		'waw': 'أين الحرف الممدود بالواو؟',
+		'soukoun': 'أين الحرف الذي عليه سكون؟',
+		'deuxFathas': 'أين الحرف الذي عليه فتحتان؟',
+		'deuxKasras': 'أين الحرف الذي تحته كسرتان؟',
+		'deuxDammas': 'أين الحرف الذي عليه ضمتان؟',
+		'chaddaFatha': 'أين الحرف الذي عليه شدة وفتحة؟',
+		'chaddaKasra': 'أين الحرف الذي عليه شدة وتحته كسرة؟',
+		'chaddaDamma': 'أين الحرف الذي عليه شدة وضمة؟',
+	};
 	@override String get titreAssembler => 'بالترتيب';
 	@override String get reecouter => 'اسمع مرة أخرى';
 	@override String get couperSon => 'إيقاف الصوت';
@@ -20393,6 +20407,50 @@ class _Traductions$livresClasse$jeuLettres$ar extends Traductions$livresClasse$j
 	@override String cest({required Object nom}) => 'هذا حرف ⁨${nom}⁩.';
 	@override late final _Traductions$livresClasse$jeuLettres$tu$ar tu = _Traductions$livresClasse$jeuLettres$tu$ar._(_root);
 	@override late final _Traductions$livresClasse$jeuLettres$vous$ar vous = _Traductions$livresClasse$jeuLettres$vous$ar._(_root);
+}
+
+// Path: livresClasse.niveaux
+class _Traductions$livresClasse$niveaux$ar extends Traductions$livresClasse$niveaux$fr {
+	_Traductions$livresClasse$niveaux$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get titre => 'لعبة الحروف';
+	@override String get description => 'الحروف أولًا، ثم الحركات، ثم كلمات كاملة، مرحلة بعد مرحلة.';
+	@override String get ouvrir => 'العب: لعبة الحروف عند هذا الدرس';
+	@override String avancee({required Object faits, required Object total}) => 'أُنجز ⁨${faits}⁩ من ⁨${total}⁩ مرحلة';
+	@override String niveau({required Object rang}) => 'المرحلة ⁨${rang}⁩';
+	@override String get commencer => 'ابدأ';
+	@override String continuerDans({required Object secondes}) => 'التالي (⁨${secondes}⁩)';
+	@override String get ferme => 'تُفتح هذه المرحلة بعد إنهاء التي قبلها.';
+	@override String get termine => 'منجزة';
+	@override String get ici => 'دورها الآن';
+	@override String get toutFini => 'أُنجزت كل المراحل، ويمكن إعادة أي مرحلة في أي وقت.';
+	@override String get voir => 'عرض المراحل';
+	@override String get garde => 'يُحفظ التقدّم على هذا الجهاز.';
+	@override String get lecon => 'الدرس المصوَّر';
+	@override String get leconDetail => 'بلال وخديجة يعرّفانكم بالحروف.';
+	@override Map<String, String> get genres => {
+		'ensemble': 'الحروف الأربعة معًا',
+		'toutes': 'الحروف كلها',
+		'ressemblent': 'حروف متشابهة',
+		'formes': 'منفردًا ومتصلًا',
+		'signe': 'ابحث عن العلامة',
+		'mots': 'تركيب الكلمات',
+		'phrases': 'تركيب الجمل',
+	};
+	@override Map<String, String> get mondes => {
+		'lettres': 'الحروف',
+		'fatha': 'الفتحة',
+		'kasra': 'الكسرة',
+		'damma': 'الضمة',
+		'allongements': 'حروف المد',
+		'soukoun': 'السكون',
+		'tanwin': 'التنوين',
+		'chadda': 'الشدة',
+	};
+	@override late final _Traductions$livresClasse$niveaux$catalogue$ar catalogue = _Traductions$livresClasse$niveaux$catalogue$ar._(_root);
 }
 
 // Path: livresClasse.uneLettre
@@ -36469,6 +36527,23 @@ class _Traductions$livresClasse$jeuLettres$vous$ar extends Traductions$livresCla
 	@override String get finDeux => 'جولتان بلا مساعدة. العبوا من جديد لتكتمل الثالثة.';
 	@override String get finUne => 'جولة بلا مساعدة. العبوا من جديد لتكتمل الجولتان الباقيتان.';
 	@override String get finAucune => 'ما زلتم تحتاجون إلى مساعدة. أعيدوا اللعب وستتقنونها.';
+}
+
+// Path: livresClasse.niveaux.catalogue
+class _Traductions$livresClasse$niveaux$catalogue$ar extends Traductions$livresClasse$niveaux$catalogue$fr {
+	_Traductions$livresClasse$niveaux$catalogue$ar._(TraductionsAr root) : this._root = root, super.internal(root);
+
+	final TraductionsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get rayon => 'ألعاب';
+	@override String get type => 'لعبة';
+	@override String get lecon => 'تعرّف إلى الحروف';
+	@override String get leconDetail => 'رسم واحد وثلاثة حروف، يحكيها بلال وخديجة.';
+	@override String get ablutions => 'لعبة الوضوء';
+	@override String get ablutionsDetail => 'خطوات الوضوء بالترتيب مع بلال وخديجة.';
+	@override String get priere => 'لعبة الصلاة';
+	@override String get priereDetail => 'حركات الصلاة واحدة بعد أخرى مع بلال وخديجة.';
 }
 
 // Path: livresClasse.uneLettre.tu

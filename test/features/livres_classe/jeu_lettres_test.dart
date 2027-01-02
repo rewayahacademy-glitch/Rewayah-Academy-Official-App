@@ -187,9 +187,9 @@ void main() {
     WidgetTester tester,
   ) async {
     _son.entend = false;
-    await _ouvrir(tester, 'L4');
+    await _ouvrir(tester, 'L1');
     await _commencer(tester);
-    final String nom = nomDe(_pareille('L4').question!.lettre);
+    final String nom = nomDe(_pareille('L1').question!.lettre);
     expect(
       find.textContaining(t.livresClasse.jeuLettres.tu.sansSon(nom: nom)),
       findsOneWidget,

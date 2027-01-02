@@ -7195,9 +7195,6 @@ class Traductions$cartesEleve$fr {
 	/// fr: 'Ton livre'
 	String get tonLivre => 'Ton livre';
 
-	/// fr: 'Avec Bilal et Khadija'
-	String get jeuAvec => 'Avec Bilal et Khadija';
-
 	/// fr: 'Votre premier cours'
 	String get premierCours => 'Votre premier cours';
 
@@ -7746,9 +7743,6 @@ class Traductions$livresClasse$fr {
 	/// fr: 'Montrer le jeu'
 	String get montrerLeJeu => 'Montrer le jeu';
 
-	/// fr: 'Jouer : {jeu}'
-	String jouerDetail({required Object jeu}) => 'Jouer : ${jeu}';
-
 	/// fr: 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS (1.6B, Pocket ; kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).'
 	String get creditVoix => 'Voix des leçons et des jeux : Bilal et Khadija parlent avec Kyutai TTS (1.6B, Pocket ; kyutai.org, CC BY 4.0) ; les noms des lettres sont dits par Rima Bitar (archive.org, CC0).';
 
@@ -7762,6 +7756,7 @@ class Traductions$livresClasse$fr {
 	String ecouterDetail({required Object livre}) => 'Écouter et répéter : ${livre}';
 
 	late final Traductions$livresClasse$jeuLettres$fr jeuLettres = Traductions$livresClasse$jeuLettres$fr.internal(_root);
+	late final Traductions$livresClasse$niveaux$fr niveaux = Traductions$livresClasse$niveaux$fr.internal(_root);
 	late final Traductions$livresClasse$uneLettre$fr uneLettre = Traductions$livresClasse$uneLettre$fr.internal(_root);
 	late final Traductions$livresClasse$jeuPoints$fr jeuPoints = Traductions$livresClasse$jeuPoints$fr.internal(_root);
 }
@@ -40262,6 +40257,22 @@ class Traductions$livresClasse$jeuLettres$fr {
 	/// fr: 'Écoutez et touchez'
 	String get titreEcouterVous => 'Écoutez et touchez';
 
+	Map<String, String> get signes => {
+		'fatha': 'Quelle lettre porte un petit trait au-dessus ?',
+		'kasra': 'Quelle lettre porte un petit trait en dessous ?',
+		'damma': 'Quelle lettre porte une petite boucle au-dessus ?',
+		'alif': 'Quelle lettre est suivie d\'un grand trait droit ?',
+		'ya': 'Quelle lettre est suivie d\'une grande courbe, avec deux points en dessous ?',
+		'waw': 'Quelle lettre est suivie d\'une grande boucle ?',
+		'soukoun': 'Quelle lettre porte un petit crochet au-dessus ?',
+		'deuxFathas': 'Quelle lettre porte deux petits traits au-dessus ?',
+		'deuxKasras': 'Quelle lettre porte deux petits traits en dessous ?',
+		'deuxDammas': 'Quelle lettre porte une double boucle au-dessus ?',
+		'chaddaFatha': 'Où sont les trois petites dents, avec un trait au-dessus ?',
+		'chaddaKasra': 'Où sont les trois petites dents, avec un trait sous la lettre ?',
+		'chaddaDamma': 'Où sont les trois petites dents, avec une boucle au-dessus ?',
+	};
+
 	/// fr: 'Dans l'ordre'
 	String get titreAssembler => 'Dans l\'ordre';
 
@@ -40315,6 +40326,81 @@ class Traductions$livresClasse$jeuLettres$fr {
 
 	late final Traductions$livresClasse$jeuLettres$tu$fr tu = Traductions$livresClasse$jeuLettres$tu$fr.internal(_root);
 	late final Traductions$livresClasse$jeuLettres$vous$fr vous = Traductions$livresClasse$jeuLettres$vous$fr.internal(_root);
+}
+
+// Path: livresClasse.niveaux
+class Traductions$livresClasse$niveaux$fr {
+	Traductions$livresClasse$niveaux$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Le jeu des lettres'
+	String get titre => 'Le jeu des lettres';
+
+	/// fr: 'Les lettres, puis les voyelles, puis de vrais mots : un niveau après l'autre.'
+	String get description => 'Les lettres, puis les voyelles, puis de vrais mots : un niveau après l\'autre.';
+
+	/// fr: 'Jouer : le jeu des lettres, à cette leçon'
+	String get ouvrir => 'Jouer : le jeu des lettres, à cette leçon';
+
+	/// fr: '{faits} niveaux finis sur {total}'
+	String avancee({required Object faits, required Object total}) => '${faits} niveaux finis sur ${total}';
+
+	/// fr: 'Niveau {rang}'
+	String niveau({required Object rang}) => 'Niveau ${rang}';
+
+	/// fr: 'Commencer'
+	String get commencer => 'Commencer';
+
+	/// fr: 'Continuer ({secondes})'
+	String continuerDans({required Object secondes}) => 'Continuer (${secondes})';
+
+	/// fr: 'Ce niveau s'ouvre quand le précédent est fini.'
+	String get ferme => 'Ce niveau s\'ouvre quand le précédent est fini.';
+
+	/// fr: 'Fini'
+	String get termine => 'Fini';
+
+	/// fr: 'À jouer'
+	String get ici => 'À jouer';
+
+	/// fr: 'Tous les niveaux sont finis. Chacun se rejoue quand on veut.'
+	String get toutFini => 'Tous les niveaux sont finis. Chacun se rejoue quand on veut.';
+
+	/// fr: 'Voir les niveaux'
+	String get voir => 'Voir les niveaux';
+
+	/// fr: 'L'avancée est gardée sur cet appareil.'
+	String get garde => 'L\'avancée est gardée sur cet appareil.';
+
+	/// fr: 'La leçon animée'
+	String get lecon => 'La leçon animée';
+
+	/// fr: 'Bilal et Khadija présentent les lettres.'
+	String get leconDetail => 'Bilal et Khadija présentent les lettres.';
+
+	Map<String, String> get genres => {
+		'ensemble': 'Les quatre ensemble',
+		'toutes': 'Tout l\'alphabet',
+		'ressemblent': 'Elles se ressemblent',
+		'formes': 'Seule ou attachée',
+		'signe': 'Trouver le signe',
+		'mots': 'Écrire des mots',
+		'phrases': 'Écrire des phrases',
+	};
+	Map<String, String> get mondes => {
+		'lettres': 'Les lettres',
+		'fatha': 'La fatha',
+		'kasra': 'La kasra',
+		'damma': 'La damma',
+		'allongements': 'Les allongements',
+		'soukoun': 'Le soukoun',
+		'tanwin': 'Le tanwin',
+		'chadda': 'La chadda',
+	};
+	late final Traductions$livresClasse$niveaux$catalogue$fr catalogue = Traductions$livresClasse$niveaux$catalogue$fr.internal(_root);
 }
 
 // Path: livresClasse.uneLettre
@@ -70772,6 +70858,39 @@ class Traductions$livresClasse$jeuLettres$vous$fr {
 
 	/// fr: 'Pas encore sans aide. Rejouez : ça viendra.'
 	String get finAucune => 'Pas encore sans aide. Rejouez : ça viendra.';
+}
+
+// Path: livresClasse.niveaux.catalogue
+class Traductions$livresClasse$niveaux$catalogue$fr {
+	Traductions$livresClasse$niveaux$catalogue$fr.internal(this._root);
+
+	final Traductions _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Jeux'
+	String get rayon => 'Jeux';
+
+	/// fr: 'Jeu'
+	String get type => 'Jeu';
+
+	/// fr: 'La leçon des lettres'
+	String get lecon => 'La leçon des lettres';
+
+	/// fr: 'Une forme, trois lettres, racontées par Bilal et Khadija.'
+	String get leconDetail => 'Une forme, trois lettres, racontées par Bilal et Khadija.';
+
+	/// fr: 'Le jeu des ablutions'
+	String get ablutions => 'Le jeu des ablutions';
+
+	/// fr: 'Chaque geste des ablutions, dans l'ordre, avec Bilal et Khadija.'
+	String get ablutionsDetail => 'Chaque geste des ablutions, dans l\'ordre, avec Bilal et Khadija.';
+
+	/// fr: 'Le jeu de la prière'
+	String get priere => 'Le jeu de la prière';
+
+	/// fr: 'Les gestes de la prière, l'un après l'autre, avec Bilal et Khadija.'
+	String get priereDetail => 'Les gestes de la prière, l\'un après l\'autre, avec Bilal et Khadija.';
 }
 
 // Path: livresClasse.uneLettre.tu

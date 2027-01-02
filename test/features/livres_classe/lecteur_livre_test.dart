@@ -410,59 +410,62 @@ void main() {
     ]);
   });
 
-  testWidgets('« Jouer » : dans la priere, aux gestes que la lecon fait, et pas '
-      'aux autres pages', (WidgetTester tester) async {
-    final List<String> joues = <String>[];
-    final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
-    await _ouvrir(
-      tester,
-      LivreClasse.priere,
-      onJouer: (String geste, AgeLivre _) => joues.add(geste),
-    );
-    final List<int> sans = <int>[];
-    int page = 1;
-    while (true) {
-      if (bouton.evaluate().isEmpty) {
-        sans.add(page);
-      } else {
-        await tester.tap(bouton);
+  testWidgets(
+    '« Jouer » : dans la priere, aux gestes que la lecon fait, et pas '
+    'aux autres pages',
+    (WidgetTester tester) async {
+      final List<String> joues = <String>[];
+      final Finder bouton = find.byKey(LecteurLivrePage.jouerKey);
+      await _ouvrir(
+        tester,
+        LivreClasse.priere,
+        onJouer: (String geste, AgeLivre _) => joues.add(geste),
+      );
+      final List<int> sans = <int>[];
+      int page = 1;
+      while (true) {
+        if (bouton.evaluate().isEmpty) {
+          sans.add(page);
+        } else {
+          await tester.tap(bouton);
+        }
+        if (_suivante.evaluate().isEmpty) break;
+        await tester.tap(_suivante);
+        await tester.pumpAndSettle();
+        page++;
       }
-      if (_suivante.evaluate().isEmpty) break;
-      await tester.tap(_suivante);
-      await tester.pumpAndSettle();
-      page++;
-    }
-    expect(page, 89);
-    // L'appel a la priere, le tachahhoud, la derniere assise, ce qu'on dit
-    // apres, la prosternation de recitation, le qunut et l'istikhara, avec leurs
-    // revisions, et les cinq prieres : dans le livre.
-    expect(sans, <int>[
-      for (int n = 2; n <= 19; n++) n,
-      for (int n = 39; n <= 43; n++) n,
-      45,
-      for (int n = 47; n <= 50; n++) n,
-      for (int n = 53; n <= 88; n++) n,
-    ]);
-    expect(joues.toSet(), <String>{
-      'Le livre',
-      'Partie 2\u00a0: Debout',
-      'Debout',
-      'Révision 2',
-      "Partie 3\u00a0: S'incliner, se prosterner",
-      "L'inclinaison",
-      'Le redressement',
-      'La prosternation',
-      "L'assise",
-      'La deuxième unité',
-      'Révision 3',
-      "S'il reste des unités",
-      'Partie 5\u00a0: La fin de la prière',
-      'Le salut',
-      'La pratique complète',
-    });
-    expect(joues, hasLength(25));
-    expect(tester.takeException(), isNull);
-  });
+      expect(page, 89);
+      // L'appel a la priere, le tachahhoud, la derniere assise, ce qu'on dit
+      // apres, la prosternation de recitation, le qunut et l'istikhara, avec leurs
+      // revisions, et les cinq prieres : dans le livre.
+      expect(sans, <int>[
+        for (int n = 2; n <= 19; n++) n,
+        for (int n = 39; n <= 43; n++) n,
+        45,
+        for (int n = 47; n <= 50; n++) n,
+        for (int n = 53; n <= 88; n++) n,
+      ]);
+      expect(joues.toSet(), <String>{
+        'Le livre',
+        'Partie 2\u00a0: Debout',
+        'Debout',
+        'Révision 2',
+        "Partie 3\u00a0: S'incliner, se prosterner",
+        "L'inclinaison",
+        'Le redressement',
+        'La prosternation',
+        "L'assise",
+        'La deuxième unité',
+        'Révision 3',
+        "S'il reste des unités",
+        'Partie 5\u00a0: La fin de la prière',
+        'Le salut',
+        'La pratique complète',
+      });
+      expect(joues, hasLength(25));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('« A dire » : dans la table, pour qui enseigne seulement', (
     WidgetTester tester,

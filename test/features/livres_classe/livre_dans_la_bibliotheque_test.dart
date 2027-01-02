@@ -47,6 +47,7 @@ import 'package:rewayah_academy/features/admin_pedagogie_bibliotheque/libelles_b
     show libelleType;
 import 'package:rewayah_academy/features/livres_classe/acces_livres_classe.dart';
 import 'package:rewayah_academy/features/livres_classe/feuille_a_dire.dart';
+import 'package:rewayah_academy/features/livres_classe/jeu_des_lettres_page.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_points_page.dart';
 import 'package:rewayah_academy/features/livres_classe/jeu_une_lettre.dart';
 import 'package:rewayah_academy/features/livres_classe/lecteur_livre_page.dart';
@@ -562,7 +563,23 @@ void main() {
     }
   }
 
-  testWidgets('la premiere page ouvre la lecon avec Bilal et Khadija', (
+  /// Les niveaux, puis celui que le jeu propose.
+  Future<void> jouerLeNiveau(WidgetTester tester) async {
+    await attendreLeJeu(tester);
+    expect(find.byType(JeuDesLettresPage), findsOneWidget);
+    await tester.tap(find.byKey(JeuDesLettresPage.jouerKey));
+    await attendreLeJeu(tester);
+  }
+
+  /// La partie se ferme sur les niveaux, et les niveaux sur le livre.
+  Future<void> quitterLeJeu(WidgetTester tester) async {
+    await tester.tap(find.byKey(JeuPointsPage.retourKey));
+    await attendreLeJeu(tester);
+    await tester.tap(find.byKey(JeuDesLettresPage.retourKey));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('la premiere page ouvre le jeu, qui mene a la lecon animee', (
     WidgetTester tester,
   ) async {
     final FauxCadrePageVivante cadre = FauxCadrePageVivante();
@@ -571,6 +588,9 @@ void main() {
       cadrePageVivanteProvider.overrideWithValue(cadre),
     ]);
     await tester.tap(find.byKey(LecteurLivrePage.jouerKey));
+    await attendreLeJeu(tester);
+    expect(find.byType(JeuDesLettresPage), findsOneWidget);
+    await tester.tap(find.byKey(JeuDesLettresPage.leconKey));
     await attendreLeJeu(tester);
     expect(find.byType(PageVivanteLivre), findsOneWidget);
     expect(cadre.pages.single.path, '/supports/lettres.html');
@@ -588,37 +608,30 @@ void main() {
     ) async {
       await _monter(tester, role, adresse, _bibliotheque());
       final Finder jouer = find.byKey(LecteurLivrePage.jouerKey);
-      // La page d'ouverture et l'annonce du chapitre 1 ouvrent la lecon avec
-      // Bilal et Khadija : « Jouer » s'y voit aussi (directeur, 31/12/2026).
+      // La page d'ouverture et l'annonce du chapitre 1 ouvrent le jeu a
+      // ses niveaux : « Jouer » s'y voit aussi (directeur, 31/12/2026).
       for (int i = 0; i < 2; i++) {
         expect(jouer, findsOneWidget);
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
         await tester.pumpAndSettle();
       }
       expect(jouer, findsOneWidget);
-      // Le lecteur d'ecran entend le jeu de cette lecon, pas un autre.
+      // Le lecteur d'ecran entend que le jeu est a part.
       expect(
         find.bySemanticsLabel(
-          RegExp(
-            RegExp.escape(
-              t.livresClasse.jouerDetail(
-                jeu: t.livresClasse.jeuLettres.titreEcouter,
-              ),
-            ),
-          ),
+          RegExp(RegExp.escape(t.livresClasse.niveaux.ouvrir)),
         ),
         findsOneWidget,
       );
       await tester.tap(jouer);
-      await attendreLeJeu(tester);
+      await jouerLeNiveau(tester);
       final JeuPointsPage jeu = tester.widget<JeuPointsPage>(
         find.byType(JeuPointsPage),
       );
       expect((jeu.lecon, jeu.age), ('L1', AgeLivre.enfants));
       // La lecon des trois lettres joue chaque lettre en entier.
       expect(find.byType(JeuUneLettre), findsOneWidget);
-      await tester.tap(find.byKey(JeuPointsPage.retourKey));
-      await tester.pumpAndSettle();
+      await quitterLeJeu(tester);
       expect(find.byType(JeuPointsPage), findsNothing);
       expect(find.byKey(PageLivreClasse.contenuKey), findsWidgets);
       expect(jouer, findsOneWidget);
@@ -634,15 +647,14 @@ void main() {
       RoutesTcB.versJeu(_livre.ressourceId, lecon: 'L3', age: AgeLivre.adultes),
       _bibliotheque(),
     );
-    await attendreLeJeu(tester);
+    await jouerLeNiveau(tester);
     expect(_chemin(r), '$adresse/jouer');
     final ScenePoints scene = tester.widget<ScenePoints>(
       find.byType(ScenePoints),
     );
     expect(scene.moteur.partie.lettres, <String>['ب', 'ت', 'ث']);
     expect(scene.moteur.berce, isFalse);
-    await tester.tap(find.byKey(JeuPointsPage.retourKey));
-    await tester.pumpAndSettle();
+    await quitterLeJeu(tester);
     expect(_chemin(r), adresse);
     expect(find.byType(LecteurLivrePage), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -668,7 +680,7 @@ void main() {
         }
         expect(barre, findsNothing);
         await tester.tap(jouer);
-        await attendreLeJeu(tester);
+        await jouerLeNiveau(tester);
         void toutLEcran() {
           expect(barre, findsNothing);
           // Khadija et Bilal, au bord du bas.
@@ -691,8 +703,7 @@ void main() {
           toutLEcran();
           expect(tester.state(find.byType(JeuUneLettre)), same(partie));
         }
-        await tester.tap(find.byKey(JeuPointsPage.retourKey));
-        await tester.pumpAndSettle();
+        await quitterLeJeu(tester);
         expect(find.byType(LecteurLivrePage), findsOneWidget);
         expect(barre, findsNothing);
         await tester.tap(find.byType(DisqueRetour));
@@ -926,15 +937,12 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('une adresse incomplete ouvre le premier jeu ; un livre sans jeu '
+  testWidgets('une adresse incomplete ouvre les niveaux ; un livre sans jeu '
       'montre le livre', (WidgetTester tester) async {
     await _monter(tester, AppRole.student, '$adresse/jouer', _bibliotheque());
     await attendreLeJeu(tester);
-    final ScenePoints scene = tester.widget<ScenePoints>(
-      find.byType(ScenePoints),
-    );
-    expect(scene.moteur.partie.lettres, <String>['ب', 'ت', 'ث']);
-    expect(scene.moteur.berce, isTrue);
+    expect(find.byType(JeuDesLettresPage), findsOneWidget);
+    expect(find.byKey(JeuDesLettresPage.jouerKey), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await _monter(
@@ -943,7 +951,7 @@ void main() {
       '${Routes.tcBibliotheque}/${LivreClasse.invocations.ressourceId}/jouer',
       _bibliotheque(ressources: _rayon),
     );
-    expect(find.byType(JeuPointsPage), findsNothing);
+    expect(find.byType(JeuDesLettresPage), findsNothing);
     expect(find.byType(LecteurLivrePage), findsWidgets);
     expect(tester.takeException(), isNull);
   });
@@ -957,8 +965,8 @@ void main() {
       '$adresse/jouer?lecon=L2',
       _bibliotheque(ressources: <LibraryResource>[_catalogue.last]),
     );
-    expect(find.byType(JeuPointsPage), findsOneWidget);
-    expect(find.byType(ScenePoints), findsNothing);
+    expect(find.byType(JeuDesLettresPage), findsOneWidget);
+    expect(find.byKey(JeuDesLettresPage.jouerKey), findsNothing);
     expect(find.text(t.tc.bibliotheque.introuvable.message), findsOneWidget);
   });
 

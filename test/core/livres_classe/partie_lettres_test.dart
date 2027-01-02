@@ -8,13 +8,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rewayah_academy/core/livres_classe/lettres_du_jeu.dart';
 import 'package:rewayah_academy/core/livres_classe/partie_lettres.dart';
 
-/// Tout ce qui est ecrit dans chaque lecon du chapitre 1.
+/// Tout ce qui est ecrit dans chaque lecon des lettres et des voyelles.
 Map<String, Set<String>> _pages() {
-  final Map<String, Object?> livre = jsonDecode(
-    File('outils/supports-classe/lettres.json').readAsStringSync(),
-  ) as Map<String, Object?>;
+  final List<Object?> unites = <Object?>[
+    for (final String partie in <String>['lettres', 'voyelles'])
+      ...(jsonDecode(
+            File('outils/supports-classe/$partie.json').readAsStringSync(),
+          ) as Map<String, Object?>)['unites']!
+          as List<Object?>,
+  ];
   return <String, Set<String>>{
-    for (final Object? u in livre['unites']! as List<Object?>)
+    for (final Object? u in unites)
       if (u case <String, Object?>{
         'code': final String code,
         'lignes': final List<Object?> lignes,
@@ -29,6 +33,12 @@ Map<String, Set<String>> _pages() {
   };
 }
 
+/// Le meme mot, que la chadda s'ecrive avant ou apres sa voyelle.
+String _rangee(String mot) => mot.replaceAllMapped(
+  RegExp('[\u064b-\u0652\u06e1]{2,}'),
+  (Match m) => (m[0]!.split('')..sort()).join(),
+);
+
 void main() {
   test('chaque lecon a le jeu qui sert ce qu elle apprend', () {
     expect(
@@ -40,13 +50,13 @@ void main() {
         'L2': JeuDuChapitre.assembler,
         'L3': JeuDuChapitre.points,
         'A': JeuDuChapitre.points,
-        'L4': JeuDuChapitre.ecouter,
+        'L4': JeuDuChapitre.signe,
         'L5': JeuDuChapitre.assembler,
         'L6': JeuDuChapitre.assembler,
-        'L7': JeuDuChapitre.ecouter,
+        'L7': JeuDuChapitre.signe,
         'L8': JeuDuChapitre.assembler,
         'L9': JeuDuChapitre.assembler,
-        'L10': JeuDuChapitre.ecouter,
+        'L10': JeuDuChapitre.signe,
         'L11': JeuDuChapitre.assembler,
         'R1': JeuDuChapitre.assembler,
       },
@@ -64,7 +74,11 @@ void main() {
           expect(alphabet, contains(sansVoyelle(m.split(' ').first)));
           continue;
         }
-        expect(pages[e.key], contains(m), reason: '${e.key} : $m');
+        expect(
+          pages[e.key]!.map(_rangee),
+          contains(_rangee(m)),
+          reason: '${e.key} : $m',
+        );
       }
     }
   });
@@ -73,7 +87,7 @@ void main() {
     final String tout = contenuDuJeu.values.join(' ');
     expect(
       tout.replaceAll(RegExp('[\u064b-\u0652]'), ''),
-      isNot(matches(RegExp('الله|لله|رب |بسم|سبح|حمد'))),
+      isNot(matches(RegExp('الله|لله|(^|[ |])رب |بسم|سبح|حمد'))),
     );
   });
 
@@ -84,10 +98,11 @@ void main() {
           lecon,
           hasard: math.Random(graine),
         );
-        expect(
-          p.total,
-          p.jeu == JeuDuChapitre.ecouter ? 9 : inInclusiveRange(5, 6),
-        );
+        expect(p.total, switch (p.jeu) {
+          JeuDuChapitre.ecouter || JeuDuChapitre.signe => 9,
+          // Une question par fenetre du phare, au moins.
+          _ => inInclusiveRange(manchesDuJeu, 2 * manchesDuJeu),
+        });
         while (p.question != null) {
           final QuestionLettres q = p.question!;
           expect(q.choix, containsAll(q.morceaux));

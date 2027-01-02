@@ -1,18 +1,56 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart';
+import '../../core/livres_classe/partie_lettres.dart' show sansVoyelle;
 import '../../core/theme/app_color_pair.dart';
+import '../../core/theme/app_mouvement.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
 import '../../core/widgets/pressable.dart';
 import 'bouton_du_son.dart';
 import 'histoire_points.dart' show nomDe;
 import 'plan_points.dart';
+
+/// Ce qui suit un niveau du jeu des lettres, pour qui joue pour soi : le niveau
+/// d'apres, ou la carte des niveaux (`jeu_des_lettres_page.dart`).
+@immutable
+class SuiteDuJeu {
+  /// Cree la suite du niveau [etape] d'une lecon.
+  const SuiteDuJeu({
+    required this.etape,
+    required this.nom,
+    required this.onFini,
+    required this.onNiveaux,
+    this.onSuivant,
+    this.aRevoir = const <String>[],
+  });
+
+  /// L'etape de la lecon.
+  final int etape;
+
+  /// « Niveau 12 ».
+  final String nom;
+
+  /// Les lettres qui avaient demande de l'aide.
+  final List<String> aRevoir;
+
+  /// Le niveau est fini, avec les lettres a revoir.
+  final ValueChanged<List<String>> onFini;
+
+  /// Ouvre le niveau d'apres ; `null` au dernier.
+  final VoidCallback? onSuivant;
+
+  /// Montre les niveaux.
+  final VoidCallback onNiveaux;
+}
 
 /// Ou l'on en est dans les lettres, et le moyen d'aller ailleurs : un jeu garde
 /// sa place, l'eleve passe d'une etape a l'autre, l'enseignant ouvre celle qu'il
@@ -26,11 +64,11 @@ class EtapeDuJeu {
     this.aRevoir = const <String>[],
     this.onChoisir,
     this.onFin,
-    this.apprises = const <String>{},
+    this.suite,
   });
 
-  /// Les lettres deja apprises en entier, chez qui joue pour soi.
-  final Set<String> apprises;
+  /// Le jeu a des niveaux : ce qui suit celui-ci ; `null` en seance.
+  final SuiteDuJeu? suite;
 
   /// Le code de la lecon.
   final String lecon;
@@ -54,10 +92,129 @@ class EtapeDuJeu {
   int? get suivante => rang + 1 < etapesDuJeu(lecon).length ? rang + 1 : null;
 }
 
-/// Les lettres d'une etape, ecartees.
+/// Les lettres d'une etape, ecartees ; un signe ou un mot, tel quel.
 String _lettres(String etape) => etape.isEmpty
     ? t.livresClasse.jeuLettres.toutesLesLettres
+    : _unMot(etape)
+    ? etape
     : etape.split('').join(' ');
+
+bool _unMot(String etape) => sansVoyelle(etape) != etape;
+
+/// Les boutons de la fin d'une partie, les memes dans les trois jeux (directeur,
+/// 02/01/2027 : « s'il n'y a rien a refaire, on te propose de passer
+/// automatiquement ou bien de reprendre »). Ce qui reste a renforcer met
+/// « Rejouer » en premier ; [compte] : les secondes avant la suite.
+List<ActionPrincipale> boutonsDeFin({
+  required PlanPoints plan,
+  required EtapeDuJeu? etape,
+  required VoidCallback onRejouer,
+  required bool aRenforcer,
+  required int? compte,
+  required String libelleSuivant,
+  VoidCallback? onFermer,
+}) {
+  ActionPrincipale bouton(
+    Key cle,
+    String libelle,
+    VoidCallback onPress, {
+    required bool premier,
+  }) => ActionPrincipale(
+    key: cle,
+    libelle: libelle,
+    niveau: premier ? NiveauAction.principale : NiveauAction.secondaire,
+    pilule: true,
+    pleineLargeur: plan.boutonsEnColonne,
+    margeHorizontaleReduite: plan.boutonsEnColonne,
+    onPress: onPress,
+  );
+  final SuiteDuJeu? suite = etape?.suite;
+  final int? apres = etape?.suivante;
+  final VoidCallback? suivant = suite != null
+      ? suite.onSuivant ?? suite.onNiveaux
+      : apres == null
+      ? null
+      : () => etape?.onChoisir?.call(apres);
+  final bool refaire = suivant == null || (suite != null && aRenforcer);
+  final ActionPrincipale rejouer = bouton(
+    cleRejouer,
+    t.livresClasse.jeuPoints.rejouer,
+    onRejouer,
+    premier: refaire,
+  );
+  final ActionPrincipale? continuer = suivant == null
+      ? null
+      : bouton(
+          cleSuivante,
+          suite == null
+              ? libelleSuivant
+              : suite.onSuivant == null
+              ? t.livresClasse.niveaux.voir
+              : compte == null
+              ? t.commun.continuer
+              : t.livresClasse.niveaux.continuerDans(secondes: compte),
+          suivant,
+          premier: !refaire,
+        );
+  return <ActionPrincipale>[
+    if (!refaire) ?continuer,
+    rejouer,
+    if (refaire) ?continuer,
+    // Deux boutons tiennent entre Khadija et Bilal ; le retour est en haut.
+    if (onFermer != null && continuer == null)
+      bouton(
+        cleFermer,
+        t.livresClasse.jeuPoints.fermer,
+        onFermer,
+        premier: false,
+      ),
+  ];
+}
+
+/// La cle de « Continuer », a la fin.
+const Key cleSuivante = ValueKey<String>('jeu-lettres-suivante');
+
+/// La cle de « Rejouer », dans tous les jeux.
+const Key cleRejouer = ValueKey<String>('jeu-rejouer');
+
+/// La cle de « Revenir au livre », a la fin.
+const Key cleFermer = ValueKey<String>('jeu-points-fermer');
+
+/// Un niveau su sans aide mene au suivant tout seul : les secondes se voient sur
+/// le bouton, et toucher l'ecran les arrete. Avec un lecteur d'ecran, rien ne
+/// part tout seul.
+mixin Enchainement<T extends StatefulWidget> on State<T> {
+  Timer? _secondes;
+
+  /// Les secondes qui restent ; `null` : rien ne part tout seul.
+  int? compte;
+
+  /// Commence a compter avant la suite de [etape], si elle en a une.
+  void enchainer(EtapeDuJeu? etape) {
+    final VoidCallback? suivant = etape?.suite?.onSuivant;
+    if (suivant == null || MediaQuery.accessibleNavigationOf(context)) return;
+    _secondes?.cancel();
+    setState(() => compte = AppMouvement.jeuEnchaine.inSeconds);
+    _secondes = Timer.periodic(const Duration(seconds: 1), (Timer horloge) {
+      final int reste = (compte ?? 1) - 1;
+      if (reste > 0) return setState(() => compte = reste);
+      horloge.cancel();
+      suivant();
+    });
+  }
+
+  /// La personne a touche l'ecran : elle choisit.
+  void resterIci() {
+    _secondes?.cancel();
+    if (compte != null) setState(() => compte = null);
+  }
+
+  @override
+  void dispose() {
+    _secondes?.cancel();
+    super.dispose();
+  }
+}
 
 /// Les lettres de l'etape, en haut, a cote de « Couper le son » : un toucher
 /// montre toutes les etapes.
@@ -132,7 +289,7 @@ class BoutonEtape extends StatelessWidget {
                           child: _Lettres(
                             // Huit lettres ne se liraient pas ici : la premiere et
                             // la derniere.
-                            texte: lettres.length > 4
+                            texte: lettres.length > 4 && !_unMot(lettres)
                                 ? '${lettres[0]} … ${lettres[lettres.length - 1]}'
                                 : _lettres(lettres),
                             arabe: lettres.isNotEmpty,
@@ -248,7 +405,6 @@ class _Etapes extends StatelessWidget {
                     etape: etape,
                     rang: i,
                     libelle: nomDe(etapes[i]),
-                    apprise: etape.apprises.contains(etapes[i]),
                     enfant: (Color c) => _Lettres(
                       texte: etapes[i],
                       arabe: true,
@@ -292,15 +448,12 @@ class _Case extends StatelessWidget {
     required this.rang,
     required this.libelle,
     required this.enfant,
-    this.apprise = false,
   });
 
   final EtapeDuJeu etape;
   final int rang;
   final String libelle;
   final Widget Function(Color encre) enfant;
-  final bool apprise;
-
   @override
   Widget build(BuildContext context) {
     final AppPalette couleurs = AppPalette.of(context);
@@ -313,9 +466,7 @@ class _Case extends StatelessWidget {
       child: Pressable(
         key: BoutonEtape.cleEtape(rang),
         onPress: () => Navigator.of(context).pop(rang),
-        libelleSemantique: apprise
-            ? '$libelle, ${t.livresClasse.uneLettre.connue}'
-            : libelle,
+        libelleSemantique: libelle,
         arrondiFocus: AppRadius.arrondiMd,
         child: ExcludeSemantics(
           child: DecoratedBox(
@@ -330,25 +481,11 @@ class _Case extends StatelessWidget {
               height: AppTouchTarget.standard + AppSpacing.sm,
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xs / 2),
-                child: Stack(
-                  children: <Widget>[
-                    Positioned.fill(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: enfant(couleurs.surfaceCanvas.onBackground),
-                      ),
-                    ),
-                    if (apprise)
-                      PositionedDirectional(
-                        end: 0,
-                        top: 0,
-                        child: Icon(
-                          AppIcons.pageOuverte.repos,
-                          size: AppSpacing.lg,
-                          color: couleurs.surfaceCanvas.onBackground,
-                        ),
-                      ),
-                  ],
+                child: SizedBox.expand(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: enfant(couleurs.surfaceCanvas.onBackground),
+                  ),
                 ),
               ),
             ),

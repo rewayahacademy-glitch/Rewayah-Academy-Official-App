@@ -301,6 +301,11 @@ class ReglageLivre {
     return ReglageLivre(age: age, femme: p[1] == '1', lecture: p[2] == '1');
   }
 
+  /// L'age d'un jeu ou d'une page vivante ouverts sans passer par un livre : celui
+  /// du dernier [mode] choisi, sinon celui du [profil].
+  static AgeLivre ageDe({String? mode, String? profil}) =>
+      depuis(mode)?.age ?? AgeLivre.depuis(profil) ?? AgeLivre.enfants;
+
   /// La taille.
   final AgeLivre age;
 

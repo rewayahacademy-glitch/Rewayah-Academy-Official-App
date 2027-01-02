@@ -57,6 +57,8 @@ def jeux(langue="fr"):
     for X in (U, W): a("k", *(X[x] for x in ("regarde", "estCe", "trouve", "trouveMilieu", "trouveAttachee", "voirTrait", "trace", "traceDEncore", "poserPoints", "dansLeMot"))); a("b", X["pasCa"]); a("k", X["fini"])
     for X in (T, V): a("k", *(X[x] for x in ("consigneLire", "consigneEcouter", "consigneMot", "consignePhrase")))  # redites à qui ne touche rien
     a("b", E["sansPoint"])
+    a("k", *l["signes(map)"].values())  # le petit signe d'une lecon (jeu_lettres.dart)
+    for X in (T, V): a("b", X["pasElleSansSon"])
     L = [{"id": f"j{i:03d}", "qui": q, "texte": t} for i, (q, t) in enumerate(dict.fromkeys(S))]
     for x in L:
         assert not muette(x["texte"]), x

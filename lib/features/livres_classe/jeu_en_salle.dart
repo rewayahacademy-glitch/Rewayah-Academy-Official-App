@@ -141,7 +141,7 @@ String? jeuDeLaPage(
 ) {
   if (livre != LivreClasse.apprendre) return null;
   final VoletLivre volet = reglage.plan(livre).voletDe(page);
-  if (volet.partie != PartieLivre.lettres) return null;
+  if (volet.partie == PartieLivre.lecture) return null;
   final List<ChapitreLivre>? chapitres = lu(volet.fichier)
       ?.chapitres(reglage.version(livre));
   if (chapitres == null) return null;

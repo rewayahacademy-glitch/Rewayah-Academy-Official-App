@@ -57,6 +57,7 @@ String libelleTypeDocument(TypeDocumentPlanche type) {
     TypeDocumentPlanche.audio => c.audio,
     TypeDocumentPlanche.video => c.video,
     TypeDocumentPlanche.lienExterne => c.lienExterne,
+    TypeDocumentPlanche.jeu => t.livresClasse.niveaux.catalogue.type,
   };
 }
 
@@ -68,6 +69,7 @@ String titreRayon(RayonPlanche rayon, List<RayonBibliotheque> duServeur) {
   final (String? code, String ecrit) = switch (rayon) {
     RayonPlanche.pourCetteClasse => (null, c.rayonClasse),
     RayonPlanche.documentsDesCours => (codeRayonCours, c.rayonCours),
+    RayonPlanche.jeux => (null, t.livresClasse.niveaux.catalogue.rayon),
     RayonPlanche.pourAllerPlusLoin => (codeRayonPlusLoin, c.rayonPlusLoin),
   };
   final String langue = LocaleSettings.currentLocale.languageCode;

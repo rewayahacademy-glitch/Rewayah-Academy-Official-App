@@ -21,8 +21,6 @@ import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/livres/moteur_livres.dart';
-import '../../core/livres_classe/lettres_du_jeu.dart'
-    show leconOuverture, leconPoints;
 import '../../core/livres_classe/livre_classe.dart';
 import '../../core/planning/cours_du_moment.dart';
 import '../../core/planning/journee.dart';
@@ -845,10 +843,10 @@ List<LigneRendezVous> _premiersPas(
   final bool bases = etape?.code?.startsWith('BASES-') ?? false;
   final bool ouvert =
       bases && (ref.watch(accesLivreClasseProvider(livre)).value ?? false);
-  // Le premier jeu des lettres : la lecon avec Bilal et Khadija pour un enfant,
-  // le jeu des points, qui parle a chaque age, au-dela.
+  // Le jeu des lettres, la ou l'eleve en est : il va des lettres a la chadda,
+  // les deux premieres etapes.
   final AgeLivre? age = AgeLivre.deCohorte(progression?.suivi?.cohorte);
-  final bool enfant = age == AgeLivre.enfants;
+  const Set<String> jouees = <String>{'BASES-1', 'BASES-2'};
   return <LigneRendezVous>[
     if (suivants.isNotEmpty)
       LigneRendezVous(
@@ -873,19 +871,13 @@ List<LigneRendezVous> _premiersPas(
         libelleLecteur: t.livresClasse.ouvrirLivre,
         onLien: () => onLivre(RoutesTcB.versRessource(livre.ressourceId)),
       ),
-    if (ouvert && etape?.code == 'BASES-1' && age != null)
+    if (ouvert && jouees.contains(etape?.code) && age != null)
       LigneRendezVous(
         cle: 'jeu',
         titre: t.livresClasse.jeu,
-        valeur: enfant ? c.jeuAvec : t.livresClasse.jeuPoints.titre,
+        valeur: t.livresClasse.niveaux.titre,
         lien: t.livresClasse.jouer,
-        onLien: () => onLivre(
-          RoutesTcB.versJeu(
-            livre.ressourceId,
-            lecon: enfant ? leconOuverture : leconPoints,
-            age: age,
-          ),
-        ),
+        onLien: () => onLivre(RoutesTcB.versJeu(livre.ressourceId, age: age)),
       ),
   ];
 }

@@ -44,6 +44,7 @@ class VignetteDocument extends StatelessWidget {
     TypeDocumentPlanche.audio => AppIcons.audio,
     TypeDocumentPlanche.video => AppIcons.video,
     TypeDocumentPlanche.lienExterne => AppIcons.lienExterne,
+    TypeDocumentPlanche.jeu => AppIcons.etoile,
   };
 
   @override
@@ -67,7 +68,8 @@ class VignetteDocument extends StatelessWidget {
     }
     final AppPalette palette = AppPalette.of(context);
     final AppColorPair paire = switch (document.type) {
-      TypeDocumentPlanche.audio => palette.washAccent,
+      TypeDocumentPlanche.audio ||
+      TypeDocumentPlanche.jeu => palette.washAccent,
       TypeDocumentPlanche.video => palette.surfaceInverse,
       TypeDocumentPlanche.document ||
       TypeDocumentPlanche.lienExterne => palette.surfaceSunken,

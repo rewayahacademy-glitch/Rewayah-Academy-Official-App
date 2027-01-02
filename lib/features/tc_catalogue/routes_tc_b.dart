@@ -8,7 +8,8 @@ import '../../core/apprendre/documents_apprendre.dart';
 import '../../core/domain/enums.dart';
 import '../../core/livres_classe/lettres_du_jeu.dart'
     show leconOuverture, pageLeconOuverture;
-import '../../core/livres_classe/livre_classe.dart' show AgeLivre, LivreClasse;
+import '../../core/livres_classe/livre_classe.dart'
+    show AgeLivre, LivreClasse, ReglageLivre;
 import '../../core/livres_classe/livre_lu.dart' show LieuLivre;
 import '../../core/router/chemin_retour.dart';
 import '../../core/router/etat_routeur_sur.dart';
@@ -17,7 +18,10 @@ import '../../core/router/page_differee.dart';
 import '../../core/router/retour_bureau.dart';
 import '../../core/session/session_controleur.dart';
 import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
-import '../livres_classe/jeu_points_page.dart' deferred as d_jeu_points;
+import '../../core/tc_bibliotheque/carnet_lecture.dart' show lectureProvider;
+import '../../core/tc_bibliotheque/ma_lecture.dart' show LectureDe;
+import '../livres_classe/jeu_des_lettres_page.dart'
+    deferred as d_jeu_des_lettres;
 import '../livres_classe/lecteur_livre_page.dart' deferred as d_lecteur_livre;
 import '../livres_classe/page_vivante.dart' deferred as d_page_vivante;
 import 'bibliotheque_page.dart';
@@ -76,18 +80,18 @@ abstract final class RoutesTcB {
 
   /// L'adresse du jeu d'une lecon, qu'un lien peut ouvrir. Depuis le livre, le
   /// jeu se pose par-dessus : le navigateur garde l'adresse du livre, et
-  /// recharger y ramene.
-  static String versJeu(
-    String resourceId, {
-    required String lecon,
-    required AgeLivre age,
-  }) => Uri(
-    path: '${versRessource(resourceId)}/$segmentJeu',
-    queryParameters: <String, String>{
-      parametreLecon: lecon,
-      parametreAge: age.name,
-    },
-  ).toString();
+  /// recharger y ramene. Sans [lecon], le jeu s'ouvre la ou la personne en est ;
+  /// sans [age], a celui qu'elle a choisi.
+  static String versJeu(String resourceId, {String? lecon, AgeLivre? age}) {
+    final Map<String, String> demande = <String, String>{
+      parametreLecon: ?lecon,
+      parametreAge: ?age?.name,
+    };
+    return Uri(
+      path: '${versRessource(resourceId)}/$segmentJeu',
+      queryParameters: demande.isEmpty ? null : demande,
+    ).toString();
+  }
 
   /// L'adresse de la page vivante d'un livre, ouverte a une sourate et un
   /// verset. Comme le jeu, elle se pose par-dessus le livre.
@@ -196,8 +200,14 @@ Widget _ressource(BuildContext context, String resourceId) {
       onRetour: () => _retourDuLivre(context),
       onJouer: livre == LivreClasse.apprendre || livre.seJoue
           ? (String lecon, AgeLivre age) => unawaited(
-              GoRouter.of(context)
-                  .push(RoutesTcB.versJeu(resourceId, lecon: lecon, age: age)),
+              GoRouter.of(context).push(
+                RoutesTcB.versJeu(
+                  resourceId,
+                  // Les premieres pages menent au jeu, pas a une lecon.
+                  lecon: lecon == leconOuverture ? null : lecon,
+                  age: age,
+                ),
+              ),
             )
           : null,
       onEcouter: !livre.sEcoute
@@ -240,14 +250,17 @@ Widget _jeu(
       lecon: pageLeconOuverture,
     );
   }
-  final AgeLivre age =
-      AgeLivre.depuis(adresse[RoutesTcB.parametreAge]) ?? AgeLivre.enfants;
   return PageDifferee(
-    cle: 'routes_tc_b.d_jeu_points',
-    charger: d_jeu_points.loadLibrary,
-    construire: () => d_jeu_points.JeuPointsPage(
-      age: age,
+    cle: 'routes_tc_b.d_jeu_des_lettres',
+    charger: d_jeu_des_lettres.loadLibrary,
+    construire: () => d_jeu_des_lettres.JeuDesLettresPage(
+      age: AgeLivre.depuis(adresse[RoutesTcB.parametreAge]),
       lecon: lecon,
+      onLecon: (AgeLivre age) => unawaited(
+        GoRouter.of(
+          context,
+        ).push(RoutesTcB.versJeu(resourceId, lecon: leconOuverture, age: age)),
+      ),
       onRetour: () =>
           retourBureau(context, repli: RoutesTcB.versRessource(resourceId)),
     ),
@@ -284,7 +297,8 @@ Widget _pageVivante(
   charger: d_page_vivante.loadLibrary,
   construire: () => d_page_vivante.PageVivanteLivre(
     livre: livre,
-    age: AgeLivre.depuis(adresse[RoutesTcB.parametreAge]) ?? AgeLivre.enfants,
+    age:
+        AgeLivre.depuis(adresse[RoutesTcB.parametreAge]) ?? _ageChoisi(context),
     endroit: endroit,
     lecon: lecon,
     onRetour: () => retourBureau(
@@ -293,6 +307,15 @@ Widget _pageVivante(
     ),
   ),
 );
+
+/// L'age de qui ouvre une page vivante sans passer par son livre.
+AgeLivre _ageChoisi(BuildContext context) {
+  final LectureDe lecture = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(lectureProvider);
+  return ReglageLivre.ageDe(mode: lecture.mode, profil: lecture.age);
+}
 
 /// Le retour d'un livre, comme celui d'une fiche : l'ecran que l'adresse
 /// demande (`?retour=`, la bibliotheque d'une classe), sinon l'ecran d'en
@@ -320,7 +343,7 @@ void _retourDuLivre(BuildContext context) {
 /// Le lecteur des livres et leur jeu, charges a la demande.
 final List<MorceauDiffere> morceauxDifferesTcB = <MorceauDiffere>[
   ('routes_tc_b.d_lecteur_livre', d_lecteur_livre.loadLibrary),
-  ('routes_tc_b.d_jeu_points', d_jeu_points.loadLibrary),
+  ('routes_tc_b.d_jeu_des_lettres', d_jeu_des_lettres.loadLibrary),
   ('routes_tc_b.d_page_vivante', d_page_vivante.loadLibrary),
 ];
 

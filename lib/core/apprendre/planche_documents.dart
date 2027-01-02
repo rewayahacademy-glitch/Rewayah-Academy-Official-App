@@ -311,6 +311,10 @@ Future<void> ouvrirDocument(
         enOuverture(null);
         if (ouvert) return;
       }
+      if ((document.ouverture as OuvrirDansLApplication).pardessus) {
+        unawaited(context.push(chemin));
+        return;
+      }
       // `go`, comme la Bibliotheque d'origine et l'accueil : l'adresse
       // change, le retour est celui de la fiche (`?retour=`). Un lien
       // externe s'ouvre aussi par SA fiche : elle relit l'adresse et

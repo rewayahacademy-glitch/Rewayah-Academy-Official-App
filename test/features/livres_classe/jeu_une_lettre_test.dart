@@ -191,7 +191,6 @@ void main() {
         findsNothing,
       );
       expect(_son.joues, contains(lettresDites[lettre]));
-      expect(await _memoire.lettresApprises(), contains(lettre));
       expect(
         (await _memoire.etapeDuJeu('L1')).etape,
         etapesDuJeu('L1').indexOf(lettre) + 1,
@@ -286,10 +285,7 @@ void main() {
     expect((await _memoire.etapeDuJeu('L1')).aRevoir, <String>['ب']);
   });
 
-  testWidgets('le choix : les vingt-huit lettres, et celles deja apprises', (
-    WidgetTester tester,
-  ) async {
-    await _memoire.garderLettreApprise('ا');
+  testWidgets('le choix : les vingt-huit lettres', (WidgetTester tester) async {
     await _ouvrir(tester, 'ت', ecran: const Size(320, 568));
     await tester.tap(find.byKey(BoutonEtape.cle));
     await _passer(tester, 800);

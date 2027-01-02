@@ -101,6 +101,7 @@ class HistoirePoints extends ChangeNotifier {
     this.voix,
     this.surGeste,
     this.surFin,
+    this.surBilan,
     math.Random? hasard,
   }) : _hasard = hasard ?? math.Random();
 
@@ -121,6 +122,9 @@ class HistoirePoints extends ChangeNotifier {
 
   /// Toutes les lettres ont leurs points.
   final VoidCallback? surFin;
+
+  /// Le bilan est dit : la suite peut venir.
+  final VoidCallback? surBilan;
 
   /// Combien de fois le recit a attendu : le meme nombre sur chaque appareil, au
   /// meme endroit du recit.
@@ -614,6 +618,8 @@ class HistoirePoints extends ChangeNotifier {
             : DessinJeu.bilalBravo,
       ),
     );
+    await _dit;
+    if (!_ferme && _moment == MomentPoints.fin) surBilan?.call();
   }
 
   /// Ce qui est vrai a la fin : tout est la, ou combien le sont, et ce qu'une

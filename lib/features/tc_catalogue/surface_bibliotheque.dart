@@ -9,9 +9,11 @@ import '../../core/apprendre/document_planche.dart';
 import '../../core/apprendre/documents_apprendre.dart'
     show documentDuCatalogue, rayonDe, rayonsApprendreProvider, typeDocumentDe;
 import '../../core/apprendre/livres_a_venir.dart';
+import '../../core/apprendre/planche_documents.dart' show ouvrirDocument;
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/mouvement/reagencement.dart';
+import '../../core/recherche/normalisation_recherche.dart';
 import '../../core/reseau/service_reseau.dart';
 import '../../core/tc_bibliotheque/capacite_lecture_coran.dart';
 import '../../core/tc_bibliotheque/carnet_lecture.dart';
@@ -35,6 +37,7 @@ import '../livres_classe/libelles_livre_classe.dart' show pageEnMots;
 import 'carte_reprendre.dart';
 import 'carte_ressource.dart';
 import 'document_habille.dart';
+import 'jeux_bibliotheque.dart';
 import 'libelles_bibliotheque.dart';
 
 /// Ce qu'un appelant fait d'une ressource choisie.
@@ -141,6 +144,10 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
   final TextEditingController _recherche = TextEditingController();
   String _requete = '';
   FiltreCatalogue _filtre = const FiltreCatalogue();
+
+  /// Vrai quand la personne n'a retenu que les jeux, ou les jeux avec d'autres
+  /// types.
+  bool _jeuxRetenus = false;
 
   @override
   void initState() {
@@ -281,17 +288,21 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
       presents: <TypeDocumentPlanche>[
         for (final TypeDocumentPlanche type in TypeDocumentPlanche.values)
           if (tous.any(
-            (LibraryResource r) => typeDocumentDe(r.resourceType) == type,
-          ))
+                (LibraryResource r) => typeDocumentDe(r.resourceType) == type,
+              ) ||
+              (type == TypeDocumentPlanche.jeu && _jeuxDe(tous).isNotEmpty))
             type,
       ],
       retenus: <TypeDocumentPlanche>{
         for (final TypeRessource type in types) typeDocumentDe(type),
+        if (_jeuxRetenus) TypeDocumentPlanche.jeu,
       },
-      onBasculer: (TypeDocumentPlanche type) => _basculerTypes(<TypeRessource>{
-        for (final TypeRessource r in TypeRessource.values)
-          if (typeDocumentDe(r) == type) r,
-      }),
+      onBasculer: (TypeDocumentPlanche type) => type == TypeDocumentPlanche.jeu
+          ? setState(() => _jeuxRetenus = !_jeuxRetenus)
+          : _basculerTypes(<TypeRessource>{
+              for (final TypeRessource r in TypeRessource.values)
+                if (typeDocumentDe(r) == type) r,
+            }),
       autres: <Widget>[
         if (vue.etatsOffline.values.any(
           (EtatOffline e) => e != EtatOffline.indisponible,
@@ -325,6 +336,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
     VueCatalogue vue,
     List<LibraryResource> tous,
   ) {
+    final List<DocumentPlanche> jeux = _jeuxRetenusDe(tous);
+    final bool jeuxSeuls = _jeuxRetenus && _filtre.types == null;
     switch (vue.etat) {
       case EtatCatalogue.chargement:
         return const <Widget>[
@@ -356,6 +369,11 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
             ),
           ),
         ];
+      case EtatCatalogue.aucunResultat when jeux.isNotEmpty:
+        return _rayonDesJeux(vue, jeux);
+      case EtatCatalogue.contenu when jeuxSeuls && jeux.isNotEmpty:
+        return _rayonDesJeux(vue, jeux);
+      case EtatCatalogue.contenu when jeuxSeuls:
       case EtatCatalogue.aucunResultat:
         // Celui-la est actionnable : relacher la recherche depend d'elle.
         return <Widget>[
@@ -385,6 +403,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
                 titre: libelleSection(section.id),
                 ressources: section.ressources,
               ),
+          // Une recherche n'a pas de rayons : ses jeux suivent ses documents.
+          if (vue.rechercheActive) ..._rayonDesJeux(vue, jeux),
         ];
     }
   }
@@ -473,6 +493,30 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
     const SliverToBoxAdapter(child: Ecart.vSection),
   ];
 
+  /// Les jeux des livres que la personne a ; aucun dans une salle, qui a les
+  /// siens sur la page du livre.
+  List<DocumentPlanche> _jeuxDe(List<LibraryResource> tous) => _commeEleve
+      ? jeuxDeLaBibliotheque(<String>{
+          for (final LibraryResource r in tous)
+            if (r.publiee) r.id,
+        })
+      : const <DocumentPlanche>[];
+
+  /// Ceux que la recherche et les filtres retiennent.
+  List<DocumentPlanche> _jeuxRetenusDe(List<LibraryResource> tous) {
+    if ((_filtre.types != null && !_jeuxRetenus) ||
+        _filtre.etatOffline != null) {
+      return const <DocumentPlanche>[];
+    }
+    final String cherche = normaliserPourRecherche(_requete);
+    return <DocumentPlanche>[
+      for (final DocumentPlanche d in _jeuxDe(tous))
+        if (normaliserPourRecherche('${d.titre} ${d.description}')
+            .contains(cherche))
+          d,
+    ];
+  }
+
   /// Hors classe, toute la Bibliotheque : les deux rayons de l'eleve, avec les
   /// memes titres. Le second finit par les livres a venir.
   List<Widget> _rayons(VueCatalogue vue, List<LibraryResource> tous) {
@@ -482,7 +526,9 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
       for (final RayonPlanche rayon in const <RayonPlanche>[
         RayonPlanche.documentsDesCours,
         RayonPlanche.pourAllerPlusLoin,
-      ])
+      ]) ...<Widget>[
+        if (rayon == RayonPlanche.pourAllerPlusLoin)
+          ..._rayonDesJeux(vue, _jeuxRetenusDe(tous)),
         ..._rayon(
           vue,
           nom: rayon.name,
@@ -495,8 +541,20 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
               ? livresAVenir()
               : const <DocumentPlanche>[],
         ),
+      ],
     ];
   }
+
+  /// « Jeux », a part des livres ; rien quand la personne n'en a pas.
+  List<Widget> _rayonDesJeux(VueCatalogue vue, List<DocumentPlanche> jeux) =>
+      _rayon(
+        vue,
+        nom: RayonPlanche.jeux.name,
+        titre: titreRayon(RayonPlanche.jeux, const <RayonBibliotheque>[]),
+        ressources: const <LibraryResource>[],
+        puis: jeux,
+        compteur: jeux.length,
+      );
 
   /// Hors classe : un rayon et ses documents, comme chez l'eleve ; [puis], ce
   /// qui les suit sans etre du catalogue.
@@ -506,6 +564,7 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
     required String titre,
     required List<LibraryResource> ressources,
     List<DocumentPlanche> puis = const <DocumentPlanche>[],
+    int? compteur,
   }) {
     if (ressources.isEmpty && puis.isEmpty) return const <Widget>[];
     LibraryResource de(DocumentPlanche d) =>
@@ -518,7 +577,8 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
             nom: nom,
             child: SectionHeader(
               titre: titre,
-              compteur: ressources.isEmpty ? null : ressources.length,
+              compteur:
+                  compteur ?? (ressources.isEmpty ? null : ressources.length),
             ),
           ),
         ),
@@ -531,6 +591,9 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
         ],
         gestes: GestesDocuments(
           ouvrir: (DocumentPlanche d) async {
+            if (d.type == TypeDocumentPlanche.jeu) {
+              return ouvrirDocument(context, ref, d, enOuverture: (_) {});
+            }
             final LibraryResource r = de(d);
             widget.onChoisir(
               r,
@@ -625,5 +688,6 @@ class _SurfaceEtat extends ConsumerState<SurfaceBibliotheque>
     _recherche.clear();
     _requete = '';
     _filtre = const FiltreCatalogue();
+    _jeuxRetenus = false;
   });
 }

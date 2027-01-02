@@ -7,7 +7,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
-import 'lettres_du_jeu.dart' show JeuDuChapitre, etapesDuJeu, jeuDeLaLecon;
+import 'lettres_du_jeu.dart'
+    show JeuDuChapitre, etapesDuJeu, jeuDeLaLecon, signesEtMots;
 
 /// La lecon « la lettre dans le mot » : on y remet les trois formes d'une lettre
 /// dans l'ordre, pas un mot.
@@ -45,19 +46,23 @@ class QuestionLettres {
   /// Le mot, ou la phrase, en entier.
   String get entier => morceaux.join(lie);
 
-  /// La lettre a entendre, sans sa voyelle : la voix dit son nom.
+  /// La lettre, sans sa voyelle.
   String get lettre => sansVoyelle(morceaux.first);
 }
 
 /// Une lettre sans fatha, kasra ni damma ; l'alif a hamza se nomme alif.
 String sansVoyelle(String signe) {
-  final String s = signe.replaceAll(RegExp('[\u064b-\u0652\u200d]'), '');
+  final String s = signe.replaceAll(
+    RegExp('[\u064b-\u0652\u0670\u06e1\u200d]'),
+    '',
+  );
   return s == 'أ' || s == 'إ' ? 'ا' : s;
 }
 
-/// Un mot, lettre par lettre : chaque lettre garde sa voyelle.
+/// Un mot, lettre par lettre : chaque lettre garde ses signes, dans l'ecriture du
+/// Mushaf comme dans celle de tous les jours.
 List<String> lettresDuMot(String mot) =>
-    RegExp('[\u0621-\u064a][\u064b-\u0652]*')
+    RegExp('[\u0621-\u064a\u0671][\u064b-\u0652\u0670\u06e1]*')
         .allMatches(mot)
         .map((RegExpMatch m) => m.group(0)!)
         .toList();
@@ -68,10 +73,6 @@ List<String> lettresDuMot(String mot) =>
 const Map<String, String> contenuDuJeu = <String, String>{
   // Les noms des lettres.
   'L1': 'ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي',
-  // Les memes, avec la voyelle de la lecon.
-  'L4': 'أَ بَ تَ ثَ جَ حَ خَ دَ ذَ رَ زَ سَ شَ صَ ضَ طَ ظَ عَ غَ فَ قَ كَ لَ مَ نَ هَ وَ يَ',
-  'L7': 'إِ بِ تِ ثِ جِ حِ خِ دِ ذِ رِ زِ سِ شِ صِ ضِ طِ عِ ظِ فِ غِ قِ لِ كِ مِ نِ هِ وِ يِ',
-  'L10': 'أُ بُ تُ ثُ جُ حُ خُ دُ ذُ رُ زُ سُ شُ صُ ضُ طُ عُ ظُ فُ غُ قُ لُ كُ مُ نُ هُ وُ يُ',
   // Une lettre au debut, au milieu, a la fin ; six ne s'attachent pas a la
   // suivante : seule, puis attachee.
   'L2': 'ا ‍ا|ب‍ ‍ب‍ ‍ب|ت‍ ‍ت‍ ‍ت|ث‍ ‍ث‍ ‍ث|ج‍ ‍ج‍ ‍ج|ح‍ ‍ح‍ ‍ح|خ‍ ‍خ‍ ‍خ|د ‍د|ذ ‍ذ|ر ‍ر|ز ‍ز|س‍ ‍س‍ ‍س|ش‍ ‍ش‍ ‍ش|ص‍ ‍ص‍ ‍ص|ض‍ ‍ض‍ ‍ض|ط‍ ‍ط‍ ‍ط|ظ‍ ‍ظ‍ ‍ظ|ع‍ ‍ع‍ ‍ع|غ‍ ‍غ‍ ‍غ|ف‍ ‍ف‍ ‍ف|ق‍ ‍ق‍ ‍ق|ك‍ ‍ك‍ ‍ك|ل‍ ‍ل‍ ‍ل|م‍ ‍م‍ ‍م|ن‍ ‍ن‍ ‍ن|ه‍ ‍ه‍ ‍ه|و ‍و|ي‍ ‍ي‍ ‍ي',
@@ -84,6 +85,117 @@ const Map<String, String> contenuDuJeu = <String, String>{
   'L6': 'كَتَبَ وَقَرَأَ|ذَهَبَ وَرَجَعَ|زَرَعَ وَحَصَدَ|طَبَخَ وَأَكَلَ|جَلَسَ مَعَكَ',
   'L9': 'سَمِعَ وَفَهِمَ|رَكِبَ وَنَزَلَ|لَعِبَ وَتَعِبَ|كَتَبَ بِيَدِهِ|ضَحِكَ مَعَكَ',
   'R1': 'قَلَمُكَ مَعَكَ|غَسَلَ يَدَهُ وَأَكَلَ|رَكِبَ جَمَلَهُ وَذَهَبَ|وَضَعَ وَلَدُكَ كُتُبَهُ|قَطَفَ ثَمَرَةَ شَجَرَتِهِ|تَجِدُ سَمَرُ قَلَمَكَ|تَصِلُ هِبَةُ مَعَكَ',
+  // Les allongements : l'alif, le ya, le waw.
+  'L13': 'قَالَ|كَانَ|أَرَادَ|أَصَابَ|يَخَافُ|نَاقَةَ|طَعَامُ|مَكَانَ|لِسَانَ|مَنَازِلَ',
+  'L14': 'مَشَى إِلَى دَارِنَا|آكُلُ مَعَ سُعَادَ|هُنَا كِتَابُكَ وَقَلَمُكَ',
+  'L17':
+      'قِيلَ|حِينَ|أَخِي|أَبِي|يُرِيدُ|أُرِيدُ|سِنِينَ|سَبِيلِ|زِينَةَ|طَرِيقَ',
+  'L18': 'قَلَمِي فِي يَدِي|أُرِيدُ كِتَابِي|أَخِي فِي دَارِنَا',
+  'L21': 'يَقُولُ|يَكُونُ|يَقُومُ|بُيُوتِ|قُلُوبِ|صُدُورِ|وُجُوهُ|يُوفُونَ',
+  'L22': 'أَخُوكَ يَزُورُنَا|نَعُودُ إِلَى دَارِنَا|أَبُوكَ يَبِيعُ زُهُورَهُ',
+  // Le soukoun.
+  'L25': 'بَعۡدَ|كَيۡفَ|فَوۡقَ|يَعۡلَمُ|يَعۡمَلُ|أَيۡنَ|لَيۡسَ|إِلَيۡكَ',
+  'L28': 'تَلْعَبُ أُخْتِي مَعَكَ|الْكِتَابُ مَعَ أُخْتِي|أَكْتُبُ بِالْقَلَمِ|يَشْرَبُ الْوَلَدُ الْمَاءَ',
+  // Le tanwin.
+  'L29': 'أَبَدًا|مَثَلًا|يَوۡمًا|قَوۡلًا|أَجۡرًا|خَيۡرًا|نَبَاتًا|بُيُوتًا',
+  'L30': 'يَوۡمٍ|قَوۡمٍ|أَحَدٍ|ذَكَرٍ|قَرۡيَةٍ|شَجَرَةٍ|سَفَرٍ|عِلۡمٍ|طَعَامٍ|زَرۡعٍ',
+  'L31': 'قَوۡمٌ|خَيۡرٌ|أَجۡرٌ|يَوۡمٌ|كَلِمَةٌ|سُورَةٌ|لِسَانٌ|قَلۡبٌ|طَعَامٌ|عَهۡدٌ',
+  'R4': 'هَٰذَا قَمِيصٌ جَدِيدٌ|عِنْدِي قَلَمٌ أَزْرَقُ|هَٰذِهِ مَدِينَةٌ كَبِيرَةٌ|رَكِبْنَا سَفِينَةً سَرِيعَةً|كَتَبَ أَخِي رِسَالَةً طَوِيلَةً|شَرِبَتْ أُخْتِي لَبَنًا بَارِدًا',
+  // La chadda.
+  'L32': 'ثُمَّ|كَلَّا|إِنَّا|نَزَّلَ|سَخَّرَ|قَدَّمَتۡ|تَبَيَّنَ',
+  'L34': 'أُمِّكَ|مِنِّي|يُبَيِّنُ|نُفَصِّلُ|يُدَبِّرُ',
+  'L35': 'يُحِبُّ|يَظُنُّ|أَشَدُّ|أَحَقُّ|أَيُّهَا|يُحِبُّونَ',
+  'L36': 'كُلًّا|حَقًّا|حَيًّا|سِرًّا|قِطٌّ|بَطٌّ|جَدٌّ|خَطٌّ',
+};
+
+/// Un petit signe a reconnaitre. Son nom et son dessin sont ceux de la lecon ;
+/// on le decrit, aucune voix fabriquee ne le prononce.
+enum SigneDuJeu {
+  /// Un petit trait au-dessus.
+  fatha('\u064e', <String>['\u0650', '\u064f']),
+
+  /// Un petit trait en dessous.
+  kasra('\u0650', <String>['\u064e', '\u064f']),
+
+  /// Une petite boucle au-dessus.
+  damma('\u064f', <String>['\u064e', '\u0650']),
+
+  /// La syllabe que l'alif allonge.
+  alif('\u064e\u0627', <String>['\u064e', '\u0650']),
+
+  /// La syllabe que le ya allonge.
+  ya('\u0650\u064a', <String>['\u0650', '\u064f']),
+
+  /// La syllabe que le waw allonge.
+  waw('\u064f\u0648', <String>['\u064f', '\u064e']),
+
+  /// Une lettre sans voyelle, apres une autre.
+  soukoun('\u06e1', <String>['\u064e', '\u064f', '\u0650'], avant: 'أَ'),
+
+  /// Deux petits traits au-dessus.
+  deuxFathas('\u064b\u0627', <String>['\u064e\u0627', '\u064e']),
+
+  /// Deux petits traits en dessous.
+  deuxKasras('\u064d', <String>['\u0650', '\u064c']),
+
+  /// Deux petites boucles au-dessus.
+  deuxDammas('\u064c', <String>['\u064f', '\u064d']),
+
+  /// Le signe a trois dents, un trait au-dessus.
+  chaddaFatha('\u0651\u064e', <String>['\u064e', '\u06e1'], avant: 'أَ'),
+
+  /// Le signe a trois dents, un trait en dessous.
+  chaddaKasra('\u0651\u0650', <String>[
+    '\u0651\u064e',
+    '\u0651\u064f',
+    '\u0650',
+  ], avant: 'أَ'),
+
+  /// Le signe a trois dents, une boucle au-dessus.
+  chaddaDamma('\u0651\u064f', <String>[
+    '\u0651\u064e',
+    '\u0651\u0650',
+    '\u064f',
+  ], avant: 'أَ');
+
+  const SigneDuJeu(this.ecrit, this.leurres, {this.avant = ''});
+
+  /// Ce qui suit la lettre.
+  final String ecrit;
+
+  /// Les signes qui s'y melent : ceux qu'on confond avec lui.
+  final List<String> leurres;
+
+  /// Ce qui precede la lettre : un soukoun, une chadda ne commencent pas.
+  final String avant;
+
+  /// La lettre [l] qui porte ce signe, ou [autre] a sa place. L'alif prend une
+  /// hamza, en dessous quand il porte une kasra.
+  String sur(String l, [String? autre]) {
+    final String s = autre ?? ecrit;
+    return '$avant${l != 'ا'
+        ? l
+        : s.startsWith('\u0650')
+        ? 'إ'
+        : 'أ'}$s';
+  }
+}
+
+/// Le signe que chaque lecon apprend.
+const Map<String, SigneDuJeu> signesDuJeu = <String, SigneDuJeu>{
+  'L4': SigneDuJeu.fatha,
+  'L7': SigneDuJeu.kasra,
+  'L10': SigneDuJeu.damma,
+  'L12': SigneDuJeu.alif,
+  'L16': SigneDuJeu.ya,
+  'L20': SigneDuJeu.waw,
+  'L24': SigneDuJeu.soukoun,
+  'L29': SigneDuJeu.deuxFathas,
+  'L30': SigneDuJeu.deuxKasras,
+  'L31': SigneDuJeu.deuxDammas,
+  'L32': SigneDuJeu.chaddaFatha,
+  'L34': SigneDuJeu.chaddaKasra,
+  'L35': SigneDuJeu.chaddaDamma,
 };
 
 /// Les lettres qu'on confond a l'oeil, puis a l'oreille.
@@ -117,6 +229,8 @@ const List<String> _cousines = <String>[
 /// Combien de manches, et combien de questions dans chacune.
 const int manchesDuJeu = 3;
 
+final List<String> _alphabet = contenuDuJeu['L1']!.split(' ');
+
 /// Une partie d'« Ecouter » ou de « Assembler » : trois manches, une fenetre
 /// chacune. Une question manquee revient a la fin de sa manche. Ni chronometre,
 /// ni points : ce qui a demande de l'aide se note « A renforcer ».
@@ -129,10 +243,13 @@ class PartieLettres {
     math.Random? hasard,
     this.etape,
     Iterable<String> aRevoir = const <String>[],
-  }) : jeu = jeuDeLaLecon(lecon),
+  }) : jeu = jeuDeLaLecon(lecon, etape ?? 0),
        _hasard = hasard ?? math.Random() {
-    final List<String> etapes = etapesDuJeu(lecon);
-    final int e = etape ?? etapes.length;
+    // « بًا », puis « يَوۡمًا » : ces etapes-la ne sont pas des lettres a apprendre.
+    final List<String> etapes = signesEtMots.containsKey(lecon)
+        ? const <String>[]
+        : etapesDuJeu(lecon);
+    final int e = math.min(etape ?? etapes.length, etapes.length);
     final List<String> nouvelles = e >= 0 && e < etapes.length
         ? etapes[e].split('')
         : const <String>[];
@@ -145,7 +262,9 @@ class PartieLettres {
     ];
     final bool ecoute = jeu == JeuDuChapitre.ecouter;
     _file.addAll(
-      nouvelles.isEmpty
+      jeu == JeuDuChapitre.signe
+          ? _aReconnaitre(nouvelles, connues, revoir)
+          : nouvelles.isEmpty
           ? (ecoute ? _aEcouter(revoir) : _aAssembler(revoir))
           : ecoute
           ? _etapeAEcouter(nouvelles, connues, revoir)
@@ -243,7 +362,9 @@ class PartieLettres {
   /// Les lettres qui ont demande de l'aide, sans voyelle : elles reviennent a la
   /// partie d'apres. Vide pour des mots.
   List<String> get lettresARevoir =>
-      jeu == JeuDuChapitre.ecouter || lecon == leconDesFormes
+      jeu == JeuDuChapitre.ecouter ||
+          jeu == JeuDuChapitre.signe ||
+          lecon == leconDesFormes
       ? <String>{
           for (final List<QuestionLettres> f in _faites.values)
             for (final QuestionLettres q in f)
@@ -341,8 +462,7 @@ class PartieLettres {
 
   /// Une etape a l'oreille. D'abord les lettres nouvelles ; puis chacune au
   /// milieu de celles qui lui ressemblent ; puis celles d'avant, qui sonnent
-  /// presque pareil. Quand une etape porte deux lignes (les voyelles), chaque
-  /// lettre ne se demande qu'une fois.
+  /// presque pareil.
   List<QuestionLettres> _etapeAEcouter(
     List<String> nouvelles,
     List<String> connues,
@@ -351,15 +471,11 @@ class PartieLettres {
     final Map<String, String> signes = <String, String>{
       for (final String s in contenuDuJeu[lecon]!.split(' ')) sansVoyelle(s): s,
     };
-    // Avec une voyelle, toutes les lettres sont deja connues.
-    final bool voyelle = lecon != 'L1';
-    final List<String> tout = voyelle
-        ? signes.keys.toList()
-        : <String>[...connues, ...nouvelles];
+    final List<String> tout = <String>[...connues, ...nouvelles];
     QuestionLettres demande(int manche, String l, List<String> familles) {
       bool proche(String x) =>
           familles.any((String f) => f.contains(l) && f.contains(x));
-      final List<String> parmi = manche == 0 && !voyelle ? nouvelles : tout;
+      final List<String> parmi = manche == 0 ? nouvelles : tout;
       final List<String> autres = _melange(parmi.where((String x) => x != l))
         ..sort(
           (String a, String b) => (proche(b) ? 1 : 0) - (proche(a) ? 1 : 0),
@@ -377,23 +493,11 @@ class PartieLettres {
       ..._melange(revoir),
       ..._melange(connues.where((String l) => !revoir.contains(l))),
     ];
-    final List<List<String>> manches;
-    if (voyelle) {
-      final List<String> file = <String>[
-        ..._melange(nouvelles),
-        ...dAvant,
-      ].take(math.max(9, nouvelles.length)).toList();
-      manches = <List<String>>[
-        for (int m = 0; m < manchesDuJeu; m++)
-          <String>[for (int i = m; i < file.length; i += manchesDuJeu) file[i]],
-      ];
-    } else {
-      manches = <List<String>>[
-        _melange(nouvelles),
-        _melange(nouvelles).take(3).toList(),
-        <String>{...dAvant, ..._melange(nouvelles)}.take(3).toList(),
-      ];
-    }
+    final List<List<String>> manches = <List<String>>[
+      _melange(nouvelles),
+      _melange(nouvelles).take(3).toList(),
+      <String>{...dAvant, ..._melange(nouvelles)}.take(3).toList(),
+    ];
     return <QuestionLettres>[
       for (final (int m, List<String> ls) in manches.indexed)
         for (final String l in ls)
@@ -402,6 +506,57 @@ class PartieLettres {
             1 => _soeurs,
             _ => _cousines,
           }),
+    ];
+  }
+
+  /// Le signe de la lecon. D'abord la meme lettre, avec lui et avec ceux qu'on
+  /// confond avec lui ; puis trois lettres, une seule le porte ; puis trois
+  /// lettres qui se ressemblent. Chaque lettre se demande une fois.
+  List<QuestionLettres> _aReconnaitre(
+    List<String> nouvelles,
+    List<String> connues,
+    List<String> revoir,
+  ) {
+    final SigneDuJeu signe = signesDuJeu[lecon]!;
+    // Une lettre qui allonge ne s'allonge pas elle-meme, et l'alif ne se double
+    // pas.
+    final bool voyelle = signe.index <= SigneDuJeu.damma.index;
+    final List<String> tout = <String>[
+      for (final String l in _alphabet)
+        if (voyelle || !'اويى'.contains(l)) l,
+    ];
+    final List<String> file = <String>{
+      ...revoir.where(tout.contains).take(2),
+      ..._melange(nouvelles),
+      ..._melange(connues),
+      ..._melange(tout),
+    }.take(math.max(9, nouvelles.length)).toList();
+    return <QuestionLettres>[
+      for (final (int i, String l) in file.indexed)
+        () {
+          final int manche = i * manchesDuJeu ~/ file.length;
+          final List<String> leurres = _melange(signe.leurres);
+          final List<String> famille = _soeurs
+              .firstWhere((String f) => f.contains(l), orElse: () => '')
+              .split('')
+              .where((String x) => x != l && tout.contains(x))
+              .toList();
+          final List<String> autres = manche == 0
+              ? <String>[l, l]
+              : <String>{
+                  if (manche == 2) ..._melange(famille),
+                  ..._melange(tout.where((String x) => x != l)),
+                }.take(2).toList();
+          return QuestionLettres(
+            manche: manche,
+            morceaux: <String>[signe.sur(l)],
+            choix: _melange(<String>[
+              signe.sur(l),
+              for (int k = 0; k < 2; k++)
+                signe.sur(autres[k], leurres[k % leurres.length]),
+            ]),
+          );
+        }(),
     ];
   }
 

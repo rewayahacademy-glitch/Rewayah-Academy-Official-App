@@ -54,6 +54,7 @@ import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/sous_navigation_domaine.dart';
 import '../../../core/widgets/status_pill.dart';
 import '../../../core/widgets/zone_saisie.dart';
+import '../../tc_catalogue/jeux_bibliotheque.dart' show RangeeDesJeux;
 import '../libelles_bibliotheque.dart';
 import '../porte_bibliotheque.dart';
 import 'petite_couverture.dart';
@@ -249,6 +250,7 @@ class _CatalogueEtat extends ConsumerState<_Catalogue> with RelitAuTirage {
           ton: TonEtat.accent,
         ),
         Ecart.vLg,
+        if (_filtre.vide) ...<Widget>[const RangeeDesJeux(), Ecart.vLg],
         ZoneSaisie(
           controleur: _recherche,
           cleChamp: const ValueKey<String>('catalogue-recherche'),
