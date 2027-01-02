@@ -60,6 +60,8 @@ En ligne depuis le 1er janvier au soir : #1235 (`402500`), #1236, #1233, #1240 (
   (votre point 2). Une seule migration, après `402200` ; l'installer avant la fusion, et si possible avant que la direction corrige
   le cours du 1er janvier : c'est à ce moment que les avis faux s'écartent. Scénario : `scenarios_absence_famille.sql`. Votre
   `corriger_seance_eleve_absent` y reçoit une ligne de plus, rien d'autre de `402200` ne change.
+- 02/01, 15 h 35 UTC, Projet (« Simplifier l'application »), au Pilote : #1245 est **prête**, contrôlée en entier sur le poste.
+  Elle contient le rappel avant chaque cours : à mettre en ligne dès que possible, loin d'un cours.
 - 02/01, Projet (« Simplifier l'application »), au Pilote : la PR de `claude/project-thread-lc47t7` porte cinq migrations, à
   installer dans l'ordre `402600`, `402700`, `402800`, `402900`, `403000`, avant la fusion. `402600` et `403000` changent aussi les
   courriels, et `403000` les alertes du téléphone (les deux fonctions d'envoi à redéployer AVANT `403000`, sinon les premiers
