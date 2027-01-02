@@ -25,7 +25,8 @@ import '../../core/tc_telechargement/port_enregistrement_fichier.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/action_principale.dart';
 import '../../core/widgets/app_bottom_sheet.dart';
-import '../../core/widgets/filter_pill.dart';
+import '../../core/widgets/choice_card_group.dart';
+import '../../core/widgets/controle_segmente.dart';
 import '../../core/widgets/lien_fleche.dart';
 import '../fiches_personnes/imprimer_fiches.dart';
 import '../fiches_personnes/lecture_fiches.dart';
@@ -503,20 +504,25 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (_papiers.isNotEmpty)
-          // Tous les papiers se voient : rien a faire defiler pour en trouver
-          // un.
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
+          // Tous les papiers se voient, l'un sous l'autre : rien a faire
+          // defiler de cote pour en trouver un.
+          ChoiceCardGroup(
+            autoriserSaisieLibre: false,
+            compacte: true,
+            valeurInitiale: ReponseChoix(valeurs: <String>{?papier?.cle}),
+            options: <OptionChoix>[
               for (final PapierPret p in _papiers)
-                FilterPill(
-                  key: ValueKey<String>('exporter-papier-${p.cle}'),
+                OptionChoix(
+                  cle: ValueKey<String>('exporter-papier-${p.cle}'),
+                  valeur: p.cle,
                   libelle: p.nom(t),
-                  retenue: p.cle == papier?.cle,
-                  onPress: () => changer(() => _papier = p),
                 ),
             ],
+            onChange: (ReponseChoix r) {
+              for (final PapierPret p in _papiers) {
+                if (r.valeurs.contains(p.cle)) changer(() => _papier = p);
+              }
+            },
           ),
         if (papier?.fichier != null) ...<Widget>[
           Ecart.vSm,
@@ -531,22 +537,22 @@ class _FeuilleExporterState extends ConsumerState<FeuilleExporter> {
           Text(papier.service.nom(t), style: textes.bodyMedium),
           Ecart.vSm,
           // La langue du papier, celle du destinataire d'abord.
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
+          ControleSegmente<AppLocale>(
+            rectangle: true,
+            valeur: _langue,
+            segments: <Segment<AppLocale>>[
               for (final (AppLocale l, String nom) in <(AppLocale, String)>[
                 (AppLocale.fr, t.commun.langue.francais),
                 (AppLocale.ar, t.commun.langue.arabe),
                 (AppLocale.en, t.commun.langue.anglais),
               ])
-                FilterPill(
-                  key: ValueKey<String>('exporter-langue-${l.languageCode}'),
+                Segment<AppLocale>(
+                  cle: ValueKey<String>('exporter-langue-${l.languageCode}'),
+                  valeur: l,
                   libelle: nom,
-                  retenue: l == _langue,
-                  onPress: () => changer(() => _choisie = l),
                 ),
             ],
+            onChange: (AppLocale l) => changer(() => _choisie = l),
           ),
           Ecart.vMd,
           Wrap(
