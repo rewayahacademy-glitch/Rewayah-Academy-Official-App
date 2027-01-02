@@ -141,6 +141,22 @@ void main() {
     });
   }
 
+  testWidgets('familles : le meme texte renvoye expres apres un envoi confirme '
+      'part vraiment', (WidgetTester tester) async {
+    final Releve r = await _liste('familles')
+        .monter(tester, const Size(1440, 900));
+    for (int fois = 0; fois < 2; fois++) {
+      await _cocher(tester, <int>[0]);
+      await _ecrire(tester);
+      await laisser(tester);
+      await tester.tap(find.byKey(FeuilleEcrireFamilles.cleFermer));
+      await laisser(tester);
+      expect(find.byType(FeuilleEcrireFamilles), findsNothing);
+    }
+    expect(r.courriels.envois.map((e) => e.foyer), <String>['f0', 'f0']);
+    expect(r.courriels.envois[1].cle, isNot(r.courriels.envois[0].cle));
+  });
+
   for (final bool duHaut in <bool>[true, false]) {
     testWidgets('candidatures : « Tout cocher (70) », une decochee : '
         '« Exporter » ${duHaut ? 'du haut' : 'de la barre'} sort les 69', (
