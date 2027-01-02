@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/admin/sous_navigation_du_domaine.dart';
 import '../../core/fraicheur/avis_ephemere.dart' show NatureAvis;
+import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../core/gestion_eleves/reponse_geste.dart' show phraseDuCode;
 import '../../core/i18n/elision.dart';
 import '../../core/i18n/strings.g.dart';
@@ -44,7 +45,7 @@ class ElevesAPlacerPage extends ConsumerStatefulWidget {
 }
 
 class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
-    with GestesPlacer<ElevesAPlacerPage> {
+    with GestesPlacer<ElevesAPlacerPage>, RelitAuTirage<ElevesAPlacerPage> {
   AsyncValue<List<EleveAPlacer>> _eleves =
       const AsyncValue<List<EleveAPlacer>>.loading();
   int? _suite;
@@ -64,6 +65,9 @@ class _EtatElevesAPlacer extends ConsumerState<ElevesAPlacerPage>
 
   @override
   void relire() => unawaited(_lire());
+
+  @override
+  void relireAuTirage() => relire();
 
   Future<void> _lire() async {
     final int tour = ++_tour;

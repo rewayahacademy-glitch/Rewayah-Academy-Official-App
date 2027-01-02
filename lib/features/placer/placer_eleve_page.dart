@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/fraicheur/lectures_vivantes.dart' show RelitAuTirage;
 import '../../core/gestion_eleves/port_demandes_creneaux.dart';
 import '../../core/gestion_eleves/reponse_geste.dart' show phraseDuCode;
 import '../../core/i18n/elision.dart';
@@ -45,7 +46,7 @@ class PlacerElevePage extends ConsumerStatefulWidget {
 }
 
 class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
-    with GestesPlacer<PlacerElevePage> {
+    with GestesPlacer<PlacerElevePage>, RelitAuTirage<PlacerElevePage> {
   AsyncValue<ChoixEnseignant> _choix =
       const AsyncValue<ChoixEnseignant>.loading();
 
@@ -63,6 +64,9 @@ class _EtatPlacerEleve extends ConsumerState<PlacerElevePage>
 
   @override
   void relire() => unawaited(_lire());
+
+  @override
+  void relireAuTirage() => relire();
 
   Future<void> _lire() async {
     final List<HeureCours>? heures = _heures;
