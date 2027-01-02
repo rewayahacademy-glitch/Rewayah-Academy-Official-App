@@ -38,6 +38,7 @@ import 'package:rewayah_academy/features/accueil_famille/carte_classe_seance.dar
 import 'package:rewayah_academy/features/accueil_famille/ligne_bibliotheque_classe.dart';
 import 'package:rewayah_academy/features/accueil_famille/liste_preparation.dart';
 import 'package:rewayah_academy/features/enseignant_classes/mes_classes_page.dart';
+import 'package:rewayah_academy/features/semaine/lien_semaine.dart';
 import 'package:rewayah_academy/features/tc_espace_groupe/emplacements_groupe.dart';
 
 import '../capture/outil_capture.dart'
@@ -436,8 +437,10 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('$taille : 16 points entre la carte de la classe et la '
-          'Bibliotheque', (WidgetTester tester) async {
+      testWidgets('$taille : la semaine a 12 points sous la carte de la '
+          'classe, la Bibliotheque a 16 points sous la semaine', (
+        WidgetTester tester,
+      ) async {
         await _famille(tester, Routes.tuteurAccueil, taille);
         final Rect classe = tester.getRect(
           find
@@ -453,7 +456,9 @@ void main() {
             matching: find.byType(GroupeReglages),
           ),
         );
-        expect(bibliotheque.top - classe.bottom, closeTo(AppSpacing.lg, 0.5));
+        final Rect semaine = tester.getRect(find.byType(LienSemaine));
+        expect(semaine.top - classe.bottom, closeTo(AppSpacing.md, 0.5));
+        expect(bibliotheque.top - semaine.bottom, closeTo(AppSpacing.lg, 0.5));
       });
     }
 
