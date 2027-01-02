@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/accessibilite/age_eleve.dart' show portAgeEleveProvider;
 import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/accessibilite/texte_sans_coupure.dart';
+import '../../core/admin/port_seances_reportees.dart';
 import '../../core/apprendre/corps_documents.dart';
 import '../../core/apprendre/document_planche.dart';
 import '../../core/apprendre/documents_apprendre.dart';
@@ -430,37 +431,31 @@ class _AccueilElevePageEtat extends ConsumerState<AccueilElevePage>
                       onAction: () => ref.invalidate(seancesProvider),
                       actionEnCours: seances.isLoading,
                     )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        _CarteCours(
-                          lignes: lignes,
-                          etat: etat,
-                          prochain: prochain,
-                          // Le motif de la seance annulee du jour, a « tu »
-                          // pour l'enfant (mineur ou Interface guidee, la
-                          // regle de `entrerEnSalleEleve`).
-                          motifAnnulee: annulee?.motifAnnulation?.phrase(
-                            pour:
-                                AppMetriques.of(context).estEnfant ||
-                                    ref
-                                        .read(portAgeEleveProvider)
-                                        .ageDeLEleve()
-                                        .tutoiement
-                                ? LecteurMotif.enfant
-                                : LecteurMotif.famille,
-                          ),
-                          vientDeFinir: coursDuJourPasse(toutes, maintenant),
-                          interruptions: interruptions,
-                          maintenant: maintenant,
-                          horsLigne: horsLigne,
-                          accesFerme: accesFerme,
-                          accesEnLecture: accesEnLecture,
+                  : _CoursEtReports(
+                      cours: _CarteCours(
+                        lignes: lignes,
+                        etat: etat,
+                        prochain: prochain,
+                        // Le motif de la seance annulee du jour, a « tu »
+                        // pour l'enfant (mineur ou Interface guidee, la
+                        // regle de `entrerEnSalleEleve`).
+                        motifAnnulee: annulee?.motifAnnulation?.phrase(
+                          pour:
+                              AppMetriques.of(context).estEnfant ||
+                                  ref
+                                      .read(portAgeEleveProvider)
+                                      .ageDeLEleve()
+                                      .tutoiement
+                              ? LecteurMotif.enfant
+                              : LecteurMotif.famille,
                         ),
-                        // Un cours que personne n'a donne, et sa nouvelle date.
-                        const BlocSeancesReporteesFamille.lesMiennes(),
-                      ],
+                        vientDeFinir: coursDuJourPasse(toutes, maintenant),
+                        interruptions: interruptions,
+                        maintenant: maintenant,
+                        horsLigne: horsLigne,
+                        accesFerme: accesFerme,
+                        accesEnLecture: accesEnLecture,
+                      ),
                     ),
               // La derniere lecon, a relire ou a rattraper, avant le chemin ;
               // rien sans lecon.
@@ -536,6 +531,36 @@ class _DeuxBlocs extends StatelessWidget {
                 Expanded(child: _pile(<Widget>[milieu, second])),
               ],
             ),
+    );
+  }
+}
+
+/// La carte du cours, puis un cours que personne n'a donne, et sa nouvelle
+/// date. Cote a cote avec la Bibliotheque et sans report dessous, la carte prend
+/// la hauteur de sa rangee.
+class _CoursEtReports extends ConsumerWidget {
+  const _CoursEtReports({required this.cours});
+
+  final Widget cours;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final AsyncValue<List<ReportFamille>?> reports = ref.watch(
+      seancesReporteesFamilleProvider,
+    );
+    final bool seule = !reports.hasError && (reports.value?.isEmpty ?? true);
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints place) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: seule ? place.minHeight : 0),
+            child: cours,
+          ),
+          const BlocSeancesReporteesFamille.lesMiennes(),
+        ],
+      ),
     );
   }
 }
