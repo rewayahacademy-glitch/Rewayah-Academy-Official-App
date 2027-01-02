@@ -1,6 +1,15 @@
 {
  "quoi": "La feuille « À dire » en anglais et en arabe : sous chaque phrase de la source française, la même remarque écrite dans la langue. a-dire.py s'arrête s'il en manque une, ou si une phrase française a changé. Pas encore relue par un enseignant.",
  "en": {
+  "Partie 8 : le qunût et l'istikhâra": "Part 8: qunut and istikhara",
+  "Deux longues invocations : un morceau par séance, et l'on redit ce qui précède. Elles viennent après tout le reste du livre.": "Two long supplications: one piece per class, and repeat what came before. Leave them until the rest of the book is known.",
+  "L'istikhâra ne fait pas forcément venir un rêve : on prie, on demande, puis on fait son choix.": "Istikhara does not have to bring a dream: pray, ask, then make your choice.",
+  "Partie 6 : en voyage": "Part 6: on a journey",
+  "On joue le départ : on se dit au revoir, on monte en voiture, on revient.": "Act out a journey: say goodbye, get in the car, come back.",
+  "Partie 7 : dans le cœur": "Part 7: from the heart",
+  "Partie 8 : un bon musulman": "Part 8: a good Muslim",
+  "Une seule parole par séance. À demander : qu'as-tu fait cette semaine qui ressemble à cela ?": "One saying per class. Ask: what have you done this week that is like this?",
+  "Ces paroles sont celles du Prophète ﷺ : on ne les change pas, on ne les complète pas.": "These are the words of the Prophet ﷺ: do not change them or add to them.",
   "Dans tout le livre": "In the whole book",
   "On commence par relire la dernière leçon. On tourne la page quand elle se lit sans aide.": "Start by reading the last lesson again. Turn the page once it is read without help.",
   "On lit la ligne, l'élève la répète, puis il la lit seul.": "Read the line, let the student repeat it, then have them read it alone.",
@@ -243,11 +252,19 @@
   "Une seule parole à la fois. L'élève la dit plusieurs jours de suite avant d'en apprendre une autre.": "One at a time. The student says it several days in a row before learning another.",
   "Partie 5 : à la mosquée et dehors": "Part 5: at the mosque and outdoors",
   "À demander : que demande-t-on en entrant à la mosquée ? Et en sortant ?": "Ask: what do we ask for when we enter the mosque? And when we leave?",
-  "Partie 6 : dans le cœur": "Part 6: from the heart",
   "Ces paroles se disent doucement. On n'oblige pas l'élève à raconter ce qui l'attriste.": "These words are said softly. Do not press the student to talk about what makes them sad.",
   "L'enseignant dit le moment, l'élève dit la parole, le livre fermé. Ensuite, à la maison, chaque parole à son moment : c'est là qu'on la retient.": "The teacher says when, the student says the words, with the book closed. Then, at home, each one at its own moment: that is how it stays."
  },
  "ar": {
+  "Partie 8 : le qunût et l'istikhâra": "القسم 8: القنوت والاستخارة",
+  "Deux longues invocations : un morceau par séance, et l'on redit ce qui précède. Elles viennent après tout le reste du livre.": "دعاءان طويلان: جزءٌ واحد في كلّ حصّة، مع مراجعة ما قبله. ولا يبدأ بهما الطالب حتّى يتقن بقيّة الكتاب.",
+  "L'istikhâra ne fait pas forcément venir un rêve : on prie, on demande, puis on fait son choix.": "ليس من شرط الاستخارة أن يرى المرء رؤيا: يصلّي ويدعو ثمّ يمضي في أمره.",
+  "Partie 6 : en voyage": "القسم 6: في السفر",
+  "On joue le départ : on se dit au revoir, on monte en voiture, on revient.": "مثّلوا السفر مع الطالب: الوداع، ثمّ الركوب، ثمّ الرجوع.",
+  "Partie 7 : dans le cœur": "القسم 7: أحوال القلب",
+  "Partie 8 : un bon musulman": "القسم 8: أخلاق المسلم",
+  "Une seule parole par séance. À demander : qu'as-tu fait cette semaine qui ressemble à cela ?": "حديثٌ واحد في كلّ حصّة. واسألوا الطالب: ماذا فعلت هذا الأسبوع ممّا يوافق هذا الحديث؟",
+  "Ces paroles sont celles du Prophète ﷺ : on ne les change pas, on ne les complète pas.": "هذا كلام النبيّ ﷺ، فلا نغيّر فيه ولا نزيد عليه.",
   "Dans tout le livre": "في الكتاب كلّه",
   "On commence par relire la dernière leçon. On tourne la page quand elle se lit sans aide.": "تبدأ الحصّة بقراءة الدرس السابق. ولا تُقلب الصفحة حتّى يقرأها الطالب دون مساعدة.",
   "On lit la ligne, l'élève la répète, puis il la lit seul.": "اقرؤوا السطر ليردّده الطالب، ثمّ ليقرأه وحده.",
@@ -490,7 +507,6 @@
   "Une seule parole à la fois. L'élève la dit plusieurs jours de suite avant d'en apprendre une autre.": "ذكر واحد في كلّ مرّة. يداوم عليه الطالب أيّامًا قبل أن يتعلّم غيره.",
   "Partie 5 : à la mosquée et dehors": "القسم 5: في المسجد والطريق",
   "À demander : que demande-t-on en entrant à la mosquée ? Et en sortant ?": "يُسأل الطالب: ماذا نسأل الله عند دخول المسجد؟ وعند الخروج منه؟",
-  "Partie 6 : dans le cœur": "القسم 6: أحوال القلب",
   "Ces paroles se disent doucement. On n'oblige pas l'élève à raconter ce qui l'attriste.": "تُقال هذه الأدعية بصوت خافت. ولا يُلحّ على الطالب ليحكي ما يحزنه.",
   "L'enseignant dit le moment, l'élève dit la parole, le livre fermé. Ensuite, à la maison, chaque parole à son moment : c'est là qu'on la retient.": "يذكر المعلّم الموقف فيقول الطالب الدعاء والكتاب مغلق. ثمّ يقول كلّ دعاء في وقته في البيت، فبذلك يثبت."
  }

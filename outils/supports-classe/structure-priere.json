@@ -37,7 +37,7 @@
    40,
    41,
    42,
-   55
+   71
   ],
   "structure": {
    "quoi": "Du 26/12/2026 au 02/01/2027 : les memes pages d'avant, avec l'ouverture, les annonces et les revisions d'alors.",
@@ -186,11 +186,27 @@
      ]
     }
    ]
+  },
+  {
+   "de": 55,
+   "a": 70,
+   "dessin": 60,
+   "revision": [
+    {
+     "paroles": [
+      "qunut-1",
+      null,
+      "qunut-3",
+      null,
+      "qunut-5"
+     ]
+    }
+   ]
   }
  ],
  "ensemble": {
-  "de": 55,
-  "a": 55,
+  "de": 71,
+  "a": 71,
   "dessin": 19
  },
  "pratique": {
@@ -309,6 +325,18 @@
       }
      ]
     }
+   },
+   {
+    "nom": "Le qunût et l'istikhâra",
+    "dit": "Deux longues invocations, apprises petit à petit.",
+    "revision": {
+     "consignes": [
+      {
+       "tu": "Le qunût : deux morceaux sont cachés. Dis les cinq, dans l'ordre.",
+       "vous": "Le qunût : deux morceaux sont cachés. Dites les cinq, dans l'ordre."
+      }
+     ]
+    }
    }
   ],
   "ensemble": {
@@ -389,6 +417,15 @@
     "revision": {
      "consignes": [
       "What do you say going down? And once you are down?"
+     ]
+    }
+   },
+   {
+    "nom": "Qunut and istikhara",
+    "dit": "Two long supplications, learnt step by step.",
+    "revision": {
+     "consignes": [
+      "Qunut: two are hidden. Say all five, in order."
      ]
     }
    }

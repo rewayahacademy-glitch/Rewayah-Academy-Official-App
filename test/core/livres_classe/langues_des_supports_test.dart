@@ -64,7 +64,9 @@ List<String> _coran(LivreLu l, PageLue page) => <String>[
 /// Les mots a lire d'une page, hors ceux qui se lisent dans une phrase.
 List<String> _mots(LivreLu l, PageLue page) => <String>[
   for (final OrdreTexte o in _paroles(l, page))
-    if (!const <String>{'ي', 'ب'}.contains(o.texte)) o.texte,
+    // « ﷺ » suit une phrase de l'academie, ecrite autrement dans chaque langue :
+    // « خمسة عشر حديثا » ne nomme pas le Prophete, la francaise le nomme.
+    if (!const <String>{'ي', 'ب', 'ﷺ'}.contains(o.texte)) o.texte,
 ];
 
 /// Ce que [a] a de plus que [b].

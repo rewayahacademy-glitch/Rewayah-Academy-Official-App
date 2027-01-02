@@ -149,6 +149,7 @@ void main() {
               }
             }
             ({double arabe, double titre, double phrase})? avant;
+            bool reduite = false;
             for (final LivreLu lu in ages) {
               final PageLue page = lu.page(version, p);
               if (lu != ages.first) {
@@ -183,9 +184,13 @@ void main() {
                 // L'ouverture porte son titre plus bas, sous l'arche : c'est
                 // alors la plus grande phrase.
                 if (avant.titre > 0 || table.pages.contains(p)) {
+                  // Une consigne sur deux lignes est deja reduite pour tenir :
+                  // elle peut garder la meme taille, jamais grandir.
                   expect(
                     ici.titre,
-                    lessThan(avant.titre),
+                    reduite
+                        ? lessThanOrEqualTo(avant.titre)
+                        : lessThan(avant.titre),
                     reason: '$ou, titre',
                   );
                 }
@@ -209,6 +214,13 @@ void main() {
                 }
               }
               avant = ici;
+              reduite =
+                  T
+                      .where(
+                        (x) => !x.arabe && x.y < 160 && x.taille == ici.titre,
+                      )
+                      .length >
+                  1;
             }
           }
         }

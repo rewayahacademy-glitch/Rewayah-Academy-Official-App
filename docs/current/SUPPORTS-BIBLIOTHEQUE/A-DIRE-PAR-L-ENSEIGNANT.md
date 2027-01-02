@@ -292,7 +292,7 @@ un chapitre, une partie, une révision, une sourate, la pratique complète, ou �
 
 ## La prière
 
-La source de ce qui touche à l'appel, à la prosternation de récitation et aux paroles d'après la prière est dans `APPEL-ET-PROSTERNATION.md` et `APRES-LA-PRIERE.md`.
+La source de ce qui touche à l'appel, à la prosternation de récitation et aux paroles d'après la prière est dans `APPEL-ET-PROSTERNATION.md` et `APRES-LA-PRIERE.md` ; celle du qunût et de l'istikhâra, dans `QUNUT-ET-ISTIKHARA.md`.
 
 **Dans tout le livre.**
 - Le geste se montre, il ne s'explique pas. L'élève prend la position du dessin, puis il dit la parole.
@@ -331,6 +331,10 @@ La source de ce qui touche à l'appel, à la prosternation de récitation et aux
 - Quand un élève lit un verset de prosternation : l'enseignant se prosterne, et les élèves avec lui. S'il ne le fait pas, il n'y a pas de mal.
 - L'élève qui répète le verset pour l'apprendre se prosterne la première fois ; cela suffit.
 
+**Partie 8 : le qunût et l'istikhâra.**
+- Deux longues invocations : un morceau par séance, et l'on redit ce qui précède. Elles viennent après tout le reste du livre.
+- L'istikhâra ne fait pas forcément venir un rêve : on prie, on demande, puis on fait son choix.
+
 **La pratique complète.**
 - L'élève fait une prière de deux unités, comme à l'aube : avec la page, puis le livre fermé, à voix haute, devant l'enseignant. À la maison, un enfant la refait avec un de ses parents.
 
@@ -355,8 +359,15 @@ La source de ce qui touche à l'appel, à la prosternation de récitation et aux
 **Partie 5 : à la mosquée et dehors.**
 - À demander : que demande-t-on en entrant à la mosquée ? Et en sortant ?
 
-**Partie 6 : dans le cœur.**
+**Partie 6 : en voyage.**
+- On joue le départ : on se dit au revoir, on monte en voiture, on revient.
+
+**Partie 7 : dans le cœur.**
 - Ces paroles se disent doucement. On n'oblige pas l'élève à raconter ce qui l'attriste.
+
+**Partie 8 : un bon musulman.**
+- Une seule parole par séance. À demander : qu'as-tu fait cette semaine qui ressemble à cela ?
+- Ces paroles sont celles du Prophète ﷺ : on ne les change pas, on ne les complète pas.
 
 **La pratique complète.**
 - L'enseignant dit le moment, l'élève dit la parole, le livre fermé. Ensuite, à la maison, chaque parole à son moment : c'est là qu'on la retient.

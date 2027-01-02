@@ -12,24 +12,24 @@
   ],
   "devient": [
    1,
-   2,
    3,
-   5,
-   6,
-   7,
-   8,
+   4,
    9,
+   10,
+   11,
    12,
    13,
-   14,
-   15,
-   16,
-   17,
+   21,
+   30,
+   25,
+   26,
+   27,
    28,
-   29,
-   33,
-   34,
-   35
+   48,
+   49,
+   76,
+   77,
+   78
   ],
   "structure": {
    "quoi": "Du 26/12/2026 au 02/01/2027 : les memes pages d'avant, avec l'ouverture, les annonces et les revisions d'alors.",
@@ -68,26 +68,28 @@
  "parties": [
   {
    "de": 1,
-   "a": 4,
+   "a": 8,
    "dessin": 1,
    "revision": [
     {
      "dessins": [
-      3,
       4,
+      7,
       1,
-      2
+      3,
+      6,
+      8
      ],
      "colonnes": 2,
-     "mini": 330,
-     "maxi": 520
+     "mini": 260,
+     "maxi": 400
     }
    ]
   },
   {
-   "de": 5,
-   "a": 11,
-   "dessin": 5,
+   "de": 9,
+   "a": 20,
+   "dessin": 9,
    "revision": [
     {
      "paroles": [
@@ -98,10 +100,10 @@
     },
     {
      "dessins": [
-      11,
-      9,
-      10,
-      5
+      20,
+      13,
+      16,
+      9
      ],
      "colonnes": 4,
      "mini": 250,
@@ -110,18 +112,18 @@
    ]
   },
   {
-   "de": 12,
-   "a": 17,
-   "dessin": 16,
+   "de": 21,
+   "a": 37,
+   "dessin": 27,
    "revision": [
     {
      "dessins": [
-      16,
-      13,
-      15,
-      12,
-      17,
-      14
+      27,
+      30,
+      26,
+      21,
+      28,
+      25
      ],
      "colonnes": 2,
      "mini": 260,
@@ -130,9 +132,9 @@
    ]
   },
   {
-   "de": 18,
-   "a": 27,
-   "dessin": 18,
+   "de": 38,
+   "a": 47,
+   "dessin": 38,
    "revision": [
     {
      "paroles": [
@@ -144,74 +146,122 @@
    ]
   },
   {
-   "de": 28,
-   "a": 32,
-   "dessin": 28,
+   "de": 48,
+   "a": 58,
+   "dessin": 48,
    "revision": [
     {
      "dessins": [
-      31,
-      29,
-      30,
-      28
+      53,
+      49,
+      57,
+      48,
+      54,
+      55,
+      56
      ],
      "colonnes": 2,
-     "mini": 330,
-     "maxi": 520
+     "mini": 260,
+     "maxi": 400
     }
    ]
   },
   {
-   "de": 33,
-   "a": 36,
-   "dessin": 35,
+   "de": 59,
+   "a": 75,
+   "dessin": 61,
    "revision": [
     {
      "dessins": [
-      35,
-      33,
-      36,
-      34
+      61,
+      72,
+      59,
+      73,
+      68,
+      75
      ],
      "colonnes": 2,
-     "mini": 330,
-     "maxi": 520
+     "mini": 260,
+     "maxi": 400
+    }
+   ]
+  },
+  {
+   "de": 76,
+   "a": 90,
+   "dessin": 78,
+   "revision": [
+    {
+     "dessins": [
+      78,
+      76,
+      80,
+      77,
+      86,
+      79
+     ],
+     "colonnes": 2,
+     "mini": 260,
+     "maxi": 400
+    }
+   ]
+  },
+  {
+   "de": 91,
+   "a": 105,
+   "dessin": 100,
+   "revision": [
+    {
+     "dessins": [
+      97,
+      100,
+      93,
+      103,
+      104,
+      96
+     ],
+     "colonnes": 2,
+     "mini": 260,
+     "maxi": 400
     }
    ]
   }
  ],
  "ensemble": {
-  "dessin": 12
+  "dessin": 21
  },
  "pratique": {
   "dessins": [
-   12,
-   14,
-   15,
-   18,
+   21,
+   22,
+   25,
+   26,
+   38,
    1,
-   2,
    3,
-   16,
-   31,
-   28,
-   29,
-   5,
-   6,
-   7,
-   8,
+   4,
+   27,
+   61,
+   57,
+   48,
+   49,
    9,
    10,
-   35,
-   33,
-   30,
-   36,
-   34,
    11,
-   17,
-   4,
-   19,
-   13
+   12,
+   13,
+   16,
+   78,
+   76,
+   53,
+   81,
+   77,
+   20,
+   28,
+   100,
+   7,
+   39,
+   30
   ],
   "colonnes": 5,
   "mini": 180,
@@ -226,7 +276,7 @@
   "parties": [
    {
     "nom": "À table",
-    "dit": "Avant de manger, après, et quand on rompt le jeûne.",
+    "dit": "Avant de manger, après, chez les autres, et quand on jeûne.",
     "revision": {
      "consignes": [
       {
@@ -238,7 +288,7 @@
    },
    {
     "nom": "Avec les autres",
-    "dit": "Saluer, éternuer, remercier, visiter, se quitter.",
+    "dit": "Saluer, remercier, visiter un malade, consoler, se quitter.",
     "revision": {
      "consignes": [
       {
@@ -275,7 +325,19 @@
    },
    {
     "nom": "À la mosquée et dehors",
-    "dit": "La mosquée, la pluie, le voyage.",
+    "dit": "La mosquée, la pluie, le vent, le marché.",
+    "revision": {
+     "consignes": [
+      {
+       "tu": "Que dit-on à chaque moment ? Dis la lettre, puis la parole.",
+       "vous": "Que dit-on à chaque moment ? Dites la lettre, puis la parole."
+      }
+     ]
+    }
+   },
+   {
+    "nom": "En voyage",
+    "dit": "Dire au revoir, monter en voiture, partir, revenir.",
     "revision": {
      "consignes": [
       {
@@ -287,12 +349,24 @@
    },
    {
     "nom": "Dans le cœur",
-    "dit": "La colère, ses parents, le savoir, le malheur.",
+    "dit": "La joie, la peine, la douleur, ses parents, le savoir.",
     "revision": {
      "consignes": [
       {
        "tu": "Que dit-on à chaque moment ? Dis la lettre, puis la parole.",
        "vous": "Que dit-on à chaque moment ? Dites la lettre, puis la parole."
+      }
+     ]
+    }
+   },
+   {
+    "nom": "Un bon musulman",
+    "dit": "Quinze paroles du Prophète ﷺ sur le bon comportement.",
+    "revision": {
+     "consignes": [
+      {
+       "tu": "Qu'a dit le Prophète ﷺ ? Dis la lettre, puis la parole.",
+       "vous": "Qu'a dit le Prophète ﷺ ? Dites la lettre, puis la parole."
       }
      ]
     }
@@ -317,7 +391,7 @@
   "parties": [
    {
     "nom": "At the table",
-    "dit": "Before you eat, afterwards, and when you break your fast.",
+    "dit": "Before you eat, afterwards, at someone's home, and when you fast.",
     "revision": {
      "consignes": [
       "What do you say each time? Say the letter, then the words."
@@ -326,7 +400,7 @@
    },
    {
     "nom": "With others",
-    "dit": "Greeting, sneezing, thanking, visiting, parting.",
+    "dit": "Greeting, thanking, visiting the sick, comforting, parting.",
     "revision": {
      "consignes": [
       "Someone sneezes. One reply is hidden: say all three.",
@@ -354,7 +428,16 @@
    },
    {
     "nom": "At the mosque and outdoors",
-    "dit": "The mosque, the rain, the journey.",
+    "dit": "The mosque, the rain, the wind, the market.",
+    "revision": {
+     "consignes": [
+      "What do you say each time? Say the letter, then the words."
+     ]
+    }
+   },
+   {
+    "nom": "On a journey",
+    "dit": "Saying goodbye, getting in the car, setting off, coming back.",
     "revision": {
      "consignes": [
       "What do you say each time? Say the letter, then the words."
@@ -363,10 +446,19 @@
    },
    {
     "nom": "From the heart",
-    "dit": "Anger, your parents, knowledge, hard times.",
+    "dit": "Joy, sorrow, pain, your parents, knowledge.",
     "revision": {
      "consignes": [
       "What do you say each time? Say the letter, then the words."
+     ]
+    }
+   },
+   {
+    "nom": "A good Muslim",
+    "dit": "Fifteen sayings of the Prophet ﷺ on good character.",
+    "revision": {
+     "consignes": [
+      "What did the Prophet ﷺ say? Say the letter, then the words."
      ]
     }
    }
