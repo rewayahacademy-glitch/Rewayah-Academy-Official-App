@@ -409,16 +409,25 @@ SELECT pg_temp.vrai(pg_temp.en(pg_temp.p('01'), NULL,
   AND pg_temp.ecritures() = pg_temp.lu('avant'),
   'L3-13 : sans genre, refus nomme ; 0 profil');
 SELECT pg_temp.vrai(pg_temp.en(pg_temp.p('01'), NULL,
-  $$SELECT public.inscrire_candidat(NULL, '  ', '', 'male', '0612345678', 'es', '2026-11-v2')$$)
+  $$SELECT public.inscrire_candidat(NULL, '  ', '', 'male', '0612345678', 'ff', '2026-11-v2')$$)
   = '{"resultat": "invalide", "champs": ["prenom", "nom", "langue", "telephone"]}'::jsonb
   AND pg_temp.ecritures() = pg_temp.lu('avant'),
-  'prenom, nom, langue (fr, ar ou en) et telephone avec indicatif exiges et nommes (un numero national est refuse)');
+  'prenom, nom, langue (fr, ar, en, es ou pt) et telephone avec indicatif exiges et nommes (un numero national est refuse)');
 -- CANDIDATURE-UX (14/11/2026, migration 20261125750000) : l'anglais passe.
 SELECT pg_temp.vrai(pg_temp.en(pg_temp.p('01'), NULL,
   $$SELECT public.inscrire_candidat(NULL, '  ', '', 'male', '0612345678', 'en', '2026-11-v2')$$)
   = '{"resultat": "invalide", "champs": ["prenom", "nom", "telephone"]}'::jsonb
   AND pg_temp.ecritures() = pg_temp.lu('avant'),
   'CANDIDATURE-UX : la langue en est acceptee (seuls prenom, nom et telephone sont nommes)');
+-- L'espagnol et le portugais aussi (02/01/2027, migration 20261226402800).
+SELECT pg_temp.vrai(pg_temp.en(pg_temp.p('01'), NULL,
+  $$SELECT public.inscrire_candidat(NULL, '  ', '', 'male', '0612345678', 'es', '2026-11-v2')$$)
+  = '{"resultat": "invalide", "champs": ["prenom", "nom", "telephone"]}'::jsonb
+  AND pg_temp.en(pg_temp.p('01'), NULL,
+  $$SELECT public.inscrire_candidat(NULL, '  ', '', 'male', '0612345678', 'pt', '2026-11-v2')$$)
+  = '{"resultat": "invalide", "champs": ["prenom", "nom", "telephone"]}'::jsonb
+  AND pg_temp.ecritures() = pg_temp.lu('avant'),
+  'les langues es et pt sont acceptees');
 SELECT pg_temp.vrai(pg_temp.en(pg_temp.p('01'), NULL,
   $$SELECT public.inscrire_candidat(NULL, 'Essai', 'Un', 'male', '+999123456789', 'fr', '2026-11-v2')$$)
   = '{"resultat": "invalide", "champs": ["telephone"]}'::jsonb

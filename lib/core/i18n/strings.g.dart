@@ -15,6 +15,8 @@ export 'package:slang_flutter/slang_flutter.dart';
 
 import 'strings_ar.g.dart' deferred as l_ar;
 import 'strings_en.g.dart' deferred as l_en;
+import 'strings_es.g.dart' deferred as l_es;
+import 'strings_pt.g.dart' deferred as l_pt;
 part 'strings_fr.g.dart';
 
 /// Supported locales.
@@ -26,7 +28,9 @@ part 'strings_fr.g.dart';
 enum AppLocale with BaseAppLocale<AppLocale, Traductions> {
 	fr(languageCode: 'fr'),
 	ar(languageCode: 'ar'),
-	en(languageCode: 'en');
+	en(languageCode: 'en'),
+	es(languageCode: 'es'),
+	pt(languageCode: 'pt');
 
 	const AppLocale({
 		required this.languageCode,
@@ -65,6 +69,20 @@ enum AppLocale with BaseAppLocale<AppLocale, Traductions> {
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,
 				);
+			case AppLocale.es:
+				await l_es.loadLibrary();
+				return l_es.TraductionsEs(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.pt:
+				await l_pt.loadLibrary();
+				return l_pt.TraductionsPt(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
 		}
 	}
 
@@ -89,6 +107,18 @@ enum AppLocale with BaseAppLocale<AppLocale, Traductions> {
 				);
 			case AppLocale.en:
 				return l_en.TraductionsEn(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.es:
+				return l_es.TraductionsEs(
+					overrides: overrides,
+					cardinalResolver: cardinalResolver,
+					ordinalResolver: ordinalResolver,
+				);
+			case AppLocale.pt:
+				return l_pt.TraductionsPt(
 					overrides: overrides,
 					cardinalResolver: cardinalResolver,
 					ordinalResolver: ordinalResolver,

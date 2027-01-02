@@ -9,6 +9,7 @@ import '../../core/capacites/capacite_indisponible.dart';
 import '../../core/capacites/port_coordonnees_versement.dart';
 import '../../core/capacites/port_versements_paie.dart';
 import '../../core/domain/enums.dart';
+import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/pays_iso.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/session/session_controleur.dart';
@@ -131,8 +132,7 @@ String valeurChampVersement(ChampVersement c, String valeur) =>
     c == ChampVersement.adressePays ? nomDuPays(valeur) : valeur;
 
 /// « octobre 2026 ».
-String libelleMoisPaie(DateTime mois) =>
-    '${t.commun.dates.mois[mois.month - 1]} ${mois.year}';
+String libelleMoisPaie(DateTime mois) => moisAvecAnnee(mois);
 
 /// Les caracteres refuses par le serveur dans un texte libre (fichier CSV).
 final RegExp caracteresInterditsVersement = RegExp(r'[,";\r\n]');

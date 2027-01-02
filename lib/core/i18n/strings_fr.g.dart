@@ -7975,6 +7975,12 @@ class Traductions$commun$langue$fr {
 
 	/// fr: 'English'
 	String get anglais => 'English';
+
+	/// fr: 'Español'
+	String get espagnol => 'Español';
+
+	/// fr: 'Português'
+	String get portugais => 'Português';
 }
 
 // Path: commun.formats
@@ -11713,6 +11719,24 @@ class Traductions$inscription$langue$fr {
 
 	/// fr: 'les boutons, les explications et les messages s'affichent de gauche à droite.'
 	String get anglaisExemple => 'les boutons, les explications et les messages s\'affichent de gauche à droite.';
+
+	/// fr: 'Español'
+	String get espagnol => 'Español';
+
+	/// fr: 'L'application et les messages de l'académie sont écrits en espagnol.'
+	String get espagnolExplication => 'L\'application et les messages de l\'académie sont écrits en espagnol.';
+
+	/// fr: 'les boutons, les explications et les messages s'affichent de gauche à droite.'
+	String get espagnolExemple => 'les boutons, les explications et les messages s\'affichent de gauche à droite.';
+
+	/// fr: 'Português'
+	String get portugais => 'Português';
+
+	/// fr: 'L'application et les messages de l'académie sont écrits en portugais.'
+	String get portugaisExplication => 'L\'application et les messages de l\'académie sont écrits en portugais.';
+
+	/// fr: 'les boutons, les explications et les messages s'affichent de gauche à droite.'
+	String get portugaisExemple => 'les boutons, les explications et les messages s\'affichent de gauche à droite.';
 }
 
 // Path: inscription.confidentialite
@@ -37987,6 +38011,12 @@ class Traductions$carteMembre$langues$fr {
 
 	/// fr: 'العربية'
 	String get ar => 'العربية';
+
+	/// fr: 'Español'
+	String get es => 'Español';
+
+	/// fr: 'Português'
+	String get pt => 'Português';
 }
 
 // Path: carteMembre.actions

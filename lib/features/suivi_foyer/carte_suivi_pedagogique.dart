@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/capacites/port_progression_famille.dart';
+import '../../core/i18n/jour_du_mois.dart';
 import '../../core/i18n/strings.g.dart';
 import '../../core/icons/app_icons.dart';
 import '../../core/reseau/etat_sans_donnees.dart';
@@ -179,9 +180,7 @@ class CarteSuiviPedagogique extends ConsumerWidget {
                 LigneRubrique(
                   icone: AppIcons.coran,
                   libelle: s.etape,
-                  legende: attente
-                      ? phraseAttente
-                      : suivi.etapeNomAffiche,
+                  legende: attente ? phraseAttente : suivi.etapeNomAffiche,
                 ),
               if (sourates != null)
                 LigneRubrique(
@@ -363,8 +362,7 @@ String libelleStatutEtape(EtapeDuCycle e, {bool avecDate = true}) {
 }
 
 /// Un jour ecrit en toutes lettres : « 7 septembre 2026 ». Pur.
-String _jour(DateTime d) =>
-    '${d.day} ${t.commun.dates.mois[d.month - 1]} ${d.year}';
+String _jour(DateTime d) => jourMoisAnnee(d);
 
 /// Un nombre d'heures ecrit comme on le lit : « 2 » ou « 2,5 » (virgule en
 /// francais). Pur.

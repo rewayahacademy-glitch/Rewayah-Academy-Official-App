@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../communications/port_pieces_jointes.dart';
+import '../i18n/jour_du_mois.dart';
 import '../i18n/strings.g.dart';
 import '../icons/app_icons.dart';
 import '../theme/app_palette.dart';
@@ -129,9 +130,7 @@ class CartePieceJointe extends StatelessWidget {
     if (octets < ko) return p.tailleOctets(taille: octets);
     if (octets < mo) return p.tailleKo(taille: (octets / ko).ceil());
     final String mega = (octets / mo).toStringAsFixed(1);
-    final String separe = LocaleSettings.currentLocale == AppLocale.fr
-        ? mega.replaceAll('.', ',')
-        : mega;
+    final String separe = decimaleAVirgule ? mega.replaceAll('.', ',') : mega;
     return p.tailleMo(taille: separe);
   }
 

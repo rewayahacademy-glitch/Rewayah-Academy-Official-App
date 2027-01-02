@@ -12,7 +12,8 @@ import 'package:go_router/go_router.dart';
 import '../../core/admin/admin_domaine.dart';
 import '../../core/capacites/port_politique_revue_kyc.dart';
 import '../../core/contrats/contrats.dart';
-import '../../core/documents/carte_membre.dart' show LangueCarte;
+import '../../core/documents/carte_membre.dart'
+    show LangueCarte, languesContrat;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/strings.g.dart';
@@ -296,7 +297,7 @@ class _EtatApercu extends State<_Apercu> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         ChoixLangueContrat(
-          langues: LangueCarte.values,
+          langues: languesContrat,
           valeur: _langue,
           onChange: (LangueCarte l) => setState(() => _langue = l),
         ),

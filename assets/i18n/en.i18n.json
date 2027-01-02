@@ -6,7 +6,9 @@
       "systeme": "System",
       "francais": "Français",
       "arabe": "العربية",
-      "anglais": "English"
+      "anglais": "English",
+      "espagnol": "Español",
+      "portugais": "Português"
     },
     "formats": {
       "dateHeure": "{date} at {heure}",
@@ -2029,7 +2031,13 @@
       "arabeExemple": "buttons, explanations and messages are shown from right to left.",
       "anglais": "English",
       "anglaisExplication": "The app and the academy's messages are written in English.",
-      "anglaisExemple": "buttons, explanations and messages are shown from left to right."
+      "anglaisExemple": "buttons, explanations and messages are shown from left to right.",
+      "espagnol": "Español",
+      "espagnolExplication": "The app and the academy's messages are written in Spanish.",
+      "espagnolExemple": "buttons, explanations and messages are shown from left to right.",
+      "portugais": "Português",
+      "portugaisExplication": "The app and the academy's messages are written in Portuguese.",
+      "portugaisExemple": "buttons, explanations and messages are shown from left to right."
     },
     "confidentialite": {
       "case": "I have read and accept the privacy policy.",
@@ -20990,7 +20998,9 @@
       "langues": {
         "fr": "French",
         "en": "English",
-        "ar": "Arabic"
+        "ar": "Arabic",
+        "es": "Spanish",
+        "pt": "Portuguese"
       }
     },
     "ecrire": "Write on WhatsApp",
@@ -24387,7 +24397,9 @@
     "langues": {
       "fr": "Français",
       "en": "English",
-      "ar": "العربية"
+      "ar": "العربية",
+      "es": "Español",
+      "pt": "Português"
     },
     "actions": {
       "creer": "Issue the card",

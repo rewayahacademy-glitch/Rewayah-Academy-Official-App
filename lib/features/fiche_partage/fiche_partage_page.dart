@@ -351,6 +351,8 @@ class _FicheState extends ConsumerState<_Fiche> {
     final AppLocale langue = switch (d.langue) {
       'en' => AppLocale.en,
       'ar' => AppLocale.ar,
+      'es' => AppLocale.es,
+      'pt' => AppLocale.pt,
       _ => AppLocale.fr,
     };
     Traductions textes;

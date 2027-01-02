@@ -1,15 +1,14 @@
 // Les libelles communs a la direction et a la famille, par `commun.dates` et
 // `calendrier` / `pause` (slang). Aucun nom de mois ecrit ici.
 
+import '../i18n/jour_du_mois.dart';
 import '../i18n/strings.g.dart';
 import '../offres/tranche_age.dart';
 import '../tc_groupe/libelles_tc_groupe.dart';
 import 'port_calendrier.dart';
 
 /// « 21 décembre 2026 ».
-String jourEnMots(DateTime jour) =>
-    '${jour.day} ${t.commun.dates.mois[jour.month - 1]} '
-    '${jour.year}';
+String jourEnMots(DateTime jour) => jourMoisAnnee(jour);
 
 /// « Du 1 janvier 2027 au 3 janvier 2027 », ou « Le 1 janvier 2027 » : les jours
 /// d'une absence d'eleve, le dernier compris.
@@ -18,8 +17,7 @@ String periodeEnMots(DateTime du, DateTime au) => du == au
     : t.absenceEleve.periode(du: jourEnMots(du), au: jourEnMots(au));
 
 /// « décembre 2026 ».
-String moisEnMots(DateTime jour) =>
-    '${t.commun.dates.mois[jour.month - 1]} ${jour.year}';
+String moisEnMots(DateTime jour) => moisAvecAnnee(jour);
 
 String? moisDepuisCle(Object? cle) {
   if (cle is! String) return null;

@@ -166,12 +166,14 @@
         if (choix === 'francais') return 'fr';
         if (choix === 'arabe') return 'ar';
         if (choix === 'anglais') return 'en';
+        if (choix === 'espagnol') return 'es';
+        if (choix === 'portugais') return 'pt';
         var brutes = (navigator.languages && navigator.languages.length)
           ? navigator.languages : [navigator.language || ''];
         for (var i = 0; i < brutes.length; i++) {
           var b = String(brutes[i] || '').trim().split('@')[0].split('.')[0]
             .replace(/_/g, '-').split('-')[0].toLowerCase();
-          if (b === 'fr' || b === 'ar' || b === 'en') return b;
+          if (b === 'fr' || b === 'ar' || b === 'en' || b === 'es' || b === 'pt') return b;
         }
         return 'fr';
       })();
@@ -669,13 +671,13 @@
       <p class="ouverture-phrase" id="ouverture-phrase" aria-hidden="true">Ouverture de l'application</p>
       <span class="ouverture-annonce" id="ouverture-annonce">Ouverture de l'application</span>
       <div class="ouverture-lent">
-        <p id="ouverture-lent-phrase" data-ar="الفتح يستغرق وقتًا أطول من المعتاد" data-en="Opening is taking longer than usual">Ouverture plus longue que d'habitude</p>
-        <button type="button" id="ouverture-recharger" data-ar="إعادة التحميل" data-en="Reload">Recharger</button>
+        <p id="ouverture-lent-phrase" data-ar="الفتح يستغرق وقتًا أطول من المعتاد" data-en="Opening is taking longer than usual" data-es="Tarda en abrirse más de lo habitual" data-pt="Está a demorar a abrir mais do que o habitual">Ouverture plus longue que d'habitude</p>
+        <button type="button" id="ouverture-recharger" data-ar="إعادة التحميل" data-en="Reload" data-es="Recargar" data-pt="Recarregar">Recharger</button>
       </div>
       <div class="ouverture-echec">
         <p><strong id="ouverture-echec-titre">L'application n'a pas pu être chargée.</strong>
         <span id="ouverture-echec-phrase">Réessayez dans un instant.</span></p>
-        <button type="button" id="ouverture-reessayer" data-ar="إعادة المحاولة" data-en="Try again">Réessayer</button>
+        <button type="button" id="ouverture-reessayer" data-ar="إعادة المحاولة" data-en="Try again" data-es="Intentar de nuevo" data-pt="Tentar de novo">Réessayer</button>
       </div>
     </div>
   </div>
@@ -900,6 +902,34 @@
           'Reciting from memory, without looking, helps you remember better than rereading.',
           'Sleep helps fix what you learned during the day.'
         ]
+      } : langue === 'es' ? {
+        chargement: 'Cargando la aplicación…',
+        miseAJour: 'Actualizando la aplicación',
+        installation: 'Instalando la nueva versión…',
+        presque: 'La actualización está casi lista',
+        ouverture: 'Abriendo la aplicación',
+        conseils: [
+          'Póngase en un lugar tranquilo, lejos de la televisión y del ruido de la casa.',
+          'Enchufe el dispositivo, o mire la batería, antes de que empiece la clase.',
+          'Repasar un poco cada día ayuda más que repasar mucho de una sola vez.',
+          'Recitar en voz alta lo que se repasa ayuda a retenerlo.',
+          'Recitar de memoria, sin mirar, ayuda a retener más que volver a leer.',
+          'El sueño ayuda a fijar lo aprendido durante el día.'
+        ]
+      } : langue === 'pt' ? {
+        chargement: 'A carregar a aplicação…',
+        miseAJour: 'A atualizar a aplicação',
+        installation: 'A instalar a nova versão…',
+        presque: 'A atualização está quase pronta',
+        ouverture: 'A abrir a aplicação',
+        conseils: [
+          'Instale-se num sítio calmo, longe da televisão e dos barulhos da casa.',
+          'Ligue o dispositivo à corrente, ou veja a bateria, antes do início da aula.',
+          'Rever um pouco todos os dias ajuda mais do que rever muito de uma só vez.',
+          'Recitar em voz alta o que se revê ajuda a retê-lo.',
+          'Recitar de memória, sem olhar, ajuda a reter mais do que reler.',
+          'O sono ajuda a fixar o que se aprendeu durante o dia.'
+        ]
       } : {
         chargement: 'Chargement de l\'application…',
         miseAJour: 'Mise à jour de l\'application',
@@ -918,7 +948,7 @@
       if (langue !== 'fr') {
         ouverture.dir = arabe ? 'rtl' : 'ltr';
         ouverture.lang = langue;
-        ouverture.setAttribute('aria-label', arabe ? 'جارٍ فتح Rewayah' : 'Opening Rewayah');
+        ouverture.setAttribute('aria-label', ({ ar: 'جارٍ فتح Rewayah', es: 'Abriendo Rewayah', pt: 'A abrir a Rewayah' })[langue] || 'Opening Rewayah');
         var textes = ouverture.querySelectorAll('[data-' + langue + ']');
         for (var i = 0; i < textes.length; i++) {
           textes[i].textContent = textes[i].getAttribute('data-' + langue);
@@ -1024,6 +1054,18 @@
         horsLigne: 'Check your connection, then try again.',
         code: 'The app ran into an error while starting.',
         codeSuite: 'Try again.'
+      } : langue === 'es' ? {
+        fichier: 'No se ha podido cargar la aplicación.',
+        fichierSuite: 'Inténtelo de nuevo en un momento.',
+        horsLigne: 'Compruebe su conexión e inténtelo de nuevo.',
+        code: 'La aplicación ha encontrado un error al abrirse.',
+        codeSuite: 'Inténtelo de nuevo.'
+      } : langue === 'pt' ? {
+        fichier: 'Não foi possível carregar a aplicação.',
+        fichierSuite: 'Tente de novo daqui a pouco.',
+        horsLigne: 'Verifique a sua ligação e tente de novo.',
+        code: 'A aplicação encontrou um erro ao abrir.',
+        codeSuite: 'Tente de novo.'
       } : {
         fichier: 'L\'application n\'a pas pu être chargée.',
         fichierSuite: 'Réessayez dans un instant.',
@@ -1044,6 +1086,12 @@
       } : langue === 'en' ? {
         neutre: 'Opening is taking longer than usual',
         horsLigne: 'You are offline'
+      } : langue === 'es' ? {
+        neutre: 'Tarda en abrirse más de lo habitual',
+        horsLigne: 'No tiene conexión'
+      } : langue === 'pt' ? {
+        neutre: 'Está a demorar a abrir mais do que o habitual',
+        horsLigne: 'Está sem ligação'
       } : {
         neutre: 'Ouverture plus longue que d\'habitude',
         horsLigne: 'Vous êtes hors ligne'

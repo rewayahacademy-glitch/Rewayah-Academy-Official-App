@@ -33,6 +33,12 @@ double hauteurDuTexte(
   return h.ceilToDouble();
 }
 
+/// Vrai quand la decimale s'ecrit avec une virgule.
+bool _virgule(LangueCarte langue) => switch (langue) {
+  LangueCarte.fr || LangueCarte.es || LangueCarte.pt => true,
+  LangueCarte.en || LangueCarte.ar => false,
+};
+
 /// `45 %`, `45%` : une part donnee pour mille, ecrite comme dans le texte.
 String partPapier(int pourMille, LangueCarte langue) {
   final String n = pourMille % 10 == 0
@@ -40,7 +46,9 @@ String partPapier(int pourMille, LangueCarte langue) {
       : '${pourMille ~/ 10}.${pourMille % 10}';
   return switch (langue) {
     LangueCarte.en => '$n%',
-    LangueCarte.fr => '${n.replaceAll('.', ',')}\u00A0%',
+    LangueCarte.fr ||
+    LangueCarte.es ||
+    LangueCarte.pt => '${n.replaceAll('.', ',')}\u00A0%',
     LangueCarte.ar => '$n\u00A0%',
   };
 }
@@ -49,7 +57,7 @@ String partPapier(int pourMille, LangueCarte langue) {
 String sommePapier(int mineur, String devise, LangueCarte langue) {
   final String entier = '${mineur ~/ 100}'.replaceAllMapped(
     RegExp(r'(?<=\d)(?=(\d{3})+$)'),
-    (_) => langue == LangueCarte.fr ? '\u00A0' : ',',
+    (_) => _virgule(langue) ? '\u00A0' : ',',
   );
   final String n = mineur % 100 == 0
       ? entier
@@ -57,7 +65,7 @@ String sommePapier(int mineur, String devise, LangueCarte langue) {
   final String signe = devise == 'USD' ? r'$' : devise;
   return switch (langue) {
     LangueCarte.en when devise == 'USD' => '$signe$n',
-    LangueCarte.fr =>
+    LangueCarte.fr || LangueCarte.es || LangueCarte.pt =>
       '${mineur % 100 == 0 ? n : n.replaceFirst('.', ',', entier.length)}'
           '\u00A0$signe',
     _ => '$n\u00A0$signe',

@@ -459,7 +459,9 @@
       "systeme": "النظام",
       "francais": "Français",
       "arabe": "العربية",
-      "anglais": "English"
+      "anglais": "English",
+      "espagnol": "Español",
+      "portugais": "Português"
     },
     "formats": {
       "dateHeure": "⁨{date}⁩ في ⁨{heure}⁩",
@@ -14688,7 +14690,13 @@
       "arabeExemple": "تظهر الأزرار والشروح والرسائل من اليمين إلى اليسار.",
       "anglais": "English",
       "anglaisExplication": "يُكتب التطبيق ورسائل الأكاديمية بالإنجليزية.",
-      "anglaisExemple": "تظهر الأزرار والشروح والرسائل من اليسار إلى اليمين."
+      "anglaisExemple": "تظهر الأزرار والشروح والرسائل من اليسار إلى اليمين.",
+      "espagnol": "Español",
+      "espagnolExplication": "يُكتب التطبيق ورسائل الأكاديمية بالإسبانية.",
+      "espagnolExemple": "تظهر الأزرار والشروح والرسائل من اليسار إلى اليمين.",
+      "portugais": "Português",
+      "portugaisExplication": "يُكتب التطبيق ورسائل الأكاديمية بالبرتغالية.",
+      "portugaisExemple": "تظهر الأزرار والشروح والرسائل من اليسار إلى اليمين."
     },
     "confidentialite": {
       "case": "قرأت سياسة الخصوصية وأوافق عليها.",
@@ -22142,7 +22150,9 @@
       "langues": {
         "fr": "الفرنسية",
         "en": "الإنجليزية",
-        "ar": "العربية"
+        "ar": "العربية",
+        "es": "الإسبانية",
+        "pt": "البرتغالية"
       }
     },
     "ecrire": "الكتابة على واتساب",
@@ -25708,7 +25718,9 @@
     "langues": {
       "fr": "Français",
       "en": "English",
-      "ar": "العربية"
+      "ar": "العربية",
+      "es": "Español",
+      "pt": "Português"
     },
     "actions": {
       "creer": "إصدار البطاقة",

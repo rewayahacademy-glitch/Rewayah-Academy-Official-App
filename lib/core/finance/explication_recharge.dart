@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 
 import '../capacites/port_recharge_foyer.dart';
 import '../i18n/isolat_bidi.dart';
+import '../i18n/jour_du_mois.dart';
 import '../i18n/strings.g.dart';
 import 'format_montant.dart';
 import 'montant.dart';
@@ -48,10 +49,8 @@ class LigneExplication {
 }
 
 /// Le nom d'un mois, en toutes lettres, dans la langue de l'ecran.
-String nomDuMois(DateTime d, {bool avecAnnee = false}) {
-  final String nom = t.commun.dates.mois[d.month - 1];
-  return avecAnnee ? '$nom ${d.year}' : nom;
-}
+String nomDuMois(DateTime d, {bool avecAnnee = false}) =>
+    avecAnnee ? moisAvecAnnee(d) : t.commun.dates.mois[d.month - 1];
 
 /// Une liste de mois : « novembre », « novembre et decembre »,
 /// « novembre, decembre et janvier ».

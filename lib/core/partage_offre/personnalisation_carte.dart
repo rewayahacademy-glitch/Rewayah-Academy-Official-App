@@ -1,7 +1,7 @@
 // Ce qui personnalise la carte a partager : la langue de la carte et la
 // variante de la personne qui partage.
 //
-// **Quatre langues, pas une de plus** : le francais, l'anglais, le portugais et
+// **Les cinq langues de l'application** : le francais, l'anglais, l'espagnol, le portugais et
 // l'arabe. Une langue de cours qui n'est pas l'une des trois premieres (poular,
 // wolof, bambara...) ne donne pas de carte : la carte reste alors dans la
 // langue de l'application.
@@ -44,13 +44,16 @@ enum LangueCarte {
   /// de referentiel du meme genre que `francais`.
   portugais('pt', <String>['pt', 'portugais', 'portugues', 'portuguese']),
 
+  /// L'espagnol : une langue de l'application, pas encore une langue de cours.
+  espagnol('es', <String>['es', 'espagnol', 'espanol', 'spanish']),
+
   /// L'arabe : le texte de la carte se lit de droite a gauche. Jamais une
   /// langue de cours : aucun code du questionnaire ne mene a lui.
   arabe('ar', <String>[]);
 
   const LangueCarte(this.code, this.codesEnseignement);
 
-  /// Le code court (`fr`, `en`, `pt`, `ar`).
+  /// Le code court (`fr`, `en`, `pt`, `es`, `ar`).
   final String code;
 
   /// Les codes de la langue dans le questionnaire de la candidature
@@ -77,9 +80,14 @@ enum LangueCarte {
   }
 
   /// La langue de la carte quand rien d'autre ne la decide : celle de
-  /// l'application (francais ou arabe).
-  static LangueCarte depuisLocale(AppLocale locale) =>
-      locale == AppLocale.ar ? arabe : francais;
+  /// l'application.
+  static LangueCarte depuisLocale(AppLocale locale) => switch (locale) {
+    AppLocale.fr => francais,
+    AppLocale.en => anglais,
+    AppLocale.ar => arabe,
+    AppLocale.es => espagnol,
+    AppLocale.pt => portugais,
+  };
 }
 
 /// Les deux variantes de la carte.

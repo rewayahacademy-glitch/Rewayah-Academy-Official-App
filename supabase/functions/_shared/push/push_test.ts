@@ -22,7 +22,7 @@ import {
   type Vapid,
   versBase64Url,
 } from './web_push.ts'
-import { GENERIQUE, MOTIFS_ANNULATION, nombreAr, quandDuPush, TEXTES, TEXTES_INDIVIDUEL, texteDuPush } from './textes.ts'
+import { GENERIQUE, MOTIFS_ANNULATION, nombreAr, PLURIELS, quandDuPush, TEXTES, TEXTES_INDIVIDUEL, texteDuPush } from './textes.ts'
 import { chargeUtile, creerTravailleur, type LignePush, traiterLigne } from './travailleur.ts'
 import { repondreCle } from './cle.ts'
 
@@ -286,10 +286,9 @@ Deno.test('textes : chaque evenement a son texte, non generique, en FR et en AR'
   }
   assertEquals(texteDuPush('evenement_inconnu', null, 'fr', 1).texte, 'Une nouvelle notification vous attend dans l\'application.')
   assertEquals(texteDuPush('evenement_inconnu', null, 'en', 1).texte, GENERIQUE.en)
-  // Toute langue autre que l'arabe et l'anglais (H25) : francais. H28 : l'espagnol et le portugais ont les lignes du
-  // remplacement et de l'annulation (test H28 ci-dessous) ; le peul, toujours le francais.
+  // Une langue que l'application ne parle pas (le peul) lit le francais ; l'espagnol et le portugais ont leurs lignes.
   assertEquals(texteDuPush('seance_annulee', null, 'ff', 1), texteDuPush('seance_annulee', null, 'fr', 1))
-  assertEquals(texteDuPush('paiement_recu', null, 'es', 1), texteDuPush('paiement_recu', null, 'fr', 1))
+  assertEquals(texteDuPush('paiement_recu', null, 'ff', 1), texteDuPush('paiement_recu', null, 'fr', 1))
   assertEquals(texteDuPush('seance_annulee', null, 'ar', 1).titre, 'Rewayah Academy')
 })
 
@@ -976,17 +975,8 @@ Deno.test('H27 : la charge utile dit le motif quand la ligne le porte', () => {
   assertEquals(sans.texte, 'Une séance est annulée : consultez le planning dans l\'application.')
 })
 
-// H28 (19/12/2026) : les pushs du remplacement et de l'annulation en espagnol et en portugais (H27, §0 point 7). Le peul
-// n'a pas de textes ecrits : il lit le francais.
-const H28_ES_PT = [
-  // 01/01/2027 : le premier paiement, des le placement dans une classe.
-  'paiement_relance',
-  'seance_annulee', 'enseignante_absente', 'remplacement_propose', 'remplacement_pris', 'remplacement_designe_admin',
-  'remplacement_pre_alerte', 'remplacement_avertissement', 'remplacement_inutile', 'remplacement_personne_en_salle',
-  'titulaire_en_retard', 'remplacant_arrive', 'enseignant_sorti_salle', 'seance_reportee', 'seance_reportee_fixee',
-  'seance_reportee_sans_date',
-]
-
+// H28 (19/12/2026), puis 02/01/2027 : tous les pushs en espagnol et en portugais. Le peul n'a pas de textes ecrits : il
+// lit le francais.
 Deno.test('nouvelle date (25/12/2026) : l\'enseignant et la direction lisent chacun leur geste, dans les cinq langues', () => {
   for (const l of ['fr', 'ar', 'en', 'es', 'pt'] as const) {
     const texte = TEXTES['seance_reportee_sans_date'][l]
@@ -996,9 +986,9 @@ Deno.test('nouvelle date (25/12/2026) : l\'enseignant et la direction lisent cha
   }
 })
 
-Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, les deux ensemble', () => {
-  for (const e of H28_ES_PT) {
-    assert(TEXTES[e]?.es !== undefined && TEXTES[e]?.pt !== undefined, `${e} sans es ou pt`)
+Deno.test('chaque push est ecrit en espagnol et en portugais', () => {
+  for (const e of Object.keys(TEXTES)) {
+    assert(TEXTES[e].es !== undefined && TEXTES[e].pt !== undefined, `${e} sans es ou pt`)
     for (const p of PORTEES) {
       const fr = texteDuPush(e, p, 'fr', 1).texte
       const es = texteDuPush(e, p, 'es', 1).texte
@@ -1016,22 +1006,22 @@ Deno.test('H28 : le remplacement et l\'annulation en espagnol et en portugais, l
       }
     }
   }
-  // Parite : une ligne a l'espagnol si et seulement si elle a le portugais ; aucune autre ligne ne les a.
-  for (const [e, ligne] of Object.entries(TEXTES)) {
-    assertEquals(ligne.es !== undefined, ligne.pt !== undefined, `${e} : es sans pt ou pt sans es`)
-    assertEquals(ligne.es !== undefined, H28_ES_PT.includes(e), `${e} : es/pt hors de la liste du lot`)
-  }
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'es', 1).texte,
     'Se le confía la sesión: entre en la sala ahora, la sesión ya ha empezado.')
   assertEquals(texteDuPush('remplacement_pris', 'remplacant_maintenant', 'pt', 1).texte,
     'A sessão é-lhe confiada: entre na sala agora, a sessão já começou.')
   assertEquals(texteDuPush('seance_annulee', null, 'es', 1).texte,
     'Una sesión está anulada: consulte el calendario en la aplicación.')
-  // Les autres evenements, et les push regroupes, restent en francais.
-  assertEquals(texteDuPush('paiement_recu', 'foyer', 'pt', 1), texteDuPush('paiement_recu', 'foyer', 'fr', 1))
-  assertEquals(texteDuPush('evenement_inconnu', null, 'es', 1).texte, GENERIQUE.fr)
-  assertEquals(texteDuPush('admission_recue', 'direction', 'pt', 3, 'candidatures'),
-    texteDuPush('admission_recue', 'direction', 'fr', 3, 'candidatures'))
+  assertEquals(texteDuPush('paiement_recu', 'foyer', 'pt', 1).texte,
+    'O seu pagamento chegou: o saldo está atualizado na aplicação.')
+  assertEquals(texteDuPush('evenement_inconnu', null, 'es', 1).texte, 'Tiene una notificación nueva en la aplicación.')
+  // Les pushs regroupes.
+  assertEquals(texteDuPush('admission_recue', 'direction', 'pt', 3, 'candidatures').texte,
+    '3 novas candidaturas por examinar.')
+  for (const e of [...Object.keys(PLURIELS), 'evenement_inconnu']) {
+    const vus = new Set(['fr', 'ar', 'en', 'es', 'pt'].map((l) => texteDuPush(e, 'direction', l, 3, 'x').texte))
+    assertEquals(vus.size, 5, e)
+  }
 })
 
 Deno.test('H28 : le motif d\'une seance annulee en espagnol et en portugais', () => {
@@ -1139,8 +1129,8 @@ Deno.test('paiement a verifier : la famille lit de ne pas payer deux fois, sans 
   }
   assert(texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1).texte.includes('ne payez pas une seconde fois'))
   assert(texteDuPush('paiement_verifie', 'foyer', 'fr', 1).texte.includes('s\'il reste à payer'))
-  // Espagnol et portugais : le francais, comme les autres avis de paiement.
-  assertEquals(texteDuPush('paiement_a_verifier', 'foyer', 'es', 1), texteDuPush('paiement_a_verifier', 'foyer', 'fr', 1))
+  assert(texteDuPush('paiement_a_verifier', 'foyer', 'es', 1).texte.startsWith('No pague otra vez'))
+  assert(texteDuPush('paiement_a_verifier', 'foyer', 'pt', 1).texte.startsWith('Não pague outra vez'))
 })
 
 Deno.test('cours individuel : une seance annulee dit pourquoi sans jamais dire « classe »', () => {

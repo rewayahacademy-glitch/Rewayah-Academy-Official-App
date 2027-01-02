@@ -11,7 +11,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/accessibilite/signaler_manque.dart';
 import '../../core/contrats/contrats.dart';
-import '../../core/documents/carte_membre.dart' show LangueCarte;
+import '../../core/documents/carte_membre.dart'
+    show LangueCarte, languesContrat;
 import '../../core/fraicheur/avis_ephemere.dart';
 import '../../core/i18n/isolat_bidi.dart';
 import '../../core/i18n/pays_iso.dart' show nomDuPays;
@@ -365,7 +366,7 @@ class _EtatContratASigner extends ConsumerState<_ContratASigner> {
     return <Widget>[
       ChoixLangueContrat(
         key: ClesContrat.langue,
-        langues: LangueCarte.values,
+        langues: languesContrat,
         valeur: widget.langue,
         onChange: _envoi ? (LangueCarte _) {} : widget.onLangue,
       ),

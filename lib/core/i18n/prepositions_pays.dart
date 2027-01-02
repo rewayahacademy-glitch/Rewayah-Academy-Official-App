@@ -16,7 +16,9 @@
 // - Anglais : « in », et « in the » pour les noms qui prennent l'article (« in
 // the United States », « in the Gambia ») : la forme `aux`, que le texte
 // anglais ecrit « in the {pays} ».
-// - Arabe : « في » pour tous.
+// - Portugais : « no » (`au`), « nos » (`aux`), « na » (`aLa`), « nas » (`aL`), sinon « em » (`en`) : en portugais les
+// pays prennent presque tous l'article, sauf une trentaine.
+// - Arabe : « في », espagnol : « en », pour tous.
 library;
 
 /// La forme du lieu d'un pays, dans une phrase « J'habite ... ».
@@ -94,3 +96,51 @@ FormeLieu formeLieuAnglaise(String code) =>
     _articleAnglais.contains(code.trim().toUpperCase())
     ? FormeLieu.aux
     : FormeLieu.en;
+
+/// Les pays qui prennent « o » en portugais : « no Senegal ».
+const Set<String> _noPortugais = <String>{
+  'AF', 'AZ', 'BD', 'BF', 'BH', 'BI', 'BJ', 'BN', 'BR', 'BT', 'BW', //
+  'BZ', 'CA', 'CG', 'CL', 'DJ', 'EC', 'EG', 'EH', 'GA', 'GH', 'HN', //
+  'HT', 'IQ', 'IR', 'JP', 'KE', 'KG', 'KH', 'KW', 'KZ', 'LA', 'LB', 'LI', //
+  'LR', 'LS', 'LU', 'LK', 'MC', 'ME', 'ML', 'MW', 'MX', 'NE', 'NP', 'PA', //
+  'PE', 'PK', 'PY', 'QA', 'RW', 'SD', 'SN', 'SR', 'SS', 'TD', 'TG', //
+  'TJ', 'TM', 'UG', 'UY', 'UZ', 'VN', 'YE', 'ZW', 'GB', 'IO', //
+};
+
+/// Les pays au masculin pluriel : « nos Estados Unidos ».
+const Set<String> _nosPortugais = <String>{
+  'AE', 'NL', 'US', 'PW', 'TF', 'BQ', //
+  'CM', //
+};
+
+/// Les pays au feminin : « na Guiné ».
+const Set<String> _naPortugais = <String>{
+  'AL', 'AM', 'AQ', 'AR', 'AT', 'AU', 'BA', 'BE', 'BG', 'BO', 'BV', 'BY', //
+  'CD', 'CF', 'CH', 'CI', 'CN', 'CO', 'CR', 'CX', 'CZ', 'DE', 'DK', 'DM', //
+  'DO', 'DZ', 'EE', 'ER', 'ES', 'ET', 'FI', 'FR', 'GE', 'GF', 'GL', //
+  'GM', 'GN', 'GP', 'GQ', 'GR', 'GT', 'GW', 'GY', 'HR', 'HU', 'ID', //
+  'IE', 'IM', 'IN', 'IS', 'IT', 'JM', 'JO', 'KP', 'KR', 'LT', 'LV', 'LY', //
+  'MD', 'MK', 'MM', 'MN', 'MQ', 'MR', 'MY', 'NA', 'NC', 'NF', 'NG', 'NI', //
+  'NO', 'NZ', 'PF', 'PG', 'PL', 'PS', 'RE', 'RO', 'RS', 'RU', 'SA', //
+  'SE', 'SI', 'SK', 'SL', 'SO', 'SY', 'TH', 'TN', 'TR', 'TZ', 'UA', 'VE', //
+  'ZA', 'ZM', //
+  'VA', 'FM', //
+};
+
+/// Les pays et archipels au feminin pluriel : « nas Filipinas ».
+const Set<String> _nasPortugais = <String>{
+  'AX', 'BM', 'BS', 'CC', 'CK', 'FJ', 'FK', 'FO', 'HM', 'KM', 'KY', 'MH', //
+  'MP', 'MU', 'MV', 'PH', 'PN', 'SB', 'SC', 'TC', 'UM', 'VG', 'VI', //
+  'GS', //
+};
+
+/// La forme du lieu, en portugais : `au` (« no »), `aux` (« nos »), `aLa` («
+/// na »), `aL` (« nas »), sinon `en` (« em Portugal », « em Marrocos »).
+FormeLieu formeLieuPortugaise(String code) {
+  final String c = code.trim().toUpperCase();
+  if (_noPortugais.contains(c)) return FormeLieu.au;
+  if (_nosPortugais.contains(c)) return FormeLieu.aux;
+  if (_naPortugais.contains(c)) return FormeLieu.aLa;
+  if (_nasPortugais.contains(c)) return FormeLieu.aL;
+  return FormeLieu.en;
+}

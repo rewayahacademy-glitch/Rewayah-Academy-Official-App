@@ -529,7 +529,7 @@ class _FormulaireStripeState extends State<FormulaireStripe>
           constructeur.callAsFunction(
                 null,
                 widget.formulaire.clePublique.toJS,
-                JSObject()..['locale'] = (langue == 'ar' ? 'ar' : 'fr').toJS,
+                JSObject()..['locale'] = _langueStripe(langue).toJS,
               )!
               as JSObject;
       await _monterElements(stripe, zone, couleurs, page, debut);
@@ -1008,3 +1008,10 @@ class _FormulaireStripeState extends State<FormulaireStripe>
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
+
+/// La langue du formulaire de Stripe : celle de l'application, quand Stripe la
+/// parle ; `pt` y est le portugais du Portugal.
+String _langueStripe(String langue) => switch (langue) {
+  'ar' || 'en' || 'es' || 'pt' => langue,
+  _ => 'fr',
+};

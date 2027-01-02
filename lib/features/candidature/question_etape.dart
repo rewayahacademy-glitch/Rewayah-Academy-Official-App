@@ -62,7 +62,7 @@ const List<String> paysCourants = <String>[
 /// arabe retrouve « Ghana » en lettres latines, et l'inverse (PAYS-RECHERCHE,
 /// 16/11/2026). Jamais affiche.
 String motsClesDuPays(PaysIso p) =>
-    '${p.fr} ${p.ar} ${p.en} ${p.code} '
+    '${p.fr} ${p.ar} ${p.en} ${p.es} ${p.pt} ${p.code} '
     // PE-B8 : les autres noms courants (« Angleterre », « USA »), comme la
     // recherche de l'indicatif.
     '${motsAlternatifsDuPays(p.code).join(' ')}';

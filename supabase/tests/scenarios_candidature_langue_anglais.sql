@@ -36,11 +36,11 @@ BEGIN
   INSERT INTO public.candidatures (type_code, genre, nom_complet, etape, issue, source, langue)
   VALUES ('enseignant', 'female', 'Essai Langue', 'recue', 'en_cours', 'lien_public', 'en');
   BEGIN
-    UPDATE public.candidatures SET langue = 'es' WHERE nom_complet = 'Essai Langue';
+    UPDATE public.candidatures SET langue = 'ff' WHERE nom_complet = 'Essai Langue';
   EXCEPTION WHEN check_violation THEN
     v_refus := true;
   END;
-  PERFORM pg_temp.vrai(v_refus, 'un code hors de fr, ar, en est refuse par la contrainte');
+  PERFORM pg_temp.vrai(v_refus, 'un code hors de fr, ar, en, es, pt est refuse par la contrainte');
   PERFORM pg_temp.vrai(
     (SELECT langue = 'en' FROM public.candidatures WHERE nom_complet = 'Essai Langue'),
     'une candidature en anglais s''enregistre');
@@ -48,7 +48,7 @@ END $$;
 
 -- 2. La validation de inscrire_candidat.
 SELECT pg_temp.vrai(
-  pg_catalog.strpos(p.prosrc, 'p_langue NOT IN (''fr'', ''ar'', ''en'')') > 0
+  pg_catalog.strpos(p.prosrc, 'p_langue NOT IN (''fr'', ''ar'', ''en'', ''es'', ''pt'')') > 0
   AND pg_catalog.strpos(p.prosrc, 'p_langue NOT IN (''fr'', ''ar'')') = 0,
   'inscrire_candidat valide fr, ar ou en')
 FROM pg_catalog.pg_proc p

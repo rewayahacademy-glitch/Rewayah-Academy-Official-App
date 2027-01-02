@@ -54,7 +54,9 @@ String _dateAvecAnnee(DateTime local) {
   final String virgule = LocaleSettings.currentLocale == AppLocale.en
       ? ','
       : '';
-  return '${dateDeLAppareil(local)}$virgule ${local.year}';
+  final String jour = dateDeLAppareil(local);
+  // L'annee reste collee a sa date : espace insecable.
+  return '$jour$virgule${avecAnnee('', local.year).replaceAll(' ', '\u00A0')}';
 }
 
 /// Le jour d'une ligne de liste : « Aujourd'hui », « Hier », « 23 déc. », et
@@ -83,10 +85,10 @@ String jourCourt(DateTime local, DateTime maintenant) {
 }
 
 /// Une date placee au milieu d'une phrase (« le lundi 14 decembre »). En
-/// francais le jour perd sa majuscule de debut de ligne ; l'anglais et l'arabe
-/// gardent la date telle quelle.
+/// francais, en espagnol et en portugais le jour perd sa majuscule ; l'anglais
+/// et l'arabe gardent la date telle quelle.
 String dateDansLaPhrase(String date) {
-  if (LocaleSettings.currentLocale != AppLocale.fr || date.isEmpty) {
+  if (!languesEnMinuscule || date.isEmpty) {
     return date;
   }
   return date[0].toLowerCase() + date.substring(1);
