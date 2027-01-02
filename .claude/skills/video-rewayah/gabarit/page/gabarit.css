@@ -1,0 +1,123 @@
+/* Gabarit vidéo Rewayah, 1080 x 1920. Aucune animation CSS : tout mouvement est calculé par
+   gabarit.js à partir du numéro d'image (rendu reproductible). */
+@font-face { font-family: 'DM Sans'; src: url('/polices/DMSans-Variable.ttf'); font-weight: 100 1000; font-display: block; }
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('/polices/PlusJakartaSans-Variable.ttf'); font-weight: 200 800; font-display: block; }
+@font-face { font-family: 'Uthman Taha Naskh'; src: url('/polices/UthmanTahaNaskh-Regular.otf'); font-display: block;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
+:root {
+  --violet: #8652E6; --profond: #4E2983; --lavande: #DCCAFD; --pale: #F7F5FE; --encre: #110E20; --blanc: #FFFFFF;
+  --ombre-violet: #6538E4; --ombre-profond: #3A1F63; --ombre-lavande: #C9AEFF;
+  /* Zones sûres : rien de lisible au-dessus de y 130, en dessous de y 1536, ni à droite de x 930 sous y 900. */
+  --sol: 1344px; /* ligne du sol : en dessous, la bande violet profond qui porte les sous-titres (anglais, puis arabe) */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--violet); }
+#scene { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--violet);
+  font-family: 'Plus Jakarta Sans', sans-serif; color: var(--blanc); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+.abs { position: absolute; }
+.plan { position: absolute; inset: 0; }
+.titre-dm { font-family: 'DM Sans', sans-serif; }
+[lang=ar] { font-family: 'Uthman Taha Naskh', 'Plus Jakarta Sans', sans-serif; direction: rtl; font-weight: 400; }
+
+/* Le sol et la bande des sous-titres (présents du début à la fin). */
+#sol { position: absolute; left: 0; top: var(--sol); width: 1080px; height: 580px; background: var(--profond); }
+
+/* Générique d'une seconde : la bande de la série. */
+#serie { position: absolute; left: 64px; top: 150px; display: flex; align-items: center; gap: 22px; transform-origin: 0 50%; }
+#serie img { height: 76px; width: auto; display: block; }
+#serie .bande { background: var(--lavande); color: var(--encre); font-family: 'DM Sans'; font-weight: 800; font-size: 54px; line-height: 1;
+  padding: 10px 26px 14px 22px; transform: rotate(-3deg); transform-origin: 0 50%; white-space: nowrap; }
+#serie .num { font-family: 'Plus Jakarta Sans'; font-weight: 600; font-size: 26px; color: var(--lavande); white-space: nowrap; }
+#mention { position: absolute; left: 66px; top: 252px; font-weight: 500; font-size: 24px; color: var(--lavande); letter-spacing: 0.01em; white-space: nowrap; }
+
+/* Titre en deux graisses. */
+.titre { position: absolute; left: 64px; width: 880px; transform-origin: 0 50%; }
+.titre .fin { font-family: 'DM Sans'; font-weight: 600; font-style: italic; font-size: 54px; line-height: 1.15; }
+.titre .fort { font-family: 'DM Sans'; font-weight: 800; font-size: 96px; line-height: 1.04; letter-spacing: -0.02em; margin-top: 6px; display: inline-block; position: relative; }
+.titre .fort svg { position: absolute; left: 0; bottom: -22px; width: 100%; height: 22px; overflow: visible; }
+.titre.petit .fin { font-size: 44px; }
+.titre.petit .fort { font-size: 72px; }
+
+/* Praxis : une image plein cadre par image de la vidéo (rendue par flutter_rendu, avec son halo et son ombre). */
+.praxis-perf { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; display: block; }
+
+/* Le directeur dans son arche. */
+.arche { position: absolute; overflow: hidden; background: var(--profond); }
+.arche img { position: absolute; display: block; }
+.arche img.photo { filter: grayscale(1) contrast(1.08) brightness(1.06); }
+.arche img.ombre { filter: brightness(0); opacity: 0.38; }
+.arc { position: absolute; overflow: visible; }
+
+/* Cartes. */
+.carte { position: absolute; background: var(--pale); color: var(--encre); border-radius: 34px; padding: 30px 36px 30px 40px; transform-origin: 50% 50%;
+  box-shadow: 12px 12px 0 var(--ombre-violet); }
+.carte::before { content: ''; position: absolute; left: -14px; top: 46px; width: 28px; height: 28px; border-radius: 50%; background: var(--violet); }
+.carte .sur { font-weight: 700; font-size: 26px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--violet); margin-bottom: 10px; }
+.carte .texte { font-family: 'DM Sans'; font-weight: 500; font-size: 44px; line-height: 1.16; }
+.carte .texte b { font-weight: 800; }
+.carte .source { margin-top: 14px; font-weight: 500; font-size: 24px; line-height: 1.3; color: #5B5470; }
+.carte.citation { text-align: center; padding: 44px 44px 36px; }
+.carte.citation .ar { font-size: 76px; line-height: 1.6; color: var(--profond); }
+.carte.citation .texte { font-size: 40px; margin-top: 12px; }
+
+/* Sous-titres, entre le sol (y 1344) et y 1536, de x 70 à x 920. L'anglais est la piste principale : en haut, plus
+   gros, mot à mot. L'arabe est en seconde ligne : phrase entière, de droite à gauche, jamais en gras. */
+#st { position: absolute; left: 70px; width: 850px; top: 1356px; height: 70px; display: flex; align-items: center; justify-content: center; text-align: center; }
+#st .ligne { font-weight: 700; font-size: 54px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+#st .mot { color: rgba(220, 202, 253, 0.5); margin: 0 9px; display: inline-block; border-radius: 6px; }
+#st .mot.dit { color: var(--blanc); }
+#st .mot.vif { color: var(--encre); background: var(--lavande); box-shadow: 0 0 0 7px var(--lavande); }
+#st-ar { position: absolute; left: 70px; width: 850px; top: 1430px; height: 100px; display: flex; align-items: center; justify-content: center; text-align: center; }
+#st-ar .ligne { font-family: 'Uthman Taha Naskh'; font-weight: 400; font-size: 62px; line-height: 1.5; color: var(--lavande); white-space: nowrap; direction: rtl; unicode-bidi: plaintext; }
+
+/* Visuels. */
+.visuel { position: absolute; left: 0; top: 300px; width: 1080px; height: 1044px; }
+.etiquette { position: absolute; background: var(--lavande); color: var(--encre); font-family: 'DM Sans'; font-weight: 800; font-size: 84px; line-height: 1;
+  padding: 10px 30px 16px 26px; transform: rotate(-3deg); transform-origin: 0 50%; white-space: nowrap; }
+.sous-etiquette { position: absolute; font-weight: 600; font-size: 40px; color: var(--blanc); white-space: nowrap; }
+.nom { position: absolute; white-space: nowrap; }
+.etape { position: absolute; left: 96px; width: 800px; display: flex; align-items: center; gap: 28px; transform-origin: 0 50%; }
+.etape .mot { font-family: 'DM Sans'; font-weight: 800; font-size: 92px; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+.etape .mot[lang=ar] { font-family: 'Uthman Taha Naskh'; font-weight: 400; font-size: 104px; letter-spacing: 0; line-height: 1.5; }
+.etape .note { font-weight: 600; font-size: 28px; line-height: 1.25; color: var(--lavande); }
+.etape.fort .mot { background: var(--lavande); color: var(--encre); padding: 4px 26px 12px 22px; transform: rotate(-2deg); }
+.branche-nom { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.branche-nom .mot { font-family: 'DM Sans'; font-weight: 800; font-size: 92px; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; }
+.branche-nom .mot[lang=ar] { font-family: 'Uthman Taha Naskh'; font-weight: 400; font-size: 112px; letter-spacing: 0; line-height: 1.5; }
+.branche-nom .note { font-weight: 600; font-size: 30px; line-height: 1.25; color: var(--lavande); }
+.branche-nom.fort .mot { background: var(--lavande); color: var(--encre); padding: 4px 26px 12px 22px; transform: rotate(-2deg); }
+.fleche { position: absolute; left: 128px; width: 30px; height: 33px; }
+.telephone { position: absolute; border: 12px solid var(--blanc); border-radius: 70px; background: var(--profond); overflow: hidden; }
+.telephone .ligne { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 600; font-size: 46px; color: var(--lavande); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.telephone .mot { position: absolute; left: 0; width: 100%; text-align: center; font-family: 'DM Sans'; font-weight: 800; font-size: 62px; color: var(--blanc); }
+.telephone .sous { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 600; font-size: 30px; color: var(--lavande); }
+.chiffre { position: absolute; left: 64px; font-family: 'DM Sans'; font-weight: 800; font-size: 300px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.chiffre small { font-size: 110px; letter-spacing: 0; margin-left: 12px; }
+.legende { position: absolute; left: 70px; width: 860px; font-family: 'DM Sans'; font-weight: 600; font-size: 54px; line-height: 1.15; }
+
+/* Le dernier écran : la série, le logo officiel, les réseaux, le générique des sources (y 150 à 1150), Praxis dessous. */
+.fin-serie { position: absolute; left: 0; top: 150px; width: 1080px; text-align: center; }
+.fin-serie .de { font-weight: 600; font-size: 30px; color: var(--lavande); }
+.fin-serie .bande { display: inline-block; background: var(--lavande); color: var(--encre); font-family: 'DM Sans'; font-weight: 800; font-size: 104px; line-height: 1;
+  padding: 8px 34px 18px 30px; transform: rotate(-3deg); margin: 18px 0 0; white-space: nowrap; }
+.fin-serie .appel { font-family: 'DM Sans'; font-weight: 600; font-style: italic; font-size: 40px; line-height: 1.2; margin-top: 30px; padding: 0 110px; }
+.fin-logo { position: absolute; left: 380px; top: 452px; width: 320px; }
+.fin-reseaux { position: absolute; left: 90px; width: 900px; top: 716px; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 36px; }
+.fin-reseaux .reseau { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 28px; line-height: 1; color: var(--blanc); white-space: nowrap; }
+.fin-reseaux .pastille { flex: none; width: 46px; height: 46px; border-radius: 99px; background: var(--lavande); display: inline-flex; align-items: center; justify-content: center; }
+.generique { position: absolute; left: 90px; width: 830px; top: 846px; }
+.generique .tete { display: flex; align-items: center; gap: 22px; font-weight: 700; font-size: 26px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--lavande); }
+.generique .tete::before, .generique .tete::after { content: ''; flex: 1; height: 3px; border-radius: 2px; background: var(--ombre-lavande); opacity: 0.55; }
+.generique .cadre { position: relative; margin-top: 16px; height: 270px; overflow: hidden; }
+.generique .cadre.defile { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%); }
+.generique .cadre.defile .rouleau { padding: 22px 0; }
+.generique .rang { display: flex; gap: 28px; margin-bottom: 14px; }
+.generique .rang:last-child, .generique .g-source:last-child { margin-bottom: 0; }
+.generique .g-type { flex: none; width: 210px; text-align: right; font-weight: 700; font-size: 24px; line-height: 38px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lavande); }
+.generique .liste { flex: 1; }
+.generique .g-source { margin-bottom: 16px; }
+.generique .g-titre { font-family: 'DM Sans'; font-weight: 700; font-size: 34px; line-height: 40px; }
+.generique .g-titre[lang=ar] { font-family: 'Uthman Taha Naskh'; font-weight: 400; font-size: 40px; line-height: 1.5; text-align: left; }
+.generique .g-detail { font-weight: 500; font-size: 26px; line-height: 34px; color: var(--pale); }
+.generique .g-url { font-weight: 500; font-size: 26px; line-height: 34px; color: var(--lavande); }
+.fin-mention { position: absolute; left: 0; width: 1080px; top: 1400px; text-align: center; font-weight: 500; font-size: 26px; line-height: 1.4; color: var(--lavande); padding: 0 150px; }

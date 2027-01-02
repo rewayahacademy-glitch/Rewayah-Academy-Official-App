@@ -1,0 +1,1276 @@
+{
+  "serie": "Nos héros",
+  "titre": "Il oublie sa sourate : la règle d'az-Zarnûjî, 5-4-3-2-1",
+  "numero": "Épisode 1",
+  "sources": [
+    {
+      "type": "Ouvrage",
+      "titre": "تعليم المتعلّم طريق التعلّم",
+      "ar": true,
+      "auteur": "Burhân al-Islâm az-Zarnûjî (vers 1200)",
+      "reference": "préface, et chapitre « L'effort, l'assiduité et l'ambition » : la leçon d'hier cinq fois, puis quatre, trois, deux, une ; texte lu le 29/11/2026",
+      "url": "fatihsyuhud.org/2013/04/jidd-muwadzabah-himmah.html"
+    },
+    {
+      "type": "Étude",
+      "titre": "« Distributed practice in verbal recall tasks: a review and quantitative synthesis »",
+      "auteur": "Cepeda, Pashler, Vul, Wixted, Rohrer",
+      "reference": "Psychological Bulletin, 2006, vol. 132, p. 354-380 : 317 expériences ; résumé lu le 29/11/2026",
+      "url": "pubmed.ncbi.nlm.nih.gov/16719566"
+    },
+    {
+      "type": "Étude",
+      "titre": "« About sleep's role in memory »",
+      "auteur": "Rasch et Born",
+      "reference": "Physiological Reviews, 2013, vol. 93, p. 681-766 ; résumé lu le 29/11/2026",
+      "url": "pubmed.ncbi.nlm.nih.gov/23589831"
+    },
+    {
+      "type": "Encyclopédie",
+      "titre": "« Forgetting curve »",
+      "auteur": "Wikipédia (en anglais)",
+      "reference": "Ebbinghaus, Über das Gedächtnis, 1885 ; consulté le 29/11/2026",
+      "url": "en.wikipedia.org/wiki/Forgetting_curve"
+    }
+  ],
+  "repliques": [
+    {
+      "id": "01",
+      "texte": "Dimanche, il la savait.",
+      "en": "Sunday, he knew it.",
+      "ar": "يومَ الأحد كان يحفظها.",
+      "pause": 0.5
+    },
+    {
+      "id": "02",
+      "texte": "Sa sourate, par cœur. Jeudi : plus rien. Et pourtant, il avait travaillé.",
+      "en": "His surah, by heart. | Thursday: gone. | And he really had worked.",
+      "ar": [
+        "سورتُه، عن ظهر قلب.",
+        {
+          "texte": "يومَ الخميس: نسيها كلَّها.",
+          "quand": "02+1.41"
+        },
+        {
+          "texte": "مع أنّه اجتهد فعلًا.",
+          "quand": "02+4.14"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "03",
+      "texte": "Ce problème a huit siècles. Vers l'an 1200, en Asie centrale, un maître regarde ses élèves : az-Zarnûjî.",
+      "prononce": "Ce problème a huit siècles. Vers l'an mille deux cents, en Asie centrale, un maître regarde ses élèves : Zarnoudji.",
+      "en": "This problem is | eight centuries old. | Around 1200, in Central Asia, | a teacher watches his students: | al-Zarnuji.",
+      "ar": [
+        "عمرُ هذه المشكلة ثمانية قرون.",
+        {
+          "texte": "نحو سنة 1200، في آسيا الوسطى،",
+          "quand": "03+3.44"
+        },
+        {
+          "texte": "معلّمٌ يتأمّل حال طلّابه:",
+          "quand": "03+6.81"
+        },
+        {
+          "texte": "برهان الإسلام الزرنوجي.",
+          "quand": "03+9.85"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "04",
+      "texte": "Il écrit : « Ils se donnent du mal, et ils n'arrivent pas. » Pourquoi ? « Ils se sont trompés de chemin. »",
+      "en": "He writes: “They work hard, | and never get there.” | Why? | “They took the wrong road.”",
+      "ar": [
+        "كتب عنهم: «يجِدّون إلى العلم",
+        {
+          "texte": "ولا يصلون».",
+          "quand": "04+1.76"
+        },
+        {
+          "texte": "لماذا؟",
+          "quand": "04+2.83"
+        },
+        {
+          "texte": "«لأنّهم أخطأوا طريقه».",
+          "quand": "04+3.14"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "05",
+      "texte": "Alors il compose un petit livre. Pas sur ce qu'il faut apprendre : sur la façon d'apprendre.",
+      "en": "So he writes a small book. | Not about what to learn. | About how to learn.",
+      "ar": [
+        "فألّف لهم كتابًا صغيرًا،",
+        {
+          "texte": "لا في ما يُتعلَّم،",
+          "quand": "05+3.66"
+        },
+        {
+          "texte": "بل في طريق التعلّم نفسه.",
+          "quand": "05+4.39"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "06",
+      "texte": "Dedans, une règle. La leçon d'hier, on la répète cinq fois. Celle d'avant-hier, quatre. Puis trois. Deux. Une.",
+      "en": "Inside, one rule. | Yesterday's lesson: five times. | The day before: four. | Then three. Two. One.",
+      "ar": [
+        "وفيه قاعدةٌ بسيطة:",
+        {
+          "texte": "درسُ الأمس يُكرَّر خمس مرّات،",
+          "quand": "06+2.24"
+        },
+        {
+          "texte": "ودرسُ ما قبله أربعًا،",
+          "quand": "06+5.60"
+        },
+        {
+          "texte": "ثمّ ثلاثًا، فمرّتين، فمرّة.",
+          "quand": "06+7.11"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "07",
+      "texte": "Près de sept siècles plus tard, en 1885, un chercheur allemand, Ebbinghaus, mesure l'oubli sur lui-même : ce qu'on ne revoit pas s'efface vite.",
+      "prononce": "Près de sept siècles plus tard, en mille huit cent quatre-vingt-cinq, un chercheur allemand, Ébine-gaousse, mesure l'oubli sur lui-même : ce qu'on ne revoit pas s'efface vite.",
+      "en": "Nearly seven centuries later, | in 1885, a German researcher, | Ebbinghaus, measures forgetting | on himself: what we never | revisit fades fast.",
+      "ar": [
+        "بعد نحو سبعة قرون، سنة 1885،",
+        {
+          "texte": "قاس باحثٌ ألمانيّ، إبنغهاوس،",
+          "quand": "07+5.18"
+        },
+        {
+          "texte": "النسيانَ على نفسه:",
+          "quand": "07+10.04"
+        },
+        {
+          "texte": "ما لا نراجعه يضيع سريعًا.",
+          "quand": "07+11.80"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "08",
+      "texte": "Et en 2006, des chercheurs réunissent plus de trois cents expériences : l'écart entre deux révisions compte. Pour retenir longtemps, il faut espacer.",
+      "prononce": "Et en deux mille six, des chercheurs réunissent plus de trois cents expériences : l'écart entre deux révisions compte. Pour retenir longtemps, il faut espacer.",
+      "en": "In 2006, researchers pooled | over three hundred experiments: | the gap between reviews | matters. | To remember longer, | space them out.",
+      "ar": [
+        "وفي 2006 جمع باحثون",
+        {
+          "texte": "أكثر من ثلاثمئة تجربة:",
+          "quand": "08+3.33"
+        },
+        {
+          "texte": "الفاصل بين المراجعات مهمّ،",
+          "quand": "08+7.10"
+        },
+        {
+          "texte": "ومن أراد حفظًا يدوم باعد بينها.",
+          "quand": "08+9.96"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "09",
+      "texte": "Dernier allié : la nuit. Pendant le sommeil, la mémoire range ce qu'elle a reçu le jour.",
+      "en": "One more ally: the night. | During sleep, memory files away | what it took in that day.",
+      "ar": [
+        "وحليفٌ أخير: الليل.",
+        {
+          "texte": "ففي النوم ترتّب الذاكرة",
+          "quand": "09+3.11"
+        },
+        {
+          "texte": "ما تلقّته في النهار.",
+          "quand": "09+5.84"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "10",
+      "texte": "Alors ce soir, avec votre enfant, quelques minutes. Son dernier passage : cinq fois. Le précédent : quatre. Puis trois, deux, une.",
+      "en": "So tonight, with your child, | just a few minutes. | The newest passage: five times. | The one before: four. | Then three, two, one.",
+      "ar": [
+        "فالليلةَ، مع ولدكم، دقائق قليلة:",
+        {
+          "texte": "آخرُ مقطعٍ حفظه: خمس مرّات،",
+          "quand": "10+3.25"
+        },
+        {
+          "texte": "والذي قبله: أربعًا،",
+          "quand": "10+6.00"
+        },
+        {
+          "texte": "ثمّ ثلاثًا، فمرّتين، فمرّة.",
+          "quand": "10+7.74"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "11",
+      "texte": "Demain, tout se décale d'un cran. Chaque passage est revu cinq soirs de suite, un peu moins chaque soir.",
+      "en": "Tomorrow, everything shifts | down one step. | Each passage comes back | five evenings in a row, | a little less each time.",
+      "ar": [
+        "وغدًا ينزل كلُّ مقطعٍ درجة:",
+        {
+          "texte": "فيُراجَع خمسَ ليالٍ متتالية،",
+          "quand": "11+3.16"
+        },
+        {
+          "texte": "أقلَّ فأقلّ.",
+          "quand": "11+6.20"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "12",
+      "texte": "Peu, souvent, puis une vraie nuit. C'est une façon de revoir ce que son enseignant lui donne à préparer.",
+      "en": "A little, often, | then a real night's sleep. | A way to review the work | their teacher sets.",
+      "ar": [
+        "قليلٌ، دائم، ثمّ نومٌ هانئ.",
+        {
+          "texte": "هكذا يراجع ولدكم",
+          "quand": "12+4.10"
+        },
+        {
+          "texte": "ما يكلّفه به معلّمه.",
+          "quand": "12+5.49"
+        }
+      ],
+      "pause": 0.6
+    },
+    {
+      "id": "13",
+      "texte": "Cette règle a huit siècles, écrite par un maître musulman. Notre tradition savait apprendre. Pour la mémoire de vos enfants, une réponse est déjà chez nous.",
+      "en": "That rule is 800 years old, | set down by a Muslim teacher. | Our tradition | knew how to learn. | For your child's memory, | an answer is already ours.",
+      "ar": [
+        "عمر هذه القاعدة ثمانية قرون،",
+        {
+          "texte": "كتبها معلّمٌ مسلم.",
+          "quand": "13+2.51"
+        },
+        {
+          "texte": "تراثنا عرف كيف يُتعلَّم.",
+          "quand": "13+4.34"
+        },
+        {
+          "texte": "ولذاكرة أولادكم جوابٌ",
+          "quand": "13+7.35"
+        },
+        {
+          "texte": "هو عندنا منذ قرون.",
+          "quand": "13+10.00"
+        }
+      ],
+      "pause": 0.8
+    }
+  ],
+  "plans": [
+    {
+      "decor": "duo",
+      "repliques": [
+        "01",
+        "02"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "titre": {
+        "fin": "Dimanche, il la savait.",
+        "fort": "Jeudi : plus rien.",
+        "petit": true,
+        "quand": "01+1.01"
+      },
+      "praxis": {
+        "entree": true,
+        "actions": [
+          {
+            "quand": "01+0.34",
+            "action": "geste",
+            "geste": "un",
+            "duree": 1.1
+          },
+          {
+            "quand": "02+0.00",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.3
+          },
+          {
+            "quand": "02+1.79",
+            "action": "expression",
+            "expression": "desole",
+            "duree": 1.1
+          },
+          {
+            "quand": "02+1.79",
+            "action": "geste",
+            "geste": "cherche",
+            "duree": 1.2
+          },
+          {
+            "quand": "02+4.34",
+            "action": "regarder",
+            "x": 748,
+            "y": 790,
+            "duree": 1.2
+          },
+          {
+            "quand": "02+4.34",
+            "action": "incliner",
+            "angle": 0.1,
+            "duree": 1.1
+          }
+        ]
+      }
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "03"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "chameau",
+          "x": 120,
+          "y": 1300,
+          "h": 200,
+          "sens": 1,
+          "vitesse": 34,
+          "charge": true
+        },
+        {
+          "type": "passant",
+          "x": 900,
+          "y": 1310,
+          "h": 210,
+          "sens": -1,
+          "vitesse": 30,
+          "porte": "baton"
+        },
+        {
+          "type": "lanterne",
+          "x": 860,
+          "y": 330,
+          "l": 150
+        },
+        {
+          "type": "feuillets",
+          "n": 3,
+          "zone": [
+            640,
+            620,
+            1010,
+            900
+          ],
+          "echelle": 0.5
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 420,
+          "vitesse": 60,
+          "sens": -1
+        }
+      ],
+      "titre": {
+        "fin": "Asie centrale, vers 1200",
+        "fort": "az-Zarnûjî",
+        "quand": "03+3.46"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "03+0.00",
+            "action": "bras_ouverts",
+            "duree": 1.2
+          },
+          {
+            "quand": "03+3.31",
+            "action": "regarder",
+            "cible": "camera",
+            "duree": 1.0
+          },
+          {
+            "quand": "03+4.25",
+            "action": "tourner",
+            "vers": "droite",
+            "angle": 0.5,
+            "duree": 1.4
+          },
+          {
+            "quand": "03+6.97",
+            "action": "geste",
+            "geste": "cherche",
+            "duree": 1.3
+          },
+          {
+            "quand": "03+9.85",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.4
+          },
+          {
+            "quand": "03+9.85",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "04"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 5,
+          "zone": [
+            60,
+            560,
+            1020,
+            940
+          ],
+          "echelle": 0.6
+        },
+        {
+          "type": "nuages",
+          "y": 540,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        }
+      ],
+      "cartes": [
+        {
+          "type": "citation",
+          "ar": "يجِدّون إلى العلم ولا يصلون",
+          "texte": "« Ils se donnent du mal, et ils n'arrivent pas. »",
+          "source": "az-Zarnûjî, préface",
+          "quand": "04+0.40",
+          "haut": 380
+        }
+      ],
+      "praxis": {
+        "largeur": 560,
+        "actions": [
+          {
+            "quand": "04+0.00",
+            "action": "regarder",
+            "cible": "carte",
+            "duree": 1.2
+          },
+          {
+            "quand": "04+0.62",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.6
+          },
+          {
+            "quand": "04+2.06",
+            "action": "expression",
+            "expression": "desole",
+            "duree": 1.2
+          },
+          {
+            "quand": "04+2.89",
+            "action": "geste",
+            "geste": "reflexion",
+            "duree": 1.2
+          },
+          {
+            "quand": "04+3.17",
+            "action": "regarder",
+            "cible": "camera",
+            "duree": 1.2
+          },
+          {
+            "quand": "04+3.38",
+            "action": "geste",
+            "geste": "non",
+            "duree": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "decor": "duo",
+      "repliques": [
+        "05"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "titre": {
+        "fin": "Pas quoi apprendre :",
+        "fort": "comment apprendre",
+        "petit": true,
+        "quand": "05+3.66"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "05+0.00",
+            "action": "geste",
+            "geste": "porte",
+            "duree": 1.4
+          },
+          {
+            "quand": "05+2.21",
+            "action": "regarder",
+            "x": 748,
+            "y": 790,
+            "duree": 1.1
+          },
+          {
+            "quand": "05+3.73",
+            "action": "geste",
+            "geste": "non",
+            "duree": 1.0
+          },
+          {
+            "quand": "05+4.33",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.4
+          },
+          {
+            "quand": "05+4.33",
+            "action": "expression",
+            "expression": "joie",
+            "duree": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "06"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 5,
+          "zone": [
+            60,
+            560,
+            1020,
+            940
+          ],
+          "echelle": 0.6
+        },
+        {
+          "type": "nuages",
+          "y": 540,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        }
+      ],
+      "titre": {
+        "fin": "La règle d'az-Zarnûjî",
+        "fort": "5 · 4 · 3 · 2 · 1",
+        "quand": "06+1.18"
+      },
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Vers 1200",
+          "texte": "La leçon d'hier : *5 fois*. Avant-hier : *4*. Puis *3*, *2*, *1*.",
+          "quand": "06+2.42",
+          "haut": 520
+        }
+      ],
+      "praxis": {
+        "largeur": 500,
+        "actions": [
+          {
+            "quand": "06+0.00",
+            "action": "geste",
+            "geste": "un",
+            "duree": 1.0
+          },
+          {
+            "quand": "06+2.18",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.3
+          },
+          {
+            "quand": "06+3.59",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.6
+          },
+          {
+            "quand": "06+5.60",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.3
+          },
+          {
+            "quand": "06+7.11",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.6
+          },
+          {
+            "quand": "06+9.62",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "07"
+      ],
+      "fond": [
+        {
+          "type": "lueurs",
+          "n": 8
+        },
+        {
+          "type": "feuilles",
+          "n": 7,
+          "zone": [
+            420,
+            520,
+            1020,
+            1000
+          ]
+        },
+        {
+          "type": "passant",
+          "x": 960,
+          "y": 1310,
+          "h": 210,
+          "sens": -1,
+          "vitesse": 26
+        },
+        {
+          "type": "nuages",
+          "y": 560,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        }
+      ],
+      "titre": {
+        "fin": "Allemagne, 1885 :",
+        "fort": "mesurer l'oubli",
+        "petit": true,
+        "largeur": 880,
+        "quand": "07+2.34"
+      },
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Ebbinghaus",
+          "texte": "Ce qu'on ne revoit pas *s'efface vite*.",
+          "quand": "07+11.80",
+          "position": "bas"
+        }
+      ],
+      "praxis": {
+        "actions": [
+          {
+            "quand": "07+0.00",
+            "action": "geste",
+            "geste": "montre",
+            "duree": 1.3
+          },
+          {
+            "quand": "07+2.96",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.4
+          },
+          {
+            "quand": "07+7.99",
+            "action": "geste",
+            "geste": "reflexion",
+            "duree": 1.3
+          },
+          {
+            "quand": "07+10.08",
+            "action": "geste",
+            "geste": "cherche",
+            "duree": 1.2
+          },
+          {
+            "quand": "07+12.04",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.4
+          },
+          {
+            "quand": "07+12.08",
+            "action": "geste",
+            "geste": "souffle",
+            "duree": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "08"
+      ],
+      "fond": [
+        {
+          "type": "lueurs",
+          "n": 8
+        },
+        {
+          "type": "symboles",
+          "signes": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "n": 7,
+          "zone": [
+            560,
+            880,
+            1000,
+            1280
+          ],
+          "taille": 70,
+          "opacite": 0.3
+        }
+      ],
+      "visuel": {
+        "type": "chiffre",
+        "valeur": 317,
+        "unite": "",
+        "legende": "expériences sur l'écart entre deux révisions, réunies en 2006",
+        "quand": "08+5.05",
+        "quand_legende": "08+0.23"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "08+0.00",
+            "action": "regarder",
+            "cible": "legende",
+            "duree": 1.1
+          },
+          {
+            "quand": "08+3.10",
+            "action": "geste",
+            "geste": "range",
+            "duree": 1.2
+          },
+          {
+            "quand": "08+4.80",
+            "action": "sursaut"
+          },
+          {
+            "quand": "08+5.56",
+            "action": "pointer",
+            "cible": "chiffre",
+            "duree": 1.5
+          },
+          {
+            "quand": "08+7.76",
+            "action": "geste",
+            "geste": "presque",
+            "duree": 1.2
+          },
+          {
+            "quand": "08+10.40",
+            "action": "bras_ouverts",
+            "duree": 1.3
+          },
+          {
+            "quand": "08+12.66",
+            "action": "geste",
+            "geste": "hoche",
+            "duree": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "09"
+      ],
+      "fond": [
+        {
+          "type": "etoiles",
+          "n": 26,
+          "zone": [
+            40,
+            320,
+            1040,
+            900
+          ]
+        },
+        {
+          "type": "nuages",
+          "y": 760,
+          "n": 2,
+          "opacite": 0.08,
+          "etendue": 500
+        },
+        {
+          "type": "lanterne",
+          "x": 900,
+          "y": 330,
+          "l": 150
+        }
+      ],
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Le sommeil",
+          "texte": "La nuit, la mémoire *consolide* ce qu'elle a appris le jour.",
+          "quand": "09+3.08",
+          "haut": 430
+        }
+      ],
+      "praxis": {
+        "largeur": 560,
+        "actions": [
+          {
+            "quand": "09+0.00",
+            "action": "geste",
+            "geste": "un",
+            "duree": 1.0
+          },
+          {
+            "quand": "09+2.58",
+            "action": "geste",
+            "geste": "baille",
+            "duree": 1.3
+          },
+          {
+            "quand": "09+4.44",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.4
+          },
+          {
+            "quand": "09+5.94",
+            "action": "geste",
+            "geste": "range",
+            "duree": 1.4
+          },
+          {
+            "quand": "09+6.52",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "decor": "duo",
+      "repliques": [
+        "10"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "titre": {
+        "fin": "Ce soir, dernier passage : 5 fois.",
+        "fort": "Puis 4 · 3 · 2 · 1",
+        "petit": true,
+        "largeur": 880,
+        "quand": "10+3.22"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "10+0.00",
+            "action": "regarder",
+            "cible": "camera",
+            "duree": 1.2
+          },
+          {
+            "quand": "10+1.49",
+            "action": "geste",
+            "geste": "montre",
+            "duree": 1.2
+          },
+          {
+            "quand": "10+3.25",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.4
+          },
+          {
+            "quand": "10+5.52",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.5
+          },
+          {
+            "quand": "10+7.33",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.5
+          },
+          {
+            "quand": "10+9.17",
+            "action": "regarder",
+            "x": 748,
+            "y": 790,
+            "duree": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "decor": "praxis",
+      "repliques": [
+        "11"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 5,
+          "zone": [
+            60,
+            560,
+            1020,
+            940
+          ],
+          "echelle": 0.6
+        },
+        {
+          "type": "nuages",
+          "y": 540,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        }
+      ],
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "Demain",
+          "texte": "Tout se décale d'un cran : chaque passage revient *cinq soirs de suite*.",
+          "quand": "11+1.16",
+          "haut": 430
+        }
+      ],
+      "praxis": {
+        "largeur": 560,
+        "actions": [
+          {
+            "quand": "11+0.00",
+            "action": "geste",
+            "geste": "suivre",
+            "duree": 1.3
+          },
+          {
+            "quand": "11+2.02",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.4
+          },
+          {
+            "quand": "11+4.57",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.4
+          },
+          {
+            "quand": "11+6.59",
+            "action": "geste",
+            "geste": "hoche",
+            "duree": 1.0
+          }
+        ]
+      }
+    },
+    {
+      "decor": "duo",
+      "repliques": [
+        "12"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "titre": {
+        "fin": "Peu, souvent,",
+        "fort": "puis une vraie nuit.",
+        "petit": true,
+        "quand": "12+0.71"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "12+0.00",
+            "action": "geste",
+            "geste": "presque",
+            "duree": 1.1
+          },
+          {
+            "quand": "12+2.10",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.3
+          },
+          {
+            "quand": "12+4.17",
+            "action": "regarder",
+            "x": 748,
+            "y": 790,
+            "duree": 1.1
+          },
+          {
+            "quand": "12+4.17",
+            "action": "incliner",
+            "angle": 0.1,
+            "duree": 1.0
+          },
+          {
+            "quand": "12+5.45",
+            "action": "geste",
+            "geste": "coeur",
+            "duree": 1.3
+          },
+          {
+            "quand": "12+5.45",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 1.2
+          }
+        ]
+      }
+    },
+    {
+      "decor": "duo",
+      "repliques": [
+        "13"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "nuages",
+          "y": 520,
+          "n": 2,
+          "opacite": 0.1,
+          "etendue": 500
+        },
+        {
+          "type": "oiseaux",
+          "n": 3,
+          "y": 260,
+          "vitesse": 70
+        }
+      ],
+      "titre": {
+        "fin": "Notre tradition savait apprendre :",
+        "fort": "une réponse est déjà chez nous.",
+        "petit": true,
+        "largeur": 900,
+        "quand": "13+4.34"
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": "13+0.00",
+            "action": "regarder",
+            "cible": "directeur",
+            "duree": 1.3
+          },
+          {
+            "quand": "13+0.00",
+            "action": "incliner",
+            "angle": 0.1,
+            "duree": 1.1
+          },
+          {
+            "quand": "13+2.51",
+            "action": "geste",
+            "geste": "coeur",
+            "duree": 1.2
+          },
+          {
+            "quand": "13+2.51",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 1.0
+          },
+          {
+            "quand": "13+4.34",
+            "action": "bras_ouverts",
+            "duree": 1.2
+          },
+          {
+            "quand": "13+4.55",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.4
+          },
+          {
+            "quand": "13+9.30",
+            "action": "regarder",
+            "cible": "directeur",
+            "duree": 1.1
+          },
+          {
+            "quand": "13+9.46",
+            "action": "geste",
+            "geste": "hoche",
+            "duree": 0.9
+          }
+        ]
+      }
+    },
+    {
+      "decor": "fin",
+      "duree_min": 6.0,
+      "fin_video": {
+        "appel": "Notre tradition savait apprendre."
+      },
+      "praxis": {
+        "actions": [
+          {
+            "quand": 0.05,
+            "action": "geste",
+            "geste": "salut",
+            "duree": 1.2
+          },
+          {
+            "quand": 0.05,
+            "action": "expression",
+            "expression": "sourire",
+            "duree": 1.2
+          },
+          {
+            "quand": 1.5,
+            "action": "regarder",
+            "cible": "sources",
+            "duree": 1.2
+          },
+          {
+            "quand": 2.8,
+            "action": "geste",
+            "geste": "hoche",
+            "duree": 1.0
+          },
+          {
+            "quand": 3.9,
+            "action": "geste",
+            "geste": "coeur",
+            "duree": 1.0
+          },
+          {
+            "quand": 5.0,
+            "action": "geste",
+            "geste": "chapeau",
+            "duree": 0.9
+          }
+        ]
+      }
+    }
+  ],
+  "directeur_continu": true
+}

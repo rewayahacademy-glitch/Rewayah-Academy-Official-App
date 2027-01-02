@@ -1,0 +1,455 @@
+{
+  "serie": "Hier",
+  "titre": "D'où vient le mot « algorithme » ?",
+  "numero": "Épisode 1",
+  "sources": [
+    {
+      "type": "Ouvrage",
+      "titre": "Algoritmi de numero Indorum",
+      "auteur": "al-Khwârizmî (v. 780 - v. 850)",
+      "reference": "traité de calcul conservé en latin, traduction du XIIᵉ siècle"
+    },
+    {
+      "type": "Encyclopédie",
+      "titre": "« al-Khwārizmī »",
+      "auteur": "Encyclopædia Britannica",
+      "reference": "consulté le 29/11/2026",
+      "url": "britannica.com/biography/al-Khwarizmi"
+    }
+  ],
+  "repliques": [
+    {
+      "id": "01",
+      "texte": "Petite question…",
+      "en": "Quick question…",
+      "ar": "سؤالٌ سريع…"
+    },
+    {
+      "id": "02",
+      "texte": "Vous savez d'où vient le mot « algorithme » ?",
+      "en": "Ever wonder where | the word \"algorithm\" | comes from?",
+      "ar": [
+        "هل تساءلتم يومًا:",
+        {
+          "texte": "من أين جاءت كلمة «ألغوريتم»؟",
+          "quand": "02+1.1"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "texte": "D'un savant musulman qui travaillait à Bagdad, au neuvième siècle : al-Khwârizmî.",
+      "en": "From a Muslim scholar | in ninth-century Baghdad: | al-Khwarizmi.",
+      "ar": [
+        "من عالِمٍ مسلمٍ من علماء بغداد،",
+        {
+          "texte": "في القرن التاسع الميلادي: الخوارزمي.",
+          "quand": "03+3.2"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "texte": "Trois siècles plus tard, l'Europe traduit ses livres. Son nom latinisé, Algoritmi, devient… un mot du monde entier.",
+      "en": "Three hundred years later, | Europe translates his books. | His name, in Latin: | Algoritmi. | And it becomes… | a word | the whole world knows.",
+      "ar": [
+        "بعد ثلاثة قرون،",
+        {
+          "texte": "نقلت أوروبا كتبه إلى لغتها.",
+          "quand": "04+1.9"
+        },
+        {
+          "texte": "فصار اسمه باللاتينية «ألغوريتمي»،",
+          "quand": "04+4.0"
+        },
+        {
+          "texte": "ثم غدا… كلمةً على كل لسان.",
+          "quand": "04+6.5"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "texte": "Chaque fois que votre téléphone calcule… il dit un peu son nom.",
+      "en": "Every time your phone | does the math… | it's quietly | saying his name.",
+      "ar": [
+        "وكلما أجرى هاتفك عمليةً حسابية…",
+        {
+          "texte": "ردّد شيئًا من اسمه.",
+          "quand": "05+3.5"
+        }
+      ]
+    }
+  ],
+  "plans": [
+    {
+      "decor": "duo",
+      "repliques": [
+        "01",
+        "02"
+      ],
+      "praxis": {
+        "entree": true,
+        "actions": [
+          {
+            "quand": "01+0.05",
+            "action": "geste",
+            "geste": "salut",
+            "duree": 1.25
+          },
+          {
+            "quand": "02+0.3",
+            "action": "pointer",
+            "cible": "titre",
+            "duree": 1.5
+          },
+          {
+            "quand": "02+2.1",
+            "action": "regarder",
+            "cible": "directeur",
+            "duree": 1.3
+          },
+          {
+            "quand": "02+2.1",
+            "action": "incliner",
+            "angle": 0.11,
+            "duree": 1.2
+          },
+          {
+            "quand": "02+2.9",
+            "action": "sauter",
+            "force": 170
+          }
+        ]
+      },
+      "titre": {
+        "fin": "D'où vient le mot",
+        "fort": "« algorithme » ?",
+        "quand": "02+0.3"
+      }
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "03"
+      ],
+      "praxis": {
+        "x": 250,
+        "depart_x": 60,
+        "actions": [
+          {
+            "quand": "03+0.9",
+            "action": "regarder",
+            "cible": "ville",
+            "duree": 1.3
+          },
+          {
+            "quand": "03+2.5",
+            "action": "pointer",
+            "cible": "etiquette",
+            "duree": 1.3
+          },
+          {
+            "quand": "03+3.9",
+            "action": "regarder",
+            "cible": "sous_etiquette",
+            "duree": 0.9
+          },
+          {
+            "quand": "03+3.9",
+            "action": "incliner",
+            "angle": -0.08,
+            "duree": 0.9
+          },
+          {
+            "quand": "03+5.1",
+            "action": "geste",
+            "geste": "coeur",
+            "duree": 1.2
+          },
+          {
+            "quand": "03+5.1",
+            "action": "expression",
+            "expression": "paisible",
+            "duree": 0.9
+          }
+        ]
+      },
+      "visuel": {
+        "type": "ville",
+        "etiquette": "Bagdad",
+        "sous_etiquette": "IXᵉ siècle",
+        "nom": "al-Khwârizmî",
+        "nom_ar": "الخوارزمي",
+        "quand_etiquette": "03+0.4",
+        "quand_sous": "03+3.6",
+        "quand_nom": "03+5.0"
+      }
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "04"
+      ],
+      "fond": [
+        {
+          "type": "lueurs"
+        },
+        {
+          "type": "feuillets",
+          "n": 3,
+          "zone": [
+            700,
+            800,
+            990,
+            1010
+          ],
+          "echelle": 0.45
+        }
+      ],
+      "praxis": {
+        "actions": [
+          {
+            "quand": "04+0.2",
+            "action": "pointer",
+            "cible": "etape1",
+            "duree": 1.4
+          },
+          {
+            "quand": "04+2.3",
+            "action": "pointer",
+            "cible": "carte",
+            "duree": 1.4
+          },
+          {
+            "quand": "04+4.3",
+            "action": "sursaut"
+          },
+          {
+            "quand": "04+4.3",
+            "action": "expression",
+            "expression": "etonne",
+            "duree": 1.0
+          },
+          {
+            "quand": "04+4.7",
+            "action": "pointer",
+            "cible": "etape2",
+            "duree": 1.3
+          },
+          {
+            "quand": "04+6.4",
+            "action": "geste",
+            "geste": "reflexion",
+            "duree": 1.1
+          },
+          {
+            "quand": "04+7.7",
+            "action": "bras_ouverts",
+            "duree": 1.2
+          },
+          {
+            "quand": "04+7.7",
+            "action": "sauter",
+            "force": 220
+          },
+          {
+            "quand": "04+7.7",
+            "action": "expression",
+            "expression": "joie",
+            "duree": 1.3
+          }
+        ]
+      },
+      "visuel": {
+        "type": "chaine_mots",
+        "etapes": [
+          {
+            "mot": "الخوارزمي",
+            "ar": true,
+            "note": "al-Khwârizmî · Bagdad, IXᵉ siècle",
+            "quand": "04+0.1"
+          },
+          {
+            "mot": "Algoritmi",
+            "note": "son nom en latin · XIIᵉ siècle",
+            "quand": "04+4.2"
+          },
+          {
+            "mot": "algorithme",
+            "note": "aujourd'hui, dans toutes les langues",
+            "quand": "04+7.6",
+            "fort": true
+          }
+        ],
+        "pas": 272
+      },
+      "cartes": [
+        {
+          "type": "fait",
+          "sur": "En Europe",
+          "texte": "Son traité de calcul, traduit en latin au *XIIᵉ siècle*.",
+          "quand": "04+2.2"
+        }
+      ]
+    },
+    {
+      "decor": "visuel",
+      "repliques": [
+        "05"
+      ],
+      "coupe_a": "05+3.2",
+      "fond": [
+        {
+          "type": "lueurs",
+          "n": 10
+        },
+        {
+          "type": "ondes",
+          "x": 748,
+          "y": 700,
+          "r": 330
+        },
+        {
+          "type": "symboles",
+          "zone": [
+            60,
+            640,
+            500,
+            1000
+          ]
+        }
+      ],
+      "praxis": {
+        "actions": [
+          {
+            "quand": "05+0.1",
+            "action": "pointer",
+            "cible": "telephone",
+            "duree": 1.2
+          },
+          {
+            "quand": "05+1.35",
+            "action": "geste",
+            "geste": "compte",
+            "duree": 1.0
+          },
+          {
+            "quand": "05+1.35",
+            "action": "regarder",
+            "cible": "telephone",
+            "duree": 1.0
+          },
+          {
+            "quand": "05+2.4",
+            "action": "fier",
+            "duree": 0.75
+          }
+        ]
+      },
+      "titre": {
+        "fin": "Dans votre poche,",
+        "fort": "chaque jour",
+        "petit": true,
+        "largeur": 470,
+        "quand": "05+0.2"
+      },
+      "visuel": {
+        "type": "telephone",
+        "lignes": [
+          "27 + 15 = 42",
+          "9 × 8 = 72",
+          "144 ÷ 12 = 12",
+          "365 − 30 = 335",
+          "7 × 7 = 49",
+          "1 024 ÷ 2 = 512"
+        ],
+        "mot": "algorithme",
+        "sous_mot": "al-Khwârizmî",
+        "quand_mot": "05+2.3"
+      }
+    },
+    {
+      "decor": "duo",
+      "duree_min": 2.6,
+      "praxis": {
+        "actions": [
+          {
+            "quand": "05+3.45",
+            "action": "geste",
+            "geste": "coeur",
+            "duree": 1.35
+          },
+          {
+            "quand": "05+4.95",
+            "action": "regarder",
+            "cible": "directeur",
+            "duree": 0.9
+          },
+          {
+            "quand": "05+4.95",
+            "action": "incliner",
+            "angle": 0.1,
+            "duree": 0.9
+          },
+          {
+            "quand": "05+5.2",
+            "action": "geste",
+            "geste": "chapeau",
+            "duree": 0.9
+          }
+        ]
+      },
+      "titre": {
+        "fin": "Il dit un peu",
+        "fort": "son nom.",
+        "quand": "05+3.5"
+      }
+    },
+    {
+      "decor": "fin",
+      "duree_min": 4.6,
+      "praxis": {
+        "actions": [
+          {
+            "quand": 0.05,
+            "action": "pirouette"
+          },
+          {
+            "quand": 0.05,
+            "action": "expression",
+            "expression": "joie",
+            "duree": 1.6
+          },
+          {
+            "quand": 1.2,
+            "action": "geste",
+            "geste": "salut",
+            "duree": 1.2
+          },
+          {
+            "quand": 2.5,
+            "action": "regarder",
+            "cible": "sources",
+            "duree": 1.2
+          },
+          {
+            "quand": 2.5,
+            "action": "bras_ouverts",
+            "duree": 1.1
+          },
+          {
+            "quand": 3.8,
+            "action": "geste",
+            "geste": "chapeau",
+            "duree": 0.9
+          }
+        ]
+      },
+      "fin_video": {
+        "appel": "Ce que nous devons à ceux d'hier."
+      }
+    }
+  ],
+  "directeur_continu": true
+}
