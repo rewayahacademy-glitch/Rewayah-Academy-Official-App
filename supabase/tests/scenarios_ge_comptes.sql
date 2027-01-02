@@ -181,6 +181,12 @@ INSERT INTO public.groupe_membres (groupe_id, student_id) VALUES
   ('ce0000c1-0000-4000-8000-000000000005', 'ce000000-0000-4000-8000-000000000051');
 
 -- Une seance a venir pour la mere (sera quittee), une seance en cours pour Salim (SZ).
+-- Les declencheurs ont deja pose les seances des classes de cet enseignant (mardi et jeudi, 18 h a Paris) : lance un
+-- samedi vers 17 h UTC (02/01/2027), « dans 3 jours » tombait sur l'une d'elles. Celle qui chevauche est retiree.
+UPDATE public.sessions SET deleted_at = now()
+ WHERE teacher_id = 'ce000000-0000-4000-8000-000000000006' AND deleted_at IS NULL
+   AND (tstzrange(started_at, ended_at) && tstzrange(now() + interval '3 days', now() + interval '3 days 1 hour')
+        OR tstzrange(started_at, ended_at) && tstzrange(now() - interval '10 minutes', now() + interval '50 minutes'));
 INSERT INTO public.sessions (id, teacher_id, started_at, ended_at, status, session_type, groupe_id)
 VALUES ('ce0000e1-0000-4000-8000-000000000001', 'ce000000-0000-4000-8000-000000000006',
         now() + interval '3 days', now() + interval '3 days 1 hour', 'planned', 'standard',

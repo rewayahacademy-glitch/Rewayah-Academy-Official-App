@@ -4,6 +4,7 @@ library;
 
 import '../../core/gestion_eleves/reponse_geste.dart';
 import '../../core/i18n/dates_appareil.dart' show dateDansLaPhrase;
+import '../../core/i18n/isolat_bidi.dart' show enTeteArabe;
 import '../../core/i18n/strings.g.dart';
 import '../../core/i18n/textes_par_code.g.dart';
 import '../../core/i18n/villes_fuseau.dart';
@@ -43,10 +44,12 @@ String joursDe(List<HeureCours> creneaux) {
       t.disponibilites.joursLongs[(c.jour - 1) % 7],
   ];
   if (jours.length < 2) return majuscule(jours.join());
-  return majuscule(
-    t.placer.et(
-      debut: jours.sublist(0, jours.length - 1).join(t.vitrine.virgule),
-      fin: jours.last,
+  return enTeteArabe(
+    majuscule(
+      t.placer.et(
+        debut: jours.sublist(0, jours.length - 1).join(t.vitrine.virgule),
+        fin: jours.last,
+      ),
     ),
   );
 }
@@ -90,9 +93,11 @@ String nomsDe(List<PersonnePlacer> personnes) {
   ];
   return noms.length < 2
       ? noms.join()
-      : t.placer.et(
-          debut: noms.sublist(0, noms.length - 1).join(t.vitrine.virgule),
-          fin: noms.last,
+      : enTeteArabe(
+          t.placer.et(
+            debut: noms.sublist(0, noms.length - 1).join(t.vitrine.virgule),
+            fin: noms.last,
+          ),
         );
 }
 
@@ -130,7 +135,7 @@ String phraseSansLangue(
   ];
   final String langues = noms.length < 2
       ? noms.join()
-      : t.placer.langue.ou(a: noms.first, b: noms[1]);
+      : enTeteArabe(t.placer.langue.ou(a: noms.first, b: noms[1]));
   final String personne = feminin
       ? t.placer.langue.aucuneEnseignante(langues: langues)
       : t.placer.langue.aucunEnseignant(langues: langues);
@@ -279,8 +284,10 @@ String dateEtHeureLisible(DateTime murale) =>
     heureMinutes(murale.hour * 60 + murale.minute);
 
 /// « Mercredi 6 janvier ».
-String dateLisible(DateTime d) => t.enseignant.journee.date(
-  jour: t.commun.dates.jours[d.weekday - 1],
-  numero: '${d.day}',
-  mois: t.commun.dates.mois[d.month - 1],
+String dateLisible(DateTime d) => enTeteArabe(
+  t.enseignant.journee.date(
+    jour: t.commun.dates.jours[d.weekday - 1],
+    numero: '${d.day}',
+    mois: t.commun.dates.mois[d.month - 1],
+  ),
 );
